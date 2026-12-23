@@ -1286,7 +1286,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.423.0-legends';
+const VERSION3D='2.424.0-mouse-look';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6502,7 +6502,7 @@ function showClearReward(Z,bonus,found){
   bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer(G.zone+2);document.getElementById('hubBtn').onclick=openHub;
 }
 function showGameUI(v){
-  if(!v){BFAdventureHud.shards(null,false);window.BFNpcNames?.clear();document.getElementById('interactprompt')?.classList.add('hide');}
+  if(!v){resetMouseLook();BFAdventureHud.shards(null,false);window.BFNpcNames?.clear();document.getElementById('interactprompt')?.classList.add('hide');}
   if(v) document.body.classList.remove('t-title');
   ['hud','hudprogress','controls','pausebtn','inventoryDock','mapCaption'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hide',!v);});
   if(!v){ const _ss=document.getElementById('secretsense'); if(_ss) _ss.classList.add('hide');stopAbyssalHeart(); }   // heart only shows during play, via secretSenseUpdate
@@ -10762,21 +10762,27 @@ window.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||mode!=='p
 window.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') return;
   const code='Mouse'+e.button,act=heldKeyboard.get(code)||keyAction(code);heldKeyboard.delete(code);if(act&&MOVE_ACTS[act])input[act]=[...heldKeyboard.values()].includes(act); });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-/* ---- shoulder-cam camera control (only in 'shoulder' mode) ----
-   Desktop: click the canvas to capture the mouse, then moving the mouse aims the camera
-   (WASD still moves, relative to where you look; Esc releases). Mobile: drag the right side. */
-// Desktop: ANY click anywhere in live play recaptures the camera. Capture phase prevents HUD layers
-// or controls from shrinking the usable reacquisition region after tabbing away.
+// Shoulder and first person share one click-to-look path. A browser may deny
+// pointer lock, omit the API, or leave the request pending while prompting.
 function acquireCameraLock(event){
-  if(event?.target?.closest?.('button,a,input,select,textarea,summary,[role="button"],[contenteditable="true"],#visual-qa-panel,#journalNotice,#questbox,#guidedLesson,#inventoryDock,#equipmentFeed,#hud')) return;
-  /* NEVER grab the pointer while the level editor is open. Oliver: "i dont have control of my
-     mouse." The over-the-shoulder camera pointer-locks the canvas on click to steer the hero, which
-     hides the cursor and feeds the movement straight to the camera - so in edit mode you could not
-     see where you were clicking, could not press a palette button, and could not drag to look.
-     An editor is a cursor-driven tool; the lock has to be off for the whole time it is open. */
-  if(BFGuidedTutorial.blocksPointerLock||_edOpen()||meta.camMode==='far'||mode!=='play'||document.pointerLockElement===canvas||!canvas.requestPointerLock) return;
-  showGameUI(true); try{ const q=canvas.requestPointerLock(); if(q&&q.catch) q.catch(()=>{}); }catch(e){}
+  if(event?.pointerType && event.pointerType!=='mouse') return;
+  if(!mouseCameraActive()||document.pointerLockElement) return;
+  if(event){
+    if(cameraControlTarget(event.target)){ freeMouseLook=null; return; }
+    showGameUI(true);
+    // Follow the cursor immediately. Native capture takes over when granted.
+    freeMouseLook={x:event.clientX,y:event.clientY};
+  }
+  if(BFGuidedTutorial.blocksPointerLock||!canvas.requestPointerLock) return;
+  try{ canvas.requestPointerLock()?.catch?.(()=>{}); }catch{ /* Keep cursor-based look. */ }
 }
+function cameraControlTarget(target){
+  return target?.closest?.('button,a,input,select,textarea,summary,[role="button"],[contenteditable="true"],#visual-qa-panel,#journalNotice,#questbox,#guidedLesson,#inventoryDock,#equipmentFeed,#hud');
+}
+function mouseCameraActive(){
+  return mode==='play'&&(meta.camMode==='shoulder'||meta.camMode==='fps')&&!_edOpen();
+}
+let freeMouseLook=null;
 window.addEventListener('pointerdown',acquireCameraLock,true);
 window.addEventListener('focus',()=>{ if(mode==='play'){ showGameUI(true); hudUpdate(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&mode==='play'){ showGameUI(true); hudUpdate(); } });
@@ -10803,11 +10809,30 @@ function applyCameraLook(dx,dy,xScale,yScale){
   G.camPitch=Math.max(PITCH_MIN,Math.min(PITCH_MAX,(G.camPitch||0)+pitchStep));
 }
 let mouseLookPrimed=false;
-document.addEventListener('pointerlockchange',()=>{ mouseLookPrimed=false; });
-document.addEventListener('mousemove',e=>{ if(document.pointerLockElement===canvas && G && mode==='play'){
-  // Pointer-lock acquisition can report one stale desktop-position delta; discard that acquisition event.
-  if(!mouseLookPrimed){ mouseLookPrimed=true; return; }
-  applyCameraLook(e.movementX,e.movementY,0.0032,0.0026); } });
+function resetMouseLook(){ freeMouseLook=null; mouseLookPrimed=false; }
+document.addEventListener('pointerlockchange',()=>{
+  resetMouseLook();
+  // A permission prompt can resolve after the player has opened a menu.
+  if(document.pointerLockElement===canvas&&(!mouseCameraActive()||BFGuidedTutorial.blocksPointerLock))document.exitPointerLock();
+});
+window.addEventListener('blur',resetMouseLook);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetMouseLook();});
+document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement!==canvas||!mouseCameraActive())return;
+  // Reject a stale desktop-position spike at acquisition, not the first real turn.
+  if(!mouseLookPrimed){
+    mouseLookPrimed=true;
+    if(Math.abs(e.movementX)>64||Math.abs(e.movementY)>64)return;
+  }
+  applyCameraLook(e.movementX,e.movementY,0.0032,0.0026);
+},true);
+window.addEventListener('pointermove',e=>{
+  if(!freeMouseLook||document.pointerLockElement||e.pointerType!=='mouse')return;
+  if(!mouseCameraActive()){resetMouseLook();return;}
+  const dx=e.clientX-freeMouseLook.x,dy=e.clientY-freeMouseLook.y;
+  freeMouseLook.x=e.clientX;freeMouseLook.y=e.clientY;
+  if(!cameraControlTarget(e.target))applyCameraLook(dx,dy,0.0032,0.0026);
+},true);
 (function(){ const zone=document.getElementById('lookzone'); if(!zone) return; let pid=null,lx=0,ly=0;
   zone.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'||pid!==null||meta.camMode==='far'||!G) return; e.preventDefault(); pid=e.pointerId; lx=e.clientX; ly=e.clientY; zone.setPointerCapture&&zone.setPointerCapture(e.pointerId); }); // mouse uses pointer-lock; drag is touch-only
   zone.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!G) return; e.preventDefault(); const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
@@ -18321,7 +18346,7 @@ function randomLoot(rid){ const r=Math.random();
   return {weapon:makeWeapon(DROP_ARCHES[Math.floor(Math.random()*DROP_ARCHES.length)],rid)}; }
 // Re-capture the mouse for the shoulder/fps camera the instant a menu closes, so a normal menu
 // interaction never costs you camera control — only Esc releases it. (Runs inside the closing click = a valid gesture.)
-function regrabCam(){ if(!BFGuidedTutorial.blocksPointerLock && !_edOpen() && meta.camMode!=='far' && mode==='play' && document.pointerLockElement!==canvas && canvas.requestPointerLock){ try{ const request=canvas.requestPointerLock();request?.catch?.(()=>{}); }catch(e){} } }
+function regrabCam(){ acquireCameraLock(); }
 // The single menu-to-game boundary. Active play must always have the full HUD restored;
 // individual menus are allowed to hide it, but they never get to decide whether it returns.
 function resumePlay(){ pausedMenuWorld=null;mode='play'; musicForScene(); showOverlay(false); showGameUI(true); skillbarUpdate(); questUpdate(); hudUpdate(); regrabCam(); }
@@ -19004,7 +19029,7 @@ function winScreen(bonus,D){
   document.getElementById('hubBtn').onclick=openHub;
 }
 const overlay=document.getElementById('overlay'), ovcard=document.getElementById('ovcard');
-function showOverlay(v){if(!v&&overlay.contains(document.activeElement)){document.activeElement.blur();canvas.tabIndex=0;canvas.focus({preventScroll:true});}overlay.classList.toggle('hide',!v); if(v && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); // free the mouse to click menus
+function showOverlay(v){if(v)resetMouseLook();if(!v&&overlay.contains(document.activeElement)){document.activeElement.blur();canvas.tabIndex=0;canvas.focus({preventScroll:true});}overlay.classList.toggle('hide',!v); if(v && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); // free the mouse to click menus
   if(v){ const pr=document.getElementById('interactprompt'), btn=document.getElementById('bInteract'); if(pr) pr.classList.add('hide'); if(btn) btn.classList.add('hide'); } }
 function titleEmbers(){ const host=document.getElementById('tembers'); if(!host) return; if(host.childElementCount) return;   // drifting embers behind the key art
   let h=''; for(let i=0;i<16;i++){ const dur=(7+Math.random()*9).toFixed(1), delay=(-Math.random()*12).toFixed(1), left=(Math.random()*100).toFixed(1), dx=((Math.random()*2-1)*70).toFixed(0), sz=(2+Math.random()*2.5).toFixed(1);

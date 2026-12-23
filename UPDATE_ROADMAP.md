@@ -4314,3 +4314,10 @@ An accelerated, muted Normal campaign in an isolated browser save took Lyra from
 Release includes the character and weapon redesigns, NPC performances and remastered dialogue, campaign and side routes, navigation, encounters, equipment progression and Legends features described above. This release supersedes the earlier local-only status. Keep the 2.423.0-legends version for the first public build with these features.
 
 Release checks used a clean export. All 77 targeted Node suites passed. Browser checks covered a save from 2.403, relics and salvage, the prison convoy, 167 campaign rooms, 63 side rooms, 20 ride directions and 11 trials. The facing checks now cover the Shield Officer's 2.7-second recovery. The traversal check includes the new ten-second convoy.
+
+
+### 2026-12-23 · 2.424.0-mouse-look · Desktop camera controls
+
+Clicking the world in over-the-shoulder and first-person views now starts mouse look even if the browser refuses or lacks pointer lock. Native lock takes over when available. Ignore large cursor jumps on acquisition and accept normal motion immediately. Opening a menu, losing focus or leaving play clears cursor tracking. Overhead remains free of mouse look.
+
+All 16 targeted input, camera, menu and save suites passed locally. scripts/qa-mouse-look.cjs checks both views with native capture, release, permission denial, a missing API and synchronous failure. A separate Settings check switched views and confirmed yaw, pitch and camera position changed after Resume.

@@ -92,6 +92,257 @@ else {s.left=[.36,1.48,.74];s.right=[-.40,1.25,.28];
  if(a==='stop'){s.left=[.32,1.88,.62];s.head=[-.08,0,0];}
  if(a==='mend'){s.left=[.38,1.03,.62];s.torso=[.15,0,0];}
  }
-return s;}
-const api={configure,profiles,rows,durations,pose,valid,sample};root.BFSkillMotion=api;if(typeof module!=='undefined')module.exports=api;
+return accent(d,q,s);}
+// Ordered within each class by the skill tree's A/B pairs. The preview catalog
+// and co-op packets use the same native IDs. Timing is normalized to each clip.
+const accents={
+ pyromancer:'snap:34:9 sweep:44:14 repel:39:15 shelter:46:11 lance:38:13 bloom:48:14 storm:58:16 rise:55:19',
+ warrior:'sweep:37:16 ram:31:14 lunge:32:12 wheel:50:11 shelter:38:10 quake:34:19 roar:51:17 chop:49:21',
+ ranger:'loft:32:11 aim:47:9 recoil:31:12 sweep:33:14 plant:55:17 toss:39:13 focus:51:9 spread:44:12',
+ mage:'snap:32:11 lance:38:13 vanish:42:14 bloom:43:17 draw:52:16 circle:48:13 orbit:56:13 repel:53:20',
+ reaper:'sweep:39:15 reverse:42:16 vanish:36:13 rise:54:14 draw:57:17 bind:39:12 drain:48:15 vortex:56:17',
+ paladin:'ram:38:14 sky:51:15 roar:43:11 plant:51:14 shelter:44:12 bloom:46:14 brace:53:17 hammer:55:20',
+ necromancer:'raise:41:13 snap:36:11 raise:56:17 repel:42:14 wall:48:15 draw:47:16 raise:62:20 storm:51:17',
+ ninja:'reverse:32:15 scatter:36:11 vanish:32:16 toss:32:12 seal:50:10 lance:34:15 flurry:48:13 fold:49:15',
+ berserker:'sweep:32:20 ram:39:20 lunge:29:16 quake:34:22 wheel:45:16 chop:43:23 roar:43:21 brace:39:16',
+ pirate:'recoil:35:10 scatter:45:16 reverse:40:17 evade:46:15 toss:46:15 rise:43:12 sky:47:16 plant:58:18',
+ chronomancer:'snap:41:9 lance:45:12 orbit:46:14 vanish:54:12 draw:61:14 circle:53:10 freeze:36:16 vortex:66:19',
+ monk:'flurry:43:14 palm:33:16 parry:43:11 evade:50:14 wheel:55:12 doublePalm:46:18 still:62:11 kick:41:17',
+ stormcaller:'snap:27:13 lance:31:16 vanish:28:12 bloom:37:14 orbit:46:13 shelter:41:12 bind:49:16 storm:44:19',
+ warlock:'snap:39:13 toss:36:17 circle:54:15 drain:62:13 vanish:46:11 orbit:61:16 fold:56:15 bind:52:20',
+ skylancer:'rise:38:15 lance:33:15 plunge:48:18 rise:46:16 lunge:35:18 sky:56:16 plunge:56:22 vortex:42:14',
+ bladedancer:'parry:37:11 twin:36:15 reverse:35:17 evade:36:13 spread:38:13 twin:49:19 wheel:54:9 parry:53:16',
+ beastmaster:'command:34:14 aim:38:12 shelter:55:13 evade:41:16 mend:55:14 roar:48:17 command:49:19 rise:49:18'
+};
+const signatures={};
+for(const [cls,line] of Object.entries(accents)){
+ signatures[cls]=line.split(' ').map(token=>{const [move,beat,gain]=token.split(':');return {move,beat:beat/100,power:gain/100}})
+}
+const score=new Map();
+function accent(d,q,s){
+ let sig=score.get(d.id);
+ if(!sig)return s;
+ // The three legacy casters keep their iconic release silhouettes.
+ // Ease the additional gesture out through the hold and back in for follow-through.
+ const {move,beat}=sig;
+ const hold=['mage','stormcaller','chronomancer'].includes(d.cls);
+ const power=sig.power*(hold?1-smooth((q-.18)/.18)+smooth((q-.44)/.2):1);
+ if(!power)return s;
+ const wind=Math.sin(Math.PI*Math.min(1,q/beat)),release=smooth((q-beat*.48)/(beat*.52)),settle=1-smooth((q-beat)/(1-beat));
+ const strike=release*settle,echo=Math.sin(2*Math.PI*Math.max(0,q-beat)/(1-beat))*settle;
+ const h=power*strike,b=power*wind,f=power*echo,u=q*6.283185;
+ const R=s.right,L=s.left,T=s.torso,H=s.head;
+ const hands=(x,y,z)=>{R[0]-=x;L[0]+=x;R[1]+=y;L[1]+=y;R[2]+=z;L[2]+=z};
+ const slice=sign=>{T[1]+=sign*(2*b-1.7*h);T[2]+=sign*(b-.72*h);R[1]+=b-.58*h;R[2]+=.8*h;H[1]-=sign*(b-.7*h)};
+ // Keep the root planted and retain the original support hand, grip and leg constraints.
+ switch(move){
+ case 'reverse':slice(-1);break;
+ case 'sweep':slice(1);break;
+ case 'twin':slice(1);L[0]-=1.3*h;L[1]+=b+f;T[1]+=1.6*f;break;
+ case 'ram':T[0]+=1.35*h-b;H[0]+=b-.8*h;L[2]+=h;R[1]+=b;break;
+ case 'lunge':T[0]+=h+.55*b;T[1]+=.8*h;R[2]+=h;L[2]-=h;break;
+ case 'wheel':T[2]+=power*Math.sin(u);hands(h,.8*b-.45*h,0);H[1]+=b;break;
+ case 'chop':case 'hammer':T[0]+=1.6*h-b;R[1]+=1.5*b-1.3*h;R[2]+=h;L[1]+=b-h;H[0]+=.6*h;break;
+ case 'quake':case 'plunge':T[0]+=1.26*h-b;hands(.6*b,1.3*b-h,h);H[0]+=.56*h;break;
+ case 'roar':T[0]+=b-h;H[0]-=h;hands(h*1.4-b,h,b);break;
+ case 'shelter':case 'brace':T[0]+=b+.44*h;hands(b-h,.8*h,.75*h);H[0]-=.6*h;break;
+ case 'loft':case 'aim':T[2]+=.4*b;H[0]-=move==='loft'?h:.25*b;s.bowLift=(s.bowLift||0)+(move==='loft'?h:0);T[1]+=b-.65*h;break;
+ case 'recoil':T[0]-=h;R[1]+=h;R[2]-=h;H[1]+=.4*f;break;
+ case 'plant':case 'mend':T[0]+=h;hands(.5*h,-h,.7*h);H[0]+=.7*b;break;
+ case 'toss':T[1]+=b-h;R[1]+=1.5*b-.5*h;R[2]+=h-b;L[0]+=h;break;
+ case 'focus':case 'command':T[1]+=.8*b-h;L[2]+=h;L[1]+=b;H[1]+=.6*h;break;
+ case 'snap':case 'lance':T[1]+=1.3*b-h;R[2]+=h-b;R[1]+=b+.45*f;L[2]+=move==='lance'?h:-h;H[0]-=.55*h;break;
+ case 'vanish':case 'evade':T[2]+=b-h;T[1]+=h-1.35*b;hands(-b,h-b,-h);break;
+ case 'repel':case 'bloom':case 'spread':T[0]+=b-h;hands(1.45*h-b,h+.4*f,move==='repel'?h:-b);break;
+ case 'draw':case 'drain':hands(b-h,b+.55*h,1.25*b-h);T[0]+=b-h;H[0]-=.5*h;break;
+ case 'circle':case 'orbit':case 'vortex':T[1]+=power*Math.sin(u);hands(power*Math.cos(u),h*.6,b);R[1]+=power*Math.sin(u);L[1]-=power*Math.sin(u);break;
+ case 'sky':case 'raise':case 'rise':case 'storm':T[0]+=b-h;H[0]-=.75*h;hands(.8*h,1.56*h-b,b);R[1]+=move==='storm'?power*Math.sin(2*u):0;break;
+ case 'wall':T[0]+=b-.55*h;hands(h,1.5*h-1.3*b,h);break;
+ case 'seal':case 'fold':hands(-h,h,-b);H[0]+=h;T[0]+=b;break;
+ case 'bind':case 'scatter':T[1]+=b-h;hands(h,b+.4*f,h);L[1]+=power*Math.sin(u*2);break;
+ case 'flurry':{const pulse=power*Math.sin(3*u);R[2]+=pulse;L[2]-=pulse;T[1]+=pulse;T[2]+=.5*f;break}
+ case 'doublePalm':T[0]+=h-.4*b;hands(-.2*b,.45*b,h-b);break;
+ case 'palm':T[0]+=h-.4*b;T[1]+=b-h;R[2]+=h-b;L[2]-=h;break;
+ case 'parry':T[2]+=b-h;T[1]+=h-b;hands(-b,h,.65*h);break;
+ case 'still':H[0]+=.52*wind*power;hands(-b,.35*h,b);break;
+ case 'kick':T[2]-=h;T[0]-=.46*h;hands(h,b,-h);break;
+ case 'freeze':L[1]+=h;R[0]-=h;H[0]-=.25*h;break
+ }
+ H[2]-=.38*T[2];return s
+}
+
+const ids={
+ "pyromancer": [
+  "py_bolt",
+  "py_fan",
+  "py_blast",
+  "py_ward",
+  "py_lance",
+  "py_nova",
+  "py_inferno",
+  "py_sun"
+ ],
+ "warrior": [
+  "w_cleave",
+  "w_bash",
+  "w_charge",
+  "w_whirl",
+  "w_guard",
+  "w_stomp",
+  "w_berserk",
+  "w_execute"
+ ],
+ "ranger": [
+  "r_volley",
+  "r_pierce",
+  "r_tumble",
+  "r_shadow",
+  "r_spike",
+  "r_smoke",
+  "r_mark",
+  "r_deathmark"
+ ],
+ "mage": [
+  "m_bolt",
+  "m_beam",
+  "m_blink",
+  "m_nova",
+  "m_gravity",
+  "m_barrier",
+  "m_tempest",
+  "m_overload"
+ ],
+ "reaper": [
+  "x_reap",
+  "x_cleave",
+  "x_step",
+  "x_wraith",
+  "x_pull",
+  "x_bind",
+  "x_siphon",
+  "x_vortex"
+ ],
+ "paladin": [
+  "pal_bash",
+  "pal_smite",
+  "pal_taunt",
+  "pal_ground",
+  "pal_guard",
+  "pal_burst",
+  "pal_laststand",
+  "pal_sky"
+ ],
+ "necromancer": [
+  "necro_summon",
+  "necro_bolt",
+  "necro_raise",
+  "necro_nova",
+  "necro_wall",
+  "necro_grip",
+  "necro_army",
+  "necro_storm"
+ ],
+ "ninja": [
+  "nin_strike",
+  "nin_barrage",
+  "nin_step",
+  "nin_smoke",
+  "nin_mark",
+  "nin_pierce",
+  "nin_fury",
+  "nin_storm"
+ ],
+ "berserker": [
+  "bsk_cleave",
+  "bsk_bash",
+  "bsk_charge",
+  "bsk_stomp",
+  "bsk_whirl",
+  "bsk_execute",
+  "bsk_berserk",
+  "bsk_guard"
+ ],
+ "pirate": [
+  "pir_pierce",
+  "pir_volley",
+  "pir_shadow",
+  "pir_tumble",
+  "pir_smoke",
+  "pir_goldrush",
+  "pir_deathmark",
+  "pir_spike"
+ ],
+ "chronomancer": [
+  "chr_bolt",
+  "chr_beam",
+  "chr_nova",
+  "chr_blink",
+  "chr_gravity",
+  "chr_barrier",
+  "chr_tempest",
+  "chr_overload"
+ ],
+ "monk": [
+  "mon_flurry",
+  "mon_palm",
+  "mon_deflect",
+  "mon_roll",
+  "mon_whirl",
+  "mon_stun",
+  "mon_thousand",
+  "mon_dragon"
+ ],
+ "stormcaller": [
+  "st_bolt",
+  "st_lance",
+  "st_step",
+  "st_nova",
+  "st_orb",
+  "st_barrier",
+  "st_storm",
+  "st_overload"
+ ],
+ "warlock": [
+  "war_bolt",
+  "war_lance",
+  "war_curse",
+  "war_drain",
+  "war_step",
+  "war_orb",
+  "war_storm",
+  "war_final"
+ ],
+ "skylancer": [
+  "sky_rise",
+  "sky_gale",
+  "sky_dive",
+  "sky_lift",
+  "sky_dash",
+  "sky_rain",
+  "sky_crash",
+  "sky_cyclone"
+ ],
+ "bladedancer": [
+  "bd_counter",
+  "bd_twin",
+  "bd_riposte",
+  "bd_step",
+  "bd_mirror",
+  "bd_cross",
+  "bd_steel",
+  "bd_perfect"
+ ],
+ "beastmaster": [
+  "bst_sic",
+  "bst_coordinated",
+  "bst_guardian",
+  "bst_step",
+  "bst_mend",
+  "bst_roar",
+  "bst_stampede",
+  "bst_apex"
+ ]
+};
+for(const [cls,list] of Object.entries(ids))list.forEach((id,i)=>score.set(id,signatures[cls][i]));
+const api={signature:id=>score.get(id),configure,profiles,rows,durations,pose,valid,sample};root.BFSkillMotion=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

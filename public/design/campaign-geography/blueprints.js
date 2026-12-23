@@ -38,6 +38,13 @@ function draw(){
   }
  }
  if($('encounters').checked)for(const e of plan.enemies){const size=3.5*unit,g=el(root,'path',{d:`M${e.x} ${e.z-size}L${e.x+size} ${e.z+size}L${e.x-size} ${e.z+size}Z`,fill:'#ef8d86',opacity:levelOpacity(e.y||0)});el(g,'title',{},pretty(e.type)+' · starting position');}
+ if(plan.area===0&&window.BFExcursions){
+  const [x,z,y,label,kind,note]=window.BFExcursions[plan.zone];
+  const g=el(root,'g',{transform:'translate('+x+' '+z+')',opacity:levelOpacity(y)});
+  el(g,'circle',{r:9*unit,fill:'#bc8cf9',stroke:'#251639','stroke-width':2*unit});
+  el(g,'title',{},label+' · '+kind+' · Y '+y+' · '+note+' Return from the same side of the gate.');
+  el(g,'text',{x:13*unit,fill:'#ecd6ff','font-size':13*unit,'paint-order':'stroke',stroke:'#1b132a','stroke-width':3*unit},label);
+ }
  const bounds=plan.bounds;el(root,'rect',{x:bounds.minX,y:bounds.minZ,width:bounds.maxX-bounds.minX,height:bounds.maxZ-bounds.minZ,fill:'none',stroke:'#657f93','stroke-dasharray':'9 7','stroke-width':1,'vector-effect':'non-scaling-stroke'});
  for(const p of [...plan.points].sort((a,b)=>(a.group==='steps')-(b.group==='steps'))){
   const opacity=levelOpacity(p.y);if(opacity<.1)continue;

@@ -22,5 +22,10 @@
  // Harder fixed-world encounters pay more; party size and hero level do not alter rewards.
  function xp(n,lv){return Math.round(Math.max(0,Number(n)||0)*(1+.035*Math.max(0,Math.min(45,(Number(lv)||1)-1))));}
  function gold(n){n=Math.max(0,Number(n)||0);return n<1000000?Math.floor(n).toLocaleString('en-US'):new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n);}
- const api={level,chance:dropChance,grade,gold,xp};root.BFEncounterRewards=api;if(typeof module!=='undefined')module.exports=api;
+ // XP includes large encounter multipliers. Gold should not inherit uncapped boss XP.
+ function coins(n,boss,zone){
+  const amount=Math.max(1,Math.round(n*(boss?3.5:.55)));
+  return boss&&Number.isInteger(zone)&&zone>=0&&zone<8?Math.min(amount,90+zone*46):amount;
+ }
+ const api={level,coins,chance:dropChance,grade,gold,xp};root.BFEncounterRewards=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

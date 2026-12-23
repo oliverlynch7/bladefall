@@ -1,0 +1,560 @@
+{
+  "briar.lewis.waiting": {
+    "reason": "Level",
+    "before": -26.7,
+    "after": -24.4,
+    "peak": -8.4,
+    "source": "623a4b6941dce50f505fa8e3568bddf3f59d7d50eb545406cad621129cf8c1a8",
+    "sha": "e254f8af0a6d150f4c8cc80f885f3ae9f26b3c0d4e3da8d657ba42bba5cee1f3",
+    "option": "B"
+  },
+  "briar.lewis.clear": {
+    "reason": "Level",
+    "before": -26.3,
+    "after": -24.4,
+    "peak": -6.4,
+    "source": "bdddab1c05f0dbb869fa9bf3e626d784f371f642fd4f9e785ddf752ef1a1a7dc",
+    "sha": "71a684446924335a977d49485af1dd2c72ef35dfe350f0283aa031f8860b482d",
+    "option": "B"
+  },
+  "briar.bethBrother.first": {
+    "reason": "Level",
+    "before": -19.8,
+    "after": -21.7,
+    "peak": -7.4,
+    "source": "88d5a6389391066a976d211042222e28fbd25aa097f3680dab52f5d708ffd90b",
+    "sha": "7419469503cb56cbc3471e92536a8142f986a5b0732c589099fe3bd14656587c",
+    "option": "A"
+  },
+  "ic.ellis.motive": {
+    "reason": "Level",
+    "before": -27.6,
+    "after": -24.4,
+    "peak": -8.0,
+    "source": "0e0dbf215d9fc33731fb8a47a6618334d83ce1a45e5b9d566556f48c4fcc2954",
+    "sha": "c590920b69514abcce4aaea10868d8fa6a0c4410164ffb1741b60201463c604d",
+    "option": "C"
+  },
+  "ic.ellis.lead": {
+    "reason": "Level",
+    "before": -19.7,
+    "after": -21.7,
+    "peak": -3.6,
+    "source": "4e81f6007274598ffc70b04521e8dcfbd5a483aafd97c4a516b4a97b51c4ae9d",
+    "sha": "c25163cc21cf314fa322498795f53f5b41bcb6e08db03d520b2bef213accebaf",
+    "option": "C"
+  },
+  "ic.ellis.ready": {
+    "reason": "Level",
+    "before": -19.8,
+    "after": -21.7,
+    "peak": -4.4,
+    "source": "2a2a9c293a6ec630e2fde5ef193b6f38edb9d4fc7e8603b1b9e1dff8795b6f76",
+    "sha": "effb4b88bdde89301cf4de90448ca174aa1da3948409c7868761bc4582ae9757",
+    "option": "C"
+  },
+  "hp.caleb.timing": {
+    "reason": "Level",
+    "before": -19.9,
+    "after": -21.7,
+    "peak": -4.4,
+    "source": "69516045254e6e18bde595a9b35dbb7281290f516e9b82d23f7b9a55af6af025",
+    "sha": "878f283e85ec66eb8ddf43d6b587df3d1ae8007263950a15a2619bf45d4b5bbc",
+    "option": "C"
+  },
+  "hp.skip.first": {
+    "reason": "Level",
+    "before": -27.1,
+    "after": -24.4,
+    "peak": -2.4,
+    "source": "73378a22c6b3de61bd143ec4b9ae1304723a7ee03b12074d40c5bfea099ee882",
+    "sha": "c7df070aa19462f4adfd6bdf79bf320f13ded5726c4bc464783b9f493f586488",
+    "option": "A"
+  },
+  "hp.skip.rope": {
+    "reason": "Level",
+    "before": -27.1,
+    "after": -24.4,
+    "peak": -7.2,
+    "source": "8037aca90a0bf200860035f83fb17670242f939e9eb856f2ff94dc5200beae65",
+    "sha": "3bab63b23d1b7250befa64591ff342e3eeb94d44b0526db4bf8daead57057e2b",
+    "option": "A"
+  },
+  "hp.skip.joke": {
+    "reason": "Level",
+    "before": -26.4,
+    "after": -24.4,
+    "peak": -6.7,
+    "source": "4933d46aed2f7abf63419772890027438b921b70e54c09eb5bb6be6c2eb71b20",
+    "sha": "6cf28aaa3fdafc0dde5ec59830ed4b37abef0f49d669f0001d94439e0f22d7ef",
+    "option": "A"
+  },
+  "hp.skip.ready": {
+    "reason": "Level",
+    "before": -26.6,
+    "after": -24.4,
+    "peak": -6.0,
+    "source": "2bc0f419c8dd79364f96c9aed6e306e9030fc4d4d7e3c2201e2b5f51bf99c497",
+    "sha": "750aaec04343e262c00cf9ae88cb75fdc8c41113ae26ce9d5a104b63adb01aeb",
+    "option": "A"
+  },
+  "hp.skip.brake": {
+    "reason": "Level",
+    "before": -28.1,
+    "after": -24.4,
+    "peak": -7.2,
+    "source": "f9336305da6b10579f6f1d479912a29ec5ba1b2998a67b1ac6f28962e8036d13",
+    "sha": "367360a7e07a11fa1619cfd32f125264f6d64982f4e25886c70ba8c67ded1750",
+    "option": "A"
+  },
+  "hub.drillmaster.intro": {
+    "reason": "Level",
+    "before": -29.8,
+    "after": -24.4,
+    "peak": -4.0,
+    "source": "23b671b99b99ce2e9783c9868f7914423f7bf1839b2ce428de86d2da60d1db60",
+    "sha": "113b0f1ccafe1996b6fcb1acb7851a84d83a8bd03974c743833c5a6df963d3ac",
+    "option": "B"
+  },
+  "hub.drillmaster.about": {
+    "reason": "Level",
+    "before": -29.7,
+    "after": -24.4,
+    "peak": -2.9,
+    "source": "fb6ed4946fa41f296dc5be29a7ecc9b7034f204510f9214e5cf462500db2e338",
+    "sha": "0b2f4fbf8ea58c7fad591a89d6570b435e84abb5996e44c0aed317774e5634da",
+    "option": "B"
+  },
+  "hub.drillmaster.news.castle": {
+    "reason": "Level",
+    "before": -29.6,
+    "after": -24.4,
+    "peak": -1.6,
+    "source": "0862cc7580015f3597bd810ea13fa9ef798378bcd968bb37bf2dc44d8289bdcd",
+    "sha": "0dabb433357a2f313905c03e27e95f816ea461891e5b86a052b1fbf0f75d5e6d",
+    "option": "B"
+  },
+  "lc.ward.first": {
+    "reason": "Selected B audition, clearer dialogue",
+    "before": -23.1,
+    "after": -24.3,
+    "peak": -6.4,
+    "source": "5cff568d852d815aa110c322216c57d737dcfcb66addac4aeda9582dae3710f0",
+    "sha": "94f07f44a8ad28327222162af3e2f1ec042966751b0375f67299fead8e09c966",
+    "option": "B"
+  },
+  "lc.ward.rules": {
+    "reason": "Wind and thumps",
+    "before": -23.8,
+    "after": -24.4,
+    "peak": -6.6,
+    "source": "a15b91811b51e2dbc8faeeb312ea31b57a4ab83b00b67aec6c98964f1d3369ed",
+    "sha": "476f49c1cbcd78357d0179f7254182d5bd2c2f6d67d65d04181aa1719fe505b0",
+    "option": "B"
+  },
+  "lc.ward.families": {
+    "reason": "Wind and thumps",
+    "before": -24.9,
+    "after": -24.4,
+    "peak": -3.1,
+    "source": "f2ee849bf620163d1c34c9193bf74c3ae5cb4861e9d91bc5a1d41f47269ffd8e",
+    "sha": "e8377bad9e577a74745290e0b4f4dbca74e810ebb3c92e50a5d3bca1fbec3c8a",
+    "option": "B"
+  },
+  "lc.ward.pass": {
+    "reason": "Wind and thumps",
+    "before": -22.2,
+    "after": -24.4,
+    "peak": -4.2,
+    "source": "bba5ff68284783a89c719d08d251a0a907a10f603d0ecd9c0a6276ac5226c238",
+    "sha": "705c4983bd40fa11f96467bee23e0a7661ab743116536c2298bd07b176068dee",
+    "option": "B"
+  },
+  "lc.ward.done": {
+    "reason": "Wind and thumps",
+    "before": -23.8,
+    "after": -24.4,
+    "peak": -1.5,
+    "source": "e8086d898e6814589a94181b45cdf4415410701d5d0ceb38e5455d773993aff4",
+    "sha": "b1e542e5e58741920507d3c6ae8ebd1b93ab7ed88257dddaa1b8c00c9643b783",
+    "option": "B"
+  },
+  "lc.ward.fail": {
+    "reason": "Wind and thumps",
+    "before": -22.9,
+    "after": -24.4,
+    "peak": -4.3,
+    "source": "c6e85e683f296f648c8e41645624719defb592af720c1ab8010ca82a2a2952ab",
+    "sha": "ad162462384f0dd9124357b32e984fbba223153dcc5ad80e9f92fe696f52b0f9",
+    "option": "B"
+  },
+  "lc.ward.locked": {
+    "reason": "Wind and thumps",
+    "before": -19.8,
+    "after": -24.4,
+    "peak": -7.8,
+    "source": "65e5f419e6e2aa3145593207584cceaee723ac29a30b795b991ab623c98ab336",
+    "sha": "90cb32aeec3e6e9b0a5fbd814db452271db1eb5746dc5716580b109256b10838",
+    "option": "B"
+  },
+  "pc.grace.hello": {
+    "reason": "Wind and stray tones",
+    "before": -25.9,
+    "after": -24.4,
+    "peak": -8.3,
+    "source": "f0f2542a86a5772ed2849df0b9c99d397225bba5ec3d16cdc03f96e12597bccf",
+    "sha": "27f1e849af2fd18a8806c49e66d46c0ed3973ea6f044b413ea149fd6a85aef0b",
+    "option": "B"
+  },
+  "pc.grace.orb": {
+    "reason": "Wind and stray tones",
+    "before": -26.7,
+    "after": -24.4,
+    "peak": -9.0,
+    "source": "3746be056ca280fc8fbdfe5050a84f8123d75a2cbec644072e1e6cfcd77cd90c",
+    "sha": "9bcc52a203544f2a0e60272d3a03e948e278712ac5ac382ea9dde571bb6604ba",
+    "option": "B"
+  },
+  "pc.grace.curt": {
+    "reason": "Level",
+    "before": -26.5,
+    "after": -24.4,
+    "peak": -6.7,
+    "source": "ab0cc0e573e67506f9b55cdbb4f42c055221877760b8f9e9c1c3dd43d4690621",
+    "sha": "dc9a0cf9275fcc95025a2403c152775b3f4191ca8c48dba6e83ce57b6757cfc8",
+    "option": "B"
+  },
+  "pc.grace.restored": {
+    "reason": "Wind and stray tones",
+    "before": -25.3,
+    "after": -24.4,
+    "peak": -9.6,
+    "source": "6a243fafac2b13b09b829ae134f09ebbaa34963540839aed200efa860fa765b4",
+    "sha": "50dfbf2f8841a0e02a2be3a62abce88187d6466509657595059234981d2b5ece",
+    "option": "B"
+  },
+  "pc.grace.route": {
+    "reason": "Wind and stray tones",
+    "before": -27.9,
+    "after": -24.4,
+    "peak": -6.9,
+    "source": "897387870944b1b731bf601f6e689dfe16ce25552cbd583acf9fdb15a4218ae3",
+    "sha": "396fc860d4b02cda52d1bf568889485f8dfe2e3088ddfc6aa1acded6d50cbd7a",
+    "option": "B"
+  },
+  "pc.grace.garden.wait": {
+    "reason": "Wind and stray tones",
+    "before": -24.5,
+    "after": -24.4,
+    "peak": -9.3,
+    "source": "ec447a037f32bd31fa71d24409c3b7dbb3cb0702fed7f8279a7ec09a75a2914c",
+    "sha": "7e0692735737dbb9d9fc0a7a228fc453319b9a711437986e5e1765dfb0ac337a",
+    "option": "B"
+  },
+  "pc.grace.thanks": {
+    "reason": "Wind and stray tones",
+    "before": -26.2,
+    "after": -24.4,
+    "peak": -7.1,
+    "source": "74be63479d7452d55f2e37bc16f5431fb9d43cf23b11532be936a10008d13311",
+    "sha": "a92a026d8493d9ae92e0cab369ffe7d80c585f60adbedba1df15808ebdf6e342",
+    "option": "B"
+  },
+  "kd.sly.busy": {
+    "reason": "Level",
+    "before": -19.3,
+    "after": -21.7,
+    "peak": -3.5,
+    "source": "b7f1f57d71da0982462a534104327ceacddaca8f15612ebbf884c709acdfe0cc",
+    "sha": "5c68571ae6f8a0fafb4369d0923956d28bbe305f4402f417e8b0db7f21af9fc2",
+    "option": "C"
+  },
+  "kd.sly.angry": {
+    "reason": "Level",
+    "before": -18.9,
+    "after": -21.8,
+    "peak": -3.7,
+    "source": "2757cc3d9dd56ffc648fd59d0af039544b8c138e9b4a8e5daf7981c3cc8da02f",
+    "sha": "b850ab1f91af24005f2670e7b0cf8f812656a4e2793d704317d6ac1a0690904a",
+    "option": "C"
+  },
+  "kd.sly.open.reward": {
+    "reason": "Reward consonant and tail",
+    "before": -23.0,
+    "after": -22.8,
+    "peak": -4.5,
+    "source": "58a18213dd76f52f2b4816f25a13c61fa28ab86ebe2de2f5d7d2dd123fa14025",
+    "sha": "08e9b1e7d62b960ef74d1118af9adf1a20739a36b2666d97236364aca83f6526",
+    "option": "C"
+  },
+  "kd.sly.done": {
+    "reason": "Level",
+    "before": -19.2,
+    "after": -21.7,
+    "peak": -6.5,
+    "source": "55b4b134d645539f0c4d7652df2cd62e35ddc2fcff686bd4799eeb7c4dc9d7bc",
+    "sha": "be81579082cdfa7e5904c00f07c9f8cd4a195116dbf9a7801f719623600a4d36",
+    "option": "C"
+  },
+  "trial.berserker.intro": {
+    "reason": "Level",
+    "before": -28.0,
+    "after": -24.4,
+    "peak": -5.8,
+    "source": "f7e1393c8113ec2601b782a30c96c0cbab7689dfa498138b0a56cf6a8875900d",
+    "sha": "b128b0a398c517afc1ce662764369a282665533049f3000aca4e2f7166e146c8",
+    "option": "A"
+  },
+  "trial.berserker.proved": {
+    "reason": "Remove intrusive sound in fight",
+    "before": -28.6,
+    "after": -24.4,
+    "peak": -4.9,
+    "source": "7e7bb119646563bc79ecd690d7672458ec3429834e577e230fe089bb7e341a44",
+    "sha": "6e5f57d6340a5f5d8a7c4f561c6f77a23d0ec5901d2503049119a304087fbf3d",
+    "option": "A"
+  },
+  "trial.ninja.lesson": {
+    "reason": "Level",
+    "before": -19.1,
+    "after": -21.7,
+    "peak": -4.6,
+    "source": "a37990f0132e0c45ecc94e0a6abb35029eb1019c77b9a6cf78d0d7b0acf20bdb",
+    "sha": "517eb5eba367faa875d57bdc4a83988ea720f6b5e897c277b7b89b0c427dd0eb",
+    "option": "A"
+  },
+  "trial.chronomancer.intro": {
+    "reason": "Selected C audition, cleaned and split",
+    "before": -24.3,
+    "after": -24.4,
+    "peak": -6.2,
+    "source": "24ecddc166bfa2d9c7a0b989b4442ef67229d3e1f64ef4d1e17493b401a56776",
+    "sha": "51a2ccdd12b58d1f3bad0b68096b8fbf106a15e8d86e08ad0e9a6fe4429502ac",
+    "option": "C"
+  },
+  "trial.chronomancer.lesson": {
+    "reason": "Selected C audition, cleaned and split",
+    "before": -22.8,
+    "after": -24.4,
+    "peak": -6.3,
+    "source": "f76b474068ccc08129250441490f1c7bb0074cef0bf080acbeea1c8f64e046fc",
+    "sha": "88af1aa62c8534e86d03d4585a7ba5cfa75662f4c0010a1522826bee19275f90",
+    "option": "C"
+  },
+  "trial.chronomancer.proved": {
+    "reason": "Wind and rumble",
+    "before": -27.9,
+    "after": -24.4,
+    "peak": -3.1,
+    "source": "273102d11b21d0849108a86791a312252fa0573a789a6405a4c0e37142a863de",
+    "sha": "85f1f8f067e500f812525af5c8a760135557b8b728e4e91dec38d42ea57fb466",
+    "option": "C"
+  },
+  "trial.chronomancer.learn": {
+    "reason": "Wind and rumble",
+    "before": -25.3,
+    "after": -24.4,
+    "peak": -7.3,
+    "source": "81f8a0f776eee2b539f46d70ad6b7731f2c57ae901e356685a7c5713bb6e436c",
+    "sha": "bf6176b64f1f41711a3fe42afbd86e2761a062a25d11ccc261029dab79bd69d1",
+    "option": "C"
+  },
+  "sc.otto.hello": {
+    "reason": "Steady wind hiss",
+    "before": -25.3,
+    "after": -24.4,
+    "peak": -8.0,
+    "source": "e0fb4327b226709d56a6c83b8961f9ce64780a946ba2d7c332109b9f50a431f5",
+    "sha": "4759667d5941df50a7c37ab2efc636ed78b1edc984d7193fcad85951dd585c08",
+    "option": "A"
+  },
+  "sc.otto.plan": {
+    "reason": "Steady wind hiss",
+    "before": -24.9,
+    "after": -24.4,
+    "peak": -6.6,
+    "source": "d7b774845113470c2bd06c2b8a3c75521ea85f435bcec2d5da2a45b0ccd57f90",
+    "sha": "bfeb41d3b4bfc029b5a82c81d6498ce4d915f47fa58abe295b2db48ef6104a5f",
+    "option": "A"
+  },
+  "sc.otto.work": {
+    "reason": "Steady wind hiss",
+    "before": -24.5,
+    "after": -24.4,
+    "peak": -5.9,
+    "source": "64b4bf988cf53bb38d4e9a9a2d9709c1ac4f354136ea945ae4d33e530255c2e2",
+    "sha": "0906e340870a50f3e6d5fb455f07c415ce2b97fb4f86fe2d40ce9e8ce9fce197",
+    "option": "A"
+  },
+  "sc.otto.rudder": {
+    "reason": "Steady wind hiss",
+    "before": -23.3,
+    "after": -24.4,
+    "peak": -9.0,
+    "source": "fece91597f0508dd389e87b1f9793455dca7df9de87a3126fc015c14928e1dda",
+    "sha": "1d43e3980dab7e00574c0998c744ef2ae309272d81c89f08c9a861d2ea97e845",
+    "option": "A"
+  },
+  "sc.otto.sail": {
+    "reason": "Steady wind hiss",
+    "before": -25.6,
+    "after": -24.4,
+    "peak": -9.3,
+    "source": "0dd22809cdda482da8d3e7b2ec59daa16d670537469228f85d094cc13c00ed7d",
+    "sha": "fdce923f9a8ebaa73275d76076134fda9ea529d6b1b7ec0349f20041f61b772f",
+    "option": "A"
+  },
+  "sc.otto.rope": {
+    "reason": "Steady wind hiss",
+    "before": -21.7,
+    "after": -23.0,
+    "peak": -8.4,
+    "source": "c4f68163f4d5de0d8c93802d68d7c60824d6905f0abe3684eb6e0c1b03115ddb",
+    "sha": "0d1694d778ca23b535f1c276cb3c50796379bb8c1913800a00d8c96532519ead",
+    "option": "A"
+  },
+  "sc.otto.routes": {
+    "reason": "Steady wind hiss",
+    "before": -22.8,
+    "after": -24.2,
+    "peak": -6.3,
+    "source": "b72f99f5e02c9da21556b6daa7e9a593baabee1df91b2e45b07cd5fe3516d9e8",
+    "sha": "bb4bf68e48fcce027f8d901940a25929b9012716834d9dbdf2c3cd2881e66597",
+    "option": "A"
+  },
+  "sc.otto.ready": {
+    "reason": "Steady wind hiss",
+    "before": -23.1,
+    "after": -24.4,
+    "peak": -7.7,
+    "source": "5dc84412f13729772e62c5c787a7a3cc212b382cf4cb1289e99633e79ad18aa9",
+    "sha": "abb0757a5d66e6f38108a082024a8338fcd655d46d55d4bc3127036816197800",
+    "option": "A"
+  },
+  "sc.otto.farewell": {
+    "reason": "Steady wind hiss",
+    "before": -23.5,
+    "after": -24.4,
+    "peak": -6.8,
+    "source": "42e3b63b2ae61322ccd738d82b45903a4935967661ec32881351619a539d4dae",
+    "sha": "d920521f0290e6a777a299995aa33fc26cc8cff6dce3171b4cbb38b89769cd5f",
+    "option": "A"
+  },
+  "sc.rose.kind": {
+    "reason": "Level",
+    "before": -26.5,
+    "after": -24.4,
+    "peak": -6.3,
+    "source": "2570607698070457ba8735f903b3c1ff2715ab55f5e3ac536b743139aa15e61f",
+    "sha": "f3830c4c8460d9d14c356b0d60e998824da4708b51ef3fbb868b3a4214b96af3",
+    "option": "B"
+  },
+  "sc.rose.closed": {
+    "reason": "Level",
+    "before": -28.8,
+    "after": -24.4,
+    "peak": -5.9,
+    "source": "835489ff18d3aee29e74e6837f6867da082cb3c9a73cbc55f85e45ddf9ec07d2",
+    "sha": "bad318186a5a4d423492a5443f96d170dceecac1da8d6fe2dc0269701342e074",
+    "option": "B"
+  },
+  "ff.heath.blunt": {
+    "reason": "Level",
+    "before": -18.9,
+    "after": -21.7,
+    "peak": -5.2,
+    "source": "d5fea33593780a98be0e991849499b2e0aa95b4b056120b6efd511268e400328",
+    "sha": "0d5d865d80887db177b31e25981e1cbc5f32f05e9e6f3ecd302a2afd5edb7333",
+    "option": "A"
+  },
+  "ff.heath.camp": {
+    "reason": "Level",
+    "before": -19.4,
+    "after": -21.7,
+    "peak": -5.6,
+    "source": "c7b9ab62fc1f21631382b8c3ea6e5cc63afc3a5bdc038b8a383d70401b368ea1",
+    "sha": "7e1a50c83d4c9e8aef716569623f70e2681be51301ff568853bf8fbf9b5d9ab9",
+    "option": "A"
+  },
+  "tc.abe.hello": {
+    "reason": "Selected A audition, clearer entrance",
+    "before": -23.6,
+    "after": -24.0,
+    "peak": -4.9,
+    "source": "db47d6a8eaac6a2179efc7248794fee90b3adb11cfe69f2e711bb27ac7bf86ae",
+    "sha": "f22a12355480a3ac1dee50cbfedd9c051d5d7d00a0391ef45e503c5578ed7d38",
+    "option": "A"
+  },
+  "tc.dash.offer": {
+    "reason": "Level",
+    "before": -17.4,
+    "after": -21.7,
+    "peak": -5.9,
+    "source": "1bff182fd6b7b363d9f3182fa2ed5be7ecc0b37364ad9ff8aefc820766d76e4a",
+    "sha": "d3aeb986bdfc59f768c0c9b8013f5ef0b8a5faf98fdfce3af901413576198689",
+    "option": "A"
+  },
+  "tc.dash.race": {
+    "reason": "Level",
+    "before": -27.3,
+    "after": -24.4,
+    "peak": -6.6,
+    "source": "69cd48e5fab8e2ecf8d957744e1fed754cfa8e90e11b13fbfece9068b21b736b",
+    "sha": "bfb656e1318d89c61ff95145ac92188181d420f55d3844e18d5b9e40b71efe1e",
+    "option": "A"
+  },
+  "tc.dash.done": {
+    "reason": "Level",
+    "before": -26.9,
+    "after": -24.4,
+    "peak": -4.6,
+    "source": "4b308713ec67cc2a3a617ab3bc58ff1baaf8baba1b8308177602f4a61269ef0e",
+    "sha": "517424a0ede8a97628411ed427f5614ced5bc61ef28228f47b27901069b2e38d",
+    "option": "A"
+  },
+  "shade.hollow": {
+    "reason": "Level",
+    "before": -19.1,
+    "after": -21.7,
+    "peak": -5.0,
+    "source": "3075859e70ebde59c6677a44eee0c3d1b9e34c5e78cae16c1cd49b36148c76e7",
+    "sha": "fbb33fddabd01ec61e7f7ee952d8683b23d01b840c8b0e207bd4039af018990b",
+    "option": "B"
+  },
+  "shade.keep": {
+    "reason": "Level",
+    "before": -19.4,
+    "after": -21.7,
+    "peak": -3.9,
+    "source": "3de69f32c7a5c99ce3d85fff903385884172b8049677c228a9896d050456a412",
+    "sha": "8a40a194b75b401b5b2c19eeea8644f870fefb74c4a73012d844a9595a6d1966",
+    "option": "B"
+  },
+  "shade.frost": {
+    "reason": "Level",
+    "before": -19.8,
+    "after": -21.7,
+    "peak": -3.7,
+    "source": "e917ae88b85f7298c65822f179870ad4196c1a328a392e430bede1667c8b2dce",
+    "sha": "ab15b8e449e0abfa69e155962c3009c13c0167816fe19916390880dd97086299",
+    "option": "B"
+  },
+  "shade.ember": {
+    "reason": "Level",
+    "before": -19.2,
+    "after": -21.7,
+    "peak": -3.5,
+    "source": "c54fe7add2929e4326be675c26b3d4853e8fe4a9d576585f57073d7cf8df5293",
+    "sha": "fb6f23c26d98de3c8701c7dcbac134cb8680fab220216f4d9cf92a9b9c015621",
+    "option": "B"
+  },
+  "shade.abyss": {
+    "reason": "Level",
+    "before": -17.5,
+    "after": -21.7,
+    "peak": -5.7,
+    "source": "2cda4c3fde3a720cbc023d2e4f6ffcad04e070b21a7e78ec8530705242b18d3c",
+    "sha": "29ea5a845ef47c62b2bd96c346aeec365d0ad89e5bae50153d60a865317c250c",
+    "option": "B"
+  }
+}

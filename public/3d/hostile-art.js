@@ -43,30 +43,19 @@ function render(g,d){
   }
   popM();
  }
- // Boss silhouettes sell anticipation above the warning, without covering its border.
+ // The ward is a live defense. Attack anticipation belongs to the rig.
  const foes=(g.enemies||[]).filter(e=>!e.dead&&e.boss).slice(0,2);
  for(const e of foes){
   let type=e.type;if(type==='colossus'&&d.theme==='marble')type='marblecolossus';
   const c=colors[style(type)],h=e.h||70,r=e.r||35;
   pushM();mv(e.x,(e.y||0)+h*.5,e.z);rotY(e.yaw||0);
-  const preparing=Math.max(e.windT||0,e.slamW||0,e.cleaveW||0,e.novaW||0,e.poundW||0,e.shotW||0,e.pinT||0);
-  if(preparing>0){
-   if(type==='brute')for(const sign of [-1,1]){line([sign*r,0,0],[sign*r*1.3,h*.25,0],4,c);line([sign*r*1.3,h*.25,0],[sign*r*.7,h*.4,0],2,c);}
-   else if(type==='warden'){line([r,0,0],[r*.2,h*.8,0],4,c);line([r*.1,h*.55,-12],[r*.5,h*.55,12],2,c);}
-   else if(type==='sorcerer')for(let j=0;j<6;j++){const a=j*Math.PI/3;diamond(Math.cos(a)*r,8+Math.sin(a)*r,0,7,c);}
-   else if(type==='colossus')for(let j=0;j<4;j++){const x=(j-1.5)*r*.5;line([x,0,0],[x+5,22,0],3,c);line([x+5,22,0],[x,40,0],1.5,c);}
-   else if(type==='marblecolossus'){ring(r,10,c,0,Math.PI*2,16);for(const sign of [-1,1])line([0,5,0],[sign*r,30,0],2,c);}
-   else if(type==='archer'){diamond(0,15,15,18,c);line([-25,15,15],[25,15,15],1,c,.8);}
-   else crown(r,h*.3,c,type==='tyrant');
-  }
   if(e.courtWard&&type==='king')crown(r,h*.6,c,false);
   popM();
   if(type==='king'&&e.courtWard)for(const ally of (e._court||[]).slice(0,2))if(!ally.dead){line([e.x,(e.y||0)+h*.5,e.z],[ally.x,(ally.y||0)+(ally.h||35)*.7,ally.z],1.2,c,.5);}
-  if(type==='archer'&&e.pinT>0){for(const point of [{x:e.pinX,z:e.pinZ},...(e._pin2||[])]){if(!Number.isFinite(point.x))continue;line([e.x,(e.y||0)+h*.65,e.z],[point.x,8,point.z],1,c,.3);pushM();mv(point.x,8,point.z);for(let j=0;j<4;j++){rotY(Math.PI/2);line([0,0,18],[0,0,38],2,c,.9);}popM();}}
  }
  // Light and collapse accents mirror the live beam/tile fields, including their preparation.
- const b=g.beam;if(b&&!root.BF_FIELD_ART?.replaces(g,b,d.quality)){const c='#fff0c8',dx=Math.cos(b.ang),dz=Math.sin(b.ang);line([b.ex+dx*40,9,b.ez+dz*40],[b.ex+dx*640,9,b.ez+dz*640],b.warn>0?1:4,c,b.warn>0?.3:.7);}
- for(const tile of (g.collapse||[]).slice(0,4)){if(root.BF_FIELD_ART?.replaces(g,tile,d.quality)||!Number.isFinite(tile.x)||!Number.isFinite(tile.z))continue;pushM();mv(tile.x,6,tile.z);const r=(tile.r||54)*.8;for(const sign of [-1,1]){line([-r,0,sign*r],[0,3,sign*9],2,'#c785ed',.75);line([0,3,sign*9],[r,0,-sign*r],1.5,'#c785ed',.7);}if(tile.open>0)crown(22,8,'#c785ed',true);popM();}
+ const b=g.beam;if(b&&!(b.warn>0)&&!root.BF_FIELD_ART?.replaces(g,b,d.quality)){const c='#fff0c8',dx=Math.cos(b.ang),dz=Math.sin(b.ang);line([b.ex+dx*40,9,b.ez+dz*40],[b.ex+dx*640,9,b.ez+dz*640],b.warn>0?1:4,c,b.warn>0?.3:.7);}
+ for(const tile of (g.collapse||[]).slice(0,4)){if(tile.warn>0||root.BF_FIELD_ART?.replaces(g,tile,d.quality)||!Number.isFinite(tile.x)||!Number.isFinite(tile.z))continue;pushM();mv(tile.x,6,tile.z);const r=(tile.r||54)*.8;for(const sign of [-1,1]){line([-r,0,sign*r],[0,3,sign*9],2,'#c785ed',.75);line([0,3,sign*9],[r,0,-sign*r],1.5,'#c785ed',.7);}if(tile.open>0)crown(22,8,'#c785ed',true);popM();}
  // Species-shaped shells surround the existing collision core. Never hide a projectile if capped.
  let shots=0;
  for(const pr of (d.particles===false?[]:g.projectiles)||[]){

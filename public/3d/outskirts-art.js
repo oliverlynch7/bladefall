@@ -1,4 +1,4 @@
-import {buildBriarJourneyArt} from './briar-journey-art.js?v=2342';
+import {buildBriarJourneyArt} from './briar-journey-art.js?v=2409h';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {loadBriarTrees,briarTreesReady,campaignTreesReady,buildCampaignTrees} from './briar-trees.js?v=2182f';
@@ -84,6 +84,7 @@ function builder(root){
     }};
 }
 const covers=(s,x,z,margin=0)=>Math.abs(x-s.x)<=s.w/2+margin&&Math.abs(z-s.z)<=s.d/2+margin;
+import {homefields} from './briar-vista.js?v=2409h';
 export function buildOutskirts(scene,w){
   const matureTrees=[];const root=new THREE.Group();root.name='Outskirts authored art';const B=builder(root),add=B.add;
   const woods=w.area===1||w.side||(w.delve&&w.theme==='forest'),boss=w.area<0,segs=(w.segments||[]).filter(s=>!s.nofloor&&s.w>8&&s.d>8),paths=segs.filter(s=>s.path);
@@ -189,7 +190,8 @@ export function buildOutskirts(scene,w){
   state.points=[0,1,2].map(()=>{const l=new THREE.PointLight(0xffb44e,900,150,1.6);root.add(l);return l});
   state.scene=scene;state.obstacles=obstacles;state.stats={outskirtsArt:true,floorTiles:floors,roadTiles:roads,tree:deco.filter(d=>d.kind==='tree'&&d.lead===true).length,totalTriangles:state.triangles,instances:state.instances,chunks:state.groups.length,drawCalls:state.groups.reduce((n,g)=>n+g.children.length,0),visibleTriangles:0,visibleDrawCalls:0,artObstacles:true};
   if(state.signalCanopy){state.signalTriangles=state.signalCanopy.children.reduce((n,m)=>n+(m.geometry?.attributes.position.count||0)/3,0);state.stats.totalTriangles+=state.signalTriangles;state.stats.drawCalls+=state.signalCanopy.children.length;}
-  active=root;root.userData.dispose=()=>{scene.fog=state.oldFog;key.shadow.map?.dispose();state.journey?.userData.dispose();state.matureTrees?.userData.dispose();state.rootTrail?.userData.dispose();state.signalCanopy?.userData.dispose();if(active===root)active=null};
+  if(journey&&!woods&&window.__BF3.G.briarDistrict)state.vista=homefields(scene,root,w,state);
+  active=root;root.userData.dispose=()=>{state.vista?.dispose();scene.fog=state.oldFog;key.shadow.map?.dispose();state.journey?.userData.dispose();state.matureTrees?.userData.dispose();state.rootTrail?.userData.dispose();state.signalCanopy?.userData.dispose();if(active===root)active=null};
   return {group:root,counts:state.stats};
 }
 export function updateOutskirts(w){
@@ -214,9 +216,10 @@ export function updateOutskirts(w){
   // Keep the shader light count stable. Hiding a lamp changes NUM_POINT_LIGHTS
   // and compiles a new material variant when crossing between districts.
   st.points.forEach((l,i)=>{l.visible=true;l.intensity=nearest[i]?900:0;if(nearest[i])l.position.copy(nearest[i]);});
+  st.vista?.tick(w,low);
   const sx=Math.round(p.x/300)*300,sz=Math.round(p.z/300)*300;
   const shadowKey=sx+','+sz+','+low;
-  if(st.shadowKey!==shadowKey){st.key.position.set(sx-600,1000,sz+600);st.key.target.position.set(sx,0,sz);st.key.target.updateMatrixWorld();st.shadowKey=shadowKey;window.__OUTSKIRTS_SHADOW_DIRTY=true;}
+  if(st.shadowKey!==shadowKey){st.key.position.set(sx-(st.vista?810:600),st.vista?830:1000,sz+(st.vista?410:600));st.key.target.position.set(sx,0,sz);st.key.target.updateMatrixWorld();st.shadowKey=shadowKey;window.__OUTSKIRTS_SHADOW_DIRTY=true;}
   window.__OUTSKIRTS_ACTIVE=true;
 }
 export function outskirtsObstacleDrawn(o){return !!active&&active.visible&&active.userData.art.obstacles.has(o)}

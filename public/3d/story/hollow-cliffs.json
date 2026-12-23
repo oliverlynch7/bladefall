@@ -97,7 +97,7 @@
     },
     "hp.caleb.trail": {
       "topicMenu": true,
-      "text": "Take the lower path past the split rocks. Follow my cloth markers to the wagon below the tall stone arch.",
+      "text": "Take the lower path. Follow my cloth markers to the wagon.",
       "choices": [
         {
           "id": "timing",

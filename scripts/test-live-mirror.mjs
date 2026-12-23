@@ -31,5 +31,7 @@ const s=fs.readFileSync('public/3d/index.html','utf8'),render=s.slice(s.indexOf(
 for(const old of ['bx(','mirrorInspect','reflectionPet','shadow('])assert(!render.includes(old),old);
 assert(render.includes('p._previewPets=[mirror.pet].filter(Boolean)'));assert.equal(render.match(/drawHero3\(/g).length,1);
 const hero=fs.readFileSync('public/3d/hero3d.js','utf8');assert(hero.includes('syncInspectionMirror(scene,inspecting,cam)'));assert(hero.includes('child!==inspectionMirror'));assert(hero.includes('scene.background=inspectionBackdrop'));
-for(const f of ['hero3d.js','hub-art.js'])assert(fs.readFileSync('public/3d/'+f,'utf8').includes('hub-mirror3d.js?v=2308'));
+const mirrorVersions=['hero3d.js','hub-art.js'].map(f=>fs.readFileSync('public/3d/'+f,'utf8').match(/hub-mirror3d\.js\?v=(\w+)/)?.[1]);
+assert.ok(mirrorVersions[0]&&Number.parseInt(mirrorVersions[0],10)>=2342,'Updated mirror is cache-busted');
+assert.equal(mirrorVersions[1],mirrorVersions[0],'Hero and hub import the same mirror instance');
 console.log('Live mirror resolution, scene isolation, orbit visibility, resource disposal/reopen, shared frame preservation and slab/duplicate removal passed.');

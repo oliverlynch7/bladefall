@@ -1,10 +1,8 @@
 import * as T from './three.module.js';
-import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
-import {kitModel,loadKitModel} from './mob3d.js?v=2104';
+import {makeCharacter} from './npc-character.js?v=2412a';
 import {buildDeep} from './deep-art.js?v=2342';
 let active=null;
 export function buildFinalKing(scene,w){
- for(const name of ['Warrior','Ranger','Monk'])if(!kitModel('chars/'+name))loadKitModel('chars/'+name);
  const voidScene=w.finalStage==='void'||w.finalStage==='restored',restored=w.finalStage==='restored';
  const result=buildDeep(scene,{...w,portalProfile:{name:'The King’s Hall',palette:['#696471','#6e6770','#5e5b68','#776e78'],fog:voidScene?'#100e20':'#272734',sky:voidScene?[.025,.018,.055]:[.12,.12,.18],sun:'#ded5e2',body:'#393946',lamp:'#e6ba79',hazard:['#171423','#473755'],sunGlow:[.03,.02,.04]}});
  result.group.traverse(o=>{if((voidScene&&o.isMesh)||(o.isInstancedMesh&&['castle ring','castle rune'].includes(o.name)))o.visible=false;});
@@ -36,13 +34,21 @@ export function buildFinalKing(scene,w){
    tear.material=materials[5].clone();materials.push(tear.material);tear.material.transparent=true;tear.material.opacity=.08;tear.material.depthWrite=false;
    part(new T.BoxGeometry(1100,28,450),0,0,-15,-740);
    for(const x of [-420,420]){part(new T.BoxGeometry(200,160,180),0,x,80,-850);part(new T.ConeGeometry(170,110,4),1,x,215,-850).rotation.y=Math.PI/4;part(new T.BoxGeometry(36,58,5),5,x,85,-758);}
-   for(let i=0;i<6;i++){const source=kitModel('chars/'+['Warrior','Ranger','Monk'][i%3])||kitModel('chars/Monk');if(!source)continue;const body=SkeletonUtils.clone(source.scene),scale=64/source._nativeH;body.scale.setScalar(scale);body.position.set(-240+i*96,-source._baseY*scale,-650+(i%2)*90);body.traverse(o=>{if(!o.isMesh)return;if(/Sword|Staff|Bow|Dagger|Axe/i.test(o.name)){o.visible=false;return;}o.material=o.material.clone();o.material.color.set(['#afa18b','#8faaa3','#c2a989'][i%3]);materials.push(o.material);});result.group.add(body);restoredBodies.push(body);}
+   for(const [i,id] of ['lewis','beth','gus','mara','jack','otto'].entries()){
+    const actor=makeCharacter(id);
+    actor.root.scale.setScalar(64/actor.nativeH);actor.root.position.set(-240+i*96,0,-650+(i%2)*90);
+    actor.root.rotation.y=i%2?-1.1:1.1;result.group.add(actor.root);restoredBodies.push(actor);
+   }
   }
  }
- const previous=result.group.userData.dispose;result.group.userData.dispose=()=>{previous?.();for(const b of restoredBodies)b.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());if(active?.root===result.group)active=null;};
- active={root:result.group,gate,sword,souls,heads,tear,restored};result.counts.name=voidScene?(restored?'Aerth restored':'Abyssal Void'):'The King’s Hall';return result;
+ const previous=result.group.userData.dispose;result.group.userData.dispose=()=>{previous?.();for(const actor of restoredBodies)actor.dispose();geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());if(active?.root===result.group)active=null;};
+ active={root:result.group,gate,sword,souls,heads,tear,restored,restoredBodies};result.counts.name=voidScene?(restored?'Aerth restored':'Abyssal Void'):'The King’s Hall';return result;
 }
 export function updateFinalKing(w){if(!active||!w.finalStage)return;const e=window.__BF3?.G?.boss,t=performance.now()/1000;if(!e)return;const a=active;
+ if(a.restored){
+  const dt=Math.min(.08,t-(a.lastTick??t));a.lastTick=t;
+  for(const actor of a.restoredBodies)actor.tick(dt,{reduce:!!window.__BF3?.meta?.reduceMotion});
+ }
  if(a.gate){const s=e.akStage==='collapse'?1+(5-e.akClock)*.14:1;a.gate.scale.setScalar(s);}
  if(a.sword){a.sword.visible=['charge','cut'].includes(e.akStage);a.sword.rotation.z=e.akStage==='cut'?-Math.min(1,(8-e.akClock)/2)*2.5:Math.sin(t)*.025;a.sword.position.y=75+(e.akCharge?.presses||0)*.6;}
  if(a.tear){a.tear.visible=e.akStage==='cut'||a.restored;a.tear.scale.x=e.akStage==='cut'?Math.max(1,(8-e.akClock)*9):70;}

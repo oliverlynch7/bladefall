@@ -1,3 +1,4 @@
+import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2416e';
 import {makeMimic} from './mimic3d.js?v=2339';
 import {makeStrawDummy} from './training-dummy3d.js?v=2233';
 import {officerClips} from './officer-motion.js?v=2339';
@@ -11,6 +12,7 @@ import { loadModelAnyExt } from './loadmodel.js?v=1981s';
 // Versioned Blender roster: rigged enemy appearances mirrored from gameplay state.
 // This renderer never changes combat state. Props still use the shared kit loader
 // below; unknown enemies retain the legacy rendering fallback.
+const castLight=new THREE.Color();
 const MOB_CAST = Object.fromEntries(["grunt", "flyer", "emberling", "frostling", "toxling", "shadeling", "sparkling", "goblin", "bones", "slime", "slimelet", "caster", "charger", "mimic", "dustjackal", "cragspitter", "galewisp", "thornboar", "sporeback", "sentinel", "revenant", "dummy", "bosscrystal", "frostshell", "frostlobber", "magmaskit", "embertotem", "blinkstalker", "voidtether", "sunpriest", "marblestatue", "siegeknight", "royalarcanist", "brute", "warden", "archer", "sorcerer", "colossus", "king", "tyrant", "marblecolossus"].map(type => [type, {file:'enemy-assets/'+(articulatedTypes.has(type)?'articulated/':'')+(['archer','brute','warden'].includes(type)?type+'-v1980':type)}]));
 MOB_CAST['officer-shield']={file:'enemy-assets/officers/shield'};MOB_CAST['officer-spear']={file:'enemy-assets/officers/spear'};
 for(const type of ['prison_pike','prison_guard','prison_hound','prison_vessel','prison_bell','prison_maw','prison_unbound'])MOB_CAST[type]={file:'enemy-assets/upgraded/'+type+'-v2142'};
@@ -136,23 +138,28 @@ function requestModel(file){
 }
 // Dungeon loading can fetch this floor's existing roster behind the loading curtain.
 window.__preloadMobTypes=types=>{if(!MOB3D.on)return;for(const type of new Set(types||[])){const file=MOB_CAST[type]?.file;if(file)requestModel(file);}};
+import {dressEnemy} from './briar-foes.js?v=2409h';
 function acquireMob(type,e){
   const cast=MOB_CAST[type],src=cast&&kitModel(cast.file);if(!src)return null;
-  let rec=_mobPool.find(r=>!r.enemy && r.type===type);
+  const game=window.__BF3?.G;
+    const remaster=!!game&&!game.devBriar&&!game.devKeep&&type!=='dummy';
+  let rec=_mobPool.find(r=>!r.enemy && r.type===type && r.remaster===remaster);
   if(!rec){
     const root=SkeletonUtils.clone(src.scene);root.name='enemy:'+type;
+    const animateDetail=remaster?dressEnemy(root,type):null;
     const materials=[];
     root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;
       o.material=o.material.clone();o.material.transparent=true;o.material.forceSinglePass=true;
       o.material.userData.baseColor=o.material.color.clone();
       o.material.userData.baseEmissive=o.material.emissive.clone();
       o.material.userData.baseEmissiveIntensity=o.material.emissiveIntensity;
+      o.material.userData.focus=/iris|blade|weapon|heart|horn|bow|staff|tooth|seam|tip/i.test(o.name);
       materials.push(o.material);
     }});
     const mixer=new THREE.AnimationMixer(root),actions={};
     const clips=type==='dummy'?[]:src._revisedAnimations||(src._revisedAnimations=type.startsWith('officer-')?officerClips(root,type.slice(8),revisedClips(root,type,src.animations)):revisedClips(root,type,src.animations));
     for(const c of clips){const a=mixer.clipAction(c);if(c.name.startsWith('Fallen')||/^(Attack|Windup|Recover)(_|$)/.test(c.name)||['Hit','Death','BruteBrace'].includes(c.name)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}actions[c.name]=a;}
-    rec={root,mixer,actions,type,src,materials};_mobGroup.add(root);_mobPool.push(rec);
+    rec={root,mixer,actions,type,src,materials,animateDetail,remaster};bindPerformance(rec);_mobGroup.add(root);_mobPool.push(rec);
   }
   Object.assign(rec,{enemy:e,x:e.x,z:e.z,cur:null,restart:false,suspended:false,attack:0,recover:0,death:0,wasDead:false,wind:0,shoot:e.shootT||0,hit:e.hitFlash||0,contact:0,phase:null,phaseKey:null,phaseMove:null,lastAttackKey:null});
   rec.mixer.stopAllAction();rec.root.visible=true;_actors.set(e,rec);return rec;
@@ -166,10 +173,10 @@ function play(rec,name,duration){
   a.reset().setEffectiveTimeScale(duration ? a.getClip().duration/Math.max(.08,duration) : 1).setEffectiveWeight(1).fadeIn(blend).play();rec.cur=name;
 }
 function release(rec){
-  _actors.delete(rec.enemy);rec.enemy=null;rec.root.visible=false;rec.mixer.stopAllAction();
+  resetPerformance(rec);_actors.delete(rec.enemy);rec.enemy=null;rec.root.visible=false;rec.mixer.stopAllAction();
 }
 function disposeActor(rec){
-  rec.mixer.stopAllAction();rec.mixer.uncacheRoot(rec.root);rec.root.removeFromParent();
+  rec.mixer.stopAllAction();rec.mixer.uncacheRoot(rec.root);rec.root.traverse(o=>{if(o.userData.ownedDetail)o.geometry.dispose()});rec.root.removeFromParent();
   // Geometry and materials belong to the source cache; bone textures belong to this clone.
   rec.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});
   for(const m of rec.materials)m.dispose();
@@ -196,6 +203,10 @@ function syncMobsInner(scene,dt,camera){
     const type=appearance(e,w),cast=MOB_CAST[type];if(!cast)continue;
     if(!e.dead)requestModel(cast.file);
     let rec=_actors.get(e);
+    if(e.finalKing&&window.__BF3?.G?.storyNpcs?.some(n=>n.id==='abyss_king'&&!n.hidden&&!n.dead)){
+      if(rec)rec.root.visible=false;
+      _drawn.add(e);continue;
+    }
     if(rec&&rec.type!==type){release(rec);rec=null;}
     // Protect close combat and leave a large margin for weapons, leaps and bosses.
     // Camera matrices also cover overhead, first-person and inspection views.
@@ -210,12 +221,28 @@ function syncMobsInner(scene,dt,camera){
     }
     if(!rec&&!e.dead)rec=acquireMob(type,e);
     if(!rec)continue;
+    resetPerformance(rec);
     if(e.dead){
       if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}
       rec.death-=dt;if(rec.death<=0||corpses>=12){release(rec);continue;}
       const cue=deathPresentation(rec.death);
       for(const m of rec.materials){m.opacity=cue.opacity;m.depthWrite=false;m.color.set(0xffffff);m.emissive.set(0xff2020);m.emissiveIntensity=cue.flash*1.5;}
-      rec.mixer.update(dt);corpses++;continue;
+      rec.mixer.update(dt);
+      if(e.boss){
+        const k=1-rec.death/.78;
+        const arcane=/tyrant|king|sorcerer|unbound/.test(rec.type);
+        if(!window.__BF3?.meta?.reduceMotion){
+          rec.root.rotation.y=(e.yaw||0)+(arcane?1.5:.15)*k*k;
+          rec.root.position.y=(e.y||0)-rec.src._baseY*rec.root.scale.y+e.h*k*(arcane?.38:-.24);
+        }
+        for(const m of rec.materials){m.color.copy(m.userData.baseColor);m.emissive.set(window.BFAerth?.theme(e).color||'#e5be83');m.emissiveIntensity=.14+cue.flash;}
+      }
+      if(!e.boss&&!e.hydraChain&&e._response){
+       const k=1-rec.death/.78;
+       rec.root.position.set(e.x,(e.y||0)-rec.src._baseY*rec.root.scale.y,e.z);
+       window.BFHearth?.recoil(rec.root,e,window.__BF3?.G,k,false);
+      }
+      corpses++;continue;
     }
     // Training targets and resurrected skeletons can reuse the same gameplay object.
     if(rec.suspended){rec.suspended=false;rec.cur=null;rec.restart=true;rec.mixer.stopAllAction();}
@@ -229,16 +256,28 @@ function syncMobsInner(scene,dt,camera){
     const recoil=window.__BF3?.meta?.reduceMotion?0:Math.sin((1-hit)*Math.PI)*hit*(e.boss?.025:.065);
     const away=(e.hitYaw??e.yaw??0)-(e.yaw||0);
     rec.root.rotation.x=Math.cos(away)*recoil;rec.root.rotation.z=-Math.sin(away)*recoil;
+    const state=enemyActionState(e),wind=state.phase==='Windup'?state.remaining:0;
+    window.BFHearth?.recoil(rec.root,e,window.__BF3?.G,null,wind||state.phase==='Strike');
+    const acting=performanceState(rec,e,state,dt,window.__BF3?.G);
+    const hue=e.boss?(window.BFAerth?.theme(e).color||'#ffd37a'):e.shot?.color||'#ffb35f';
     for(const m of rec.materials){
       if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float crack=step(0.94,sin(vKingLocal.y*13.0+vKingLocal.z*9.0));diffuseColor.rgb=mix(vec3(0.055,0.035,0.10),vec3(0.62,0.42,0.86),crack);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v1';m.needsUpdate=true;}
       if(m.userData.kingPhase)m.userData.kingPhase.value=e.finalKing?e.phase:0;
+      if(e.boss||m.userData.fracture){
+       const data=m.userData.fracture||fracture(m,hue);
+       data.wear.value=e.boss?Math.max(e.bruteStaggers||e.mcFractures?.76:acting.down?.66:0,1-e.hp/Math.max(1,e.maxHp)):0;
+       data.hue.value.set(hue);
+      }
       m.opacity=e.untargetable&&!e.finalKing ? .28 : 1;m.depthWrite=!e.untargetable;
       m.color.copy(m.userData.baseColor).multiply(e.slowT>0?MOB_TINTS.slow:(MOB_TINTS[e.briarRole]||MOB_TINTS.normal));
       m.emissive.copy(m.userData.baseEmissive).lerp(MOB_TINTS.normal,hit*hit);
       m.emissiveIntensity=m.userData.baseEmissiveIntensity+hit*hit*.48;
+      if(acting.strength>.01||acting.down&&e.boss){
+       const light=acting.strength*(m.userData.focus?.64:.065)+(e.boss&&acting.down&&m.userData.focus?.28:0);
+       m.emissive.lerp(castLight.set(hue),light);m.emissiveIntensity+=light;
+      }
     }
     const speed=dt>0?Math.hypot(e.x-rec.x,e.z-rec.z)/dt:0;rec.x=e.x;rec.z=e.z;
-    const state=enemyActionState(e),wind=state.phase==='Windup'?state.remaining:0;
     const held=e.stunT>0||(window.__BF3?.G?._freezeT||0)>0,animDt=held?0:dt;
     const wasAttacking=rec.phase==='Attack'||rec.attack>0;
     rec.attack=Math.max(0,rec.attack-animDt);rec.recover=Math.max(0,rec.recover-animDt);
@@ -262,7 +301,8 @@ function syncMobsInner(scene,dt,camera){
     else if(rec.cur!=='Hit'||!rec.actions.Hit?.isRunning())play(rec,speed>3&&speed<1600?'Move':'Idle');
     if(rec.cur==='Move'&&rec.actions.Move)rec.actions.Move.setEffectiveTimeScale(Math.max(.65,Math.min(1.7,speed/(e.speed||60))));
     rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;
-    rec.mixer.update(animDt);
+    rec.mixer.update(animDt);act(rec,e,window.__BF3?.meta?.reduceMotion);rec.animateDetail?.(performance.now()/1000);
+    if(e.bruteOrchard||e.marbleGuardian||e.furnaceColossus||e.frostOfficer||e.finalKing)window.BFField?.joints.set(e,rec.acting.bones);
     rec.wind=wind;rec.shoot=e.shootT||0;rec.hit=e.hitFlash||0;
     _drawn.add(e);live++;
   }
@@ -281,4 +321,4 @@ export function clearMobs(){
 }
 export function mobDrawn(e){return MOB3D.on&&!!e&&typeof e==='object'&&_drawn.has(e);}
 window.__mob3dDrawn=mobDrawn;
-window.__mob3d=()=>({on:MOB3D.on,live:MOB3D.live,culled:MOB3D.culled||0,corpses:MOB3D.corpses||0,pooled:MOB3D.pooled,models:[..._mobModels.keys()],pending:[..._pending.keys()],missing:MOB3D.missing,err:MOB3D.err,actors:_mobPool.filter(r=>r.enemy).map(r=>({type:r.type,clip:r.cur,time:r.actions[r.cur]?.time,weights:Object.fromEntries(Object.entries(r.actions).filter(([,a])=>a.getEffectiveWeight()>.01&&a.enabled&&a.isScheduled()).map(([k,a])=>[k,a.getEffectiveWeight()])),phase:r.phase,phaseKey:r.phaseKey,timeScale:r.actions[r.cur]?.getEffectiveTimeScale(),dead:r.wasDead,opacity:r.materials[0]?.opacity,flash:r.materials[0]?.emissiveIntensity}))});
+window.__mob3d=()=>({on:MOB3D.on,live:MOB3D.live,culled:MOB3D.culled||0,corpses:MOB3D.corpses||0,pooled:MOB3D.pooled,models:[..._mobModels.keys()],pending:[..._pending.keys()],missing:MOB3D.missing,err:MOB3D.err,actors:_mobPool.filter(r=>r.enemy).map(r=>({type:r.type,remastered:!!r.root.userData.remastered,clip:r.cur,time:r.actions[r.cur]?.time,weights:Object.fromEntries(Object.entries(r.actions).filter(([,a])=>a.getEffectiveWeight()>.01&&a.enabled&&a.isScheduled()).map(([k,a])=>[k,a.getEffectiveWeight()])),phase:r.phase,phaseKey:r.phaseKey,timeScale:r.actions[r.cur]?.getEffectiveTimeScale(),dead:r.wasDead,opacity:r.materials[0]?.opacity,flash:r.materials[0]?.emissiveIntensity}))});

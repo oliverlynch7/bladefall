@@ -1,7 +1,8 @@
 import * as T from './three.module.js';
-import {armTo} from './weapon-grips.js?v=2108';
+import {armTo,aimBow,reapHold,safeSwing,setHold} from './weapon-grips.js?v=2408c';
 // Undo before AnimationMixer samples the next frame, even after cancellation/class changes.
 export function restoreSkillPose(a){
+ if(a.inkTrail)a.inkTrail.mesh.visible=false;
  for(const [b,q,p] of a.skillBones||[]){b.quaternion.copy(q);b.position.copy(p);}
  for(const [n,v] of a.skillWeapons||[])n.visible=v;
  a.skillBones=[];a.skillWeapons=[];
@@ -14,6 +15,7 @@ export function applySkillPose(p,root,a){
  if(weight<=0)return s;
  // Cache lookup only; never cache the pose. Shared clips may omit tracks on the next frame.
  if(a.skillRoot!==root){a.skillRoot=root;a.skillMap={};root.traverse(b=>{if(b.isBone)a.skillMap[b.name]=b;});}
+ if(p.weapon?.art==='scythe'&&s.action==='harvest')s.turn=.55*Math.sin(Math.PI*(1-pose.remaining/d.duration));
  const saved=new Set(),bone=name=>a.skillMap[name],save=b=>{if(b&&!saved.has(b)){saved.add(b);a.skillBones.push([b,b.quaternion.clone(),b.position.clone()]);}return b;};
  const turn=(name,x=0,y=0,z=0)=>{const b=save(bone(name));if(b){b.rotateX(x*weight);b.rotateY(y*weight);b.rotateZ(z*weight);}};
  const arm=(side,target,hint,wristQ=null)=>{
@@ -52,7 +54,7 @@ export function applySkillPose(p,root,a){
  if(s.bow&&profile?.kind==='crossbow'){s.right=[-.18,1.40,.5-.08*Math.sin(Math.PI*(1-pose.remaining/d.duration))];s.support=true;}
  // Stow complete attachments, including pirate off-hand and stock weapon children. Never hide
  // hands, skins or class ornaments. Every visibility value is restored before the next frame.
- if(s.stow)root.traverse(n=>{if(n.userData?._weap||(!n.isBone&&n.parent?.isBone&&/^weapon[lr]$/i.test(n.parent.name))){a.skillWeapons.push([n,n.visible]);n.visible=false;}});
+ if(s.stow)root.traverse(n=>{if(n.userData?._weap||(!n.userData.classLookRoot&&!n.isBone&&n.parent?.isBone&&/^weapon[lr]$/i.test(n.parent.name))){a.skillWeapons.push([n,n.visible]);n.visible=false;}});
  let wristQ;
  if(grip&&!s.stow&&!(s.bow&&profile?.kind==='bow')){
   const wrist=bone('Fist'+primary);if(wrist){
@@ -63,14 +65,20 @@ export function applySkillPose(p,root,a){
    wristQ=correction.multiply(wrist.getWorldQuaternion(new T.Quaternion()));
   }
  }
- if(s.bow&&profile?.kind==='bow'){
-  // Same anatomical bow/string placement as normal attacks, with visible draw and release.
-  const draw=s.bowDraw??Math.sin(Math.PI*Math.min(1,(1-pose.remaining/d.duration)/.62));
-  const frame=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,-.98,-.199),new T.Vector3(0,-.199,.98),new T.Vector3(-1,0,0)));
-  wristQ=root.getWorldQuaternion(new T.Quaternion()).multiply(frame);
-  s.right=[-.25,1.5+(s.bowLift||0),.52];arm('R',s.right,[-.74,1.35,.12],wristQ);
-  const string=grip.getObjectByName('BowString');if(string){string.geometry.attributes.position.setX(1,profile.stringX-.18*draw);string.geometry.attributes.position.needsUpdate=true;}
-  const anchor=grip.localToWorld(new T.Vector3(profile.stringX-.18*draw,0,0));root.worldToLocal(anchor);arm('L',anchor.toArray(),[.65,1.4,.16]);
+ const phase=1-pose.remaining/d.duration;
+ if(!s.stow&&grip&&(profile?.kind==='bow'||profile?.kind==='crossbow'||profile?.name==='Scythe'||profile?.support>0||grip.userData.inkWeapon)){
+  for(const side of ['R','L'])for(const part of ['UpperArm','LowerArm','Fist','Fist1','Fist2'])save(bone(part+side));
+  if(profile.name==='Scythe')reapHold(root,grip,a.inkBody,d.id,phase);
+  else if(profile.kind==='bow'||profile.kind==='crossbow'){
+   const cross=profile.kind==='crossbow',draw=s.bowDraw??(s.bow?Math.sin(Math.PI*Math.min(1,phase/.62)):0);
+   aimBow(root,grip,a.inkBody,cross?1-Math.sin(Math.PI*phase):draw,s.bowLift||0,cross?phase<.32||phase>.9:draw>.025)
+  }else{
+   const axis=new T.Vector3(...s.axis);axis.y=Math.max(-.35,axis.y);axis.z=Math.max(-.12,axis.z);axis.normalize();
+
+   const point=new T.Vector3(...s.right);point.z=Math.max(.44,point.z);
+   safeSwing(root,grip,a.inkBody,point,axis,weight,profile.support>0);
+   if(!profile.support)arm('L',s.left,[.78,1.34,.16])
+  }
  }else{
   // The intrinsic pirate has a left saber and a right pistol, not a generic sword grip.
   if(s.pistol&&root.getObjectByName('PirateFlintlock')){
@@ -83,6 +91,50 @@ export function applySkillPose(p,root,a){
   }else if(saber)arm('R',[-.46,1.10,.24],[-.78,1.3,.12]);else arm('L',s.left,[.78,1.34,.16]);
  }
  root.updateMatrixWorld(true);
+ followThrough(a,root,d,s,pose,grip,profile);
  if(a.local)window.HERO3D.skillAction={id:d.id,action:s.action,phase:1-pose.remaining/d.duration,weight,stowed:s.stow,footError:s.footError};
  return s;
+}
+
+// Root-local history keeps ribbons attached when the camera or network origin moves.
+const trailLength=10;
+export function disposeSkillTrail(a){
+ const v=a?.inkTrail;if(!v)return;
+ v.mesh.removeFromParent();v.mesh.geometry.dispose();v.mesh.material.dispose();delete a.inkTrail
+}
+function followThrough(a,root,d,s,pose,grip,profile){
+ if(!a.mixer||window.__BF3?.meta?.particles===false||window.__BF3?.meta?.reduceMotion)return;
+ const q=1-pose.remaining/d.duration;
+ if(!a.inkTrail){
+  const geometry=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(2*trailLength*6),3),rgb=new T.BufferAttribute(new Float32Array(pos.array.length),3);
+  const ix=[];
+  for(let j=0;j<2;j++)for(let i=0;i<trailLength-1;i++){const k=(j*trailLength+i)*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}
+  geometry.setAttribute('position',pos);geometry.setAttribute('color',rgb);geometry.setIndex(ix);
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  mesh.frustumCulled=false;mesh.renderOrder=4;mesh.name='Skill follow through';
+  a.inkTrail={mesh,pos,rgb,paths:[[],[]],color:new T.Color(),hot:new T.Color()}
+ }
+ const v=a.inkTrail,theme=window.BF_COMBAT_ART?.themes[d.cls]||['#74ceff','#fff6db'];
+ if(v.mesh.parent!==root)root.add(v.mesh);
+ if(v.id!==d.id||pose.serial!==v.serial||q<v.phase||q-v.phase>.32){v.paths[0].length=v.paths[1].length=0}
+ v.id=d.id;v.phase=q;v.serial=pose.serial;
+ const inverse=new T.Matrix4().copy(root.matrixWorld).invert();
+ for(let j=0;j<2;j++){
+  const path=v.paths[j],b=a.skillMap[s.kick&&j===0?'FootR':j?'FistL':'FistR'];
+  if(!b)continue;
+  const anchor=new T.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(inverse);
+  const armed=!j&&grip&&profile&&!s.stow&&!s.bow&&!s.kick;
+  const tip=armed?new T.Vector3(0,Math.min(1.16,profile.length*.72),0).applyMatrix4(grip.matrixWorld).applyMatrix4(inverse):anchor.clone().add(new T.Vector3(j?.065:-.065,.105,.035));
+  const inner=armed?tip.clone().lerp(anchor,.27):anchor;
+  if(!path.length||path[0].tip.distanceToSquared(tip)>.00004)path.unshift({tip,inner,q});
+  while(path.length>trailLength||path.length&&q-path.at(-1).q>.22)path.pop();
+  if(!path.length)path.push({tip,inner,q});
+  for(let i=0;i<trailLength;i++){
+   const k=(j*trailLength+i)*2,point=path[Math.min(i,path.length-1)],strength=(1-i/trailLength)**2;
+   v.pos.setXYZ(k,...point.tip.toArray());v.pos.setXYZ(k+1,...point.inner.toArray());
+   v.rgb.setXYZ(k,...v.hot.set(theme[1]).multiplyScalar(strength).toArray());v.rgb.setXYZ(k+1,...v.color.set(theme[0]).multiplyScalar(.42*strength).toArray())
+  }
+ }
+ v.mesh.visible=true;v.mesh.material.opacity=.69*s.weight;
+ v.pos.needsUpdate=v.rgb.needsUpdate=true
 }

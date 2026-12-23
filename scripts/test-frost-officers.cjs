@@ -48,5 +48,11 @@ assert.deepEqual([blockGuard.offDX,blockGuard.offDZ,blockGuard.yaw],[0,1,0],'the
 assert(!RampFacing.brace({...blockGuard,offState:'recover'}),'recovery cannot turn into a new brace');
 const cueRings=[];
 F.draw({G:{enemies:[{...blockGuard,offState:'hunt',guardBraced:true}]},bx(){},ring(...args){cueRings.push(args);}},0);
-assert.deepEqual(cueRings,[[0,3,0,34,'#93d6eb',.75,.95,0,1]],'the replicated brace draws a small forward shield arc');
-console.log('Shield Officer holds a frontal brace, resumes its wave and draws the host brace direction.');
+assert.deepEqual(cueRings,[],'the guard brace reads from the shield pose');
+const wave={...blockGuard,offState:'wind',offClock:.6,offX:0,offY:0,offZ:0,offDX:0,offDZ:1};
+const waveView={G:{enemies:[wave]},bx(){},ring(...args){cueRings.push(args)}};
+F.draw(waveView,0);
+assert.equal(cueRings.length,0,'no future wave footprint');
+wave.offState='strike';F.draw(waveView,0);
+assert.equal(cueRings.length,1,'released moving attack remains visible');
+console.log('Shield Officer holds a frontal brace, resumes its wave and shows the wave only at release.');

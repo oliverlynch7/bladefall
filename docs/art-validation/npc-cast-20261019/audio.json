@@ -1,6 +1,6 @@
 {
   "clips": 371,
-  "seconds": 2367.14,
+  "seconds": 2364.55,
   "scope": "Technical decoding, hash, duration, non-silence and unclipped peak checks. Not a transcription or subjective performance approval.",
   "files": [
     {
@@ -206,17 +206,17 @@
     {
       "id": "briar.lewis.waiting",
       "duration": 6.78,
-      "mean_db": -28.0,
-      "peak_db": -10.7,
-      "audio_sha256": "623a4b6941dce50f505fa8e3568bddf3f59d7d50eb545406cad621129cf8c1a8",
+      "mean_db": -25.7,
+      "peak_db": -8.4,
+      "audio_sha256": "e254f8af0a6d150f4c8cc80f885f3ae9f26b3c0d4e3da8d657ba42bba5cee1f3",
       "decode": "pass"
     },
     {
       "id": "briar.lewis.clear",
       "duration": 8.545,
-      "mean_db": -28.1,
-      "peak_db": -8.3,
-      "audio_sha256": "bdddab1c05f0dbb869fa9bf3e626d784f371f642fd4f9e785ddf752ef1a1a7dc",
+      "mean_db": -26.2,
+      "peak_db": -6.4,
+      "audio_sha256": "71a684446924335a977d49485af1dd2c72ef35dfe350f0283aa031f8860b482d",
       "decode": "pass"
     },
     {
@@ -254,9 +254,9 @@
     {
       "id": "briar.bethBrother.first",
       "duration": 8.591,
-      "mean_db": -20.2,
-      "peak_db": -5.5,
-      "audio_sha256": "88d5a6389391066a976d211042222e28fbd25aa097f3680dab52f5d708ffd90b",
+      "mean_db": -22.1,
+      "peak_db": -7.5,
+      "audio_sha256": "7419469503cb56cbc3471e92536a8142f986a5b0732c589099fe3bd14656587c",
       "decode": "pass"
     },
     {
@@ -510,9 +510,9 @@
     {
       "id": "ic.ellis.motive",
       "duration": 6.455,
-      "mean_db": -28.8,
-      "peak_db": -11.0,
-      "audio_sha256": "0e0dbf215d9fc33731fb8a47a6618334d83ce1a45e5b9d566556f48c4fcc2954",
+      "mean_db": -25.6,
+      "peak_db": -8.0,
+      "audio_sha256": "c590920b69514abcce4aaea10868d8fa6a0c4410164ffb1741b60201463c604d",
       "decode": "pass"
     },
     {
@@ -534,9 +534,9 @@
     {
       "id": "ic.ellis.lead",
       "duration": 8.313,
-      "mean_db": -20.2,
-      "peak_db": -1.6,
-      "audio_sha256": "4e81f6007274598ffc70b04521e8dcfbd5a483aafd97c4a516b4a97b51c4ae9d",
+      "mean_db": -22.2,
+      "peak_db": -3.6,
+      "audio_sha256": "c25163cc21cf314fa322498795f53f5b41bcb6e08db03d520b2bef213accebaf",
       "decode": "pass"
     },
     {
@@ -558,9 +558,9 @@
     {
       "id": "ic.ellis.ready",
       "duration": 5.944,
-      "mean_db": -21.4,
-      "peak_db": -2.5,
-      "audio_sha256": "2a2a9c293a6ec630e2fde5ef193b6f38edb9d4fc7e8603b1b9e1dff8795b6f76",
+      "mean_db": -23.3,
+      "peak_db": -4.4,
+      "audio_sha256": "effb4b88bdde89301cf4de90448ca174aa1da3948409c7868761bc4582ae9757",
       "decode": "pass"
     },
     {
@@ -869,18 +869,18 @@
     },
     {
       "id": "hp.caleb.trail",
-      "duration": 9.613,
-      "mean_db": -23.5,
-      "peak_db": -5.2,
-      "audio_sha256": "714f0f8a3024b544b450f52729c93b7189a6e26ac809ff12e66b75cb295444b6",
+      "duration": 4.75,
+      "mean_db": -22.2,
+      "peak_db": -5.6,
+      "audio_sha256": "28cddc2f3e2c97b72d8679a7cd080cf7afd35d3343795abe82163f0ec2e312fa",
       "decode": "pass"
     },
     {
       "id": "hp.caleb.timing",
       "duration": 8.173,
-      "mean_db": -20.2,
-      "peak_db": -2.5,
-      "audio_sha256": "69516045254e6e18bde595a9b35dbb7281290f516e9b82d23f7b9a55af6af025",
+      "mean_db": -22.0,
+      "peak_db": -4.4,
+      "audio_sha256": "878f283e85ec66eb8ddf43d6b587df3d1ae8007263950a15a2619bf45d4b5bbc",
       "decode": "pass"
     },
     {
@@ -902,25 +902,25 @@
     {
       "id": "hp.skip.first",
       "duration": 5.294,
-      "mean_db": -27.0,
-      "peak_db": -5.2,
-      "audio_sha256": "73378a22c6b3de61bd143ec4b9ae1304723a7ee03b12074d40c5bfea099ee882",
+      "mean_db": -24.3,
+      "peak_db": -2.4,
+      "audio_sha256": "c7df070aa19462f4adfd6bdf79bf320f13ded5726c4bc464783b9f493f586488",
       "decode": "pass"
     },
     {
       "id": "hp.skip.rope",
       "duration": 11.285,
-      "mean_db": -26.8,
-      "peak_db": -10.0,
-      "audio_sha256": "8037aca90a0bf200860035f83fb17670242f939e9eb856f2ff94dc5200beae65",
+      "mean_db": -24.0,
+      "peak_db": -7.2,
+      "audio_sha256": "3bab63b23d1b7250befa64591ff342e3eeb94d44b0526db4bf8daead57057e2b",
       "decode": "pass"
     },
     {
       "id": "hp.skip.joke",
       "duration": 4.598,
-      "mean_db": -25.8,
-      "peak_db": -8.7,
-      "audio_sha256": "4933d46aed2f7abf63419772890027438b921b70e54c09eb5bb6be6c2eb71b20",
+      "mean_db": -23.8,
+      "peak_db": -6.7,
+      "audio_sha256": "6cf28aaa3fdafc0dde5ec59830ed4b37abef0f49d669f0001d94439e0f22d7ef",
       "decode": "pass"
     },
     {
@@ -942,17 +942,17 @@
     {
       "id": "hp.skip.ready",
       "duration": 7.802,
-      "mean_db": -26.4,
-      "peak_db": -8.3,
-      "audio_sha256": "2bc0f419c8dd79364f96c9aed6e306e9030fc4d4d7e3c2201e2b5f51bf99c497",
+      "mean_db": -24.2,
+      "peak_db": -6.0,
+      "audio_sha256": "750aaec04343e262c00cf9ae88cb75fdc8c41113ae26ce9d5a104b63adb01aeb",
       "decode": "pass"
     },
     {
       "id": "hp.skip.brake",
       "duration": 6.502,
-      "mean_db": -26.6,
-      "peak_db": -11.0,
-      "audio_sha256": "f9336305da6b10579f6f1d479912a29ec5ba1b2998a67b1ac6f28962e8036d13",
+      "mean_db": -22.9,
+      "peak_db": -7.3,
+      "audio_sha256": "367360a7e07a11fa1619cfd32f125264f6d64982f4e25886c70ba8c67ded1750",
       "decode": "pass"
     },
     {
@@ -1054,9 +1054,9 @@
     {
       "id": "hub.drillmaster.intro",
       "duration": 3.019,
-      "mean_db": -30.2,
-      "peak_db": -9.4,
-      "audio_sha256": "23b671b99b99ce2e9783c9868f7914423f7bf1839b2ce428de86d2da60d1db60",
+      "mean_db": -24.8,
+      "peak_db": -4.1,
+      "audio_sha256": "113b0f1ccafe1996b6fcb1acb7851a84d83a8bd03974c743833c5a6df963d3ac",
       "decode": "pass"
     },
     {
@@ -1070,9 +1070,9 @@
     {
       "id": "hub.drillmaster.about",
       "duration": 4.04,
-      "mean_db": -31.6,
-      "peak_db": -8.2,
-      "audio_sha256": "fb6ed4946fa41f296dc5be29a7ecc9b7034f204510f9214e5cf462500db2e338",
+      "mean_db": -26.3,
+      "peak_db": -2.9,
+      "audio_sha256": "0b2f4fbf8ea58c7fad591a89d6570b435e84abb5996e44c0aed317774e5634da",
       "decode": "pass"
     },
     {
@@ -1206,9 +1206,9 @@
     {
       "id": "hub.drillmaster.news.castle",
       "duration": 2.879,
-      "mean_db": -31.4,
-      "peak_db": -6.8,
-      "audio_sha256": "0862cc7580015f3597bd810ea13fa9ef798378bcd968bb37bf2dc44d8289bdcd",
+      "mean_db": -26.2,
+      "peak_db": -1.6,
+      "audio_sha256": "0dabb433357a2f313905c03e27e95f816ea461891e5b86a052b1fbf0f75d5e6d",
       "decode": "pass"
     },
     {
@@ -1397,10 +1397,10 @@
     },
     {
       "id": "la.miles.workers",
-      "duration": 7.105,
-      "mean_db": -24.1,
-      "peak_db": -6.1,
-      "audio_sha256": "48e163fbc9a1dc5d28aae8c738c8e562fe3dfb9574b08c78e81a0259cf2623fd",
+      "duration": 6.107,
+      "mean_db": -24.9,
+      "peak_db": -6.5,
+      "audio_sha256": "8665b38d5a5c906d5177ae907d129e48aa42748d4a0bd76e480e8e8d0e045152",
       "decode": "pass"
     },
     {
@@ -1445,58 +1445,58 @@
     },
     {
       "id": "lc.ward.first",
-      "duration": 4.783,
-      "mean_db": -24.4,
-      "peak_db": -1.3,
-      "audio_sha256": "5cff568d852d815aa110c322216c57d737dcfcb66addac4aeda9582dae3710f0",
+      "duration": 3.556,
+      "mean_db": -26.2,
+      "peak_db": -6.5,
+      "audio_sha256": "94f07f44a8ad28327222162af3e2f1ec042966751b0375f67299fead8e09c966",
       "decode": "pass"
     },
     {
       "id": "lc.ward.rules",
-      "duration": 3.947,
-      "mean_db": -24.3,
-      "peak_db": -3.9,
-      "audio_sha256": "a15b91811b51e2dbc8faeeb312ea31b57a4ab83b00b67aec6c98964f1d3369ed",
+      "duration": 4.137,
+      "mean_db": -26.4,
+      "peak_db": -6.7,
+      "audio_sha256": "476f49c1cbcd78357d0179f7254182d5bd2c2f6d67d65d04181aa1719fe505b0",
       "decode": "pass"
     },
     {
       "id": "lc.ward.families",
-      "duration": 4.18,
-      "mean_db": -24.8,
-      "peak_db": -4.5,
-      "audio_sha256": "f2ee849bf620163d1c34c9193bf74c3ae5cb4861e9d91bc5a1d41f47269ffd8e",
+      "duration": 4.37,
+      "mean_db": -25.9,
+      "peak_db": -3.2,
+      "audio_sha256": "e8377bad9e577a74745290e0b4f4dbca74e810ebb3c92e50a5d3bca1fbec3c8a",
       "decode": "pass"
     },
     {
       "id": "lc.ward.pass",
-      "duration": 11.889,
-      "mean_db": -23.5,
-      "peak_db": -2.2,
-      "audio_sha256": "bba5ff68284783a89c719d08d251a0a907a10f603d0ecd9c0a6276ac5226c238",
+      "duration": 12.079,
+      "mean_db": -28.4,
+      "peak_db": -4.2,
+      "audio_sha256": "705c4983bd40fa11f96467bee23e0a7661ab743116536c2298bd07b176068dee",
       "decode": "pass"
     },
     {
       "id": "lc.ward.done",
-      "duration": 3.576,
-      "mean_db": -23.1,
-      "peak_db": -2.2,
-      "audio_sha256": "e8086d898e6814589a94181b45cdf4415410701d5d0ceb38e5455d773993aff4",
+      "duration": 3.766,
+      "mean_db": -26.2,
+      "peak_db": -1.6,
+      "audio_sha256": "b1e542e5e58741920507d3c6ae8ebd1b93ab7ed88257dddaa1b8c00c9643b783",
       "decode": "pass"
     },
     {
       "id": "lc.ward.fail",
-      "duration": 7.477,
-      "mean_db": -24.0,
-      "peak_db": -2.4,
-      "audio_sha256": "c6e85e683f296f648c8e41645624719defb592af720c1ab8010ca82a2a2952ab",
+      "duration": 7.667,
+      "mean_db": -27.4,
+      "peak_db": -4.3,
+      "audio_sha256": "ad162462384f0dd9124357b32e984fbba223153dcc5ad80e9f92fe696f52b0f9",
       "decode": "pass"
     },
     {
       "id": "lc.ward.locked",
-      "duration": 1.811,
-      "mean_db": -19.7,
-      "peak_db": -1.2,
-      "audio_sha256": "65e5f419e6e2aa3145593207584cceaee723ac29a30b795b991ab623c98ab336",
+      "duration": 1.865,
+      "mean_db": -27.2,
+      "peak_db": -7.9,
+      "audio_sha256": "90cb32aeec3e6e9b0a5fbd814db452271db1eb5746dc5716580b109256b10838",
       "decode": "pass"
     },
     {
@@ -1573,18 +1573,18 @@
     },
     {
       "id": "pc.grace.hello",
-      "duration": 6.362,
-      "mean_db": -26.8,
-      "peak_db": -7.4,
-      "audio_sha256": "f0f2542a86a5772ed2849df0b9c99d397225bba5ec3d16cdc03f96e12597bccf",
+      "duration": 6.398,
+      "mean_db": -25.2,
+      "peak_db": -8.3,
+      "audio_sha256": "27f1e849af2fd18a8806c49e66d46c0ed3973ea6f044b413ea149fd6a85aef0b",
       "decode": "pass"
     },
     {
       "id": "pc.grace.orb",
-      "duration": 7.523,
-      "mean_db": -26.7,
-      "peak_db": -12.2,
-      "audio_sha256": "3746be056ca280fc8fbdfe5050a84f8123d75a2cbec644072e1e6cfcd77cd90c",
+      "duration": 7.713,
+      "mean_db": -24.6,
+      "peak_db": -9.0,
+      "audio_sha256": "9bcc52a203544f2a0e60272d3a03e948e278712ac5ac382ea9dde571bb6604ba",
       "decode": "pass"
     },
     {
@@ -1598,9 +1598,9 @@
     {
       "id": "pc.grace.curt",
       "duration": 6.409,
-      "mean_db": -27.1,
-      "peak_db": -8.7,
-      "audio_sha256": "ab0cc0e573e67506f9b55cdbb4f42c055221877760b8f9e9c1c3dd43d4690621",
+      "mean_db": -25.0,
+      "peak_db": -6.7,
+      "audio_sha256": "dc9a0cf9275fcc95025a2403c152775b3f4191ca8c48dba6e83ce57b6757cfc8",
       "decode": "pass"
     },
     {
@@ -1613,18 +1613,18 @@
     },
     {
       "id": "pc.grace.restored",
-      "duration": 8.034,
-      "mean_db": -25.3,
-      "peak_db": -9.1,
-      "audio_sha256": "6a243fafac2b13b09b829ae134f09ebbaa34963540839aed200efa860fa765b4",
+      "duration": 8.224,
+      "mean_db": -24.6,
+      "peak_db": -9.6,
+      "audio_sha256": "50dfbf2f8841a0e02a2be3a62abce88187d6466509657595059234981d2b5ece",
       "decode": "pass"
     },
     {
       "id": "pc.grace.route",
-      "duration": 9.195,
-      "mean_db": -28.4,
-      "peak_db": -8.8,
-      "audio_sha256": "897387870944b1b731bf601f6e689dfe16ce25552cbd583acf9fdb15a4218ae3",
+      "duration": 9.385,
+      "mean_db": -25.4,
+      "peak_db": -6.9,
+      "audio_sha256": "396fc860d4b02cda52d1bf568889485f8dfe2e3088ddfc6aa1acded6d50cbd7a",
       "decode": "pass"
     },
     {
@@ -1645,18 +1645,18 @@
     },
     {
       "id": "pc.grace.garden.wait",
-      "duration": 4.272,
-      "mean_db": -25.5,
-      "peak_db": -9.1,
-      "audio_sha256": "ec447a037f32bd31fa71d24409c3b7dbb3cb0702fed7f8279a7ec09a75a2914c",
+      "duration": 4.462,
+      "mean_db": -25.9,
+      "peak_db": -9.3,
+      "audio_sha256": "7e0692735737dbb9d9fc0a7a228fc453319b9a711437986e5e1765dfb0ac337a",
       "decode": "pass"
     },
     {
       "id": "pc.grace.thanks",
-      "duration": 5.016,
-      "mean_db": -26.5,
-      "peak_db": -9.8,
-      "audio_sha256": "74be63479d7452d55f2e37bc16f5431fb9d43cf23b11532be936a10008d13311",
+      "duration": 5.206,
+      "mean_db": -24.7,
+      "peak_db": -7.1,
+      "audio_sha256": "a92a026d8493d9ae92e0cab369ffe7d80c585f60adbedba1df15808ebdf6e342",
       "decode": "pass"
     },
     {
@@ -1774,9 +1774,9 @@
     {
       "id": "kd.sly.busy",
       "duration": 2.554,
-      "mean_db": -18.6,
-      "peak_db": -1.1,
-      "audio_sha256": "b7f1f57d71da0982462a534104327ceacddaca8f15612ebbf884c709acdfe0cc",
+      "mean_db": -21.0,
+      "peak_db": -3.5,
+      "audio_sha256": "5c68571ae6f8a0fafb4369d0923956d28bbe305f4402f417e8b0db7f21af9fc2",
       "decode": "pass"
     },
     {
@@ -1806,9 +1806,9 @@
     {
       "id": "kd.sly.angry",
       "duration": 4.69,
-      "mean_db": -20.0,
-      "peak_db": -1.0,
-      "audio_sha256": "2757cc3d9dd56ffc648fd59d0af039544b8c138e9b4a8e5daf7981c3cc8da02f",
+      "mean_db": -22.8,
+      "peak_db": -3.8,
+      "audio_sha256": "b850ab1f91af24005f2670e7b0cf8f812656a4e2793d704317d6ac1a0690904a",
       "decode": "pass"
     },
     {
@@ -1829,18 +1829,18 @@
     },
     {
       "id": "kd.sly.open.reward",
-      "duration": 4.087,
-      "mean_db": -22.9,
+      "duration": 3.669,
+      "mean_db": -22.8,
       "peak_db": -4.5,
-      "audio_sha256": "58a18213dd76f52f2b4816f25a13c61fa28ab86ebe2de2f5d7d2dd123fa14025",
+      "audio_sha256": "08e9b1e7d62b960ef74d1118af9adf1a20739a36b2666d97236364aca83f6526",
       "decode": "pass"
     },
     {
       "id": "kd.sly.done",
       "duration": 1.95,
-      "mean_db": -19.7,
-      "peak_db": -4.0,
-      "audio_sha256": "55b4b134d645539f0c4d7652df2cd62e35ddc2fcff686bd4799eeb7c4dc9d7bc",
+      "mean_db": -22.1,
+      "peak_db": -6.5,
+      "audio_sha256": "be81579082cdfa7e5904c00f07c9f8cd4a195116dbf9a7801f719623600a4d36",
       "decode": "pass"
     },
     {
@@ -2126,9 +2126,9 @@
     {
       "id": "trial.berserker.intro",
       "duration": 3.947,
-      "mean_db": -28.9,
-      "peak_db": -9.4,
-      "audio_sha256": "f7e1393c8113ec2601b782a30c96c0cbab7689dfa498138b0a56cf6a8875900d",
+      "mean_db": -25.3,
+      "peak_db": -5.8,
+      "audio_sha256": "b128b0a398c517afc1ce662764369a282665533049f3000aca4e2f7166e146c8",
       "decode": "pass"
     },
     {
@@ -2141,10 +2141,10 @@
     },
     {
       "id": "trial.berserker.proved",
-      "duration": 3.158,
-      "mean_db": -30.1,
-      "peak_db": -9.4,
-      "audio_sha256": "7e7bb119646563bc79ecd690d7672458ec3429834e577e230fe089bb7e341a44",
+      "duration": 3.286,
+      "mean_db": -26.2,
+      "peak_db": -5.0,
+      "audio_sha256": "6e5f57d6340a5f5d8a7c4f561c6f77a23d0ec5901d2503049119a304087fbf3d",
       "decode": "pass"
     },
     {
@@ -2166,9 +2166,9 @@
     {
       "id": "trial.ninja.lesson",
       "duration": 5.155,
-      "mean_db": -19.6,
-      "peak_db": -1.9,
-      "audio_sha256": "a37990f0132e0c45ecc94e0a6abb35029eb1019c77b9a6cf78d0d7b0acf20bdb",
+      "mean_db": -22.2,
+      "peak_db": -4.6,
+      "audio_sha256": "517eb5eba367faa875d57bdc4a83988ea720f6b5e897c277b7b89b0c427dd0eb",
       "decode": "pass"
     },
     {
@@ -2221,34 +2221,34 @@
     },
     {
       "id": "trial.chronomancer.intro",
-      "duration": 4.551,
-      "mean_db": -25.2,
-      "peak_db": -5.9,
-      "audio_sha256": "24ecddc166bfa2d9c7a0b989b4442ef67229d3e1f64ef4d1e17493b401a56776",
+      "duration": 4.3,
+      "mean_db": -25.9,
+      "peak_db": -6.2,
+      "audio_sha256": "51a2ccdd12b58d1f3bad0b68096b8fbf106a15e8d86e08ad0e9a6fe4429502ac",
       "decode": "pass"
     },
     {
       "id": "trial.chronomancer.lesson",
-      "duration": 5.248,
-      "mean_db": -23.3,
-      "peak_db": -7.2,
-      "audio_sha256": "f76b474068ccc08129250441490f1c7bb0074cef0bf080acbeea1c8f64e046fc",
+      "duration": 6.34,
+      "mean_db": -24.8,
+      "peak_db": -6.3,
+      "audio_sha256": "88af1aa62c8534e86d03d4585a7ba5cfa75662f4c0010a1522826bee19275f90",
       "decode": "pass"
     },
     {
       "id": "trial.chronomancer.proved",
-      "duration": 3.437,
-      "mean_db": -29.1,
-      "peak_db": -6.2,
-      "audio_sha256": "273102d11b21d0849108a86791a312252fa0573a789a6405a4c0e37142a863de",
+      "duration": 3.627,
+      "mean_db": -26.2,
+      "peak_db": -3.1,
+      "audio_sha256": "85f1f8f067e500f812525af5c8a760135557b8b728e4e91dec38d42ea57fb466",
       "decode": "pass"
     },
     {
       "id": "trial.chronomancer.learn",
-      "duration": 4.365,
-      "mean_db": -26.1,
-      "peak_db": -8.5,
-      "audio_sha256": "81f8a0f776eee2b539f46d70ad6b7731f2c57ae901e356685a7c5713bb6e436c",
+      "duration": 4.555,
+      "mean_db": -25.8,
+      "peak_db": -7.3,
+      "audio_sha256": "bf6176b64f1f41711a3fe42afbd86e2761a062a25d11ccc261029dab79bd69d1",
       "decode": "pass"
     },
     {
@@ -2381,74 +2381,74 @@
     },
     {
       "id": "sc.otto.hello",
-      "duration": 4.133,
-      "mean_db": -27.0,
-      "peak_db": -9.9,
-      "audio_sha256": "e0fb4327b226709d56a6c83b8961f9ce64780a946ba2d7c332109b9f50a431f5",
+      "duration": 4.323,
+      "mean_db": -27.2,
+      "peak_db": -8.7,
+      "audio_sha256": "4759667d5941df50a7c37ab2efc636ed78b1edc984d7193fcad85951dd585c08",
       "decode": "pass"
     },
     {
       "id": "sc.otto.plan",
-      "duration": 6.548,
+      "duration": 6.738,
       "mean_db": -25.3,
-      "peak_db": -7.8,
-      "audio_sha256": "d7b774845113470c2bd06c2b8a3c75521ea85f435bcec2d5da2a45b0ccd57f90",
+      "peak_db": -7.0,
+      "audio_sha256": "bfeb41d3b4bfc029b5a82c81d6498ce4d915f47fa58abe295b2db48ef6104a5f",
       "decode": "pass"
     },
     {
       "id": "sc.otto.work",
-      "duration": 4.04,
-      "mean_db": -24.8,
-      "peak_db": -6.7,
-      "audio_sha256": "64b4bf988cf53bb38d4e9a9a2d9709c1ac4f354136ea945ae4d33e530255c2e2",
+      "duration": 4.23,
+      "mean_db": -25.2,
+      "peak_db": -6.0,
+      "audio_sha256": "0906e340870a50f3e6d5fb455f07c415ce2b97fb4f86fe2d40ce9e8ce9fce197",
       "decode": "pass"
     },
     {
       "id": "sc.otto.rudder",
-      "duration": 2.926,
-      "mean_db": -24.9,
-      "peak_db": -7.6,
-      "audio_sha256": "fece91597f0508dd389e87b1f9793455dca7df9de87a3126fc015c14928e1dda",
+      "duration": 3.116,
+      "mean_db": -27.0,
+      "peak_db": -9.1,
+      "audio_sha256": "1d43e3980dab7e00574c0998c744ef2ae309272d81c89f08c9a861d2ea97e845",
       "decode": "pass"
     },
     {
       "id": "sc.otto.sail",
-      "duration": 1.997,
-      "mean_db": -26.3,
-      "peak_db": -10.2,
-      "audio_sha256": "0dd22809cdda482da8d3e7b2ec59daa16d670537469228f85d094cc13c00ed7d",
+      "duration": 2.187,
+      "mean_db": -26.4,
+      "peak_db": -9.3,
+      "audio_sha256": "fdce923f9a8ebaa73275d76076134fda9ea529d6b1b7ec0349f20041f61b772f",
       "decode": "pass"
     },
     {
       "id": "sc.otto.rope",
-      "duration": 2.043,
-      "mean_db": -22.5,
-      "peak_db": -8.3,
-      "audio_sha256": "c4f68163f4d5de0d8c93802d68d7c60824d6905f0abe3684eb6e0c1b03115ddb",
+      "duration": 2.233,
+      "mean_db": -24.3,
+      "peak_db": -8.4,
+      "audio_sha256": "0d1694d778ca23b535f1c276cb3c50796379bb8c1913800a00d8c96532519ead",
       "decode": "pass"
     },
     {
       "id": "sc.otto.routes",
-      "duration": 13.839,
-      "mean_db": -24.6,
-      "peak_db": -2.6,
-      "audio_sha256": "b72f99f5e02c9da21556b6daa7e9a593baabee1df91b2e45b07cd5fe3516d9e8",
+      "duration": 14.029,
+      "mean_db": -26.7,
+      "peak_db": -6.2,
+      "audio_sha256": "bb4bf68e48fcce027f8d901940a25929b9012716834d9dbdf2c3cd2881e66597",
       "decode": "pass"
     },
     {
       "id": "sc.otto.ready",
-      "duration": 7.709,
-      "mean_db": -23.3,
-      "peak_db": -8.1,
-      "audio_sha256": "5dc84412f13729772e62c5c787a7a3cc212b382cf4cb1289e99633e79ad18aa9",
+      "duration": 7.899,
+      "mean_db": -25.0,
+      "peak_db": -8.3,
+      "audio_sha256": "abb0757a5d66e6f38108a082024a8338fcd655d46d55d4bc3127036816197800",
       "decode": "pass"
     },
     {
       "id": "sc.otto.farewell",
-      "duration": 4.412,
-      "mean_db": -24.6,
-      "peak_db": -8.1,
-      "audio_sha256": "42e3b63b2ae61322ccd738d82b45903a4935967661ec32881351619a539d4dae",
+      "duration": 4.602,
+      "mean_db": -26.1,
+      "peak_db": -7.4,
+      "audio_sha256": "d920521f0290e6a777a299995aa33fc26cc8cff6dce3171b4cbb38b89769cd5f",
       "decode": "pass"
     },
     {
@@ -2486,9 +2486,9 @@
     {
       "id": "sc.rose.kind",
       "duration": 9.242,
-      "mean_db": -27.8,
-      "peak_db": -8.4,
-      "audio_sha256": "2570607698070457ba8735f903b3c1ff2715ab55f5e3ac536b743139aa15e61f",
+      "mean_db": -25.7,
+      "peak_db": -6.3,
+      "audio_sha256": "f3830c4c8460d9d14c356b0d60e998824da4708b51ef3fbb868b3a4214b96af3",
       "decode": "pass"
     },
     {
@@ -2518,9 +2518,9 @@
     {
       "id": "sc.rose.closed",
       "duration": 7.059,
-      "mean_db": -28.8,
-      "peak_db": -10.3,
-      "audio_sha256": "835489ff18d3aee29e74e6837f6867da082cb3c9a73cbc55f85e45ddf9ec07d2",
+      "mean_db": -24.4,
+      "peak_db": -5.9,
+      "audio_sha256": "bad318186a5a4d423492a5443f96d170dceecac1da8d6fe2dc0269701342e074",
       "decode": "pass"
     },
     {
@@ -2678,9 +2678,9 @@
     {
       "id": "ff.heath.blunt",
       "duration": 7.57,
-      "mean_db": -20.4,
-      "peak_db": -2.4,
-      "audio_sha256": "d5fea33593780a98be0e991849499b2e0aa95b4b056120b6efd511268e400328",
+      "mean_db": -23.2,
+      "peak_db": -5.2,
+      "audio_sha256": "0d5d865d80887db177b31e25981e1cbc5f32f05e9e6f3ecd302a2afd5edb7333",
       "decode": "pass"
     },
     {
@@ -2710,9 +2710,9 @@
     {
       "id": "ff.heath.camp",
       "duration": 12.167,
-      "mean_db": -19.9,
-      "peak_db": -3.2,
-      "audio_sha256": "c7b9ab62fc1f21631382b8c3ea6e5cc63afc3a5bdc038b8a383d70401b368ea1",
+      "mean_db": -22.2,
+      "peak_db": -5.6,
+      "audio_sha256": "7e1a50c83d4c9e8aef716569623f70e2681be51301ff568853bf8fbf9b5d9ab9",
       "decode": "pass"
     },
     {
@@ -2813,10 +2813,10 @@
     },
     {
       "id": "tc.abe.hello",
-      "duration": 7.012,
-      "mean_db": -25.0,
-      "peak_db": -1.9,
-      "audio_sha256": "db47d6a8eaac6a2179efc7248794fee90b3adb11cfe69f2e711bb27ac7bf86ae",
+      "duration": 6.88,
+      "mean_db": -26.2,
+      "peak_db": -4.9,
+      "audio_sha256": "f22a12355480a3ac1dee50cbfedd9c051d5d7d00a0391ef45e503c5578ed7d38",
       "decode": "pass"
     },
     {
@@ -2878,9 +2878,9 @@
     {
       "id": "tc.dash.offer",
       "duration": 4.365,
-      "mean_db": -16.9,
-      "peak_db": -1.6,
-      "audio_sha256": "1bff182fd6b7b363d9f3182fa2ed5be7ecc0b37364ad9ff8aefc820766d76e4a",
+      "mean_db": -21.2,
+      "peak_db": -5.9,
+      "audio_sha256": "d3aeb986bdfc59f768c0c9b8013f5ef0b8a5faf98fdfce3af901413576198689",
       "decode": "pass"
     },
     {
@@ -2894,17 +2894,17 @@
     {
       "id": "tc.dash.race",
       "duration": 5.712,
-      "mean_db": -28.0,
-      "peak_db": -9.6,
-      "audio_sha256": "69cd48e5fab8e2ecf8d957744e1fed754cfa8e90e11b13fbfece9068b21b736b",
+      "mean_db": -25.1,
+      "peak_db": -6.7,
+      "audio_sha256": "bfb656e1318d89c61ff95145ac92188181d420f55d3844e18d5b9e40b71efe1e",
       "decode": "pass"
     },
     {
       "id": "tc.dash.done",
       "duration": 3.111,
-      "mean_db": -27.3,
-      "peak_db": -7.2,
-      "audio_sha256": "4b308713ec67cc2a3a617ab3bc58ff1baaf8baba1b8308177602f4a61269ef0e",
+      "mean_db": -24.8,
+      "peak_db": -4.7,
+      "audio_sha256": "517424a0ede8a97628411ed427f5614ced5bc61ef28228f47b27901069b2e38d",
       "decode": "pass"
     },
     {
@@ -2918,41 +2918,41 @@
     {
       "id": "shade.hollow",
       "duration": 6.362,
-      "mean_db": -19.3,
-      "peak_db": -2.4,
-      "audio_sha256": "3075859e70ebde59c6677a44eee0c3d1b9e34c5e78cae16c1cd49b36148c76e7",
+      "mean_db": -21.9,
+      "peak_db": -5.0,
+      "audio_sha256": "fbb33fddabd01ec61e7f7ee952d8683b23d01b840c8b0e207bd4039af018990b",
       "decode": "pass"
     },
     {
       "id": "shade.keep",
       "duration": 6.594,
-      "mean_db": -19.9,
-      "peak_db": -1.6,
-      "audio_sha256": "3de69f32c7a5c99ce3d85fff903385884172b8049677c228a9896d050456a412",
+      "mean_db": -22.2,
+      "peak_db": -3.9,
+      "audio_sha256": "8a40a194b75b401b5b2c19eeea8644f870fefb74c4a73012d844a9595a6d1966",
       "decode": "pass"
     },
     {
       "id": "shade.frost",
       "duration": 6.409,
-      "mean_db": -19.9,
-      "peak_db": -1.9,
-      "audio_sha256": "e917ae88b85f7298c65822f179870ad4196c1a328a392e430bede1667c8b2dce",
+      "mean_db": -21.8,
+      "peak_db": -3.7,
+      "audio_sha256": "ab15b8e449e0abfa69e155962c3009c13c0167816fe19916390880dd97086299",
       "decode": "pass"
     },
     {
       "id": "shade.ember",
       "duration": 4.644,
-      "mean_db": -19.2,
-      "peak_db": -1.1,
-      "audio_sha256": "c54fe7add2929e4326be675c26b3d4853e8fe4a9d576585f57073d7cf8df5293",
+      "mean_db": -21.7,
+      "peak_db": -3.6,
+      "audio_sha256": "fb6f23c26d98de3c8701c7dcbac134cb8680fab220216f4d9cf92a9b9c015621",
       "decode": "pass"
     },
     {
       "id": "shade.abyss",
       "duration": 11.564,
-      "mean_db": -20.2,
-      "peak_db": -1.5,
-      "audio_sha256": "2cda4c3fde3a720cbc023d2e4f6ffcad04e070b21a7e78ec8530705242b18d3c",
+      "mean_db": -24.4,
+      "peak_db": -5.7,
+      "audio_sha256": "29ea5a845ef47c62b2bd96c346aeec365d0ad89e5bae50153d60a865317c250c",
       "decode": "pass"
     },
     {

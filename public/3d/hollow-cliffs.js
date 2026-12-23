@@ -2,15 +2,16 @@
 (function(root){
  'use strict';
  const paths={
-  approach:[[0,300,0],[0,-400,0],[-650,-900,0],[-1000,-1450,0],[-650,-2050,0],[0,-2450,0]],
-  shelves:[[0,-400,0],[420,-700,60],[850,-1150,150],[850,-1700,200],[450,-2200,100],[0,-2450,0]],
-  lookout:[[0,-3050,0],[-450,-3450,0],[-450,-3900,0],[0,-4200,0],[0,-4600,0]],
-  quiet:[[150,-3200,0],[650,-3400,80],[850,-3900,180],[430,-4220,120],[0,-4500,0]],
-  cloth:[[-850,-1230,0],[-1550,-1230,0],[-1770,-1630,0]],
-  rope:[[720,-870,110],[1250,-920,30],[1530,-1300,0]],
-  alcoves:[[-1000,-1510,0],[-1500,-1920,0],[-1700,-2280,0],[-1350,-2620,0],[-650,-2550,0],[0,-2450,0]],
-  ridge:[[900,-1670,200],[1230,-1770,270],[1530,-1930,340],[1730,-2210,400]]
- };
+  approach:[[0,300,0],[0,-285,0],[-330,-470,0],[-553,-510,0],[-606,-700,0],[-910,-660,0],[-1200,-830,0],[-1250,-1140,0],[-1000,-1450,0],[-740,-1570,0],[-440,-1500,0],[-300,-1770,0],[-670,-2070,0],[-390,-2395,0],[0,-2450,0]],
+  shelves:[[0,-330,0],[380,-320,45],[730,-540,110],[730,-920,120],[850,-1150,150],[1170,-1490,180],[880,-1710,200],[410,-1740,190],[100,-2010,100],[0,-2450,0]],
+  lookout:[[0,-3050,0],[-480,-3100,0],[-1000,-3320,0],[-1060,-3660,0],[-450,-3900,0],[-370,-4210,0],[0,-4600,0]],
+  quiet:[[150,-3200,0],[410,-3500,65],[920,-3540,130],[850,-3900,180],[610,-4280,126],[220,-4340,54],[0,-4500,0]],
+  cloth:[[-1000,-1450,0],[-1610,-1360,0],[-1770,-1630,0]],
+  rope:[[730,-920,120],[1270,-740,48],[1610,-925,0],[1530,-1300,0]],
+  alcoves:[[-1000,-1450,0],[-1500,-1750,0],[-1620,-2140,0],[-1340,-2660,0],[-550,-2440,0]],
+  ridge:[[900,-1670,200],[1230,-1770,270],[1530,-1930,340],[1730,-2210,400]],
+  trestle:[[-740,-1570,0],[-420,-1210,84],[-30,-1170,164],[410,-1360,210],[410,-1740,190]]
+};
  const signs=[]; // Terrain, architecture and quest guidance carry navigation here.
  function bridgeProgress(G){const c=G?.cliffs;if(!c?.bridge)return 0;return Math.max(0,Math.min(1,((G.time||0)-c.bridgeLowerAt)/1.5));}
  function settleBridge(G,seg){const c=G?.cliffs;if(c?.bridge&&!c.bridgeWalkable&&bridgeProgress(G)>=1&&seg){seg(0,-2820,260,560,{bridge:true});c.bridgeWalkable=true;return true;}return false;}
@@ -67,10 +68,10 @@
   G.storyObjects=[obj('hp.orders','Read the transport orders',-1060,-1510,0,'orders'),obj('hp.rope','Take the lost rope',1510,-1300,6,'rope'),obj('hp.bridge.clue','Read the freight plate',-110,-2400,0,'plate'),
    {...obj('hp.cart.push','Push the loaded cart onto the plate',-530,freight.z,0,'cartpush'),blockedText:'The loaded cart is already moving toward the plate.'},
    {...obj('hp.brake.right','Release the bridge winch',230,-2680,0,'bridgebrake'),blockedText:'The plate needs the loaded cart. Push it along the left rail and wait for it to dock.'},
-   obj('hp.windbreak','Tie the windbreak shut',570,-880,90),obj('hp.quiet','Tie the lookout rope',790,-3900,180,'rope'),obj('hp.lift','Release the canyon lift',40,-4600),obj('hp.code.clue','Read the cargo plate',-1610,-2110,0,'plate'),
+   obj('hp.windbreak','Tie the windbreak shut',680,-813,120),obj('hp.quiet','Tie the lookout rope',790,-3900,180,'rope'),obj('hp.lift','Release the canyon lift',40,-4600),obj('hp.code.clue','Read the cargo plate',-1610,-2110,0,'plate'),
    obj('hp.code.release','Pull the cargo release',-1770,-2390,186,'release'),obj('hp.code.claim','Open the cliff chest',-1550,-2160,0,'chest')];
   for(const [x,z]of [[-35,-2223],[-180,-3330],[341,-4476]])G.healpads.push({x,z,y:0,r:32,charge:1,_acc:0});
-  for(const [type,x,z]of [['dustjackal',-630,-920],['dustjackal',-800,-1030],['cragspitter',-900,-1780],['galewisp',910,-1700],['dustjackal',1510,-1300],['bones',-1680,-2230],['grunt',-660,-3850],['caster',-380,-4100]]){const e=spawn(type,x,z,false);if(z<-3400)e.cliffGuard=true;}
+  for(const [type,x,z]of [['dustjackal',-630,-920],['dustjackal',-800,-1030],['cragspitter',-900,-1780],['galewisp',1165,-995],['dustjackal',1510,-1300],['bones',-1680,-2230],['grunt',-660,-3850],['caster',-380,-4100]]){const e=spawn(type,x,z,false);if(z<-3400)e.cliffGuard=true;}
   // The last guard stands on the broad lookout, where a dodge has room to land.
   // Its long, readable cleave is a distinct final fight before the canyon lift.
   const warden=spawn('siegeknight',-280,-3740,false);

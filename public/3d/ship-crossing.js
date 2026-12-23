@@ -9,7 +9,7 @@
   {id:'shelter',kind:'rest',length:0,speed:0,title:'Repair the boat and trade places'},
   {id:'reefs',kind:'steer',length:640,speed:17,title:'Keep clear of the reefs'},
   {id:'boarders-two',kind:'fight',length:180,speed:7,title:'Clear the deck before the storm',wave:2},
-  {id:'storm',kind:'steer',length:720,speed:18,title:'Reach the shelter of Thunder Cliffs'},
+  {id:'storm',kind:'steer',length:720,speed:18,title:'Dodge the Hydra’s jaws'},
   {id:'landed',kind:'done',length:0,speed:0,title:'Thunder Cliffs ahead'}
  ];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -26,7 +26,7 @@
   for(let i=0;i<count;i++){
    const side=i%2===0?-1:1;
    out.push({id:index+':'+i,z:100+i*76,x:side*(3+random()*3),radius:6+random(),
-    kind:index===5?'rock':i%3===0?'wreck':'reef'});
+    kind:index===5?(i%2===0?'hydra':'rock'):i%3===0?'wreck':'reef'});
   }
   return out;
  }
@@ -110,7 +110,7 @@
     s.x=clamp(s.x+s.vx*STEP,-HALF_WIDTH+HULL_RADIUS,HALF_WIDTH-HULL_RADIUS);
     s.distance+=p.speed*STEP;
     for(const o of obstacles(s.seed,s.stage))if(!s.hit.includes(o.id)&&collides(s.x,s.distance,o)){
-     s.hit.push(o.id);damage(s,18,o.id);
+     s.hit.push(o.id);damage(s,o.kind==='hydra'?23:18,o.id);
     }
     if(!s.failed&&s.distance>=p.length)transition(s);
    }else if(p.kind==='fight'){

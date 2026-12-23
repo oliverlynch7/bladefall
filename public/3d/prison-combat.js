@@ -16,10 +16,10 @@ const moves={
 const roster={
  prison_pike:{label:'Pike Watcher',hp:32,dmg:12,speed:67,r:18,h:78,color:'#708d9b',kind:'prison',xp:24,sequence:['thrust'],hint:'Step beside the spear. Strike while it pulls back.'},
  prison_hound:{label:'Chain Hound',hp:26,dmg:14,speed:85,r:23,h:37,color:'#b36e46',kind:'prison',xp:24,sequence:['rush'],hint:'Its crouch warns of a straight rush. Move sideways.'},
- prison_vessel:{label:'Cinder Vessel',hp:28,dmg:13,speed:43,r:23,h:48,color:'#aa5938',kind:'prison',xp:26,sequence:['ember'],hint:'Leave the glowing circle before it bursts.'},
+ prison_vessel:{label:'Cinder Vessel',hp:28,dmg:13,speed:43,r:23,h:48,color:'#aa5938',kind:'prison',xp:26,sequence:['ember'],hint:'Move when the Vessel swells and sparks rise.'},
  prison_bell:{label:'BELL KEEPER',hp:48,dmg:20,speed:50,r:38,h:130,color:'#ae9257',kind:'prison',xp:140,boss:true,sequence:['sweep','toll','sweep'],second:['sweep','toll','toll'],hint:'Dodge the arm sweep. The bell ring has a safe center.'},
  prison_maw:{label:'IRON MAW',hp:58,dmg:22,speed:63,r:42,h:64,color:'#7a807e',kind:'prison',xp:170,boss:true,sequence:['rush','maul','crush'],second:['rush','crush','maul','rush'],hint:'Sidestep its rush, then punish the recovery. Back away from its stomp.'},
- prison_unbound:{label:'THE UNBOUND',hp:66,dmg:23,speed:48,r:29,h:105,color:'#8b79b7',kind:'prison',xp:210,boss:true,sequence:['cross','mark','toll'],second:['mark','cross','mark','toll'],hint:'Stand between the cross beams. Move out of marked circles.'},
+ prison_unbound:{label:'THE UNBOUND',hp:66,dmg:23,speed:48,r:29,h:105,color:'#8b79b7',kind:'prison',xp:210,boss:true,sequence:['cross','mark','toll'],second:['mark','cross','mark','toll'],hint:'Stand between the cross beams. Keep moving as it draws a curse overhead.'},
  prison_guard:{label:'Shield Guard',hp:38,dmg:12,speed:52,r:22,h:78,color:'#99805b',kind:'prison',xp:30,sequence:['bash'],hint:'Flank the shield, or strike after its bash.'}
 };
 // Faster commitments, with readable tells and a punish window after every strike.

@@ -1,0 +1,14 @@
+#roadBook{color:#e8e1ca;background:linear-gradient(147deg,#213445,#0f1a28 55%);border:1px solid #be9458;box-shadow:0 15px 80px #000b,inset 0 0 0 5px #141f2c;width:min(670px,92vw);max-height:86dvh;box-sizing:border-box;padding:clamp(16px,4vw,32px);border-radius:14px;font:15px/1.45 system-ui;text-align:left;overscroll-behavior:contain}
+#roadBook::backdrop{background:#030915c9}
+#roadBook small{letter-spacing:.19em;color:#92cfc8;font-size:11px}
+#roadBook h2,#roadBook h3{font:600 32px/1.15 Georgia,serif;margin:5px 0;color:#ffe0a0}
+#roadBook h3{font-size:21px}
+#roadBook article{border-top:1px solid #d1a96a48;margin-top:17px;padding-top:12px}
+#roadBook p,#roadBook span{color:#bfd1da;margin:5px 0 9px;display:block}
+#roadBook button{background:#294252;border:1px solid #547881;color:#ffe6b1;font:inherit;border-radius:7px;padding:9px 12px;cursor:pointer;text-align:left;touch-action:manipulation}
+#roadBook .rbClose{float:right;position:sticky;top:0;z-index:1}
+#roadBook button:is(:hover,:focus-visible){border-color:#ffcd76;background:#354f5d}
+#roadBook button:disabled{opacity:.6}
+#roadBook .rbOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin:8px 0}
+#roadBook span{font-size:13px;margin:4px 0}
+#ovcard .pausecard .hallLinks{grid-template-columns:repeat(2,minmax(0,1fr))}

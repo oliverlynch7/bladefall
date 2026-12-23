@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {armTo,PALMS} from './weapon-grips.js?v=2108';
+import {armTo,PALMS,aimBow,reapHold,safeSwing,setHold} from './weapon-grips.js?v=2408c';
 const v=(a=[0,0,0])=>new T.Vector3(...a),q=()=>new T.Quaternion();
 export function restoreWeaponAction(a){for(const [b,rot,pos]of a.weaponBones||[]){b.quaternion.copy(rot);b.position.copy(pos);}a.weaponBones=[];}
 export function applyWeaponAction(p,root,a,body,dt,preview){
@@ -27,17 +27,35 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  const saber=p.weapon?.intrinsic==='pirate'&&key==='saber';if(saber){grip=root.getObjectByName('PirateSaber');profile={length:1.27};primary='L';s.right[0]*=-1;s.left[0]*=-1;s.axis[0]*=-1;}
  const gun=key==='flintlock'&&!!root.getObjectByName('PirateFlintlock');if(gun){grip=root.getObjectByName('PirateFlintlock');profile=null;}
  const wrist=bone('Fist'+primary),other=primary==='R'?'L':'R',finger=bone('Fist1'+primary);if(!wrist)return clear();finger?.quaternion.identity();bone('Fist1'+other)?.quaternion.identity();root.updateMatrixWorld(true);
+ let supportError=0;
+ if(profile?.kind==='bow'||profile?.kind==='crossbow'){
+  const cross=profile.kind==='crossbow';
+  const draw=cross?(charging?1:1-Math.sin(Math.PI*phase)):Math.min(1,(s.draw||0)/.19);
+  aimBow(root,grip,body,draw,draw*.045,cross?charging||phase<.22||phase>.85:draw>.01);
+  supportError=grip.userData.supportError||0
+ }else if(profile?.name==='Scythe'){
+  reapHold(root,grip,body,'throw',charging?.23:phase);supportError=grip.userData.supportError||0
+ }else if(gun){
+  const forward=q().setFromEuler(new T.Euler(.16-.19*weight,-Math.PI/2,0,'YXZ'));
+  const aim=v([-.43,1.23,.47]).lerp(v(s.right),weight);aim.z=Math.max(.46,aim.z);
+  setHold(root,grip,body,aim,forward,null)
+ }else if(grip?.userData.inkWeapon&&!saber&&primary==='R'){
+  const point=v(s.right);point.z=Math.max(.38,point.z);
+  safeSwing(root,grip,body,point,v(s.axis),weight,profile.support>0);
+  if(!profile.support)armTo(root,'L',root.localToWorld(v(s.left)),root.localToWorld(v([.75,1.18,.1])),null,weight*.85);
+  supportError=grip.userData.supportError||0
+ }else{
  let desired;
  if(key==='cross')desired=q().setFromRotationMatrix(new T.Matrix4().makeBasis(v([0,.1,.995]),v([0,.995,-.1]),v([-1,0,0])));
  else if(key==='bow'||key==='bash'&&profile?.kind==='bow')desired=q().setFromRotationMatrix(new T.Matrix4().makeBasis(v([0,0,1]),v([0,1,0]),v([-1,0,0])));
  else if(gun)desired=q().setFromRotationMatrix(new T.Matrix4().makeBasis(v([0,0,1]),v([0,1,0]),v([-1,0,0])));
  else desired=q().setFromUnitVectors(v([0,1,0]),v(s.axis));
- let wristQ=root.getWorldQuaternion(q()).multiply(desired),target=root.localToWorld(v(s.right));
+ let wristQ=root.getWorldQuaternion(q()).multiply(desired),target=root.localToWorld(v([s.right[0],s.right[1],Math.max(s.right[2],Math.abs(s.right[0])<.36?.43:.29)]));
  if(grip){const correction=wristQ.clone().multiply(grip.getWorldQuaternion(q()).invert());wristQ=correction.clone().multiply(wrist.getWorldQuaternion(q()));target.sub(grip.getWorldPosition(v()).sub(wrist.getWorldPosition(v())).applyQuaternion(correction));}
  else if(!grip){wristQ=root.getWorldQuaternion(q()).multiply(q().setFromEuler(new T.Euler(-Math.PI/2,0,primary==='L'?-.2:.2)));}
  const hint=root.localToWorld(v([primary==='R'?-.82:.82,1.24,.12]));armTo(root,primary,target,hint,wristQ,weight);root.updateMatrixWorld(true);
  // True support-palm contact, including bow string tension and crossbow fore-end.
- let supportError=0;
+
  if(profile&&(s.support||s.bow)&&!saber){
   const left=bone('FistL'),fingersL=bone('Fist1L'),palm=PALMS[body]||PALMS.Warrior;
   const support=()=>{root.updateMatrixWorld(true);const point=s.bow?[profile.stringX-s.draw,0,0]:profile.supportPoint||[profile.supportX||0,profile.support||.26,0];const at=grip.localToWorld(v(point)),orientation=grip.getWorldQuaternion(q()).multiply(q().setFromAxisAngle(v([0,0,1]),Math.PI/2)),offset=v(palm.left).add(fingersL?.position||v()).multiply(left.getWorldScale(v())).applyQuaternion(orientation);return {at:at.sub(offset),orientation};};
@@ -51,6 +69,7 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
   armTo(root,other,root.localToWorld(v(s.left)),root.localToWorld(v([other==='R'?-.75:.75,1.18,.1])),otherQ,weight*.85);
  }
  root.updateMatrixWorld(true);
+ }
  const tip=grip&&!gun?root.worldToLocal(grip.localToWorld(v(key==='scythe'?[.95,.86,0]:key==='cross'?[.7,0,0]:key==='bow'?[.25,0,0]:[0,s.tip||.15,0]))):gun&&root.getObjectByName('PirateMuzzle')?root.worldToLocal(root.getObjectByName('PirateMuzzle').getWorldPosition(v())):root.worldToLocal(wrist.getWorldPosition(v())).add(v([0,0,.14]));
  const serial=action?.serial??p.swingId??0;
  let trace=a.weaponTrace;if(!trace||trace.key!==key||trace.serial!==serial||charging)trace=a.weaponTrace={key,serial,history:[]};

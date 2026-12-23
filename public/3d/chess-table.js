@@ -132,7 +132,22 @@ export function createChessTable({A,table,id,host,opened,state,send,close,lobby}
  }
 
  function line(a,b,col,width=.2){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/.3);for(let i=0;i<=n;i++){const p=mix(a,b,i/(n||1));A.box(p.x,p.y,p.z,width,width,width,col);}}
- function draw(){const st=state();if(!st)return;carved=typeof window!=='undefined'&&window.BFChessPieces?.begin();const b=A.box,{x,z}=table;b(x,20,z,25,4,28,'#775137');b(x,22.2,z,16.4,.5,16.4,'#322c23');for(const dx of [-10,10])for(const dz of [-11,11])b(x+dx,9,z+dz,3,18,3,'#4f3829');for(const side of [-1,1]){const seat=CHESS_SEAT_DISTANCE;b(x+side*seat,12,z,17,4,20,'#85643d');b(x+side*(seat+8),24,z,3,28,20,'#664c32',null,opened()&&chessChairBlocksBoard(camera(),table,side)? .12 : 1);for(const dx of [-5,5])for(const dz of [-7,7])b(x+side*seat+dx,5,z+dz,2,10,2,'#514030');}
+ function draw(){const st=state();if(!st)return;carved=typeof window!=='undefined'&&window.BFChessPieces?.begin();const b=A.box,{x,z}=table;
+ // Woven runner, walnut slab, brass mitres and a pale keyline. The playing
+ // surface, hit rectangles and seat dimensions remain in board coordinates.
+ b(x,.5,z,92,.7,56,'#28575a');b(x,.91,z,89,.23,53,'#d7a65d');b(x,1.1,z,87,.23,51,'#234852');
+ b(x,18,z,24,2,27,'#342321');b(x,20,z,25,4,28,'#74412c');
+ b(x,21.96,z,24.7,.26,27.7,'#c6994e');b(x,22.12,z,24.1,.16,27.1,'#633b2a');
+ for(const a of [-1,1]){
+  b(x+a*9,22.31,z,.24,.23,18,'#efcd83');b(x,22.31,z+a*9,18,.23,.24,'#efcd83');
+  b(x+a*CHESS_SEAT_DISTANCE,14,z,16,1,18,'#265b61');
+  for(const d of [-1,1]){
+   b(x+a*10.4,22.34,z+d*11.7,1.35,.42,1.35,'#d2a34f');
+   b(x+a*10,16,z+d*11,3.6,2,3.6,'#bf934a');
+   b(x+a*39,1.29,z+d*21,4,.2,4,'#d2ac67')
+  }
+ }
+ b(x,22.2,z,16.4,.5,16.4,'#322c23');for(const dx of [-10,10])for(const dz of [-11,11])b(x+dx,9,z+dz,3,18,3,'#4f3829');for(const side of [-1,1]){const seat=CHESS_SEAT_DISTANCE;b(x+side*seat,12,z,17,4,20,'#85643d');b(x+side*(seat+8),24,z,3,28,20,'#664c32',null,opened()&&chessChairBlocksBoard(camera(),table,side)? .12 : 1);for(const dx of [-5,5])for(const dz of [-7,7])b(x+side*seat+dx,5,z+dz,2,10,2,'#514030');}
  const historyView=chessHistoryView(st,opened()?reviewPly:null),lastMove=chessLastMove(st,opened()?reviewPly:null,mine(st));let c=new Chess(historyView.fen),legal=selected&&!waiting(st,mine(st))?targets(st,selected,mine(st)):[];
  const checked=c.isCheck()?c.board().flat().find(q=>q?.type==='k'&&q.color===c.turn())?.square:null;
  for(let r=1;r<=8;r++)for(let f=0;f<8;f++){const sq='abcdefgh'[f]+r,p=square(sq),col=checked===sq?(c.isCheckmate()?'#da3d43':'#bd6652'):selected===sq?'#ddb65d':premoves.move&&[premoves.move.from,premoves.move.to].includes(sq)?'#b18cda':legal.includes(sq)?'#63bba1':lastMove?.to===sq?'#d8a44f':lastMove?.from===sq?'#ac945b':(r+f)%2?'#52644f':'#e0d0a5';b(p.x,22.8,p.z,1.8,.4,1.8,col);if(checked===sq){const pulse=1+Math.sin(performance.now()*.008)*.16;b(p.x,23.3,p.z,1.6*pulse,.4,1.6*pulse,c.isCheckmate()?'#ef5651':'#e9a15a');}}

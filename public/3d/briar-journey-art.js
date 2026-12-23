@@ -35,10 +35,10 @@ export function buildBriarJourneyArt(w){
  const roadMat=campaignMaterial('soil',{vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});ownedMat.push(roadMat);
  const road=new T.Mesh(geo,roadMat);road.receiveShadow=true;root.add(road);
  // Every sign belongs to a route junction and names the actual destinations there.
- for(const s of j.signs){
+ for(const s of [...j.signs,...(g.briarDistrict?.signs||[])]){
   const b=craftBuilder('briar');b.box(0,60,0,13,120,13,'wood');b.box(0,9,0,23,18,23,'stone');
   b.box(0,112,0,158,62,9,'dark');for(const y of [85,139])b.box(0,y,5,166,6,6,'wood');for(const x of [-77,77])b.box(x,112,5,6,62,6,'wood');
-  const n=custom(b);n.position.set(s.x,0,s.z);signs.push(n);
+  const n=custom(b);n.position.set(s.x,0,s.z);if(s.small)n.scale.setScalar(.66);signs.push(n);
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192;const c=canvas.getContext('2d');c.fillStyle='#382d20';c.fillRect(0,0,512,192);c.textAlign='center';c.textBaseline='middle';
   s.rows.forEach((line,i)=>{c.font='bold '+(line.length>24?23:28)+'px sans-serif';c.fillStyle=i===0?'#ffe5a6':'#f5efd6';c.fillText(line,256,192/(s.rows.length+1)*(i+1),482);});
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;textures.push(texture);
@@ -65,7 +65,20 @@ export function buildBriarJourneyArt(w){
   frame.box(263,3,-1695,10,6,150,'stone');frame.box(337,3,-1695,10,6,150,'stone');
   custom(frame);
   const gate=craftBuilder('briar');for(let i=0;i<5;i++)gate.box((i-2)*18,37,0,17,70,8,'wood');for(const y of [10,61])gate.box(0,y,6,93,6,5,'metal');mill.gate=custom(gate);mill.gate.position.set(300,0,-1640);
-  const waterMat=new T.MeshStandardMaterial({color:'#58adbc',roughness:.26,metalness:.1});ownedMat.push(waterMat);const wg=new T.BoxGeometry(61,2,151);ownedGeo.push(wg);mill.water=new T.Mesh(wg,waterMat);mill.water.position.set(300,4,-1695);root.add(mill.water);
+  const waterMat=new T.MeshStandardMaterial({color:'#58adbc',roughness:.26,metalness:.1});ownedMat.push(waterMat);
+  if(g.briarDistrict){
+   const phase=mill.phase={value:0};
+   waterMat.onBeforeCompile=s=>{
+    s.uniforms.millPhase=phase;
+    s.vertexShader='varying vec3 millLocal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n millLocal=position;');
+    s.fragmentShader='uniform float millPhase;varying vec3 millLocal;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec2 q=millLocal.xz;
+     if(millLocal.y<.9)q=q.yx;
+     float ripple=sin(q.y*.35-millPhase+sin(q.x*.23+millPhase*.34)*1.4);
+     float crest=smoothstep(.8,.99,ripple)*smoothstep(.27,.85,cos(q.x*.13+q.y*.18));
+     diffuseColor.rgb=mix(vec3(.022,.29,.34),vec3(.23,.76,.76),.32+.18*ripple)+vec3(.47,.42,.32)*crest;`);
+   };
+  }const wg=new T.BoxGeometry(61,2,151);ownedGeo.push(wg);mill.water=new T.Mesh(wg,waterMat);mill.water.position.set(300,4,-1695);root.add(mill.water);
   const timber=craftBuilder('briar');timber.box(0,0,0,87,16,19,'wood',.12);for(const x of [-32,32])timber.box(x,0,0,5,19,22,'dark');mill.timber=custom(timber);mill.timber.position.set(300,28,-1740);
   mill.bridge=craft('rope-bridge',180,8,-2160,{w:190,d:220,h:16});
   mill.handle=craft('winch',80,0,-2030);mill.handle.scale.setScalar(.8);
@@ -74,6 +87,40 @@ export function buildBriarJourneyArt(w){
   // shallow water and keep it clear of the west path and roadside lamp.
   const streamGeo=new T.BoxGeometry(310,1.5,150);ownedGeo.push(streamGeo);const stream=new T.Mesh(streamGeo,waterMat);stream.position.set(235,2.9,-2160);root.add(stream);
   const banks=craftBuilder('briar');for(const z of [-2238,-2082])banks.box(193,4,z,234,8,9,'stone');banks.box(77,4,-2160,9,8,165,'stone');custom(banks);
+  if(g.briarDistrict){
+   mill.neighbors=new T.Group();root.add(mill.neighbors);mill.neighbors.visible=false;
+   // Travellers waiting beside the cleared exit, leaving the centerline free.
+   for(const [x,z,color,h] of [[-122,58,'wood',1],[-87,27,'dark',.8],[111,52,'light',.95]]){
+    const person=craftBuilder('briar');
+    for(const side of [-1,1]){
+     person.box(side*5,7,0,7,14,9,'dark');
+     person.rod([side*9,34,0],[side*12,19,2],3.7,color);
+    }
+    person.box(0,25,0,18,24,13,color);person.box(0,21,0,19,4,14,'dark');
+    person.box(0,44,0,13,15,13,'light');person.box(0,51,0,16,6,16,'wood');
+    for(const side of [-1,1])person.box(side*3,45,7,2,2,1,'dark');
+    person.box(0,36,0,21,5,16,'metal');person.box(0,28,-10,16,16,9,'wood');
+    const traveler=custom(person);traveler.position.set(x,0,z);traveler.scale.setScalar(h);
+    traveler.rotation.y=x<0?.6:-.6;mill.neighbors.add(traveler);
+   }
+   mill.leaves=[];
+   for(const side of [-1,1]){
+    const gate=craftBuilder('briar');
+    for(let j=0;j<7;j++){
+     const height=66+11*Math.sin(j*.5);
+     gate.box(-side*(j*12+9),height/2,0,11,height,7,'wood')
+    }
+    for(const y of [13,55]){
+     gate.box(-side*44,y,4,84,8,5,'dark');
+     for(const x of [11,78])gate.box(-side*x,y,8,5,5,4,'metal')
+    }
+    gate.rod([-side*10,15,8],[-side*77,54,8],4,'wood');
+    gate.box(-side*76,36,11,8,14,6,'metal');
+    const hinge=custom(gate);hinge.position.set(-210+side*86,160,-4240);
+    mill.leaves.push({side,hinge});
+   }
+   if(g.storyState.flags['briar.depart'])mill.openedAt=-2;
+  }
   window.__BRIAR_MILL_3D_ACTIVE=true;
  }
  const st={root,mill,signs,road,revision:2188};window.__BRIAR_JOURNEY_ART=st;
@@ -81,7 +128,16 @@ export function buildBriarJourneyArt(w){
   const game=window.__BF3?.G,m=game?.briarMill,p=world.p;
   for(const n of signs)n.visible=Math.hypot(n.position.x-p.x,n.position.z-p.z)<1150;
   if(m&&mill){
+   if(mill.leaves&&game.storyState.flags['briar.depart']){
+    if(game.portalPos){
+     const q=game.portalPos;mill.neighbors.position.set(q.x,q.y||0,q.z);mill.neighbors.visible=true;
+    }
+    mill.openedAt??=game.time;
+    const t=window.__BF_META?.().reduceMotion?1:Math.min(1,(game.time-mill.openedAt)*1.5);
+    for(const {side,hinge} of mill.leaves)hinge.rotation.y=-side*1.52*t*t*(3-2*t);
+   }
    mill.crate.position.set(m.x,0,m.z);mill.plate.position.y=-m.plate*4;const flow=game.storyState.flags['briar.bridge']?m.bridge:m.water;mill.gate.position.y=flow*70;
+   if(mill.phase)mill.phase.value=window.__BF_META?.().reduceMotion?0:(game.time||0)*4;
    mill.water.scale.z=Math.max(.02,flow);mill.water.position.z=-1770+75*Math.max(.02,flow);
    const cleared=game.storyState.flags['briar.jam'];mill.timber.position.set(cleared?340:300,cleared?9:28,cleared?-1750:-1740);mill.timber.rotation.y=cleared?1.3:.45;
    const t=m.bridge*m.bridge*(3-2*m.bridge),angle=(1-t)*Math.PI*.48;mill.bridge.rotation.x=angle;mill.bridge.position.set(180,8+110*Math.sin(angle),-2050-110*Math.cos(angle));

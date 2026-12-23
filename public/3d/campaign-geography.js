@@ -128,7 +128,7 @@ function apply(G,zone){
  if(zone==='palace'){
   if(a===0){
    // A continuous low garden island supports terraces; the height-gated routes stay above it.
-   floor('garden-island',-50,-1930,35,4150,5500);geo.fall='recover';
+   floor('garden-island',-1340,-1200,35,1400,1720);floor('market-quay',1430,-1330,35,1200,1600);geo.fall='recover';
    floor('forecourt',0,60,120,1390,1350);floor('fountain-square',0,-1440,200,780,600);
    floor('west-garden-patio',-1340,-2110,180,640,650);floor('east-garden-patio',1600,-1200,160,850,1100);
    floor('sun-terrace',0,-3820,420,1320,680);floor('palace-threshold',0,-4590,460,1090,360);
@@ -190,7 +190,11 @@ function apply(G,zone){
  if(zone==='hollow'){
   if(a===0){
    // Canyon has two land masses separated by the freight-bridge ravine.
-   for(const [id,x,z,w,d]of [['south-canyon',0,-1080,3810,3160],['north-canyon',0,-4030,3370,1910]])floor(id,x,z,0,w,d);
+   // Broken terraces flank a deep central gorge. Only the two freight landings touch the span.
+   floor('cart-terrace',-995,-1340,0,740,720);
+   floor('spring-shelf',-1630,-2050,0,530,670);
+   floor('freight-yard',-230,-2480,0,1160,460);
+   floor('guard-bluff',-430,-3720,0,980,940);
    perimeter('south-canyon-face',[[-2210,700],[2210,700],[2210,-2640],[-2210,-2640]],-160,640,'cliff',130);
    // Open the two ravine faces again: leave the actual 260-wide crossing unobstructed.
    G.walls=G.walls.filter(o=>!o.geography?.startsWith('south-canyon-face-2'));G.deco=G.deco.filter(o=>!o.craftId?.startsWith('geo-south-canyon-face-2')&&!o.geographyFallback?.startsWith('south-canyon-face-2'));geo.features=geo.features.filter(o=>!o.id.startsWith('south-canyon-face-2'));
@@ -218,10 +222,10 @@ function apply(G,zone){
  if(zone==='ember'){
   // Built factory shell surrounds actual molten voids. No full floor under lava.
   rim('foundry-shell',-100,a<0?780:1100,'wall');
-  if(a===0){floor('receiving-hall',0,100,100,1230,1350);floor('assembly-floor',-510,-2310,100,1040,1880);floor('west-store-floor',-1720,-2550,160,700,780);
+  if(a===0){floor('receiving-hall',0,100,100,1230,1350);floor('assembly-floor',-685,-1730,100,750,550);floor('west-store-floor',-1720,-2550,160,700,780);
    for(const [x,z,y]of [[0,300,100],[-520,-1730,100],[-520,-3100,100],[0,-5940,180]])arch('foundry-span-'+x+z,x,z,y,1090,670);
    hazard('casting-channel',{x:0,z:-4820,w:1300,d:390});route('Receiving → assembly → casting → furnace',[[0,390],[0,-1400],[-650,-2600],[0,-3520],[220,-4080],[0,-5060],[0,-6200]]);
-  }else if(a===1){floor('workers-bay',-920,-3400,120,920,1530);floor('east-service-gallery',1320,-3580,260,440,1040);floor('office-room',2150,-4910,400,700,720);
+  }else if(a===1){floor('workers-bay',-990,-3580,120,720,910);floor('east-service-gallery',1320,-3580,260,440,1040);floor('office-room',2150,-4910,400,700,720);
    rect('command-office',2150,-4910,400,860,880,520,{south:[[2120,460]],west:[[-4600,450]]});
    for(const z of [-2190,-4400])arch('furnace-gantry-'+z,0,z,120,1700,920);
    hazard('central-furnace',{x:160,z:-3470,w:830,d:1300});hazard('cooling-crossing',{x:0,z:-5700,w:800,d:640});
@@ -230,7 +234,7 @@ function apply(G,zone){
  }
  if(zone==='abyss'){
   if(a===0){
-   floor('continuous-work-beach',0,-1460,30,1110,4060);floor('memorial-beach',-260,-3890,30,1250,700);
+   floor('tidal-flats',-220,-490,30,1010,850);floor('harbour-islet',0,-2540,30,810,630);floor('memorial-beach',-260,-3890,30,1250,700);
    // Landside cliff continues behind salvage and lookout routes, sea remains open.
    line('western-headland',-2840,700,-2840,-4290,-170,740,220,'cliff');line('eastern-headland',2910,700,2910,-4290,-170,850,220,'cliff');
    route('Beach, salvage loops and launch',[[0,490],[0,-500],[0,-1400],[0,-2550],[0,-4050]]);hazard('surf',{x:0,z:850,w:5700,d:400});
@@ -244,7 +248,7 @@ function apply(G,zone){
  if(zone==='castle'){
   if(a===0){
    for(const o of G.obstacles)if(o.kind==='plat'&&!o.castleBridge&&!o.castleDrain&&!o.castleCatch&&!o.geography&&o.z>-2740)support(o,-230);
-   floor('siege-camp-ground',0,-1490,40,4100,2590);floor('inner-gate-court',0,-4470,240,1300,1170);
+   floor('siege-camp-ground',-985,-1490,40,1310,1520);floor('inner-gate-court',0,-4470,240,1300,1170);
    line('west-castle-curtain',b.minX-40,650,b.minX-40,-5920,-120,1030);
    line('east-castle-curtain',b.maxX+40,650,b.maxX+40,-5920,-120,1030);
    hazard('castle-moat',{x:0,z:-3290,w:1700,d:760});route('Siege quarters → drawbridge → royal gate',[[0,610],[-780,-1050],[0,-2780],[0,-3840],[0,-5040],[0,-5590]]);

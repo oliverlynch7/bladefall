@@ -1,6 +1,19 @@
 /* The Dungeons: readable rescue upstairs, optional service works below. */
 (function(root){'use strict';
-const paths={entry:[[0,300,300],[0,-200,300],[0,-650,180],[0,-1250,180],[0,-1850,180]],west:[[0,-900,180],[-700,-900,180],[-1000,-1200,180]],east:[[0,-900,180],[740,-900,180],[780,-1550,180],[420,-1950,180]],hidden:[[-1000,-1200,180],[-1300,-1200,180],[-1300,-1750,180],[-1000,-1900,180],[-600,-1750,180],[0,-1950,180]],ringWest:[[0,-1950,180],[-420,-2110,180],[-420,-3000,180],[0,-3160,180]],ringEast:[[0,-1950,180],[420,-2110,180],[420,-3000,180],[0,-3160,180]],exit:[[0,-2850,360],[0,-3500,360],[0,-4100,360],[0,-4650,360]],lower:[[420,-3000,180],[1050,-3180,160],[1050,-3550,80],[450,-3640,0],[0,-3200,0],[0,-2980,0],[0,-2600,0]],drain:[[780,-1550,180],[1350,-2200,180],[1550,-2800,90],[1500,-3350,40],[1950,-3350,40],[1950,-3700,40],[1650,-3700,40],[1650,-4050,40],[2250,-4050,40],[2250,-4400,40],[1950,-4400,40],[1950,-4780,40]],deadDrain:[[1950,-3350,40],[2420,-3350,40],[2420,-3650,40]],deadDrain2:[[1650,-4050,40],[1350,-4050,40],[1350,-4430,40]]};
+const paths={
+  entry:[[0,300,300],[-180,30,300],[-160,-390,260],[0,-670,180],[240,-750,180],[0,-990,180]],
+  west:[[0,-990,180],[-446,-1040,180],[-700,-980,180],[-1000,-1200,180]],
+  east:[[0,-990,180],[540,-1020,180],[850,-805,180],[935,-1040,180],[740,-1280,180],[780,-1550,180],[420,-1950,180],[0,-1950,180]],
+  hidden:[[-1000,-1200,180],[-1300,-1370,180],[-1400,-1710,180],[-1140,-1790,180],[-980,-2080,180],[-710,-1910,180],[-525,-1880,180],[0,-1950,180]],
+  ringWest:[[0,-1950,180],[-407,-2110,180],[-441,-2500,180],[-420,-3000,180],[0,-3160,180]],
+  ringEast:[[0,-1950,180],[420,-2110,180],[530,-2550,180],[420,-3000,180],[0,-3160,180]],
+  exit:[[0,-2850,360],[0,-3310,360],[-410,-3580,360],[-90,-3920,360],[-60,-4150,360],[0,-4300,360],[0,-4650,360]],
+  lower:[[420,-3000,180],[1040,-3080,160],[1150,-3700,85],[670,-3990,18],[0,-3550,0],[0,-3200,0],[0,-2600,0]],
+  drain:[[780,-1550,180],[1350,-2200,180],[1550,-2800,90],[1500,-3350,40],[1950,-3350,40],[1950,-3700,40],[1650,-3700,40],[1650,-4050,40],[2250,-4050,40],[2250,-4400,40],[1950,-4400,40],[1950,-4780,40]],
+  deadDrain:[[1950,-3350,40],[2420,-3350,40],[2420,-3650,40]],
+  deadDrain2:[[1650,-4050,40],[1350,-4050,40],[1350,-4430,40]],
+  gallery:[[-700,-980,180],[-650,-1430,230],[-270,-1530,260],[180,-1470,260],[570,-1720,180],[420,-1950,180]]
+};
 for(const name of ['drain','deadDrain','deadDrain2'])for(const p of paths[name])if(p[2]===40)p[2]=80;
 const drainJumpSegments=[6,8,10];
 const WINCH={x:0,z:-2500,r:88};
@@ -24,6 +37,10 @@ function destination(G){
  if(p.x<1510&&p.x>1200&&p.z<-3900)return back('deadDrain2','Service ledge · back to the drain');
  if(p.x>1230&&p.z<-1750)return back('drain','Dry ledges · back to the cells');
  if(p.y<135||p.x>760&&p.z<-3000)return back('lower','Service stair · back to the lift');
+ if(!f['kd.hidden']||!f['kd.free']){
+  if(p.z> -790&&p.x> -500)return at(0,-900,180,'Descend to the cell block');
+  if(p.z>=-1300&&p.x> -600)return at(-700,-900,180,'West gallery');
+ }
  if(!f['kd.hidden']){if(p.x>-640&&p.z<-1300)return at(0,-1100,180,'Return through the cell block');if(p.x>-930)return at(-1000,-1200,180,'West cells · old service marks');return ob('kd.hidden');}
  if(!f['kd.free']){
   if(!f['kd.free']&&p.x>-640)return p.z<-1300?at(0,-1100,180,'Return through the cell block'):at(-1000,-1200,180,'West cells · service entrance');
@@ -32,10 +49,13 @@ function destination(G){
   if(!f['kd.free']){const e=(G.enemies||[]).filter(e=>e.prisonGuard==='cells'&&!e.dead&&e.hp>0).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];return e?at(e.x,e.z,e.y,'Clear the holding-room guards'):ob('kd.free');}
  }
  if(p.y>=315&&f['kd.lift.open']){if(p.z>-2910)return at(0,-2910,360,'Upper landing');if(!f['kd.transfer'])return at(0,-3410,360,'Follow the prisoners to shelter');return p.z>-4030?at(0,-3960,360,'Release hall'):G.portal||G.goalPos;}
- if(p.x<-640)return at(-760,-1850,180,'Leave through the holding-room doorway');
+ if(p.x<-835)return at(-760,-1850,180,'Leave through the holding-room doorway');
  if(p.z<-2830&&Math.abs(p.x)<250)return at(p.x<0?-420:420,-3000,180,'Gallery around the lift shaft');
  if(Math.abs(p.x)>250&&p.z<-2180)return at(p.x<0?-420:420,-2080,180,'Lower boarding dock');
- if(p.z>-2310||Math.abs(p.x)>160)return at(0,-2270,180,f['kd.lift.open']?'Wait at the lower dock for the returning lift':'Board the prisoner lift');
+ const lift=G.movers?.find(m=>m.z===-2500);
+ if(p.z>-2230||Math.abs(p.x)>160)return at(0,-2270,180,'Lower boarding dock');
+ if(lift&&lift.h<=192&&p.z> -2390)return at(0,-2420,180,'Step onto the prisoner lift');
+ if(f['kd.lift.open']&&p.z<=-2340&&p.y>=176)return at(0,-2500,lift?.h||180,'Ride the lift to the upper landing');
  return f['kd.lift.open']?at(0,-2270,180,'Wait for the lift at the lower dock'):ob('kd.lift.winch');
 }
 function available(key,G,remote){if(key==='kd.free')return !(remote||status(G)).guards;if(key==='kd.lift.winch')return flag(G.storyState,'kd.free')&&!flag(G.storyState,'kd.lift.open')&&(remote||status(G)).rescueT>=7.99;if(key==='kd.press.brake')return flag(G.storyState,'kd.lift.open')&&!flag(G.storyState,'kd.deep.open');return true;}

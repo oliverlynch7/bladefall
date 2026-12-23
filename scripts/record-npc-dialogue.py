@@ -35,6 +35,9 @@ def inventory():
 def publish(ledger):
     approved, cast, lines = inventory()
     recorded = {}
+    mix_path = ROOT / 'docs/audio/npc-dialogue-masters.json'
+    mixes = json.loads(mix_path.read_text(encoding='utf8')) if mix_path.exists() else {}
+    mastered = False
     for line in lines:
         entry = ledger.get('lines', {}).get(line['id'], {})
         if entry.get('status') != 'saved' or entry.get('sha256') != line['sha256']:
@@ -44,13 +47,21 @@ def publish(ledger):
         assert path.is_file() and digest_bytes(path.read_bytes()) == entry['audio_sha256']
         recorded[line['id']] = {**line, 'audio': './npc-voices/' + entry['file'],
                                 'option': entry['option'], 'audio_sha256': entry['audio_sha256']}
+        # A fresh performance or casting decision always supersedes an older mix.
+        mix = mixes.get(line['id'])
+        if mix and mix['source'] == entry['audio_sha256'] and mix['option'] == entry['option']:
+            filename = line['id'] + '-mix-' + mix['sha'][:12] + '.mp3'
+            assert re.fullmatch(r'[a-zA-Z0-9._-]+', filename)
+            assert digest_bytes((PUBLIC / filename).read_bytes()) == mix['sha'], filename
+            recorded[line['id']].update(audio='./npc-voices/' + filename, audio_sha256=mix['sha'])
+            mastered = True
     characters = []
     for character in cast['characters']:
         own = [line for line in lines if line['speaker'] == character['id']]
         characters.append(dict(id=character['id'], name=character['name'],
                                option=approved['characters'][character['id']]['selected'],
                                total=len(own), recorded=sum(line['id'] in recorded for line in own)))
-    write(PUBLIC / 'manifest.json', dict(schema=1, revision='npc-dialogue-20261019',
+    write(PUBLIC / 'manifest.json', dict(schema=1, revision='npc-dialogue-2413' if mastered else 'npc-dialogue-20261019',
           auditionRevision=approved['revision'], lines=recorded, characters=characters,
           totalLines=len(lines), recordedLines=len(recorded),
           legacyShade='Current-canon regional guidance; original safe Briar audition reused exactly.' if any(line['speaker']=='warden_shade' for line in lines) else 'Pending canon-safe migration.'))

@@ -3,9 +3,9 @@ async page => {
  const checks=[],check=(name,v)=>{if(!v)throw Error(name);checks.push(name);};
  const context=await page.context().browser().newContext();const guest=await context.newPage();
  try{
-  await page.addInitScript(()=>window.requestAnimationFrame=()=>0);await guest.addInitScript(()=>window.requestAnimationFrame=()=>0);
-  await page.goto('http://127.0.0.1:4339/3d/?mute=1');await guest.goto('http://127.0.0.1:4339/3d/?mute=1');await page.waitForFunction(()=>window.__BF3,null,{polling:100});await guest.waitForFunction(()=>window.__BF3,null,{polling:100});
-  const setup=({gold,level})=>{const b=__BF3;b.loadMode('rl');b.meta.run=null;b.meta.bank=null;b.meta.introSeen=true;b.meta.classUnlocked={warrior:true};b.meta.classId='warrior';b.openHub();b.meta.gold=gold;b.G.p.level=level;b.meta.hero=b.snapOf(b.G.p);b.persist();};
+
+  await page.goto(page.url());await guest.goto(page.url());await page.waitForFunction(()=>window.__BF3,null,{polling:100});await guest.waitForFunction(()=>window.__BF3,null,{polling:100});
+  const setup=({gold,level})=>{const b=__BF3;b.loadMode('rl');b.meta.run=null;b.meta.bank=null;b.meta.originSeen=b.meta.introSeen=true;b.meta.hubTutDone=true;b.meta.classUnlocked={warrior:true};b.meta.classId='warrior';b.openHub();b.meta.gold=gold;b.G.p.level=level;b.meta.hero=b.snapOf(b.G.p);b.persist();};
   await page.evaluate(setup,{gold:1000,level:5});await guest.evaluate(setup,{gold:2000,level:8});
   await page.evaluate(()=>{const b=__BF3;window.qaPackets=[];b.MP.active=true;b.MP.isHost=true;b.MP.conns=[{send:d=>qaPackets.push(JSON.parse(JSON.stringify(d)))}];b.enterZone(0);b.openPause();});
   await guest.evaluate(()=>{__BF3.MP.active=true;__BF3.MP.isHost=false;});
@@ -26,10 +26,12 @@ async page => {
   check('host shared restart keeps host earnings',await page.evaluate(()=>__BF3.meta.gold===1155&&__BF3.G.p.level===11));
   await guest.evaluate(()=>{__BF3.meta.gold+=600;__BF3.G.p.level=20;__BF3.MP.leave('Disconnected');__BF3.openPause();});
   check('disconnect keeps guest earnings',await guest.evaluate(()=>!__BF3.MP.active&&__BF3.meta.gold===2877&&__BF3.G.p.level===20&&__BF3.G.area===1));
-  await page.evaluate(()=>{const b=__BF3;b.MP.leave();b.openHub();b.loadMode('hc');b.meta.run=null;b.meta.bank=null;b.meta.classUnlocked={warrior:true};b.meta.classId='warrior';b.meta.introSeen=true;b.openHub();b.enterZone(0);b.die();});
+  await page.evaluate(()=>{const b=__BF3;b.MP.leave();b.openHub();b.loadMode('hc');b.meta.run=null;b.meta.bank=null;b.meta.classUnlocked={warrior:true};b.meta.classId='warrior';b.meta.originSeen=b.meta.introSeen=true;b.meta.classUnlocked={warrior:true};b.meta.hubTutDone=true;b.openHub();b.enterZone(0);b.die();});
   await page.getByRole('button',{name:'Return to Hub',exact:true}).waitFor();
   check('hardcore does not show normal retry',await page.locator('#checkpointRetry').count()===0);
-  await page.evaluate(()=>document.getElementById('hubBtn').click());
+  await page.waitForTimeout(1300);
+  await page.locator('#hubBtn').click();
+  await page.waitForFunction(()=>!__BF3.meta.run&&__BF3.mode!=='dead',null,{polling:100,timeout:18000});
   check('hardcore death still wipes progression',await page.evaluate(()=>!__BF3.meta.run&&__BF3.meta.gold===0&&__BF3.meta.zoneMax===0));
   return checks;
  }finally{await context.close();await page.evaluate(()=>{__BF3.MP.active=false;__BF3.MP.conns=[];__BF3.loadMode('rl');__BF3.openHub();});}

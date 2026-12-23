@@ -19,7 +19,12 @@ for(const status of [undefined,'accepted','ready','done']){
  assert.equal(await ctx.loadBook(),null);assert.equal(calls,3);
  fail=false;assert((await ctx.loadBook()).npcs.beastkeeper);assert.equal(calls,4);
  await ctx.loadBook();assert.equal(calls,4);
- assert(code.includes("known:id=>!!book?.npcs[id]||['quartermaster','anvil','keeper','drillmaster','beastkeeper'].includes(id)"));
+ // Exercise fallback routing with no dialogue book, including future additions to the roster.
+ const start=code.indexOf('known:id=>'),end=code.indexOf(',get active()',start);
+ assert(start>=0&&end>start);
+ const known=vm.runInNewContext('({'+code.slice(start,end)+'}).known',{book:null});
+ for(const id of ['quartermaster','anvil','keeper','drillmaster','beastkeeper','thomas'])assert(known(id),id);
+ assert.equal(known('unlisted'),false);
  const game=fs.readFileSync('public/3d/index.html','utf8');assert(game.includes('id="beastQuest"'));assert(game.includes("if(G!==beastWorld||!inReturnHub())return;showOverlay(false);openReturnRequest(beastNpc)"));
  console.log('Beastkeeper offer/accepted/ready/done, reward routing, failed-load recovery/cache and shop action checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

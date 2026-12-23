@@ -5,3 +5,11 @@ assert.equal(s.purchase(m,{...s.read(m),heroName:'x'.repeat(21)}).ok,false);asse
 assert.equal(s.purchase(m,{...s.read(m),mouthStyle:'smile'}).ok,true);assert.equal(m.gold,0);
 assert.equal(s.purchase(m,s.read(m)).ok,false);assert.equal(m.gold,0);
 console.log('PASS invalid choices, long names, exact funds, unchanged purchase');
+const guest={gold:25,heroName:'Old save'};
+assert.equal(s.purchase(guest,s.read(guest)).ok,false);
+assert.equal(guest.gold,25);
+const edited={...s.read(guest),gender:'female',skinTone:'#efb692',eyeShape:'round'};
+assert.equal(s.purchase(guest,edited).ok,true);
+assert.equal(guest.gold,0);
+assert.deepStrictEqual({...s.read(guest)},edited);
+console.log('PASS legacy character makeover and saved traits');

@@ -1,6 +1,16 @@
 /* Iron Halls: two industrial approaches and a worker-safe shutdown. */
 (function(root){'use strict';
-const paths={entry:[[0,320,100],[0,-450,100],[-380,-950,100],[0,-1400,100]],floor:[[0,-1400,100],[-650,-1750,100],[-680,-2600,100],[-300,-3180,100],[0,-3520,100]],overhead:[[0,-1400,100],[650,-1570,180],[900,-1900,300],[900,-2770,300],[450,-3140,200],[0,-3520,100]],stores:[[-650,-1750,100],[-1370,-1910,130],[-1800,-2270,160],[-1800,-2930,160],[-1050,-3170,100],[-300,-3180,100]],blank:[[900,-2320,300],[1390,-2440,360],[1710,-2860,400],[1870,-3170,400]],machine:[[0,-3520,100],[220,-3830,100],[225,-4020,100],[220,-4330,100],[220,-4470,100],[0,-4550,100]],mold:[[-300,-3900,100],[-900,-4110,100],[-1200,-4570,100]],exit:[[0,-5060,100],[0,-5680,180],[0,-6140,180]]};
+const paths={
+  entry:[[0,320,100],[-180,-80,100],[-525,-380,100],[-545,-810,100],[-180,-1150,100],[0,-1400,100]],
+  floor:[[0,-1400,100],[-710,-1700,100],[-780,-2310,100],[-460,-2560,100],[-310,-2950,100],[0,-3520,100]],
+  overhead:[[0,-1400,100],[340,-1570,148],[710,-1610,185],[1040,-1770,255],[900,-2320,300],[900,-2510,300],[660,-2830,235],[600,-3150,177],[0,-3520,100]],
+  stores:[[-710,-1700,100],[-1070,-1340,138],[-1510,-1510,160],[-1820,-2070,160],[-1730,-2770,160],[-1350,-3110,135],[-860,-3130,100],[-310,-2950,100]],
+  blank:[[900,-2320,300],[1390,-2440,360],[1890,-2280,375],[2060,-2680,400],[1870,-3170,400],[1430,-3440,318],[1010,-3470,253],[600,-3150,177]],
+  machine:[[0,-3520,100],[220,-3830,100],[225,-4020,100],[220,-4330,100],[220,-4470,100],[0,-4550,100]],
+  mold:[[-310,-2950,100],[-680,-3420,100],[-900,-4110,100],[-1200,-4570,100]],
+  exit:[[0,-5060,100],[430,-5230,140],[360,-5550,180],[390,-5950,180],[0,-6140,180]],
+  transfer:[[-1730,-2770,160],[-1320,-2450,245],[-900,-2320,300],[-140,-2320,300],[440,-2460,300]]
+};
 const f=(s,id)=>!!s.flags[id],ready=s=>f(s,'ih.line.open')&&f(s,'ih.cart');
 const quest=(s,G)=>!f(s,'ih.flint.met')?'Speak to Flint in the receiving yard':!f(s,'ih.workers.safe')?'Clear the station guards, then open the worker shelter':!f(s,'ih.handles')?'Take the western stores route and recover insulated handles':!f(s,'ih.cart')?'Fit the handles to the service cart beside Jack':!f(s,'ih.line.open')?BFIronMachinery.task(G||{iron:{}},s):'Cross the repaired cart bridge into the Great Furnace';
 function status(G){return {guards:G.enemies.filter(e=>e.ironGuard&&!e.dead&&e.hp>0).length,clock:G.iron.clock,workersT:G.iron.workersT,sledZ:G.iron.sledZ,sledHitCycle:G.iron.sledHitCycle??null};}
@@ -27,7 +37,7 @@ function build({G,seg,plat,spawn}){
  floor(0,-4090,100,900,960);
  G.iron.sledCollider={kind:'col',x:0,z:BFIronMachinery.startZ,w:132,d:88,h:180,ironSled:true};G.obstacles.push(G.iron.sledCollider);
  for(const [x,z,y]of [[300,100,100],[-640,-1810,103],[220,-3880,100]])G.healpads.push({x,z,y,r:31,charge:1,_acc:0});
- for(const [type,x,z,y,guard]of [['grunt',0,-650,100],['grunt',-90,-1420,100,true],['caster',200,-1550,100,true],['grunt',-290,-1710,100,true],['magmaskit',-680,-2150,100],['grunt',-650,-2730,100],['emberling',-1540,-2080,150],['grunt',-1900,-2650,160],['magmaskit',-1320,-3100,120],['caster',940,-1990,300],['grunt',930,-2870,300],['emberling',1800,-2920,400],['grunt',-160,-3780,100],['caster',170,-4050,100],['magmaskit',-980,-4360,100],['grunt',130,-5620,170]]){const e=spawn(type,x,z,false);e.y=y;e.ironGuard=!!guard;}
+ for(const [type,x,z,y,guard]of [['grunt',0,-650,100],['grunt',-90,-1420,100,true],['caster',200,-1550,100,true],['grunt',-290,-1710,100,true],['magmaskit',-680,-2150,100],['grunt',-650,-2730,100],['emberling',-1540,-2080,150],['grunt',-1900,-2650,160],['magmaskit',-1320,-3100,120],['caster',1010,-1970,280],['grunt',350,-2550,300],['emberling',1800,-2920,400],['grunt',-160,-3780,100],['caster',170,-4050,100],['magmaskit',-980,-4360,100],['grunt',130,-5620,170]]){const e=spawn(type,x,z,false);e.y=y;e.ironGuard=!!guard;}
  for(const d of G.deco)d.c=d.c||'#685744';for(const w of G.walls)w.c='#443d36';
  G.bounds={minX:-2440,maxX:2410,minZ:-6450,maxZ:850};G.progressEnd=-6250;G.startPos={x:0,z:390,y:100};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-6200,y:180};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }

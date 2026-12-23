@@ -19,6 +19,10 @@ assert(g.storyState.flags['briar.water']);assert(g.briarMill.latched);assert.equ
 assert.equal(J.reset(g,'a'),false);const q=J.status(g);J.apply(g,{...q,run:999,x:999});assert.equal(g.briarMill.x,130);
 g.storyState.flags['briar.bridge']=true;J.sync(g);assert(g.walls.some(w=>w.storyBridge));tick([p],110);assert.equal(g.briarMill.bridge,1);assert(!g.walls.some(w=>w.storyBridge));
 for(const flags of [{'briar.water':true},{'briar.jam':true},{'briar.bridge':true}]){g=fixture(flags);assert(g.briarMill.latched);assert.equal(g.briarMill.z,J.PLATE.z);if(flags['briar.bridge']){assert.equal(g.briarMill.bridge,1);assert(!g.walls.some(w=>w.storyBridge));}}
+g=fixture();
+const flush={id:'a',x:J.CRATE.x,z:J.CRATE.z+46,y:0,hp:100};
+assert(J.grip(g,'a',flush));tick([flush]);
+assert(flush.z-g.briarMill.z>=52,'pushing from contact must clear the player collider');
 g=fixture();const c={id:'a',x:130,z:-1510,y:0,hp:100};J.grip(g,'a',c);for(let i=0;i<100;i++){c.x-=3;tick([c]);}assert(g.briarMill.x>=55,'crate stays in its recoverable working lane');
 console.log('Briar mill: pressure/release, real obstacle blocking, owner arbitration, reset, disconnect/jump, weight completion, stale snapshot, delayed bridge collision, legacy states and lane bounds passed.');
 

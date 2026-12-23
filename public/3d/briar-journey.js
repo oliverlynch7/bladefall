@@ -77,7 +77,10 @@ function available(G,key){const m=G.briarMill;if(!m)return true;
  return true;
 }
 function grip(G,actor,p){const m=G.briarMill;if(!m||m.latched||m.owner&&m.owner!==actor)return false;
- if(m.owner){m.owner=null;m.offset=null;}else{m.owner=actor;m.offset={x:m.x-p.x,z:m.z-p.z};}
+ if(m.owner){m.owner=null;m.offset=null;}else{// Leave a stride between the player collider and the crate when the
+  // grip starts flush against it. Tick still sweeps this offset for walls.
+  const x=m.x-p.x,z=m.z-p.z,k=Math.max(1,55/Math.max(1,Math.abs(x),Math.abs(z)));
+  m.owner=actor;m.offset={x:x*k,z:z*k};}
  sync(G);return true;
 }
 function reset(G,actor){const m=G.briarMill;if(!m||m.latched||m.owner&&m.owner!==actor)return false;Object.assign(m,CRATE,{owner:null,offset:null});sync(G);return true;}

@@ -1,7 +1,7 @@
 /* One shared attack slot; locked geometry is also the visible warning and hit test. */
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
-const paths={west:[[-600,520,0],[-600,0,100],[-600,-500,100],[-320,-740,160],[0,-740,160]],east:[[600,520,0],[600,-80,180],[600,-520,180],[320,-740,160],[0,-740,160]],south:[[-600,520,0],[0,520,0],[600,520,0]],center:[[0,520,0],[0,-300,0]]};
+const paths={west:[[-600,520,0],[-356,285,40],[-600,0,100],[-600,-500,100],[-472,-685,130],[0,-740,160]],east:[[600,520,0],[715,231,67],[600,-80,180],[472,-301,180],[600,-520,180],[276,-587,160],[0,-740,160]],south:[[-600,520,0],[0,520,0],[600,520,0]],center:[[0,520,0],[0,100,0],[0,-300,0]],saddle:[[-600,-500,100],[-308,-375,138],[0,-488,160],[284,-444,174],[472,-301,180]]};
 const fields=['frostOfficer','offState','offClock','offSeq','offX','offZ','offY','offDX','offDZ','offRange','offTravel','offTwin','offAttack','offTurn','offFlankedSeq','yaw','y','h','r','boss','kind','label'];
 const alive=e=>!e.dead&&e.hp>0,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),busy=e=>alive(e)&&['wind','strike'].includes(e.offState);
 function floor(x,z,arena){let y=0;for(const p of arena.surfaces)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.y);return y;}
@@ -34,7 +34,23 @@ function move(e,p,arena,dt,speed){
 }
 function step(e,dt,p,a){if(!alive(e))return;dt=clamp(dt,0,.05);const group=a.enemies.filter(q=>q.frostOfficer&&alive(q)),shield=group.some(q=>q.frostOfficer==='shield'),caster=group.some(q=>q.frostOfficer==='caster');
  if(!e.offState){e.offState='hunt';e.offClock={caster:2,shield:3.4,spear:4.6}[e.frostOfficer];e.offSeq=0;}e.offClock=Math.max(0,e.offClock-dt);e.offAttack=Math.max(0,(e.offAttack||0)-dt);
+ e.offLast=group.length===1;
+ // Cover a wounded ally briefly. The rescue never moves an officer during a locked attack.
+ if(e.offTeamSize&&group.length<e.offTeamSize)e.offLoss=2.6;
+ e.offTeamSize=group.length;e.offLoss=Math.max(0,(e.offLoss||0)-dt);
+ e.offRescue=Math.max(0,(e.offRescue||0)-dt);
  if(e.offState==='hunt'){
+  if(e.frostOfficer!=='caster'&&!facing.bracing(e)){
+   const ally=group.find(q=>q!==e&&q.hp<q.maxHp*.46&&q.offState==='recover'&&Math.abs(q.y-e.y)<45);
+   if(ally&&e._rescued!==ally.frostOfficer){e._rescued=ally.frostOfficer;e.offRescue=1.3;}
+   if(ally&&e.offRescue>0){
+    const d=Math.hypot(p.x-ally.x,p.z-ally.z)||1;
+    const aim={x:ally.x+96*(p.x-ally.x)/d,z:ally.z+96*(p.z-ally.z)/d,y:ally.y};
+    facing.turn(e,p.x-e.x,p.z-e.z,dt);
+    if(Math.hypot(aim.x-e.x,aim.z-e.z)>25)move(e,aim,a.arena,dt,a.speed*1.55);
+    return;
+   }
+  }
   if(facing.bracing(e))return;
   const distance=Math.hypot(p.x-e.x,p.z-e.z),reach=e.frostOfficer==='caster'?450:e.frostOfficer==='shield'?facing.shieldOfficerReach:480,shieldOfficer=e.frostOfficer==='shield';
   const shouldMove=distance>(e.frostOfficer==='caster'?300:140)||Math.abs(e.y-p.y)>45;
@@ -46,7 +62,7 @@ function step(e,dt,p,a){if(!alive(e))return;dt=clamp(dt,0,.05);const group=a.ene
     const c=group.find(q=>q.frostOfficer==='caster');
     if(distance>500&&Math.abs(c.y-p.y)<20&&Math.abs(e.y-p.y)<20)target={x:(c.x+p.x)/2,z:(c.z+p.z)/2,y:c.y};
    }
-   const speed=a.speed*(e.frostOfficer==='spear'?(shield?1.4:1.8):shieldOfficer?(caster?.85:1.25):.8);
+   const speed=a.speed*(e.offLoss>0?1.36:1)*(e.frostOfficer==='spear'?(shield?1.4:1.8):shieldOfficer?(caster?.85:1.25):.8);
    move(e,target,a.arena,dt,speed);
   }
   if(!facing.canCommit(e)||e.offClock||distance>reach||!facing.aligned(e,p)||a.enemies.some(q=>q!==e&&busy(q))||(e.frostOfficer!=='caster'&&Math.abs(e.y-p.y)>40))return;
@@ -56,7 +72,7 @@ function step(e,dt,p,a){if(!alive(e))return;dt=clamp(dt,0,.05);const group=a.ene
   else e.offRange=330;a.cue?.('wind',e);return;
  }
  if(e.offState==='wind'){e.yaw=Math.atan2(e.offDX,e.offDZ);if(!e.offClock){e.offSeq++;e.offTravel=0;e.offState='strike';e.offClock=e.frostOfficer==='shield'?.9:e.frostOfficer==='caster'?.35:.4;e.offAttack=e.offClock;a.cue?.('strike',e);}return;}
- if(e.offState==='strike'){if(e.frostOfficer==='spear'){e.offTravel=e.offRange*(1-e.offClock/.4);e.x=e.offX+e.offDX*e.offTravel;e.z=e.offZ+e.offDZ*e.offTravel;}if(!e.offClock){e.offState='recover';e.offClock=e.frostOfficer==='spear'?1.7:2.0;}return;}
+ if(e.offState==='strike'){if(e.frostOfficer==='spear'){e.offTravel=e.offRange*(1-e.offClock/.4);e.x=e.offX+e.offDX*e.offTravel;e.z=e.offZ+e.offDZ*e.offTravel;}if(!e.offClock){e.offState='recover';e.offClock=e.frostOfficer==='spear'?2.25:2.7;}return;}
  if(!e.offClock){e.offState='hunt';e.offClock=group.length===1?.55:.85;}
 }
 function inAttack(e,p){if(!alive(e)||e.offState!=='strike'||!(e.offAttack>0)||p.hp<=0||p.downed)return false;const dx=p.x-e.offX,dz=p.z-e.offZ,r=p.r||16,d=Math.hypot(dx,dz),forward=dx*e.offDX+dz*e.offDZ,side=Math.abs(dx*e.offDZ-dz*e.offDX),dy=Math.abs(p.y-e.offY);
@@ -68,7 +84,7 @@ function build({G,seg,plat,col,spawn}){const arena=G.frostOfficers={surfaces:[],
  const surface=(x,z,y,w,d)=>{arena.surfaces.push({x,z,y,w,d});plat(x,z,y,w,d,{slab:24,checkpoint:true});};
  for(const p of Object.values(paths)){let prev=null;for(const q of p){let i=arena.nodes.findIndex(n=>n.every((v,k)=>v===q[k]));if(i<0){i=arena.nodes.push(q)-1;arena.edges[i]=[];}if(prev!=null){arena.edges[i].push(prev);arena.edges[prev].push(i);}prev=i;}
   for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/70,Math.abs(b[2]-a[2])/12));for(let i=0;i<=n;i++)surface(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n,260,260);}}
- surface(-600,-270,100,410,570);surface(600,-350,180,410,520);surface(0,-740,160,650,260);
+ surface(-618,-270,100,334,540);surface(571,-290,180,324,393);surface(15,-711,160,682,257);
  // Optional narrow jumping shortcuts; the full floor below catches missed jumps.
  for(const side of [-1,1])for(let i=1;i<=4;i++)surface(side*(90+i*110),-270,side<0?i*20:i*35,85,95);
  for(const [x,z,w,d,h]of [[-915,0,60,1860,600],[915,0,60,1860,680],[0,-945,1890,60,720],[0,945,1890,60,470]])G.walls.push({x,z,y0:0,w,d,h,caveWall:true});
@@ -76,20 +92,16 @@ function build({G,seg,plat,col,spawn}){const arena=G.frostOfficers={surfaces:[],
  for(const x of [-760,760])G.deco.push({kind:'officerBanner',x,z:-750,y0:180,w:110,d:25,h:240,c:'#314653'});
  G.deco.push({kind:'caveroof',x:0,z:-800,y0:790,w:1760,d:300,h:80,c:'#86b9cb'});
  G.rooms=[{name:'The Officers’ Cavern',x:0,z:0,y:0,w:1760,d:1800,monsters:[],encounter:false,cleared:true}];G.bounds={minX:-870,maxX:870,minZ:-900,maxZ:890};G.startPos={x:0,z:720,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-740,y:160};G.goalPos={...G.portalPos};G.progressEnd=-880;G.campaignLayout={revision:2010,zone:'frost',area:-1};
- const c=spawn('sorcerer',600,-420,null),base=c.maxHp,damage=c.dmg;for(const [e,role,x,z,y,weight]of [[c,'caster',600,-420,180,.5],[spawn('warden',-150,-100,null),'shield',-150,-100,0,.6],[spawn('sentinel',-600,-310,null),'spear',-600,-310,100,.45]])Object.assign(e,{frostOfficer:role,boss:true,kind:'boss',active:true,dropT:0,h:role==='caster'?78:70,r:22,x,z,y,sx:x,sz:z,hp:base*weight,maxHp:base*weight,dmg:damage*(role==='spear'?.8:.9),xp:Math.round(250*weight/1.55),speed:125,role:null,spec:null,lunge:0,home:null,label:{caster:'Frost Sorcerer',shield:'Shield Officer',spear:'Spear Officer'}[role]});
+ const c=spawn('sorcerer',600,-420,null),base=Math.round(c.maxHp*.84),damage=c.dmg*.88;for(const [e,role,x,z,y,weight]of [[c,'caster',600,-420,180,.5],[spawn('warden',-150,-100,null),'shield',-150,-100,0,.6],[spawn('sentinel',-600,-310,null),'spear',-600,-310,100,.45]])Object.assign(e,{frostOfficer:role,boss:true,kind:'boss',active:true,dropT:0,h:role==='caster'?78:70,r:22,x,z,y,sx:x,sz:z,hp:base*weight,maxHp:base*weight,dmg:damage*(role==='spear'?.8:.9),xp:Math.round(250*weight/1.55),speed:125,role:null,spec:null,lunge:0,home:null,label:{caster:'Frost Sorcerer',shield:'Shield Officer',spear:'Spear Officer'}[role]});
  G.boss=c;Object.assign(G.p,{...G.startPos,vy:0,vx:0,vz:0,onGround:true});G.camYaw=Math.PI;G.camPitch=.12;
 }
 function draw({G,bx,ring},t){
  const shield=G.enemies.find(e=>e.frostOfficer==='shield'&&alive(e)),caster=G.enemies.find(e=>e.frostOfficer==='caster'&&alive(e));
- if(shield&&(shield.guardBraced||facing.bracing(shield))){
-  const [dx,dz]=facing.forward(shield);
-  ring(shield.x,shield.y+3,shield.z,shield.r+12,'#93d6eb',.75,.95,dx,dz);
- }
  if(shield&&caster&&Math.hypot(shield.x-caster.x,shield.z-caster.z)<1000){for(let i=1;i<9;i++){const q=i/9;bx(shield.x+(caster.x-shield.x)*q,shield.y+(caster.y-shield.y)*q+35,shield.z+(caster.z-shield.z)*q,7,7,7,'#93d6eb','#73bed9',.6);}ring(caster.x,caster.y+5,caster.z,42,'#93d6eb',.6);}
- for(const e of G.enemies){if(!e.frostOfficer||!busy(e))continue;const strike=e.offState==='strike',color=strike?'#e9fcff':e.frostOfficer==='caster'?'#75cde3':e.frostOfficer==='shield'?'#e6c47c':'#f0a478',y=e.offY+5;
- if(e.frostOfficer==='caster'){for(const offset of e.offTwin?[0,240]:[0]){ring(e.offX+offset,y,e.offZ,115,color,.9);if(strike)for(let i=0;i<7;i++){const a=i*Math.PI*2/7;bx(e.offX+offset+Math.cos(a)*70,y+40,e.offZ+Math.sin(a)*70,15,80,15,color);}}}
+ for(const e of G.enemies){if(!e.frostOfficer||e.offState!=='strike')continue;const strike=e.offState==='strike',color=strike?'#e9fcff':e.frostOfficer==='caster'?'#75cde3':e.frostOfficer==='shield'?'#e6c47c':'#f0a478',y=e.offY+5;
+ if(e.frostOfficer==='caster'){for(const offset of e.offTwin?[0,240]:[0]){if(strike)for(let i=0;i<7;i++){const a=i*Math.PI*2/7;bx(e.offX+offset+Math.cos(a)*70,y+40,e.offZ+Math.sin(a)*70,15,80,15,color);}}}
  else if(e.frostOfficer==='shield'){ring(e.offX,y,e.offZ,strike?35+295*(1-e.offClock/.9):330,color,.9,1.7,e.offDX,e.offDZ);}
- else for(let d=0;d<=e.offRange;d+=24)for(const side of [-1,1])bx(e.offX+e.offDX*d+e.offDZ*side*24,y,e.offZ+e.offDZ*d-e.offDX*side*24,7,3,9,color,color,.8);
+
 }}
 const api={paths,fields,alive,busy,floor,nav,step,inAttack,build,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFrostOfficers=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

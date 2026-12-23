@@ -1,0 +1,13 @@
+.l-vault .l-split{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:16px;padding:12px 20px 12px 8px;border:1px solid #9483646b;border-radius:12px;background:linear-gradient(110deg,#142336,#101621e6);text-align:left}
+.l-vault .l-dais{display:grid;place-items:center;background:radial-gradient(ellipse,color-mix(in srgb,var(--jewel) 22%,transparent),transparent 69%)}
+.l-vault canvas{width:100%;max-height:30vh;object-fit:contain}
+.l-vault .l-words h3{font:600 clamp(20px,2.2vw,31px) Georgia;color:var(--jewel);margin:5px 0 9px}
+.l-vault .l-words p{font-size:15px;line-height:1.45;color:#fff2db;margin:0 0 10px}
+.l-vault .l-source,.l-vault small{color:#abc4d2;font-size:13px}
+.l-vault .l-words small{letter-spacing:1.3px;font-weight:700;color:var(--jewel)}
+.l-vault .l-stones{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
+.l-vault .l-stones button{cursor:pointer;border:1px solid color-mix(in srgb,var(--t),transparent 50%);border-radius:6px;min-height:34px;background:#131e2c;color:var(--t);font:700 14px Georgia;padding:1px}
+.l-vault .l-stones button:is(:hover,[aria-pressed=true],:focus-visible){border-color:#ffdc88;color:#fff1cf;background:#654431}
+.l-vault .bigbtn{padding:9px;margin:10px 0 0}
+@media(max-width:560px){.l-vault .l-split{grid-template-columns:1fr;gap:0;padding:10px}.l-vault canvas{max-height:17vh}.l-vault .l-stones{grid-template-columns:repeat(5,1fr)}}
+.bagheader #openReliquary{width:auto!important;max-width:34%;margin:0 12px!important;align-self:center;white-space:normal;line-height:1.2}

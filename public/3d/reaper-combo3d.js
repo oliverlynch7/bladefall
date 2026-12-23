@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {armTo,PALMS} from './weapon-grips.js?v=2108';
+import {armTo,PALMS,setHold,scytheFrame} from './weapon-grips.js?v=2408c';
 export function restoreReaperPose(a){for(const [b,q,p]of a.reaperBones||[]){b.quaternion.copy(q);b.position.copy(p);}a.reaperBones=[];}
 export function applyReaperPose(p,root,a,body,dt,override){
  if(a.local)window.HERO3D.reaperCombo=null;
@@ -24,17 +24,15 @@ export function applyReaperPose(p,root,a,body,dt,override){
  const right=bone('FistR'),left=bone('FistL'),fingersR=bone('Fist1R'),fingersL=bone('Fist1L');if(!right||!left)return null;
  fingersR?.quaternion.identity();fingersL?.quaternion.identity();root.updateMatrixWorld(true);
  const frame=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(...s.x),new T.Vector3(...s.axis),new T.Vector3(...s.z)));
- const desired=root.getWorldQuaternion(new T.Quaternion()).multiply(frame),correction=desired.clone().multiply(grip.getWorldQuaternion(new T.Quaternion()).invert()),wristQ=correction.clone().multiply(right.getWorldQuaternion(new T.Quaternion()));
- const offset=grip.getWorldPosition(new T.Vector3()).sub(right.getWorldPosition(new T.Vector3())).applyQuaternion(correction),target=root.localToWorld(new T.Vector3(...s.grip)).sub(offset);
- armTo(root,'R',target,hint([-.82,1.25,.08]),wristQ,weight);
- // Exactly the same support-palm offset as the anatomical weapon-grip layer.
- const palm=PALMS[body]||PALMS.Rogue;
- const support=()=>{root.updateMatrixWorld(true);const at=grip.localToWorld(new T.Vector3(profile.supportX||0,profile.support,0)),q=grip.getWorldQuaternion(new T.Quaternion()).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2)),offset=new T.Vector3(...palm.left).add(fingersL?.position||new T.Vector3()).multiply(left.getWorldScale(new T.Vector3())).applyQuaternion(q);return {target:at.sub(offset),q};};
- let sup=support();const shoulder=bone('UpperArmL'),elbow=bone('LowerArmL');
- for(let i=0;i<3&&shoulder&&elbow;i++){const at=shoulder.getWorldPosition(new T.Vector3()),e=elbow.getWorldPosition(new T.Vector3()),w=left.getWorldPosition(new T.Vector3()),reach=(at.distanceTo(e)+e.distanceTo(w))*.98,delta=sup.target.clone().sub(at);if(delta.length()<=reach)break;const adjust=at.add(delta.setLength(reach)).sub(sup.target);armTo(root,'R',right.getWorldPosition(new T.Vector3()).add(adjust),hint([-.82,1.25,.08]),right.getWorldQuaternion(new T.Quaternion()),weight);sup=support();}
- armTo(root,'L',sup.target,hint([.72,1.30,.12]),sup.q,weight);root.updateMatrixWorld(true);
+ // Interpolate the complete tool frame. Blending isolated wrist bones can
+ // roll the blade backwards during recovery, particularly after the spin.
+ const pickup=T.MathUtils.smoothstep(s.q,0,.19);
+ const blend=pickup*weight;
+ const hold=scytheFrame().slerp(frame,blend);
+ const center=new T.Vector3(-.24,1.25,.52).lerp(new T.Vector3(...s.grip),blend);
+ setHold(root,grip,body,center,hold,new T.Vector3(profile.supportX||0,profile.support,0));
  s.actualGrip=root.worldToLocal(grip.getWorldPosition(new T.Vector3())).toArray();s.gripAdjustment=new T.Vector3(...s.actualGrip).distanceTo(new T.Vector3(...s.grip));
  api.publish(p.peerId||'local',s.hit,s.actualGrip.map((v,i)=>v-s.grip[i]),{x:p.x||0,y:p.y||0,z:p.z||0,yaw:p.yaw||0});
- s.supportError=left.getWorldPosition(new T.Vector3()).distanceTo(sup.target)/(root.getWorldScale(new T.Vector3()).x||1);
+ s.supportError=grip.userData.supportError||0;
  if(a.local)window.HERO3D.reaperCombo={hit:s.hit,phase:s.q,supportError:s.supportError,recovery:s.q>.73};return s;
 }

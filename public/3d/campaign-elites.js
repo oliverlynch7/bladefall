@@ -5,19 +5,19 @@ const kits={
  keep_lance:{shape:'thrust',wind:.82,strike:.26,recover:1.12,reach:145,width:23,stop:95,color:'#e1ba82',title:'Driving thrust',hint:'Step beside the narrow thrust, then close in.',damage:1.05},
  ember_ring:{shape:'ring',wind:1.05,strike:.65,recover:1.3,reach:190,stop:100,color:'#ffb172',title:'Cinder ring',hint:'Jump the spreading ring or leave its reach.',damage:1.05},
  frost_ring:{shape:'ring',wind:1.05,strike:.65,recover:1.3,reach:190,stop:100,color:'#96e5f6',title:'Ice ring',hint:'Jump the spreading ring or leave its reach.',damage:1.05},
- ember_fan:{shape:'fan',wind:.86,strike:.28,recover:1.15,reach:150,stop:95,color:'#ffac76',title:'Heated cleave',hint:'Circle behind the marked sweep.',damage:1.1},
- coast_volley:{shape:'volley',wind:1.05,strike:.26,recover:1.35,reach:380,stop:270,color:'#7fe0d5',title:'Tidal volley',hint:'Move into a gap between the three lanes.',damage:1},
- palace_cross:{shape:'cross',wind:1.1,strike:.28,recover:1.3,reach:220,stop:150,color:'#ead28f',title:'Astral cross',hint:'Step diagonally between the crossing lanes.',damage:1.05},
- dusk_curse:{shape:'circle',wind:1.15,strike:.3,recover:1.4,reach:440,radius:85,stop:300,color:'#c0a0f2',title:'Marked ground',hint:'Leave the marked circle. A strong hit interrupts the cast.',damage:1.05},
- cliff_lunge:{shape:'lunge',wind:.8,strike:.34,recover:1.1,reach:200,width:20,stop:135,color:'#d8b58b',title:'Running thrust',hint:'Sidestep the lane; attack after the rush.',damage:1},
- briar_runner:{wind:.72,strike:.34,recover:.95,reach:185,color:'#edb679',title:'Lunge',hint:'Sidestep the narrow lane. Strike during recovery for extra damage.',damage:.95},
- briar_guard:{wind:.95,strike:.25,recover:1.15,reach:135,color:'#a6c9df',title:'Heavy sweep',hint:'Get behind the marked sweep. Strike during recovery for extra damage.',damage:1.2},
- briar_hex:{wind:1.1,strike:.28,recover:1.4,reach:430,radius:78,color:'#bb8bea',title:'Ground hex',hint:'Leave the purple circle. A strong hit can interrupt the cast.',damage:1.05},
- cliff:{wind:1.05,strike:.32,recover:1.55,reach:180,color:'#8bded4',title:'Cliff cleave',hint:'Sidestep the marked fan, then strike while the warden recovers.',damage:1.05},
+ ember_fan:{shape:'fan',wind:.86,strike:.28,recover:1.15,reach:150,stop:95,color:'#ffac76',title:'Heated cleave',hint:'Get behind the attacker as the weapon draws back.',damage:1.1},
+ coast_volley:{shape:'volley',wind:1.05,strike:.26,recover:1.35,reach:380,stop:270,color:'#7fe0d5',title:'Tidal volley',hint:'The volley splits three ways. Slip between shots.',damage:1},
+ palace_cross:{shape:'cross',wind:1.1,strike:.28,recover:1.3,reach:220,stop:150,color:'#ead28f',title:'Astral cross',hint:'Move diagonally as the caster spreads both arms.',damage:1.05},
+ dusk_curse:{shape:'circle',wind:1.15,strike:.3,recover:1.4,reach:440,radius:85,stop:300,color:'#c0a0f2',title:'Grave hex',hint:'Move as the caster lifts a hand. A strong hit interrupts the cast.',damage:1.05},
+ cliff_lunge:{shape:'lunge',wind:.8,strike:.34,recover:1.1,reach:200,width:20,stop:135,color:'#d8b58b',title:'Running thrust',hint:'Sidestep the thrust and attack after the rush.',damage:1},
+ briar_runner:{wind:.72,strike:.34,recover:.95,reach:185,color:'#edb679',title:'Lunge',hint:'Dodge sideways when the runner leans back. Strike during recovery for extra damage.',damage:.95},
+ briar_guard:{wind:.95,strike:.25,recover:1.15,reach:135,color:'#a6c9df',title:'Heavy sweep',hint:'Step behind the guard during the backswing. Strike during recovery for extra damage.',damage:1.2},
+ briar_hex:{wind:1.1,strike:.28,recover:1.4,reach:430,radius:78,color:'#bb8bea',title:'Ground hex',hint:'Keep moving as the caster raises a hand. A strong hit can interrupt the cast.',damage:1.05},
+ cliff:{wind:1.05,strike:.32,recover:1.55,reach:180,color:'#8bded4',title:'Cliff cleave',hint:'Get behind the swing and strike while the warden recovers.',damage:1.05},
  raid:{wind:.95,strike:.24,recover:1.15,reach:150,color:'#efb663',title:'Wide sweep',hint:'Step behind the raid leader.',damage:1.15},
  forge:{wind:1.2,strike:.7,recover:1.4,reach:210,color:'#ff9856',title:'Ground pulse',hint:'Jump the ring, or move outside it.',damage:1.25},
- shore:{wind:1.15,strike:.26,recover:1.35,reach:360,color:'#83dce6',title:'Scatter shot',hint:'Move between the three aim lines.',damage:1.1},
- tower:{wind:1.25,strike:.28,recover:1.5,reach:200,color:'#c5a3f3',title:'Cross strike',hint:'Stand between the crossing lines.',damage:1.25}
+ shore:{wind:1.15,strike:.26,recover:1.35,reach:360,color:'#83dce6',title:'Scatter shot',hint:'Dodge between the three shots.',damage:1.1},
+ tower:{wind:1.25,strike:.28,recover:1.5,reach:200,color:'#c5a3f3',title:'Cross strike',hint:'Move diagonally to avoid the cross strike.',damage:1.25}
 };
 function setup(e,zone){const kind={0:'raid',1:'cliff',2:'keep_lance',3:'frost_ring',4:'forge',5:'shore',6:'palace_cross',7:'tower'}[zone];if(!kind)return;if(e.role==='exploder')e.speed/=1.28;else if(e.role==='flanker')e.speed/=1.15;if(zone===5)Object.assign(e,{x:-180,z:-1100,y:30,sx:-180,sz:-1100,sy:30});Object.assign(e,{ceKind:kind,ceState:'hunt',ceClock:1.2,ceSerial:0,role:null,spec:null,kind:'walk',shot:null,meleeW:0,meleeActive:0});}
 // Ordinary Briar troops share telegraph geometry and fixed role tuning, never elite rewards.
@@ -71,12 +71,18 @@ function shape(e){return kits[e.ceKind]?.shape||(e.briarRole==='hex'?'circle':e.
 function step(e,dt,target,speed,canAttack=true,move=null){const k=kits[e.ceKind];if(!k||e.dead||!target)return;dt=Math.min(.05,Math.max(0,dt));const form=shape(e),travel=(dx,dz,n,rush=false)=>{if(move)move(dx,dz,n,rush);else{e.x+=dx*n;e.z+=dz*n;}};e.ceClock=Math.max(0,e.ceClock-dt);
  if(e.ceState==='hunt'){
   let dx=target.x-e.x,dz=target.z-e.z,d=Math.hypot(dx,dz);if(d<.001){dx=Math.sin(e.yaw||0);dz=Math.cos(e.yaw||0);d=1;}
-  facing?.turn(e,dx,dz,dt);if(facing.pivoting(e))return;
   const stop=k.stop??(!canAttack?20:e.ceKind==='shore'?210:e.briarRole==='hex'?305:e.briarRole==='runner'?125:e.briarRole==='guard'?85:85);
+  // Once planted in clear melee range there is no movement step to retire
+  // the last path node. The turn must face the opponent, not that node.
+  if(canAttack&&d<=stop+.01&&form==='thrust')e._facingRoute=false;
+  facing?.turn(e,dx,dz,dt);if(facing.pivoting(e))return;
   const guard=e.briarRole==='guard'||e.campaignRole==='guard';
   if(d>stop&&(!guard||facing.canAdvance(e,target))){const length=Math.min(d-stop,speed*dt);travel(dx/d,dz/d,length);}
   if((e.briarRole==='hex'||e.campaignRole==='caster')&&d<150)travel(-dx/d,-dz/d,speed*dt*.6);
-  if(canAttack&&(!facing||facing.aligned(e,target))&&e.ceClock===0&&d<k.reach+35&&Math.abs(target.y-e.y)<65){const [ceDX,ceDZ]=facing.forward(e);Object.assign(e,{ceState:'wind',ceClock:k.wind,ceSerial:e.ceSerial+1,ceX:e.x,ceZ:e.z,ceY:e.y,ceDX,ceDZ});if(form==='circle'){e.ceX=target.x;e.ceZ=target.z;e.ceY=e.y;}}
+  // The wide melee arc works for swings, but a lance must be on line *before*
+  // committing. Let the normal turn finish. Never rotate a locked thrust.
+  const arc=form==='thrust'?Math.min(.65,Math.asin(Math.min(1,((k.width||23)+Math.min(20,target.r||12)-2)/d))):.65;
+  if(canAttack&&(!facing||facing.aligned(e,target,arc))&&e.ceClock===0&&d<k.reach+35&&Math.abs(target.y-e.y)<65){const [ceDX,ceDZ]=facing.forward(e);Object.assign(e,{ceState:'wind',ceClock:k.wind,ceSerial:e.ceSerial+1,ceX:e.x,ceZ:e.z,ceY:e.y,ceDX,ceDZ});if(form==='circle'){e.ceX=target.x;e.ceZ=target.z;e.ceY=e.y;}}
  }else{e.yaw=Math.atan2(e.ceDX,e.ceDZ);
   if((form==='lunge'||form==='thrust')&&e.ceState==='strike'){const distance=form==='thrust'?70:k.reach-30,travel=Math.min(distance,(1-e.ceClock/k.strike)*distance),last=e.ceTravel||0;const length=Math.max(0,travel-last);if(move)move(e.ceDX,e.ceDZ,length,true);else{e.x+=e.ceDX*length;e.z+=e.ceDZ*length;}e.ceTravel=travel;}
   if(e.ceClock===0){if(e.ceState==='wind'){e.ceState='strike';e.ceClock=k.strike;e.ceTravel=0;}else if(e.ceState==='strike'){e.ceState='recover';e.ceClock=k.recover*(e.combatRecovery||1);}else{e.ceState='hunt';e.ceClock=0;}}

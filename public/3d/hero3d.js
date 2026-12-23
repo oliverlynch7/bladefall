@@ -1,6 +1,10 @@
-import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2333d';
-import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2355';
-import {applySkillPose,restoreSkillPose} from './skill-motion3d.js?v=2362';
+import {enterInterior} from './refuge3d.js?v=2419h';
+import {syncLife} from './aerth-world.js?v=2423f';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2418f';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2408c';
+import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2408c';
+import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2408c';
+import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2408c';
 import {syncInspectionMirror} from './hub-mirror3d.js?v=2342';
 const inspectionBackdrop=new THREE.Color(0x0e0d12);
 import {syncArenaArt} from './arena-art.js?v=2274';
@@ -11,15 +15,15 @@ import { pauseAppearance } from './pause-appearance3d.js?v=2212';
 import {syncCampaignObjects} from './campaign-object3d.js?v=2319';
 import {syncCampaignRest} from './campaign-rest3d.js?v=2183b';
 import {syncWeaponGlow} from './weapon-glow.js?v=2245';
-import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair} from './class-look3d.js?v=2363c';
+import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2418f';
 const FACE_DETAIL_PREVIEW = new URLSearchParams(location.search).get('faceDetail')!=='0';
 import {weaponTint} from './weapon-style.js?v=2030';
 import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2030';
 import {syncCosmetics,disposeCosmetics,cosmeticStats} from './cosmetic3d.js?v=2227a';
-import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2108';
+import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2408c';
 import {syncRiftShards} from './rift-shard3d.js?v=1997';
-import {syncNpcs} from './npc3d.js?v=2344';
-import {syncProjectiles} from './projectile3d.js?v=2330f';
+import {syncNpcs} from './npc3d.js?v=2422c';
+import {syncProjectiles} from './projectile3d.js?v=2408c';
 import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.js?v=2259';
 /* ─────────────────────────────────────────────────────────────────────────────
    BLADEFALL — 3D HERO LAYER  (proof that the renderer can be swapped)
@@ -45,7 +49,7 @@ import * as THREE from './three.module.js';
 import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
-import { WORLD3D, syncWorld } from './world3d.js?v=2342';
+import { WORLD3D, syncWorld } from './world3d.js?v=2423b';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -426,6 +430,7 @@ const ART_MODELS = {
      worse than the archetype default. */
 };
 const RARITY_RANK = { common:0, uncommon:1, rare:1, epic:2, legendary:3, mythic:3 };
+window.__aerthWeapon=(w,tint)=>inspectWeapon(w,w?.slot?null:modelForWeapon(w),tint,modelForWeapon);
 function modelForWeapon(w){
   if(!w || !w.art) return null;
   const list = ART_MODELS[w.art];
@@ -554,6 +559,29 @@ function mouthTexture(shape, color){
 // original indexed triangles; the shared fitted eyebrows supply every selected style.
 // Source: public/slice3d/assets/chars/Wizard.gltf, Face mesh POSITION accessor 7.
 const wizardBrowTriangles=new Set([5556, 5559, 5562, 5565, 5568, 5571, 5574, 5577, 5580, 5583, 5586, 5589, 5592, 5595, 5598, 5601, 5604, 5607, 5610, 5613, 5616, 5619, 5622, 5625, 5628, 5631, 5634, 5637, 5640, 5643, 5646, 5649, 5652, 5655, 5658, 5661, 5664, 5667, 5670, 5673, 5676, 5679, 5682, 5685, 5688, 5691, 5694, 5697, 5700, 5703, 5706, 5709, 5712, 5715, 5718, 5721, 5724, 5727, 5730, 5733, 5736, 5739, 5742, 5745, 5748, 5751, 5754, 5757, 5760, 5763, 5766, 5769, 5772, 5775, 5778, 5781, 5784, 5787, 5790, 5793, 5796, 5799, 5802, 5805, 7608, 7611, 7614, 7617, 7620, 7623, 7626, 7629, 7632, 7635, 7638, 7641, 7644, 7647, 7650, 7653, 7656, 7659, 7662, 7665, 7668, 7671, 7674, 7677, 7680, 7683, 7686, 7689, 7692, 7695, 7698, 7701, 7704, 7707, 7710, 7713, 7716, 7719, 7722, 7725, 7728, 7731, 7734, 7737, 7740, 7743, 7746, 7749, 7752, 7755, 7758, 7761, 7764, 7767, 7770, 7773, 7776, 7779, 7782, 7785, 7788, 7791, 7794, 7797, 7800, 7803, 7806, 7809, 7812, 7815, 7818, 7821, 7824, 7827, 7830, 7833, 7836, 7839, 7842, 7845, 7848, 7851, 7854, 7857]);
+// Cache translucent copies separately. Equipment and portrait rigs can share base materials.
+const occlusionMaterials=new WeakMap();
+function fadeActor(root,opacity,restore){
+  const faded=original=>{
+    let m=occlusionMaterials.get(original);
+    if(!m){
+      m=original.clone();m.transparent=true;m.depthWrite=false;
+      occlusionMaterials.set(original,m);
+      const release=()=>{original.removeEventListener('dispose',release);occlusionMaterials.delete(original);m.dispose();};
+      original.addEventListener('dispose',release);
+    }
+    if(m.color)m.color.copy(original.color);
+    if(m.emissive)m.emissive.copy(original.emissive);
+    m.opacity=original.opacity*opacity;
+    return m;
+  };
+  root.traverse(n=>{
+    if(!n.isMesh||!n.material)return;
+    const original=n.material;
+    restore.push([n,original]);
+    n.material=Array.isArray(original)?original.map(faded):faded(original);
+  });
+}
 const wizardFaceGeometry=new WeakMap();
 function replaceNativeBrows(root,model){
  if(model!=='Wizard')return;
@@ -953,7 +981,7 @@ function weaponRig(actor){
   actor.root.traverse(o => { if(!bone && o.isBone && /^weaponr$/i.test(o.name.replace(/[^a-z]/gi,''))) bone = o; });
   if(!bone) return null;
   let stock = null;
-  for(const c of bone.children){ if(!c.isBone && !c.userData._weap){ stock = c; break; } }
+  for(const c of bone.children){ if(!c.isBone && !c.userData._weap && !c.userData.classLookRoot){ stock = c; break; } }
   return { bone, stock };
 }
 
@@ -1054,7 +1082,7 @@ async function equipWeapon(actor, opts){
     // Barrel follows the fingers/forearm (+Y); grip crosses the fist (-X), like the artist's sword handle.
     gun.rotation.z=Math.PI/2;
     // WeaponR is above the palm. Center the handle inside the skinned fist, not at that socket.
-    gun.position.set(-.085,.024,-.045);
+    gun.position.fromArray((PALMS[BODY]||PALMS.Warrior).right);
     makePart(gun,new THREE.BoxGeometry(.12,.24,.12),'#65432c',0,0,0).rotation.z=-.18;
     makePart(gun,new THREE.BoxGeometry(.51,.095,.115),'#805333',.21,.14,0);
     makePart(gun,new THREE.CylinderGeometry(.047,.058,.57,12),'#687581',.24,.20,0).rotation.z=-Math.PI/2;
@@ -1065,7 +1093,7 @@ async function equipWeapon(actor, opts){
     if(pw.intrinsic==='pirate'){
     const saber=new THREE.Group();saber.name='PirateSaber';saber.userData._weap=true;saber.userData.pirateSaber=true;
     // The left fist has its own origin; mirroring WeaponR puts the handle against its outside face.
-    saber.position.set(.065,.006,-.045);hand.add(saber);
+    saber.position.fromArray((PALMS[BODY]||PALMS.Warrior).left);hand.add(saber);
     saber.rotation.z=-Math.PI/2; // left-hand mirror: blade exits at the thumb (+X), not along the fingers
     makePart(saber,new THREE.CylinderGeometry(.044,.05,.22,8),'#382c26',0,0,0);
     makePart(saber,new THREE.SphereGeometry(.061,8,5),'#bc984e',0,-.14,0);
@@ -1075,6 +1103,7 @@ async function equipWeapon(actor, opts){
     const bladeMesh=makePart(saber,new THREE.ExtrudeGeometry(blade,{depth:.025,bevelEnabled:false,curveSegments:5}),'#c1d2de',0,0,-.0125);
     bladeMesh.material.emissive.set('#111820');}
     if(rig.stock)rig.stock.visible=false;
+    if(!opts.pack){trimWeapon(gun,pw,'gun');const saber=actor.root.getObjectByName('PirateSaber');if(saber)trimWeapon(saber,pw,'saber')}
     actor._weap=gun;actor._weapGrip=null;
     return {name:pw.intrinsic==='pirate'?'Flintlock & Saber':'Flintlock',intrinsic:pw.intrinsic,paired:pw.intrinsic==='pirate',grip:'palm-local'};
   }
@@ -1083,7 +1112,7 @@ async function equipWeapon(actor, opts){
     const grip=new THREE.Group();grip.name='WeaponPalmGrip';grip.userData._weap=true;
     grip.userData.gripProfile={name:'Crossbow',kind:'crossbow',support:.32,supportPoint:[.32,.035,0]};
     grip.position.fromArray((PALMS[BODY]||PALMS.Warrior).right);
-    grip.rotation.z=Math.PI/2;grip.add(makeCrossbow());rig.bone.add(grip);if(rig.stock)rig.stock.visible=false;
+    grip.rotation.z=Math.PI/2;grip.add(makeCrossbow());if(!opts.pack)trimWeapon(grip,pw,"cross");rig.bone.add(grip);if(rig.stock)rig.stock.visible=false;
     actor._weap=grip;actor._weapGrip=null;actor.fit={name:'Crossbow',anatomical:true};
     return {name:'Crossbow',anatomical:true,body:BODY};
   }
@@ -1100,6 +1129,7 @@ async function equipWeapon(actor, opts){
   const rig = weaponRig(actor);
   if(!rig) return null;
 
+  if(WEAPON_GRIPS[name]&&pw?.art&&!opts.pack)return forgeWeapon(actor,rig,PALMS[BODY]||PALMS.Warrior,name,WEAPON_GRIPS[name],pw);
   if(WEAPON_GRIPS[name]){
     let content;
     if(STOCK_WEAPONS[name]){
@@ -1298,6 +1328,7 @@ function weaponHeadMask(mesh,width,height,flipY){
 }
 function colorWeapon(holder,w){
  if(!holder?._weap||!w||w.intrinsic==='pirate')return;
+ if(holder._weap.userData.inkWeapon)return;
  if(w.art==='cross'){paintCrossbow(holder._weap,w);return;}
  const tint=weaponTint(w)||w.blade||'#d8dce0',key=w.art+'|'+tint;
  if(holder._paintNode===holder._weap&&holder._paintKey===key)return;holder._paintNode=holder._weap;holder._paintKey=key;
@@ -1508,7 +1539,7 @@ function applyClassSkin(){
   const meta=window.__BF_META?.(),cls=meta?.classId||'warrior',tier=window.BFClassLooks?.tier(meta,cls)||0,skin=window.BFClassLooks?.palette(cls,tier)||CLASS_SKINS[cls];if(!skin)return null;
   const packOriginal=HERO3D.skinId==='pack-original';
   const disguised=castleDisguise(),painted=paintClassBody(actor,disguised?"warrior":cls,disguised?false:packOriginal,disguised?LEGION_UNIFORM:tier?skin:null);
-  if(disguised)clearClassLook(actor);else syncClassLook(actor,cls,tier,headMetrics({root:actor,model:HERO3D.model}));
+  if(disguised)clearClassLook(actor);else syncClassLook(actor,cls,tier,headMetrics({root:actor,model:HERO3D.model}),0,true,meta);
   castleHelmet(actor,disguised);
   HERO3D.skin={classId:cls,tier,disguised,skinId:packOriginal?'pack-original':skin.id,metal:skin.metal,painted};return HERO3D.skin;
 }
@@ -1617,22 +1648,22 @@ async function loadClassDisplayModels(){
  if(!displayModelsPromise)displayModelsPromise=(async()=>{
   const loader=new GLTFLoader(),names=['Warrior','Rogue','Ranger','Wizard','Cleric','Monk'];
   const gs=await Promise.all(names.map(n=>loader.loadAsync(ASSETS+'chars/'+n+'.gltf').catch(()=>null)));
-  names.forEach((n,i)=>{if(!gs[i])return;_loaded[n]=gs[i];for(const c of gs[i].animations)clips[c.name]??=c;});registerUncoveredHair(_loaded.Warrior?.scene.getObjectByName('Face'));return gs;
+  names.forEach((n,i)=>{if(!gs[i])return;_loaded[n]=gs[i];if(gs[i].scene)remember(gs[i].scene);for(const c of gs[i].animations)clips[c.name]??=c;});registerUncoveredHair(_loaded.Warrior?.scene.getObjectByName('Face'));return gs;
  })();return displayModelsPromise;
 }
 
 // Independent display rig. The gallery uses the game's bodies, faces, grips and pose functions.
 // It neither loads a save nor mutates meta, stats, unlocks or the local player's rig.
-export async function createClassDisplay(classId,tier=0){
+export async function createClassDisplay(classId,tier=0,pack=false){
  await loadClassDisplayModels();const model=CLASS_TO_MODEL[classId]||'Warrior',source=_loaded[model],node=SkeletonUtils.clone(source.scene),wrap=new THREE.Group();wrap.add(node);
  const remove=[];node.traverse(o=>{if(o.userData.classLookRoot||o.userData._eye||o.userData._mouth||o.userData._weap)remove.push(o);if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});remove.forEach(o=>o.removeFromParent());
  const holder={root:node,model},face=window.__npcBuildFace(node,model,'#9bd9e8',{mouthStyle:'line',browStyle:'natural'}),mixer=new THREE.AnimationMixer(node),A={mixer,cur:null};
  paintClassBody(node,classId,false,tier?window.BFClassLooks.palette(classId,tier):null);
  const defaultArt=({ranger:'bow',beastmaster:'bow',skylancer:'javelin',mage:'staff',pyromancer:'fist',necromancer:'staff',warlock:'staff',stormcaller:'staff',chronomancer:'staff',reaper:'scythe',monk:'fist',ninja:'dagger',berserker:'axe',pirate:'flintlock'})[classId]||'sword';
  let weapon,disposed=false,time=0,action,clipName;
- async function equip(art='class'){
-  const a=art==='class'?defaultArt:art;weapon={art:a,rar:'common',name:'Preview weapon',...(classId==='pirate'&&art==='class'?{intrinsic:'pirate'}:classId==='pyromancer'&&art==='class'?{intrinsic:'pyromancer'}:{})};
-  await queueEquip(()=>disposed?null:equipWeapon(holder,{model,weapon:a==='none'?{art:'fist'}:weapon}));
+ async function equip(art='class',rarity='common'){
+  const a=art==='class'?defaultArt:art;weapon={art:a,rarity,rar:'common',name:'Preview weapon',...(classId==='pirate'&&art==='class'?{intrinsic:'pirate'}:classId==='pyromancer'&&art==='class'?{intrinsic:'pyromancer'}:{})};
+  await queueEquip(()=>disposed?null:equipWeapon(holder,{model,pack,weapon:a==='none'?{art:'fist'}:weapon}));
   if(disposed)return;if(a==='none')clearWeapon(holder);colorWeapon(holder,weapon);
  }
  await equip();
@@ -1642,16 +1673,19 @@ export async function createClassDisplay(classId,tier=0){
    restoreEmotePose(A);restoreWeaponAction(A);restoreReaperPose(A);restoreSkillPose(A);restoreGripPose(A);
    const attack=({bow:'Bow_Shoot',staff:'Staff_Attack',wand:'Spell1',fist:'Punch',dagger:'Dagger_Attack',axe:'Attack',hammer:'Attack',scythe:'Attack'})[weapon?.art]||'Sword_Attack';
    const name=motion==='Attack'?attack:motion==='RunAttack'?attack:motion==='Charge'?(weapon?.art==='bow'?'Bow_Draw':'Attacking_Idle'):motion==='Skill'?'Spell1':motion==='Jump'?'Roll':motion==='Dodge'?'Run':['wave','point','cheer','bow','dance'].includes(motion)?'Idle':motion;
-   const weaponPreview=options.weaponAction;const reap=Number.isInteger(options.reaperHit)&&weapon?.art==='scythe',carrier=skill||reap||weaponPreview?(options.moving?'Run':'Idle'):name;const actual=clips[carrier]?carrier:'Idle';if(actual!==clipName){action?.stop();action=mixer.clipAction(clips[actual]);action.reset().play();clipName=actual;}
-   mixer.update(dt);const p={swingCombo:options.reaperHit??-1,swingId:1,x:0,y:0,z:0,yaw:0,vx:0,vz:options.moving||['Run','RunAttack','Dodge'].includes(motion)?90:0,onGround:!options.airborne&&motion!=='Jump',weapon,atkTimer:['Attack','RunAttack'].includes(motion)?.4:0,chargeAmt:motion==='Charge'?.7:0,dodgeTimer:motion==='Dodge'?.12:0,combatPose:skill&&phase<=1?{skill:skill.id,clip:'Idle',serial:1,duration:skill.duration,remaining:skill.duration*(1-phase)}:motion==='Skill'?{remaining:.5,clip:'Spell1'}:null,emote:['wave','point','cheer','bow','dance'].includes(motion)?{id:motion,t:time%4}:null};
+   const cycling=['Attack','RunAttack','Charge'].includes(motion)&&!skill&&!options.weaponAction&&!Number.isInteger(options.reaperHit);
+   const loopPhase=(time%1.25)/1.25;
+   const combo=options.reaperHit??(cycling&&weapon.art==='scythe'&&motion!=='Charge'?Math.floor(time/1.25)%3:-1);
+   const weaponPreview=options.weaponAction||(cycling&&combo<0&&window.BFWeaponActions?{mode:motion==='Charge'?'hold':'basic',amount:.92}:null);const reap=combo>=0&&weapon?.art==='scythe',carrier=skill||reap||weaponPreview?(options.moving?'Run':'Idle'):name;const actual=clips[carrier]?carrier:'Idle';if(actual!==clipName){action?.stop();action=mixer.clipAction(clips[actual]);action.reset().play();clipName=actual;}
+   mixer.update(dt);const p={swingCombo:combo,swingId:1,x:0,y:0,z:0,yaw:0,vx:0,vz:options.moving||['Run','RunAttack','Dodge'].includes(motion)?90:0,onGround:!options.airborne&&motion!=='Jump',weapon,atkTimer:['Attack','RunAttack'].includes(motion)?.4:0,chargeAmt:motion==='Charge'?.7:0,dodgeTimer:motion==='Dodge'?.12:0,combatPose:skill&&phase<=1?{skill:skill.id,clip:'Idle',serial:1,duration:skill.duration,remaining:skill.duration*(1-phase)}:motion==='Skill'?{remaining:.5,clip:'Spell1'}:null,emote:['wave','point','cheer','bow','dance'].includes(motion)?{id:motion,t:time%4}:null};
    movingCombatLegs(p,A,dt);captureGripPose(wrap,A);
    if(!p.emote||p.emote.id==='bow'){pirateWeaponPose(p,wrap,A,dt);poseWeaponGrip(p,wrap,A,model,dt);}
-   applySkillPose(p,wrap,A);applyReaperPose(p,wrap,A,model,dt,reap?options.phase:undefined);applyWeaponAction(p,wrap,A,model,dt,weaponPreview?{...weaponPreview,phase:options.phase}:undefined);applyEmotePose(p,wrap,A);syncClassLook(node,classId,tier,headMetrics(holder),time,options.motion!==false);
+   applySkillPose(p,wrap,A);applyReaperPose(p,wrap,A,model,dt,reap?(options.phase??loopPhase):undefined);applyWeaponAction(p,wrap,A,model,dt,weaponPreview?{...weaponPreview,phase:options.phase??loopPhase}:undefined);applyEmotePose(p,wrap,A);syncClassLook(node,classId,tier,headMetrics(holder),time,options.motion!==false,options.appearance);
    syncCosmetics(wrap,p,dt,{cape:options.cape||null,model,accent:window.BFClassLooks.palette(classId,tier)?.metal||CLASS_SKINS[classId].metal,particles:false});
    wrap.position.y=motion==='Jump'?Math.abs(Math.sin(time*2))* .32:0;
    wrap.updateMatrixWorld(true);node.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
   },
-  dispose(){if(disposed)return;disposed=true;holder._weapSeq=(holder._weapSeq||0)+1;restoreEmotePose(A);restoreWeaponAction(A);restoreReaperPose(A);restoreSkillPose(A);restoreGripPose(A);clearWeapon(holder);clearClassLook(node);disposeCosmetics(wrap);face.dispose();mixer.stopAllAction();mixer.uncacheRoot(node);disposePreviewMaterials(node);node.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});wrap.removeFromParent();}
+  dispose(){if(disposed)return;disposed=true;disposeSkillTrail(A);holder._weapSeq=(holder._weapSeq||0)+1;restoreEmotePose(A);restoreWeaponAction(A);restoreReaperPose(A);restoreSkillPose(A);restoreGripPose(A);clearWeapon(holder);clearClassLook(node);disposeCosmetics(wrap);face.dispose();mixer.stopAllAction();mixer.uncacheRoot(node);disposePreviewMaterials(node);node.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});wrap.removeFromParent();}
  };rec.update(.01);return rec;
 }
 
@@ -1954,7 +1988,7 @@ function peerModelFor(p){
 }
 
 function disposeRig(rec){
-  if(!rec) return;rec.face?.dispose();clearClassLook(rec.node);disposeCosmetics(rec.wrap);castleHelmet(rec.node,false);
+  if(!rec) return;disposeSkillTrail(rec.anim);rec.face?.dispose();clearClassLook(rec.node);disposeCosmetics(rec.wrap);castleHelmet(rec.node,false);
   if(rec.mixer) try { rec.mixer.stopAllAction(); rec.mixer.uncacheRoot(rec.node); } catch(e){}
   if(rec.node){clearWeapon(rec.holder);rec.node.traverse(o=>{if(o.userData._paletteOwner===o.uuid)for(const m of (Array.isArray(o.material)?o.material:[o.material]))m?.dispose();});if(rec.node.parent)rec.node.parent.remove(rec.node);}
 }
@@ -2095,6 +2129,7 @@ export function drawHero3D(p, t, firstPass=true){
       syncArenaArt(scene);
       syncCombatArt(scene,cam);
       syncMobs(scene, dt, cam);
+      if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
       syncRiftShards(scene);
@@ -2131,14 +2166,26 @@ export function drawHero3D(p, t, firstPass=true){
     showOnly(wrap);
 
 
-    if(_isLocal&&window.BFHubDialogue?.active)wrap.visible=false;
+    if(_isLocal&&window.BFHubDialogue?.active){
+      const partner=window.BFAerth?.partner;
+      if(partner){
+       wrap.rotation.y=partner.yaw+HERO3D.yawOff;
+       if(partner.x!=null){wrap.position.x=partner.x;wrap.position.z=partner.z;wrap.rotateX(.018*partner.reach+.094*(partner.bow||0))}
+       wrap.updateMatrixWorld(true);
+      }
+      else wrap.visible=false;
+    }
 
+    window.BFField?.release(wrap);
     restoreEmotePose(anim);
     restoreWeaponAction(anim);
     restoreReaperPose(anim);
     restoreSkillPose(anim);
     restoreGripPose(anim);
-    playFor(p, anim);
+    const storyWalk=_isLocal&&window.BFAerth?.partner?.walk;
+    const transit=_isLocal&&window.__BF3?.G?.expedition?.active;
+    const aboard=transit&&['cart','cage','lift','chute'].includes(transit.route.kind);
+    playFor(aboard?{...p,onGround:true,vx:0,vz:0}:storyWalk?{...p,onGround:true,vx:46,vz:0}:p, anim);
     if(anim.mixer) anim.mixer.update(dt);
     movingCombatLegs(p,anim,dt);
     captureGripPose(wrap,anim);
@@ -2159,12 +2206,14 @@ export function drawHero3D(p, t, firstPass=true){
     applyWeaponAction(p,wrap,anim,rec?rec.model:HERO3D.model,dt);
     applyEmotePose(p,wrap,anim);
     downedPose(p,wrap,anim,dt);
+    if(!p._portrait&&window.__BF3?.meta.camMode!=='fps')
+      window.BFField?.pose(wrap,p,_isLocal?window.__BF3?.meta.classId:p.classId,dt,window.__BF3?.G,window.__BF3?.meta.reduceMotion);
     if(p.sitting&&window.BFSocial?.seatHeight){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){wrap.position.y+=window.BFSocial.seatHeight-hip.getWorldPosition(new THREE.Vector3()).y;wrap.updateMatrixWorld(true);}}
     if(p.dragonRide){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){const at=hip.getWorldPosition(new THREE.Vector3());wrap.position.y+=(p.y||0)+46-at.y;wrap.updateMatrixWorld(true);}}
     if(_isLocal||(!rec&&window.__BF3?.mode==='mirror'))colorWeapon(localWeaponHolder(),p.weapon);
     else if(rec)colorWeapon(rec.holder,p.weapon);
     const cosmeticLocal=_isLocal||(!rec&&window.__BF3?.mode==='mirror'),cosmeticMeta=window.__BF_META?.(),cosmeticClass=cosmeticLocal?cosmeticMeta?.classId:p.cid;
-    const lookRoot=rec?rec.node:actor,lookTier=cosmeticLocal?(window.BFClassLooks?.tier(cosmeticMeta,cosmeticClass)||0):(p.lookTier||0);if(cosmeticLocal?castleDisguise():p.disguise)clearClassLook(lookRoot);else syncClassLook(lookRoot,cosmeticClass,lookTier,headMetrics({root:lookRoot,model:rec?rec.model:HERO3D.model}),performance.now()/1000,!cosmeticMeta?.reduceMotion);
+    const lookRoot=rec?rec.node:actor,lookTier=cosmeticLocal?(window.BFClassLooks?.tier(cosmeticMeta,cosmeticClass)||0):(p.lookTier||0);if(cosmeticLocal?castleDisguise():p.disguise)clearClassLook(lookRoot);else syncClassLook(lookRoot,cosmeticClass,lookTier,headMetrics({root:lookRoot,model:rec?rec.model:HERO3D.model}),performance.now()/1000,!cosmeticMeta?.reduceMotion,cosmeticLocal?cosmeticMeta:p);
     const cosmeticIds=cosmeticLocal?window.__BF3?.cosmeticAppearance?.():p.cosmetics||{};
     syncWeaponGlow(rec?rec.holder:localWeaponHolder(),cosmeticIds.glow);
     syncCosmetics(wrap,p,['play','mirror'].includes(window.__BF3?.mode)?dt:0,{...cosmeticIds,model:rec?rec.model:HERO3D.model,accent:CLASS_SKINS[cosmeticClass]?.metal||'#ae9671',particles:cosmeticMeta?.particles!==false,hidden:!!p.dead||!!p.downed,sceneKey:[window.__BF3?.G?.runSeed,window.__BF3?.G?.zone,window.__BF3?.G?.area,window.__BF3?.G?.trial,window.__BF3?.G?.hub,window.__BF3?.G?.riftHall].join('|')});
@@ -2197,12 +2246,19 @@ export function drawHero3D(p, t, firstPass=true){
     const restoreFirstPerson=fp?weaponOnly(wrap):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;
     const restoreMount=mountView?hideRiddenDragon(window.__BF3?.G?.pet):null;
-    const chessFade=[],chessView=!!window.BFSocial?.camera(),chessTable=window.BFSocial?.table;
-    const fadeChessActor=root=>{if(!chessTable||!chessBlocksBoard(root,cam,chessTable))return;root.traverse(n=>{if(!n.isMesh)return;const original=n.material;if(!n.userData.chessFade||n.userData.chessFadeSource!==original){if(n.userData.chessFade)for(const mat of Array.isArray(n.userData.chessFade)?n.userData.chessFade:[n.userData.chessFade])mat.dispose();const fade=m=>{const q=m.clone();q.transparent=true;q.opacity=(m.opacity??1)*.18;q.depthWrite=false;return q;};n.userData.chessFadeSource=original;n.userData.chessFade=Array.isArray(original)?original.map(fade):fade(original);}chessFade.push([n,original]);n.material=n.userData.chessFade;});};
+    const fadedActors=[],chessView=!!window.BFSocial?.camera(),chessTable=window.BFSocial?.table;
+    const fadeChessActor=root=>{if(chessTable&&chessBlocksBoard(root,cam,chessTable))fadeActor(root,.18,fadedActors);};
+    // At a wall the camera can be inside a brim or a shoulder. Keep the attack in view.
+    const game=window.__BF3,obstruction=game?.G?.cameraObstruction||0;
+    if(obstruction>.36&&_isLocal&&!p._portrait&&!p.dragonRide&&game.mode==='play'&&game.meta.camMode==='shoulder'
+       &&!chessView&&!window.BFAerth?.shot&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.__bfEd?.EDITOR?.on){
+      const t=Math.max(0,1-(obstruction-.36)/.27);
+      fadeActor(wrap,.025+.975*t*t*t,fadedActors);
+    }
     if(chessView){fadeChessActor(wrap);const thomas=window.BFSocial?.npcPose('thomas'),citizens=scene.getObjectByName('Waystation citizens');if(thomas&&citizens)for(const actor of citizens.children)if(Math.hypot(actor.position.x-thomas.x,actor.position.z-thomas.z)<2)fadeChessActor(actor);}
     const restorePause=p.pausedSafe?pauseAppearance(wrap):null;
     window.__BF_MIRROR_CHARACTER=()=>{restoreFirstPerson?.();return ()=>{if(fp)weaponOnly(wrap);};};
-    try{renderer.render(scene, cam);}finally{window.__BF_MIRROR_CHARACTER=null;restoreMount?.();restorePause?.();for(const [n,m]of chessFade)n.material=m;restoreFirstPerson?.();for(const child of hidden)child.visible=true;scene.background=bg;scene.fog=fog;}
+    try{renderer.render(scene, cam);}finally{window.__BF_MIRROR_CHARACTER=null;restoreMount?.();restorePause?.();for(const [n,m]of fadedActors)n.material=m;restoreFirstPerson?.();for(const child of hidden)child.visible=true;scene.background=bg;scene.fog=fog;}
     const preparing=window.BF_LOADING?.active&&window.BF_LOADING.resourcesReady;
     const artPending=preparing?((window.__mob3d?.().pending?.length||0)+(window.__companionStats?.pending||0)+(window.__npcArtStats?.pending||0)):0;
     // Loading.tick runs before this draw. Recheck the just-synced scene here,
@@ -2291,7 +2347,23 @@ window.__hero3dScene = () => scene;
    two places, and the game may already be using it. */
 function disposePreviewMaterials(root){root?.traverse(o=>{if(o.userData._paletteOwner===o.uuid)for(const m of (Array.isArray(o.material)?o.material:[o.material]))m?.dispose();});}
 let _pv = null;
-window.__hero3dPreviewDispose=(canvas)=>{if(!_pv||(canvas&&_pv.canvas!==canvas))return;const rec=_pv;_pv=null;rec.face?.dispose();if(rec.holder)clearClassLook(rec.holder.root);if(rec.holder){rec.holder._weapSeq=(rec.holder._weapSeq||0)+1;clearWeapon(rec.holder);}rec.mixer?.stopAllAction();if(rec.holder)rec.mixer?.uncacheRoot(rec.holder.root);rec.wrap.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});disposePreviewMaterials(rec.holder?.root);rec.renderer.dispose();rec.renderer.forceContextLoss();};
+function previewSignal(rec,id,size,center){
+ const color=window.BFAttire?.light?.[id],old=rec.signal;
+ if(!color){if(old)old.visible=false;return}
+ if(!old){
+  const kit=rec.signal=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({transparent:true,opacity:.93,depthWrite:false}),10);
+  kit.frustumCulled=false;rec.scene.add(kit);rec.emitter=new THREE.Object3D();
+ }
+ const obj=rec.emitter,kit=rec.signal,t=window.__BF_META?.()?.reduceMotion?0:performance.now()*.001;
+ kit.visible=true;kit.material.color.set(color);
+ for(let i=0;i<10;i++){
+  const s=(.381*i+t*.43)%1,r=(.25+.06*Math.sin(s*Math.PI))*size.y,a=i*2.4+t*.67,v=.016*Math.sin(s*Math.PI)*size.y;
+  obj.position.set(center.x+Math.sin(a)*r,center.y+size.y*(-.42+.5*s),center.z+Math.cos(a)*r);
+  obj.rotation.z=a;obj.scale.set(v,(id==='dawn'?2.55:1.55)*v,v);obj.updateMatrix();kit.setMatrixAt(i,obj.matrix);
+ }
+ kit.instanceMatrix.needsUpdate=true;
+}
+window.__hero3dPreviewDispose=(canvas)=>{if(!_pv||(canvas&&_pv.canvas!==canvas))return;const rec=_pv;_pv=null;if(rec.signal){rec.signal.dispose();rec.signal.geometry.dispose();rec.signal.material.dispose()}disposeCosmetics(rec.wrap);if(rec.holder)clearClassLook(rec.holder.root);if(rec.holder){rec.holder._weapSeq=(rec.holder._weapSeq||0)+1;clearWeapon(rec.holder);}rec.mixer?.stopAllAction();if(rec.holder)rec.mixer?.uncacheRoot(rec.holder.root);rec.wrap.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});disposePreviewMaterials(rec.holder?.root);rec.renderer.dispose();rec.renderer.forceContextLoss();};
 window.__hero3dPreview = (canvas, opts={}) => {
  if(!canvas)return false;
  try{
@@ -2305,19 +2377,24 @@ window.__hero3dPreview = (canvas, opts={}) => {
    _pv={canvas,renderer,scene:sc,wrap,cam:new THREE.PerspectiveCamera(32,1,.01,100),model:null};
   }
   const rec=_pv,want=opts.model||'Warrior';
-  if(rec.model!==want){
+  if(rec.model!==want||rec.cls!==opts.classId){
    const g=_loaded[want];if(!g)return false;
-   rec.face?.dispose();if(rec.holder){clearClassLook(rec.holder.root);disposePreviewMaterials(rec.holder.root);clearWeapon(rec.holder);rec.mixer?.stopAllAction();rec.mixer?.uncacheRoot(rec.holder.root);rec.holder.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});}rec.wrap.clear();
+   disposeCosmetics(rec.wrap);if(rec.holder){clearClassLook(rec.holder.root);disposePreviewMaterials(rec.holder.root);clearWeapon(rec.holder);rec.mixer?.stopAllAction();rec.mixer?.uncacheRoot(rec.holder.root);rec.holder.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});}rec.wrap.clear();
    const clone=SkeletonUtils.clone(g.scene);
    const remove=[];clone.traverse(o=>{if(o.userData?.classLookRoot||o.userData?._eye||o.userData?._mouth||o.userData?._weap)remove.push(o);if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});remove.forEach(o=>o.removeFromParent());
-   rec.wrap.add(clone);rec.model=want;rec.holder={root:clone,model:want};
-   rec.face=window.__npcBuildFace(clone,want,opts.eyeColor,opts);rec.eye=opts.eyeColor;rec.faceStyle=opts.mouthStyle+'|'+opts.browStyle+'|'+window.BFFaceOptions.signature(opts.faceAdjust);
+   rec.wrap.add(clone);rec.model=want;rec.cls=opts.classId;rec.holder={root:clone,model:want};
    paintClassBody(clone,opts.classId||'warrior');rec.lookKey=null;
    rec.mixer=new THREE.AnimationMixer(clone);const idle=g.animations?.find(a=>/idle/i.test(a.name));if(idle){rec.mixer.clipAction(idle).play();rec.mixer.update(.01);}
-   queueEquip(()=>_pv===rec?equipWeapon(rec.holder,{model:want,weapon:opts.weapon||null}):null).then(()=>{if(_pv===rec){poseWeaponGrip({weapon:opts.weapon,onGround:true},rec.wrap,{},want,1);rec.wrap.updateMatrixWorld(true);rec.wrap.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});rec.bounds=null;}}).catch(e=>console.warn('Creator weapon preview',e));
+   const holder=rec.holder;queueEquip(()=>_pv===rec&&rec.holder===holder?equipWeapon(rec.holder,{model:want,weapon:opts.weapon||null}):null).then(()=>{if(_pv===rec&&rec.holder===holder){poseWeaponGrip({weapon:opts.weapon,onGround:true},rec.wrap,{},want,1);rec.wrap.updateMatrixWorld(true);rec.wrap.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});rec.bounds=null;}}).catch(e=>console.warn('Creator weapon preview',e));
   }
-  if(rec.eye!==opts.eyeColor||rec.faceStyle!==opts.mouthStyle+'|'+opts.browStyle+'|'+window.BFFaceOptions.signature(opts.faceAdjust)){rec.face?.dispose();rec.face=window.__npcBuildFace(rec.holder.root,want,opts.eyeColor,opts);rec.eye=opts.eyeColor;rec.faceStyle=opts.mouthStyle+'|'+opts.browStyle+'|'+window.BFFaceOptions.signature(opts.faceAdjust);}
-  const lt=opts.lookTier||0,lk=(opts.classId||'warrior')+':'+lt;if(rec.lookKey!==lk){paintClassBody(rec.holder.root,opts.classId||'warrior',false,lt?window.BFClassLooks?.palette(opts.classId,lt):null);rec.lookKey=lk;rec.bounds=null;}syncClassLook(rec.holder.root,opts.classId||'warrior',lt,headMetrics({root:rec.holder.root,model:want}),performance.now()/1000,!window.__BF_META?.()?.reduceMotion);
+  const lt=opts.lookTier||0,lk=(opts.classId||'warrior')+':'+lt;
+  if(rec.gender!==opts.gender){rec.gender=opts.gender;rec.bounds=null}
+  if(rec.uncovered!==!!(opts.face&&opts.uncovered)){rec.bounds=null;rec.uncovered=!!(opts.face&&opts.uncovered)}if(rec.lookKey!==lk){paintClassBody(rec.holder.root,opts.classId||'warrior',false,lt?window.BFClassLooks?.palette(opts.classId,lt):null);rec.lookKey=lk;rec.bounds=null;}syncClassLook(rec.holder.root,opts.classId||'warrior',lt,headMetrics({root:rec.holder.root,model:want}),performance.now()/1000,!window.__BF_META?.()?.reduceMotion,opts,!!(opts.face&&opts.uncovered));
+  rec.eye=opts.eyeColor;
+  if(opts.cosmetics){
+   syncWeaponGlow(rec.holder,opts.cosmetics.glow);
+   syncCosmetics(rec.wrap,{x:0,z:0,y:0,vx:0,vz:0,onGround:true},.016,{...opts.cosmetics,model:want,accent:CLASS_SKINS[opts.classId]?.metal,particles:false,hidden:opts.face});
+  }
   const w=canvas.clientWidth||400,h=canvas.clientHeight||440;
   if(rec.w!==w||rec.h!==h){rec.renderer.setSize(w,h,false);rec.w=w;rec.h=h;rec.cam.aspect=w/h;rec.cam.updateProjectionMatrix();}
   // Precise bounds sample deformed vertices, not stale bind-space boxes.
@@ -2326,22 +2403,21 @@ window.__hero3dPreview = (canvas, opts={}) => {
   const size=rec.bounds.getSize(new THREE.Vector3()),center=rec.bounds.getCenter(new THREE.Vector3());
   const radius=Math.max(size.x,size.z)*.5;
   rec.wrap.rotation.y=opts.yaw||0;rec.wrap.updateMatrixWorld(true);
-  const headFrame=headMetrics({root:rec.holder.root,model:want});
+  const head=rec.wrap.getObjectByName('InkFace');
   let target=center.clone(),height=size.y,width=radius*2;
-  if(opts.face&&headFrame){
-   // Anatomical frame, not the top of a staff, crown or overall actor box.
-   target=headFrame.centre.clone().addScaledVector(headFrame.UP,-headFrame.h*.08).addScaledVector(headFrame.FWD,headFrame.d*.46);
-   headFrame.head.localToWorld(target);
-   height=headFrame.h*1.38;width=headFrame.w*1.55;
+  if(opts.face&&head){
+   target=head.localToWorld(new THREE.Vector3(0,82,7));
+   const unit=head.getWorldScale(new THREE.Vector3()).x;
+   height=30*unit;width=31*unit;
   }
-  rec.holder.root.traverse(o=>{if(o.userData.classLookRoot&&o.userData.classLookBone==='Head')o.visible=!opts.face||(opts.classId==='ninja'&&lt===0);});
   if(rec.holder._weap)rec.holder._weap.visible=!opts.face;
   const distance=Math.max(height/2,width/(2*rec.cam.aspect))/Math.tan(THREE.MathUtils.degToRad(16))*1.14+(opts.face?.12:radius*.45);
   const pitch=THREE.MathUtils.clamp(Number.isFinite(opts.pitch)?opts.pitch:0,-.45,.45);
   rec.cam.position.set(target.x,target.y+Math.sin(pitch)*distance,target.z+Math.cos(pitch)*distance);rec.cam.lookAt(target);
+  previewSignal(rec,opts.aura,size,center);
   rec.renderer.render(rec.scene,rec.cam);
   window.__creatorPreviewRoot=rec.wrap;
-  window.__creatorPreviewState={model:want,lookTier:opts.lookTier||0,eye:rec.eye,mouth:opts.mouthStyle,brow:opts.browStyle,meshes:rec.wrap.children.length,bounds:size.toArray(),weapon:rec.holder._weap?.name||null,face:!!opts.face,pitch,cameraTarget:target.toArray(),cameraPosition:rec.cam.position.toArray(),faceHeight:height};
+  window.__creatorPreviewState={...window.BFFaceOptions.traits(opts),model:want,lookTier:opts.lookTier||0,eye:rec.eye,mouth:opts.mouthStyle,brow:opts.browStyle,meshes:rec.wrap.children.length,bounds:size.toArray(),weapon:rec.holder._weap?.name||null,face:!!opts.face,pitch,cameraTarget:target.toArray(),cameraPosition:rec.cam.position.toArray(),faceHeight:height};
   return true;
  }catch(e){console.warn('Character preview',e);return false;}
 };
@@ -2568,6 +2644,8 @@ window.__hero3dProbe = () => {
 if(document.getElementById('gl'))boot();
 /* Inventory portrait owns its canvas, scene and posed skeleton. No world capture or readback. */
 let bagPortrait=null;
+window.__deepRoom=async opts=>(await import('./tides.js?v=2423b')).openExpedition({...opts,actor,clips,scale:HERO3D.scale});
+window.__interior=opts=>enterInterior({...opts,actor,clips,scale:HERO3D.scale});
 window.__hero3dBagPreview=(canvas,opts)=>{
  if(!canvas||!actor||!HERO3D.ready)return false;
  if(bagPortrait?.canvas!==canvas){

@@ -149,7 +149,7 @@
       }
     },
     "la.miles.workers": {
-      "text": "Clear the guards on the next turn and pull the cell wheel. I'll lead the prisoners through the service passage.",
+      "text": "Clear the guards and pull the cell wheel. I'll lead the prisoners through the service passage.",
       "choices": [
         {
           "id": "accept",

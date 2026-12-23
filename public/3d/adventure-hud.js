@@ -54,6 +54,7 @@
   let rows='';
   if(d.kind==='weapon')rows=row('Damage',old?.dmg,o.dmg)+row('Delay · lower is faster',old?.cd,o.cd,true);
   else if(d.kind==='armor')rows=row('Defense',old?.defense,o.defense);
+  if(d.field)rows+=row('Campaign tier',old?.fieldGrade||1,o.fieldGrade||1);
   const names={hp:'Max HP',def:'Bonus defense',powerMul:'Damage %',magPowerMul:'Magic damage %',speedMul:'Move speed %',atkSpeedMul:'Attack speed %',crit:'Crit chance %',lifesteal:'Lifesteal %',dodgeMul:'Dodge recovery %',cdr:'Skill recovery %',goldFind:'Gold found %'};
   const totals=it=>{const out={};for(const af of it?.affixes||[]){if(!af.stat)continue;out[af.stat]=(out[af.stat]||0)+(Number(af.val)||0);}return out;},before=totals(old),after=totals(o);
   for(const stat of new Set([...Object.keys(before),...Object.keys(after)])){const n=['hp','def'].includes(stat)?1:100;rows+=row(names[stat]||stat,Math.round((before[stat]||0)*n*10)/10,Math.round((after[stat]||0)*n*10)/10);}

@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bladefall · Field atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#94dcc0;--gold:#efc882;--edge:#2c414a;--paper:#f6ebd4;--dim:#9ab0bb;color-scheme:dark}
+body{margin:0;color:var(--paper);background:#0c161e;font:14px/1.45 "Segoe UI",sans-serif}
+header{display:flex;align-items:center;padding:15px 24px;gap:18px;border-bottom:1px solid var(--edge);background:#101e28}
+h1,h2{font:normal 25px/1.12 Georgia,serif;margin:0}h1{color:var(--gold);letter-spacing:3px;font-size:20px}h1 b{font-size:25px}h2{font-size:30px;margin-top:6px}
+small,.label{font:bold 10px/1.5 "Segoe UI",sans-serif;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.label{color:var(--accent)}
+header span{padding-left:17px;border-left:1px solid #3e4e56;color:var(--paper);font:italic 19px Georgia,serif}
+header small{margin-left:auto}
+main{display:grid;grid-template-columns:246px 1fr 269px;height:calc(100dvh - 62px)}
+aside,nav{min-height:0;overflow:auto;background:#0f1c25;padding:17px 14px;scrollbar-width:thin}
+nav{border-right:1px solid var(--edge)}aside{border-left:1px solid var(--edge);padding:19px}
+button,select{font:inherit;color:inherit;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;padding:8px 10px;border-radius:4px}
+nav button,aside button{width:100%;display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.25}
+nav button i{font-style:normal;color:var(--gold);font-size:12px;min-width:12px}button:hover{background:#223641}
+[aria-pressed=true]{background:#233b42;color:#fff1cc;border-color:#766e52}
+nav small{display:block;color:var(--dim);padding:19px 8px 6px;letter-spacing:1.4px}
+select{position:sticky;top:0;z-index:2;border-color:#364852;width:100%;background:#12212c}
+section{display:flex;flex-direction:column;min-width:0;position:relative;background:radial-gradient(ellipse at 48% 51%,#1a3037,#0b151d 78%)}
+.heading,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px}
+.heading button,footer button{border-color:#394951;text-align:center;min-width:34px}
+#chart{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#chart svg{width:100%;height:100%;position:absolute;inset:0}
+#chart svg text{font:bold 11px "Segoe UI";text-anchor:middle}
+#key{border-top:1px solid var(--edge);color:#afc0c4;font-size:12px;display:flex;justify-content:center;gap:18px;align-items:center;padding:12px;flex-wrap:wrap}
+#key span b{margin-right:7px;color:var(--gold)}
+footer{padding:12px 22px}footer .group{display:flex;gap:6px}#view{color:var(--gold)}
+section:before{content:"";inset:86px 6px 98px;position:absolute;background:radial-gradient(#b4d0da20 1px,transparent 1px) 50% 50% / 25px 25px;pointer-events:none}
+aside button{padding:9px 6px;border-bottom:1px solid #20343e}aside button b{color:var(--accent);min-width:21px;font:12px "Segoe UI",sans-serif}summary{color:#ebc58a;font-size:13px;cursor:pointer}aside p{color:#acbec5;font-size:13px;line-height:1.55}
+aside .label{margin:18px 0 7px}aside div:first-child{margin:0}
+#hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);border:1px solid var(--edge);background:#0e1c22ec;color:var(--gold);padding:6px 12px;border-radius:4px;pointer-events:none;font-size:12px;text-align:center}#hint:empty{display:none}
+#compass{color:#b7cccf90;position:absolute;top:9px;right:28px;font-size:11px;text-align:center;pointer-events:none}
+#compass b{display:block;font-size:27px;font-weight:normal;color:var(--gold)}
+@media(max-width:950px){main{grid-template-columns:204px 1fr}aside{grid-column:1/-1;overflow:visible}section,nav{height:78vh}header small{display:none}h2{font-size:24px}}
+@media(max-width:620px){main{display:flex;flex-direction:column;height:auto}nav{height:120px;flex:none}section{height:80vh;flex:none}footer{padding:8px}footer small{display:none}#key{gap:8px}h2{font-size:21px}.heading{padding:12px}header{padding:13px 12px}}
+</style>
+<header><h1><b>✧</b> BLADEFALL</h1><span>Field atlas</span><small>42 maps &nbsp; / &nbsp; v2.421 &nbsp; / &nbsp; Aerth</small></header>
+<main><nav><select id="filter" aria-label="Map type"><option value="">All maps</option><option>Campaign</option><option>Side</option><option>Boss</option><option>Trial</option></select><div id="index"></div></nav>
+<section>
+<div class="heading"><div><div class="label" id="kicker"></div><h2 id="name"></h2></div><div style="white-space:nowrap"><button id="prev" aria-label="Previous">‹</button> <button id="next" aria-label="Next">›</button></div></div>
+<div id="chart"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg><div id="compass">N<b>↑</b></div><div id="hint"></div></div>
+<footer><div class="group"><button id="view">Overhead</button><button id="routes">Paths</button><button id="pins">Labels</button></div><small>Drag to pan</small><div class="group"><button id="out">−</button><button id="fit">Fit</button><button id="plus">+</button></div></footer>
+<div id="key"><span><b style="color:#80efc7">●</b>Start</span><span><b>◆</b>Exit</span><span><b style="color:#ff987c">⬥</b>Interaction</span><span><b style="color:#829eac">■</b>Cover</span><span>Lighter floors sit higher</span></div>
+</section><aside id="detail"></aside></main>
+<script>
+const data=MAP_DATA, $=s=>document.getElementById(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const palette=['#8ed6a2','#e0a56d','#ada5d4','#80d8fd','#fb9164','#63dfd1','#efce80','#dd9397','#a4bded'];
+const symbols={Campaign:'◇',Boss:'♛',Side:'✦',Trial:'✧'};
+const bosses=['Use the orchard lanes to bait the charge. Step aside before the Brute reaches the cart line.','Climb the west nest, follow the low causeway around the bend, then approach the second nest from the east.','The two gaps in the outer walls sit on opposite sides of the court. Circle through them to change flanks.','Use the low ground to separate the officers. Both outside ramps lead to the high exit.','The side valves cool the armor. Take the raised outside lane to escape the low sweep.','Three restraints face the flooded center. Break each during the matching head’s recovery, then climb either arm.','Turn a screen and draw the hammer toward it. The rear gallery leads to the Orb.','Draw the beam into a pillar, then step out to counter. In the second phase jump the wave.'];
+let current=0,visible=[],angled=false,paths=true,pins=true,zoom=1,dx=0,dy=0,focus=-1,drag;
+const title=m=>m.title.replace(m.region+' · ','').replace(m.region+' - ','');
+function list(){
+ const f=$('filter').value;visible=[];let group='',html='';
+ data.forEach((m,i)=>{if(f&&m.kind!==f)return;const label=m.kind==='Trial'?'Class trials':m.region;
+ if(group!==label){group=label;html+='<small>'+esc(label)+'</small>'}
+ visible.push(i);html+='<button data-id="'+i+'" aria-pressed="'+(current===i)+'"><i>'+symbols[m.kind]+'</i>'+esc(title(m))+'</button>'});
+ $('index').innerHTML=html
+}
+function show(i){
+ current=i;focus=-1;zoom=1;dx=dy=0;const m=data[i],c=palette[m.i];
+ document.documentElement.style.setProperty('--accent',c);
+ $('name').textContent=title(m);$('kicker').textContent=m.kind+'  /  '+m.region;
+ $('hint').textContent='';
+ const intro=m.kind==='Campaign'?m.journey:m.kind==='Boss'?bosses[m.i]:m.kind==='Trial'?'Solid lanes connect every chamber. Dotted lines mark the optional jumps. The entry and exit depend on the class.':'Follow the main route or take a branch to the higher rooms. The markers show local objectives.';
+ const entries=m.rooms.map((r,j)=>'<button data-room="'+j+'"><b>'+String(j+1).padStart(2,'0')+'</b>'+esc(r[0])+'</button>').join('');
+ $('detail').innerHTML='<div class="label">Field notes</div><p>'+intro+'</p>'+(m.protected?'<details><summary>Protected spaces</summary><p>'+esc(m.protected)+'</p></details>':'')+(entries?'<div class="label">Rooms &nbsp; / &nbsp; '+m.rooms.length+'</div>'+entries:'')+'<div class="label">Map source</div><p>Opening geometry from the local game. Moving platforms, locked doors and scripted transitions can change during play. Routes are a guide. Floors on different levels can overlap.</p>';
+ $('detail').scrollTop=0;list();render();
+}
+function render(center=false){
+ const m=data[current],c=palette[m.i],svg=$('map'),w=svg.clientWidth,h=svg.clientHeight;
+ if(!w||!h)return;
+ const yscale=angled?.62:1;
+ const proj=([x,z,y=0])=>[x+(angled?z*.27:0),z*yscale-(angled?y*.91:0)];
+ const floor=m.floors.slice().sort((a,b)=>a[4]-b[4]),top=Math.max(1,...floor.map(f=>f[4]));
+ const quad=([x,z,a,b,y])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*a/2,z+j*b/2,y]);
+ const all=floor.flatMap(quad).concat(m.start?[m.start]:[],m.end?[m.end]:[]).map(proj);
+ const bounds=j=>[Math.min(...all.map(p=>p[j])),Math.max(...all.map(p=>p[j]))];
+ const [x0,x1]=bounds(0),[z0,z1]=bounds(1),scale=Math.min((w-70)/(x1-x0),(h-60)/(z1-z0))*zoom;
+ const map=pt=>{const [x,z]=proj(pt);return [(x-(x0+x1)/2)*scale+w/2+dx,(z-(z0+z1)/2)*scale+h/2+dy]};
+ if(center&&focus>=0){const [x,y]=map(m.rooms[focus].slice(1));dx+=w/2-x;dy+=h/2-y}
+ let buf=[];
+ function path(pts,fill,stroke,width=1,extra=''){buf.push('<path d="M'+pts.map(p=>map(p).map(q=>q.toFixed(1)).join(',')).join('L')+(fill==='none'?'':'Z')+'" stroke-linejoin="round" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" '+extra+'/>')}
+ const shade=v=>'rgb('+[1,3,5].map((n,i)=>Math.round([14,26,33][i]+parseInt(c.slice(n,n+2),16)*v)).join(',')+')';
+ for(const f of floor){const col=shade(.235+Math.max(0,f[4])/top*.37);path(quad(f),col,col,.7)}
+ for(const r of m.rooms){
+  const [n,x,z,y,a,b]=r;if(!a||!b||m.kind==='Boss')continue;
+  path(quad([x,z,a,b,y]).concat([[x-a/2,z-b/2,y]]),'none',c,.9,'opacity=".46" stroke-dasharray="4 4"')
+ }
+ for(const q of m.walls)if(q[2]>0&&q[3]>0)path(quad([q[0],q[1],q[2],q[3],angled?Math.min(q[4],top):0]),'#26333d','#74919c',.55,'opacity=".72"');
+ if(paths)for(const [main,...ps]of m.ways){path(ps,'none','#0a1820',main?4:2.8,'opacity=".58"');path(ps,'none',main?'#f5cf89':'#c2eae1',main?2:1.5,main?'':'stroke-dasharray="4 4"')}
+ function mark(pt,txt,fill,shape='circle',r=6,label='',sx=0,sy=0){
+  const [cx,cy]=map(pt),x=cx+sx,y=cy+sy;
+  buf.push('<g transform="translate('+x+' '+y+')" data-label="'+esc(txt).replaceAll('"','&quot;')+'"><title>'+esc(txt)+'</title>');
+  buf.push(shape==='circle'?'<circle fill="'+fill+'" r="'+r+'" stroke="#101a22" stroke-width="1.7"/>':'<rect x="-'+r+'" y="-'+r+'" width="'+(r*2)+'" height="'+(r*2)+'" transform="rotate(45)" stroke="#17242e" stroke-width="1.4" fill="'+fill+'"/>');
+  if(label)buf.push('<text y="4" fill="#091b26">'+label+'</text>');
+  buf.push('</g>')
+ }
+ if(pins){
+  for(const t of m.goals){
+   const [a,b]=map(t),near=m.rooms.some(r=>{const [u,v]=map(r.slice(1));return Math.hypot(u-a,v-b)<14});
+   mark(t,t[3],'#ff987c','diamond',4.2,'',near?-15:0,near?-8:0)
+  }
+  m.rooms.forEach((r,j)=>{if(m.kind!=='Boss')mark(r.slice(1),r[0],focus===j?'#fff3ce':c,'circle',focus===j?14:10,j+1)});
+ }
+ mark(m.start,'Start','#80efc7','circle',6,'',m.kind==='Trial'||m.kind==='Side'?-14:0,0);
+ if(m.end)mark(m.end,'Exit','#ffd57e','diamond',6,'',m.kind==='Trial'||m.kind==='Side'?14:0,0);
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=buf.join('');
+ $('view').textContent=angled?'Angled':'Overhead';$('routes').setAttribute('aria-pressed',paths);$('pins').setAttribute('aria-pressed',pins);
+ for(const a of document.querySelectorAll('[data-room]'))a.setAttribute('aria-pressed',+a.dataset.room===focus)
+}
+function page(n){show(visible[(visible.indexOf(current)+n+visible.length)%visible.length]);document.querySelector('nav button[aria-pressed=true]').scrollIntoView({block:'nearest'})}
+function magnify(n){const z=Math.min(6,Math.max(1,zoom*n));dx*=z/zoom;dy*=z/zoom;zoom=z;render()}
+$('filter').onchange=()=>{list();show(visible[0])};
+$('index').onclick=e=>{const a=e.target.closest('[data-id]');if(a)show(+a.dataset.id)};
+$('detail').onclick=e=>{const a=e.target.closest('[data-room]');if(!a)return;focus=+a.dataset.room;pins=true;zoom=2.25;render(true);$('hint').textContent=data[current].rooms[focus][0]};
+$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);
+$('fit').onclick=()=>{zoom=1;focus=-1;dx=dy=0;$('hint').textContent='';render()};
+$('plus').onclick=()=>magnify(1.35);$('out').onclick=()=>magnify(1/1.35);
+$('view').onclick=()=>{angled=!angled;render(true)};$('routes').onclick=()=>{paths=!paths;render()};$('pins').onclick=()=>{pins=!pins;render()};
+$('chart').onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.15:1/1.15)};
+$('chart').onpointerdown=e=>{drag=[e.clientX-dx,e.clientY-dy];$('chart').setPointerCapture(e.pointerId)};
+$('chart').onpointermove=e=>{if(!drag){$('hint').textContent=e.target.closest('[data-label]')?.dataset.label||'';return}dx=e.clientX-drag[0];dy=e.clientY-drag[1];render()};
+$('chart').onlostpointercapture=$('chart').onpointerup=()=>drag=null;
+onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key))page(e.key==='ArrowLeft'?-1:1)};
+onresize=()=>render(true);show(0);
+</script></html>

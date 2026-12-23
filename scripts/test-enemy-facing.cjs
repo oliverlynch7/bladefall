@@ -301,7 +301,14 @@ for(let i=0;i<32;i++)officerTick(rear);
 ok(officer.offState==='recover'&&delta(officer.yaw,0)<1e-8,'shield stays planted late in recovery');
 ok(Tactics.damage(cavern,officer,front,10)===0,'front stays blocked after a rear hit');
 ok(Tactics.damage(cavern,officer,rear,10)===18,'rear remains open late in recovery');
-for(let i=0;i<20;i++)officerTick(rear);
+// The Shield Officer now holds recovery for 2.7s. Check both sides of the transition.
+let recoveryTicks=32;
+while(officer.offState==='recover'&&recoveryTicks<56){
+ officerTick(rear);recoveryTicks++;
+ ok(delta(officer.yaw,0)<1e-8,'shield holds its heading until recovery ends');
+}
+ok(recoveryTicks>=54&&recoveryTicks<=55&&officer.offState==='hunt','shield finishes its 2.7 second recovery within one tick');
+for(let i=0;i<12;i++)officerTick(rear);
 ok(officer.offState==='hunt'&&delta(officer.yaw,0)>.2,'shield reacquires the target while hunting');
 for(const [guardRole,state,next] of [
  [{prisonFoe:'prison_guard'},'pcState','approach'],
@@ -454,7 +461,7 @@ const warningContext={
 vm.runInNewContext(main.slice(main.indexOf('function drawEnemyDanger('),main.indexOf('function specBehavior(')),warningContext);
 const melee={x:0,y:0,z:0,r:18,yaw:Math.PI/2,meleeReach:12,meleeW:.65};
 warningContext.drawEnemyDanger(melee);
-ok(rings.length===2&&rings[0][3]===46&&rings[0][6]===F.meleeArc&&rings[0][7]===1&&Math.abs(rings[0][8])<1e-8,'melee tell draws the committed forward arc and actual reach');
+ok(!rings.length&&!markers.length,'melee poses carry the tell without a projected attack radius');
 const caster={x:0,z:0,yaw:0,shot:{},meleeActive:.02,meleeSerial:1};
 tick(caster,front,.05,()=>{
  caster.meleeActive=0;
@@ -479,9 +486,10 @@ ok(F.canCommit(raider)&&delta(raider.yaw,0)>.05,'boss can turn and choose a new 
 const bow={x:0,y:0,z:0,r:15,h:40,dmg:10,shotW:.7,shotAim:{x:0,y:0,z:120,h:40,yaw:.4},shot:{count:3,spread:.2,speed:240}};
 warningContext.drawEnemyDanger(bow);
 warningContext.releaseEnemyShot(bow,bow.shotAim);
+ok(!markers.length&&!rings.length&&projectiles.length===3,'no painted bow lanes before the three actual arrows');
 for(let i=0;i<projectiles.length;i++){
- const m=markers[i*7],p=projectiles[i];
- ok(delta(Math.atan2(m.x,m.z),Math.atan2(p.vx,p.vz))<1e-8,'each shot lane follows its first warning');
+ const p=projectiles[i],angle=bow.shotAim.yaw+(i-1)*bow.shot.spread*2.2;
+ ok(delta(angle,Math.atan2(p.vx,p.vz))<1e-8,'each shot follows the committed pose and spread');
 }
 const knightArena={shockwaves:[],shake:0}, warnings=[];
 let guest=false;

@@ -12,6 +12,7 @@ function backButton(container){
 }
 function onKey(e){
  const game=root.__BF3;
+ if(game?.mode==='inspection'&&root.document?.getElementById?.('deepRoom')?.open)return;
  if(root.BFController?.active&&(e.code==='Escape'||e.code==='KeyQ'&&!typing(e.target))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)root.BFController.back();return;}
  if(e.code==='Escape'&&game?.mode==='pause'&&!game.rebinding&&!root.document?.querySelector('#ovcard .pausecard')){const b=backButton(root.document?.getElementById('ovcard'));if(b){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)b.click();return;}}
  if(game?.keyAction?.(e.code)==='interact'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!typing(e.target)&&!game.rebinding&&!root.__bfEd?.EDITOR?.on)game.hudDevice?.('keyboard');

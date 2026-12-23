@@ -5,7 +5,7 @@ const C=require('../public/3d/great-furnace.js');
 const book=JSON.parse(fs.readFileSync('public/3d/story/great-furnace.json'));
 let s,n=0;
 const reset=()=>s=E.create();
-const act=(type,x={})=>{const r=E.transact(s,book,{id:'furnace-'+ ++n,type,...x});s=r.state;return r.changed;};
+const act=(type,x={},script=book)=>{const r=E.transact(s,script,{id:'furnace-'+ ++n,type,...x});s=r.state;return r.changed;};
 const world=key=>act('world',{key:'gf.'+key});
 const pick=choice=>act('choose',{line:s.conversation.node,choice});
 
@@ -14,10 +14,26 @@ for(const quiet of [false,true])for(const force of [false,true]){
  assert(!world('cool.complete'));
  assert(!world('gate'));
  assert(!world('cache.release'));
- world('fault');world('schedule');act('open',{npc:'pike'});pick(force?'force':'fault');pick(force?'leave':'pass');act('close');
+ world('fault');world('schedule');act('open',{npc:'pike'});
+ // Current dialogue shows one main option. Exercise both pre-existing routes in old saves.
+ const legacyPick=(choice)=>{
+  const previous=structuredClone(book),line=s.conversation.node;
+  Object.assign(previous.nodes[line].choices.find(q=>q.id===choice),{retired:false,priority:-1});
+  assert(act('choose',{line,choice},previous));
+ };
+ if(force)legacyPick('force');else assert(pick('fault'));
+ pick(force?'leave':'pass');act('close');
  if(force)world('gate');
  assert(s.flags['gf.access']);
- act('open',{npc:'martin'});pick('help');pick(quiet?'quiet':'early');pick('ready');act('close');world('passage');
+ act('open',{npc:'martin'});pick('help');
+ // The early evacuation was retired. Reject it in fresh play and retain legacy save coverage.
+ if(quiet){assert(pick('quiet'));assert(pick('ready'));act('close');}
+ else{
+  assert(!pick('early'));
+  legacyPick('early');
+  assert(pick('ready'));act('close');s=E.restore(s);
+ }
+ world('passage');
  if(quiet)world('transport');
  world('evac.call');assert(!s.flags['gf.evacuated']);world('evac.complete');
  assert(s.flags['gf.evacuated']);
@@ -57,4 +73,4 @@ const restoredPlatforms=[];
 C.sync({G:reloaded,state:oldCompleted,plat:(...args)=>restoredPlatforms.push(args),openWay:()=>{}});
 assert(reloaded.furnace.cooled&&reloaded.furnace.heat===0,'a previously completed crossing stays open after reload');
 assert(restoredPlatforms.length>=C.bridgeSteps.length,'the cooled bridge rebuilds from the saved completion flag');
-console.log('Great Furnace passed: four main paths, physical cooling hold and reheating, three ambush waves, rescue and knowledge source, optional shards and Cinder.');
+console.log('Great Furnace passed: current path and three legacy combinations, physical cooling hold and reheating, three ambush waves, rescue and knowledge source, optional shards and Cinder.');

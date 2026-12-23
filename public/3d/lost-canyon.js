@@ -2,18 +2,18 @@
 (function(root){
  'use strict';
  const paths={
-  arrival:[[0,330,220],[0,-300,220],[0,-600,140],[0,-1000,60],[0,-1450,0]],
-  records:[[0,-300,220],[-420,-380,180],[-680,-650,120]],
-  roof:[[120,-400,190],[600,-540,230],[1050,-950,220],[1000,-1350,150],[650,-1770,0]],
-  west:[[-450,-1450,0],[-950,-2100,0],[-1000,-2800,0],[-650,-3400,0],[0,-3900,0]],
-  east:[[650,-1770,0],[1100,-2250,0],[1000,-2900,0],[1000,-3550,0],[850,-3750,0],[600,-4050,0],[0,-3900,0]],
+  arrival:[[0,330,220],[270,90,220],[245,-260,220],[0,-420,192],[0,-650,128],[0,-960,60],[-300,-1110,25],[-450,-1450,0]],
+  records:[[0,330,220],[-300,90,204],[-295,-318,185],[-624,-414,165],[-680,-650,120],[-380,-650,120],[0,-650,128]],
+  roof:[[245,-260,220],[725,-240,265],[1190,-480,285],[1290,-935,218],[1020,-1330,150],[820,-1520,80],[650,-1770,0]],
+  west:[[-450,-1450,0],[-1070,-1720,0],[-950,-2100,0],[-1320,-2380,0],[-1000,-2800,0],[-960,-3240,0],[-320,-3710,0],[0,-3900,0]],
+  east:[[650,-1770,0],[1140,-2040,0],[1140,-2450,0],[860,-2690,0],[1260,-3140,0],[1000,-3550,0],[850,-3750,0],[600,-4050,0],[0,-3900,0]],
   northEvac:[[850,-3750,0],[600,-4050,0],[100,-4150,0]],
-  oldCage:[[-1000,-2800,0],[-1500,-2780,40],[-2000,-2600,90],[-1930,-2125,90],[-2200,-2125,90]],
+  oldCage:[[-1070,-1720,0],[-1650,-1840,50],[-2200,-2125,90],[-2060,-2590,90],[-1500,-2780,40],[-1000,-2800,0]],
   freight:[[-1500,-2780,40],[-1700,-3130,0],[-2200,-3480,0],[-2300,-3830,0]],
-  cave:[[1140,-2450,0],[1700,-2460,0],[2150,-2800,0],[2400,-3420,0]],
+  cave:[[1140,-2450,0],[1760,-2300,0],[2080,-2490,0],[2200,-3050,0],[2400,-3420,0]],
   return:[[2400,-3420,0],[2500,-3980,100],[2050,-4360,220],[1250,-4500,180],[600,-4380,60],[0,-4400,0]],
-  exit:[[0,-3900,0],[0,-4620,0],[0,-5100,0]]
- };
+  exit:[[0,-3900,0],[0,-4560,0],[-330,-4760,0],[-290,-5020,0],[0,-5180,0]]
+};
  const cages={south:{x:-780,z:-2120,y:0},north:{x:640,z:-3550,y:0},extra:{x:-2200,z:-2300,y:90}};
  const alarmJumps=[[990,-2320,0],[865,-2400,58],[750,-2490,116],[635,-2505,174],[525,-2440,180],[395,-2490,180],[280,-2580,180]];
  const signalPosts=[[-520,-1690],[-490,-2450],[-780,-2780],[1050,-2740],[910,-3300]];
@@ -40,7 +40,7 @@
  function ready(s){return ['lc.rescue','lc.south','lc.north','lc.alarm','lc.escape'].every(k=>s.flags[k]);}
  function quest(s,G){
   const f=s.flags,c=G?.canyon?.remote||G?.canyon,count=G?(G.canyon?.remote?G._canyonGuards:guards(G)):null;
-  if(!f['lc.entry'])return f['lc.gate.fight']?(count?.gate?'Defeat the gate guards · '+count.gate+' left':'Open the front gate'):f['lc.orders']?'Show the shift orders to Captain Ward':'Speak to Ward · records west, service walk east';
+  if(!f['lc.entry'])return f['lc.gate.fight']?(count?.gate?'Defeat the gate guards · '+count.gate+' left':'Open the front gate'):f['lc.orders']?'Show the shift orders to Captain Ward':requestedOrders(s)?'Follow the upper walk west to the records desk':'Speak to Ward · records west, service walk east';
   if(!f['lc.rescue'])return 'Speak to Ruth by the south yard';
   if(f['lc.north.open']&&!f['lc.north']){
    if(!c?.northActive)return c?.northRetryT>0?'Prisoners recovering · return to the north cage':'Return to the north cage to restart the escort';
@@ -52,13 +52,30 @@
   return !f['lc.alarm']?'Climb the east scaffold and cut the signal cable':!f['lc.escape']?'Open the escape gate beyond the shelter':'Follow the road to the last crossing';
  }
  function status(G){const c=G.canyon;return {northActive:!!c.northActive,northT:c.northT||0,northWave:c.northWave||0,northRetryT:c.northRetryT||0,northHp:[...(c.northHp||[NORTH_HP,NORTH_HP])],northHitT:c.northHitT||0,northWaiting:c.northWaiting||'',northPursuers:(G.enemies||[]).filter(e=>e.canyonEscortWave&&!e.dead&&e.hp>0).length};}
+ function requestedOrders(s){return s.cursors?.ward?.trail?.includes('lc.ward.rules')}
  function destination(G){
   const f=G.storyState?.flags||{},c=G.canyon?.remote||G.canyon,obj=k=>G.storyObjects.find(o=>o.key===k),npc=id=>G.storyNpcs.find(n=>n.id===id);
   const nearest=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-G.p.x,a.z-G.p.z)-Math.hypot(b.x-G.p.x,b.z-G.p.z))[0];
   const enemies=(G.enemies||[]).filter(e=>!e.dead&&e.hp>0),guarded=(group,fallback)=>{const e=nearest(enemies.filter(e=>e.canyonGuard===group));return e?{x:e.x,z:e.z,y:e.y||0,navLabel:'Clear the '+group+' guards'}:G.canyon?.remote&&G._canyonGuards?.[group]>0?{...fallback,navLabel:'Clear the '+group+' guards'}:fallback;};
   const signal=()=>G.p.y<45?{x:990,z:-2320,y:0,navLabel:'Signal scaffold · climb here'}:obj('lc.alarm');
-  if(!f['lc.entry'])return f['lc.gate.fight']?guarded('gate',obj('lc.gate')):npc('ward');
-  if(!f['lc.rescue'])return npc('ruth');
+  // Ward and the records desk are opposite one another across a drop.
+  // Guide both legs along the elevated walk, then through the open gate.
+  const {x,z}=G.p||{},west={x:-420,z:-380,y:180,navLabel:'West walk'},landing={x:-55,z:-310,y:220,navLabel:'Lift landing'};
+  if(!f['lc.entry']){
+   if(f['lc.gate.fight'])return guarded('gate',obj('lc.gate'));
+   if(!f['lc.orders']&&requestedOrders(G.storyState)){
+    if(x> -205&&z< -430)return landing;
+    if(x> -340)return west;
+    return obj('lc.orders');
+   }
+   if(f['lc.orders']&&x< -280&&z< -435)return west;
+   if(f['lc.orders']&&x< -128)return landing;
+   return npc('ward');
+  }
+  if(!f['lc.rescue']){
+   if(Math.abs(x)<260&&z> -1240)return {x:0,z:-1370,y:10,navLabel:'Through the holding gate'};
+   return npc('ruth');
+  }
   if(f['lc.north.open']&&!f['lc.north']){
    if(!c?.northActive)return obj('lc.cage.north');
    const n=nearest((G.canyonPrisoners||[]).filter(n=>n.group==='north'||n.follow==='north'));
@@ -66,6 +83,11 @@
    return enemy&&n&&Math.hypot(n.x-G.p.x,n.z-G.p.z)<500?{x:enemy.x,z:enemy.z,y:enemy.y||0,navLabel:'Protect the prisoners'}:n;
   }
   if(f['lc.alarm.called']&&!f['lc.alarm'])return signal();
+  // The north cage is across a ravine. Return along the scaffold before turning north.
+  if(f['lc.alarm']&&f['lc.south']&&!f['lc.north']&&z< -2140&&z> -2930&&x> -280){
+   if(x<910&&z> -2770)return {x:980,z:-2410,y:0,navLabel:'Descend the signal scaffold'};
+   if(x>530&&z> -2840)return {x:1000,z:-2910,y:0,navLabel:'Follow the east ledge'};
+  }
   if(!f['lc.south']||!f['lc.north']){const o=nearest(['south','north'].filter(k=>!f['lc.'+k]).map(k=>obj('lc.cage.'+k)));return o?guarded(o.guardGroup,o):null;}
   return !f['lc.alarm']?signal():!f['lc.escape']?obj('lc.escape'):G.portal||G.goalPos;
  }

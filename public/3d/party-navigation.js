@@ -37,6 +37,24 @@ function target(g){
  case '7:0':t=f['cg.entry']?exit():f['cg.alarm']?obj('cg.release'):!f['cg.met']?npc('roland'):!f['cg.bridge.open']?obj(f['cg.catch.west']?'cg.bridge':'cg.catch.west'):!f['cg.disguise']?nearest(['coat','helmet','papers'].filter(k=>!(i['cg.'+k]>0)).map(k=>obj('cg.'+k)))||npc('roland'):npc('cross');break;
  case '7:1':t=first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
  }
+ if(g.hydraArena&&!g.hydraArena.freed&&g.area<0){
+  const h=g.hydraArena,chains=(g.enemies||[]).filter(e=>e.hydraChain&&!e.dead&&e.hp>0);
+  const joint=chains.find(e=>e.hydraIndex===h.head)||nearest(chains);
+  if(joint)t={x:joint.x,z:joint.z,y:joint.y,navLabel:'Break the neck restraints'};
+ }
+ // Continuing waves block these three exits until the final hostile falls.
+ if(g.area<0&&g.boss?.dead&&!g.portal&&(g.bruteArena||g.marksmanArena||g.frostOfficers)){
+  const a=nearest((g.enemies||[]).filter(o=>!o.dead&&o.hp>0));
+  if(a)return {x:a.x,z:a.z,y:a.y||0,navLabel:'Clear the last guards'};
+ }
+ if(g.zone===0&&g.area===0&&t?.key==='briar.dressings'&&g.p&&Number.isFinite(g.p.x)&&Number.isFinite(g.p.z)){
+  const dx=Math.abs(g.p.x-t.x);
+  if(dx>121&&g.p.z<t.z+166)return {x:t.x-146,z:t.z+220,y:0,navLabel:'Shop entrance'};
+  if(dx>45&&g.p.z>=t.z+166)return {x:t.x,z:t.z+183,y:0,navLabel:'Open shop door'};
+ }
+ if(g.zone===0&&g.area===0&&t?.id==='mara'&&g.p.x>320&&g.p.z< -106&&i.dressings){
+  return {x:440,z:-78,y:0,navLabel:'Leave through the shop door'};
+ }
  // Clues are optional. Point at the whole control bank, never
  // at the correct answer (or the next input of an authored solution).
  const bank=(pattern,label)=>{
@@ -62,6 +80,7 @@ function target(g){
  }
  // Only point to guards that actually block this required interaction.
  const guards={
+  'briar.depart':e=>g.briarDistrict&&e.briarGuard,
   'hp.lift':e=>!f['hp.quiet']&&e.cliffGuard, 'kd.free':e=>e.prisonGuard==='cells', 'ic.free':e=>e.iceGuard,
   'ih.workers':e=>e.ironGuard, 'sc.sail':e=>e.shoreLookout, 'cg.coat':e=>e.castleGuard==='supply', 'cg.release':e=>e.castleWave, 'gf.gate':e=>e.furnaceGate,
   'gf.writings':e=>e.furnaceOffice, 'sl.release':e=>e.libraryGuard==='main',

@@ -19,7 +19,7 @@ function playCharacter(details,name){
 }
 
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-fetch('./manifest.json?v=2335').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+fetch('./manifest.json?v=2413a').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
  document.getElementById('summary').textContent=`${data.recordedLines} of ${data.totalLines} story lines recorded. ${data.characters.filter(c=>c.total&&c.recorded===c.total).length} characters complete. ${data.recordedLines===data.totalLines?'Every current NPC line is recorded.':'Pending lines still have readable dialogue.'}`;
  const root=document.getElementById('cast');
  for(const c of data.characters){const d=document.createElement('details');d.dataset.name=c.name.toLowerCase();d.innerHTML=`<summary>${escape(c.name)} · voice ${escape(c.option)} · ${c.recorded}/${c.total} lines</summary>`;

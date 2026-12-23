@@ -1,12 +1,14 @@
 async page => {
+  const url=page.url();
+  if(!/^http:\/\/(127[.]0[.]0[.]1|localhost):/.test(url))throw Error('Use a local QA profile');
   const checks=[], errors=[], context=await page.context().browser().newContext(), guest=await context.newPage();
   const ok=(name,value)=>{if(!value)throw Error(name);checks.push(name)};
   for(const p of [page,guest])p.on('pageerror',e=>errors.push(e.message));
   try{
     for(const p of [page,guest]){
-      await p.goto('http://127.0.0.1:4331/3d/?mute=1&qa=2161');
+      await p.goto(url);
       await p.waitForFunction(()=>window.__BF3&&HERO3D?.ready);
-      await p.evaluate(async()=>{const b=__BF3;await b.briarReady;b.loadMode('rl');b.meta.run=null;b.meta.bank=null;b.meta.introSeen=true;b.meta.classId='warrior';b.meta.riftShards=[];b.openHub();window.qaPackets=[];});
+      await p.evaluate(async()=>{const b=__BF3;await b.briarReady;b.loadMode('rl');b.meta.run=null;b.meta.bank=null;b.meta.originSeen=b.meta.introSeen=true;b.meta.classUnlocked={warrior:true};b.meta.hubTutDone=true;b.meta.classId='warrior';b.meta.riftShards=[];b.openHub();window.qaPackets=[];});
     }
     await page.evaluate(()=>{const m=__BF3.MP;m.active=true;m.isHost=true;m.myId='h';m.conns=[];window.qaListeners={};m.wireGuest({open:true,send:d=>qaPackets.push(JSON.parse(JSON.stringify(d))),on:(k,f)=>qaListeners[k]=f});qaListeners.open();});
     await guest.evaluate(()=>{const m=__BF3.MP;m.active=true;m.isHost=false;m.myId='g';m.hostConn={open:true,send:d=>qaPackets.push(JSON.parse(JSON.stringify(d)))};});

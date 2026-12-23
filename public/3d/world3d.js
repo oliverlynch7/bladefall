@@ -7,13 +7,13 @@ window.__briarAssetsPreload=loadBriarTrees;
 import {buildPrisonArt} from './prison-art3d.js?v=2342';
 import {claimSurface} from './surface-regions.js?v=1972';
 import {buildFinalKing,updateFinalKing} from './final-king-art.js?v=2342';
-import {buildLongAscent} from './long-ascent-art.js?v=2342';
+import {buildLongAscent} from './long-ascent-art.js?v=2420u';
 import {buildCastleGates} from './castle-gates-art.js?v=2342';
 import {buildMarbleGuardian,updateMarbleOrb} from './marble-guardian-art.js?v=2342';
 import {buildSkyLibrary} from './sky-library-art.js?v=2342';
 import {buildPalaceCourt} from './palace-courtyard-art.js?v=2342';
 import {buildCoastHigh,updateCoastHigh} from './thunder-art.js?v=2342';
-import {buildStorm,updateStorm} from './storm-art.js?v=2342';
+import {buildStorm,updateStorm} from './storm-art.js?v=2423b';
 import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './portal-art.js?v=2342';
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
@@ -1786,7 +1786,12 @@ function buildWoodsSignalCanopy(world){
  window.__WOODS_SIGNAL_3D_ACTIVE=true;
 }
 
-export function buildWorld(scene,world){const result=buildWorldBase(scene,world);if(group){attachCampaignCraft(group,world,WORLD3D.counts||{});attachGeographyArt(group,world);}return result;}
+import {dress} from './realm-light.js?v=2410f';
+let districtTick=null;
+function finishWorld(scene,world){
+ if(group){districtTick=dress(scene,group,world);districtTick?.(world)}
+}
+export function buildWorld(scene,world){const result=buildWorldBase(scene,world);if(group){attachCampaignCraft(group,world,WORLD3D.counts||{});attachGeographyArt(group,world);finishWorld(scene,world);}return result;}
 function buildWorldBase(scene,world){
   if(world.trialLook){
     clearWorld(scene);for(const key of ['__OUTSKIRTS_ACTIVE','__HUB_ART_ACTIVE','__HOLLOW_ART_ACTIVE','__KEEP_ART_ACTIVE','__FROST_ART_ACTIVE','__DEEP_ART_ACTIVE','__PRISON_ART_ACTIVE'])window[key]=false;
@@ -1995,6 +2000,7 @@ function buildWorldBase(scene,world){
 }
 
 export function clearWorld(scene){
+  districtTick=null;window.__BFRealms=null;
   /* Put the hero's lighting back, so disabling world3d cannot leave the character lit for a
      scene that is no longer there. */
   if(scene) scene.traverse(o => {
@@ -2051,10 +2057,11 @@ export function syncWorld(scene){
       for(const k of ['__OUTSKIRTS_ACTIVE','__HUB_ART_ACTIVE','__HOLLOW_ART_ACTIVE','__KEEP_ART_ACTIVE','__FROST_ART_ACTIVE','__DEEP_ART_ACTIVE'])window[k]=false;
       const art=buildPrisonArt(world.prisonPlan||window.__BF3?.G?.escape?.plan);group=art.group;scene.add(group);WORLD3D.counts=art.counts;WORLD3D.built=key;
     }
+    if(!districtTick)finishWorld(scene,world);else districtTick(world);
     window.__PRISON_ART_ACTIVE=true;WORLD3D.ready=true;return true;
   }
   const sig = signature(world);
-  if(sig === WORLD3D.built){ updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
+  if(sig === WORLD3D.built){ districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
   WORLD3D.ready = false; // Loading must wait for this scene, not the previous scene.
   const customPortal=wantsPortal(world);
   if(customPortal&&!portalReady(world)){loadPortal(world);return false;}

@@ -14,10 +14,17 @@ check(g.chests.some(o=>o.x===-1630&&o.z===-1840&&o.y===252),'existing reward mov
 check(g.obstacles.filter(o=>o.districtTowerStair).length===14,'shallow tower approach');
 check(g.obstacles.filter(o=>o.districtTowerReturn).length===24,'separate tower return');
 for(const p of [...g.briarDistrict.stairUp,...g.briarDistrict.stairDown])check(p.every(Number.isFinite),'finite stair');
+const road=id=>D.plan.roads.find(r=>r.id===id).points;
+assert.deepEqual(road('herbWalk').at(-1),road('clinicReturn')[0]);
+assert.deepEqual(road('herbWalk')[1],road('clinicReturn').at(-1));
+for(const end of [road('highLane')[0],road('highLane').at(-1)]){
+ check(road('villageMill').some(([x,z])=>x===end[0]&&z===end[1]),'Both approaches join the mill road');
+}
+check(g.obstacles.filter(o=>o.districtFence==='gate'&&o.y0===80).length===2,'yard screens rest on the raised yard');
 for(const r of D.plan.roads)for(let i=1;i<r.points.length;i++){
  const a=r.points[i-1],b=r.points[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/20);
  for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;
-  const blocker=g.obstacles.find(o=>(o.districtFence||o.districtField||o.districtBank||o.districtCover)&&o.h>8&&Math.abs(x-o.x)<o.w/2+18&&Math.abs(z-o.z)<o.d/2+18);
+  const blocker=g.obstacles.find(o=>(o.districtFence||o.districtField||o.districtBank||o.districtCover||o.briarLandmark||o.briarSign)&&o.h>8&&Math.abs(x-o.x)<o.w/2+18&&Math.abs(z-o.z)<o.d/2+18);
   check(!blocker,r.id+' blocked by '+JSON.stringify(blocker));
   check(g.segments.some(s=>Math.abs(x-s.x)<s.w/2&&Math.abs(z-s.z)<s.d/2),'supported road '+r.id);
   check(!(z<-2070&&z>-2280),'roads cannot fill millrace');
@@ -38,6 +45,6 @@ const authored={x:D.plan.banks[0].x,z:D.plan.banks[0].z};check(!D.recoverLoot(g,
 let boxes=0;D.fallback(g,()=>boxes++);check(boxes>40,'fallback retains visible steps, planted boundaries and cover');
 global.HERO3D={on:true,ready:true};global.__world3d=()=>({on:true,ready:true});global.BFCampaignCraft={has:id=>id==='briar-district-stair-approach'};boxes=0;D.fallback(g,()=>boxes++);check(boxes===0,'detailed renderer suppresses duplicate fallback');global.HERO3D.on=false;D.fallback(g,()=>boxes++);check(boxes>40,'changing renderer mid-level retains geometry');delete global.HERO3D;delete global.__world3d;delete global.BFCampaignCraft;
 check(!g.deco.some(o=>o.district&&o.kind==='tree'),'no added heavy tree population');
-const text=fs.readFileSync('public/3d/index.html','utf8');check(text.indexOf('BFCampaignGeography.apply(G,Z.id);BFCampaignJourney.install(G);BFBriarDistrict.install(G,{chestKey:chestRewardKey});')>0,'install after geography, before patrol construction');
-check(text.includes('G.briarDistrict=null;G.returnActive=null;'),'world handoff resets district');
+const text=fs.readFileSync('public/3d/index.html','utf8');check(text.indexOf('BFCampaignGeography.apply(G,Z.id);BFCampaignDistricts.install(G);BFCampaignJourney.install(G);BFBriarDistrict.install(G,{chestKey:chestRewardKey});')>0,'install after geography, before patrol construction');
+check(text.includes('G.briarDistrict=null;G.campaignDistrict=null;G.returnActive=null;'),'world handoff resets district');
 console.log(JSON.stringify({checks,addedColliders:g.obstacles.filter(o=>o.district===true).length,addedModels:g.deco.filter(o=>o.district===true).length,retainedChests:chestCount,retainedEnemies:enemyCount,pass:true}));

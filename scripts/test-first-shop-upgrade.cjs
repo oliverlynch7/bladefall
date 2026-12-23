@@ -3,10 +3,10 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const s=fs.readFileSync('public/3d/index.html','utf8');
 function fn(n){const a=s.indexOf('function '+n+'('),b=s.indexOf('\n}',a+10);assert(a>=0&&b>a,n);return s.slice(a,b+2);}
 function line(n){const m=s.match(new RegExp('const '+n+'=[^\\n]+'));assert(m,n);return m[0];}
-const ctx={elementColor:()=>null,rollAffixes:()=>{},meta:{classes:{}}};vm.createContext(ctx);
+const ctx={BFFieldGear:require('../public/3d/field-gear.js'),fieldTarget:()=>1,elementColor:()=>null,rollAffixes:()=>{},meta:{classes:{}}};vm.createContext(ctx);
 const arch=s.slice(s.indexOf('const ARCHES='),s.indexOf('const ARCHEIDS='));
 const rarity=s.slice(s.indexOf('const RARITY='),s.indexOf('const RORDER='));
-const cost=s.match(/function shopWeapCost[^\n]+/)[0];
+const cost=fn('shopWeapCost');
 vm.runInContext([rarity,arch,line('CLASSSTART'),line('SHOPWEAP'),line('SHOPPLAIN'),fn('makeWeapon'),fn('classStartWeapon'),fn('shopWeapon'),cost,'this.stock=SHOPWEAP;'].join('\n'),ctx);
 const rows=[];
 for(const cls of Object.keys(ctx.stock)){

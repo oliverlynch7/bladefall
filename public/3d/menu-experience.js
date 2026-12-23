@@ -14,7 +14,7 @@ function mount(container,previous){const host=container?.querySelector('.card,.m
  refresh(host);const exit=back(host);if(exit?.parentElement===host)exit.classList.add('menu-bottom-back');if(host.matches('.ccwizard,.classpick')||root.BFMenuTour?.active)return;if(host.querySelector('#sellLow,#skipNew')){host.tabIndex=-1;host.focus({preventScroll:true});return;}
  if(host.contains(document.activeElement)&&document.activeElement!==host)return;
  const restored=same&&find(host,previous?.focus),safeBack=/delete|erase|reset.*save/i.test(heading?.textContent||'')?back(host):null;
- const first=items(host).find(e=>!e.hasAttribute('data-menu-close')&&!e.classList.contains('narration-control'));
+ const first=items(host).find(e=>e.type!=='search'&&!e.hasAttribute('data-menu-close')&&!e.classList.contains('narration-control'));
  const next=restored&&visible(restored)&&!restored.disabled?restored:safeBack||first;next?.focus({preventScroll:true});});
 }
 function onKey(e){if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||root.__BF3?.rebinding||root.__bfEd?.EDITOR?.on||root.BFMenuTour?.active||root.BFController?.active)return;

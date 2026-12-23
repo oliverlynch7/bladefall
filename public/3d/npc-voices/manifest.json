@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "npc-dialogue-20261019",
+  "revision": "npc-dialogue-2421",
   "auditionRevision": "npc-auditions-20261019-a",
   "lines": {
     "briar.thomas.first": {
@@ -259,9 +259,9 @@
       "text": "Silence the horn, then reach the north clearing. I'll watch the neighbors.",
       "sha256": "6921fafdf7427f39293d57c265215e669167b0e87e78d56ca47d3f0f42f81665",
       "file": "public/3d/story/briar-foundation.json",
-      "audio": "./npc-voices/briar.lewis.waiting-6921fafdf742.mp3",
+      "audio": "./npc-voices/briar.lewis.waiting-mix-e254f8af0a6d.mp3",
       "option": "B",
-      "audio_sha256": "623a4b6941dce50f505fa8e3568bddf3f59d7d50eb545406cad621129cf8c1a8"
+      "audio_sha256": "e254f8af0a6d150f4c8cc80f885f3ae9f26b3c0d4e3da8d657ba42bba5cee1f3"
     },
     "briar.lewis.clear": {
       "id": "briar.lewis.clear",
@@ -269,9 +269,9 @@
       "text": "The horn is quiet. Our neighbors are safe here, but something large blocks the way ahead.",
       "sha256": "f8f38ef3483968f6279888770f71d1c30a3238cce89ca284918d53951a58503b",
       "file": "public/3d/story/briar-foundation.json",
-      "audio": "./npc-voices/briar.lewis.clear-f8f38ef34839.mp3",
+      "audio": "./npc-voices/briar.lewis.clear-mix-71a684446924.mp3",
       "option": "B",
-      "audio_sha256": "bdddab1c05f0dbb869fa9bf3e626d784f371f642fd4f9e785ddf752ef1a1a7dc"
+      "audio_sha256": "71a684446924335a977d49485af1dd2c72ef35dfe350f0283aa031f8860b482d"
     },
     "briar.beth.first": {
       "id": "briar.beth.first",
@@ -319,9 +319,9 @@
       "text": "The fallen tree could roll. Clear the beasts, then use the rope lift to raise it.",
       "sha256": "adbcb4c43051585e89c22be2eb98beb8b697fcd43b83ec8084571e03da82d27a",
       "file": "public/3d/story/briar-foundation.json",
-      "audio": "./npc-voices/briar.bethBrother.first-adbcb4c43051.mp3",
+      "audio": "./npc-voices/briar.bethBrother.first-mix-7419469503cb.mp3",
       "option": "A",
-      "audio_sha256": "88d5a6389391066a976d211042222e28fbd25aa097f3680dab52f5d708ffd90b"
+      "audio_sha256": "7419469503cb56cbc3471e92536a8142f986a5b0732c589099fe3bd14656587c"
     },
     "briar.bethBrother.wait": {
       "id": "briar.bethBrother.wait",
@@ -639,9 +639,9 @@
       "text": "We wanted to stop aging and disease. That was the work I agreed to.",
       "sha256": "26497dfba2ea30040ef5492ea95446a85254e6d3f2efa118ccb3de601bd642cb",
       "file": "public/3d/story/deep-ice-caves.json",
-      "audio": "./npc-voices/ic.ellis.motive-26497dfba2ea.mp3",
+      "audio": "./npc-voices/ic.ellis.motive-mix-c590920b6951.mp3",
       "option": "C",
-      "audio_sha256": "0e0dbf215d9fc33731fb8a47a6618334d83ce1a45e5b9d566556f48c4fcc2954"
+      "audio_sha256": "c590920b69514abcce4aaea10868d8fa6a0c4410164ffb1741b60201463c604d"
     },
     "ic.ellis.truth": {
       "id": "ic.ellis.truth",
@@ -669,9 +669,9 @@
       "text": "Emberdeep arms the Legion. Shut its forge down. Three officers guard this cavern's north exit.",
       "sha256": "569c5b1deeeb6b47fb925c8a07c0cad3df07df43abe0054bd812183a40f3f913",
       "file": "public/3d/story/deep-ice-caves.json",
-      "audio": "./npc-voices/ic.ellis.lead-569c5b1deeeb.mp3",
+      "audio": "./npc-voices/ic.ellis.lead-mix-c25163cc21cf.mp3",
       "option": "C",
-      "audio_sha256": "4e81f6007274598ffc70b04521e8dcfbd5a483aafd97c4a516b4a97b51c4ae9d"
+      "audio_sha256": "c25163cc21cf314fa322498795f53f5b41bcb6e08db03d520b2bef213accebaf"
     },
     "ic.ellis.unknown": {
       "id": "ic.ellis.unknown",
@@ -699,9 +699,9 @@
       "text": "I'll gather my research. It's time I helped instead of hiding.",
       "sha256": "ca86d669d48ac9cac401c0414944d1cbb0b416fdf1b936de9a151d9d01fb126c",
       "file": "public/3d/story/deep-ice-caves.json",
-      "audio": "./npc-voices/ic.ellis.ready-ca86d669d48a.mp3",
+      "audio": "./npc-voices/ic.ellis.ready-mix-effb4b88bdde.mp3",
       "option": "C",
-      "audio_sha256": "2a2a9c293a6ec630e2fde5ef193b6f38edb9d4fc7e8603b1b9e1dff8795b6f76"
+      "audio_sha256": "effb4b88bdde89301cf4de90448ca174aa1da3948409c7868761bc4582ae9757"
     },
     "ic.hugo.first": {
       "id": "ic.hugo.first",
@@ -1086,12 +1086,12 @@
     "hp.caleb.trail": {
       "id": "hp.caleb.trail",
       "speaker": "caleb",
-      "text": "Take the lower path past the split rocks. Follow my cloth markers to the wagon below the tall stone arch.",
-      "sha256": "167c83d43520176181e29288ec241ecd3920fa1118d5c072fe522e5ef5231035",
+      "text": "Take the lower path. Follow my cloth markers to the wagon.",
+      "sha256": "e0012c85afc799b3802c2b5a8ade8f0f35b7bd4417ed2f117c3a89e0ca6dc32e",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.caleb.trail-167c83d43520.mp3",
+      "audio": "./npc-voices/hp.caleb.trail-e0012c85afc7.mp3",
       "option": "C",
-      "audio_sha256": "714f0f8a3024b544b450f52729c93b7189a6e26ac809ff12e66b75cb295444b6"
+      "audio_sha256": "28cddc2f3e2c97b72d8679a7cd080cf7afd35d3343795abe82163f0ec2e312fa"
     },
     "hp.caleb.timing": {
       "id": "hp.caleb.timing",
@@ -1099,9 +1099,9 @@
       "text": "Lower the freight bridge. Reach the lookout by fighting or using the high shelves. Its lift leads to the canyon cages.",
       "sha256": "46ca9ee3292d5645dfd29d9decc9ccc3669258ce86a5321b7f18d595499d2288",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.caleb.timing-46ca9ee3292d.mp3",
+      "audio": "./npc-voices/hp.caleb.timing-mix-878f283e85ec.mp3",
       "option": "C",
-      "audio_sha256": "69516045254e6e18bde595a9b35dbb7281290f516e9b82d23f7b9a55af6af025"
+      "audio_sha256": "878f283e85ec66eb8ddf43d6b587df3d1ae8007263950a15a2619bf45d4b5bbc"
     },
     "hp.caleb.ruth": {
       "id": "hp.caleb.ruth",
@@ -1129,9 +1129,9 @@
       "text": "I'm Skip. I climb these cliffs. Watch the edge.",
       "sha256": "f73e278d4a9ea63e87f3dffc9573a5eea2a1ba7b927ec4c5028f89e98fa5cc5d",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.skip.first-f73e278d4a9e.mp3",
+      "audio": "./npc-voices/hp.skip.first-mix-c7df070aa194.mp3",
       "option": "A",
-      "audio_sha256": "73378a22c6b3de61bd143ec4b9ae1304723a7ee03b12074d40c5bfea099ee882"
+      "audio_sha256": "c7df070aa19462f4adfd6bdf79bf320f13ded5726c4bc464783b9f493f586488"
     },
     "hp.skip.rope": {
       "id": "hp.skip.rope",
@@ -1139,9 +1139,9 @@
       "text": "Recover my rope below the broken eastern platform. Use the lower shelf. I'll fix the ridge crossing and give you a spear.",
       "sha256": "f6599f504d36bf6635dee31b5fc39d0d9e8f0285f0feeffe196e4332b26d61c2",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.skip.rope-f6599f504d36.mp3",
+      "audio": "./npc-voices/hp.skip.rope-mix-3bab63b23d1b.mp3",
       "option": "A",
-      "audio_sha256": "8037aca90a0bf200860035f83fb17670242f939e9eb856f2ff94dc5200beae65"
+      "audio_sha256": "3bab63b23d1b7250befa64591ff342e3eeb94d44b0526db4bf8daead57057e2b"
     },
     "hp.skip.joke": {
       "id": "hp.skip.joke",
@@ -1149,9 +1149,9 @@
       "text": "The spear's never fallen off a cliff. Better record than mine.",
       "sha256": "4689572d6d83629b9957697f39f87426ee145e497d8abbe2eaeb2b772c0a1c12",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.skip.joke-4689572d6d83.mp3",
+      "audio": "./npc-voices/hp.skip.joke-mix-6cf28aaa3fda.mp3",
       "option": "A",
-      "audio_sha256": "4933d46aed2f7abf63419772890027438b921b70e54c09eb5bb6be6c2eb71b20"
+      "audio_sha256": "6cf28aaa3fdafc0dde5ec59830ed4b37abef0f49d669f0001d94439e0f22d7ef"
     },
     "hp.skip.advice": {
       "id": "hp.skip.advice",
@@ -1179,9 +1179,9 @@
       "text": "The bridge cart sits on the left rail. Roll it onto the floor plate, then release the bridge winch.",
       "sha256": "3989f84c9c7a5e2d44641531d74d9dfa6cc1d56aeffd4ce0c279b9017389c9d9",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.skip.ready-3989f84c9c7a.mp3",
+      "audio": "./npc-voices/hp.skip.ready-mix-750aaec04343.mp3",
       "option": "A",
-      "audio_sha256": "2bc0f419c8dd79364f96c9aed6e306e9030fc4d4d7e3c2201e2b5f51bf99c497"
+      "audio_sha256": "750aaec04343e262c00cf9ae88cb75fdc8c41113ae26ce9d5a104b63adb01aeb"
     },
     "hp.skip.brake": {
       "id": "hp.skip.brake",
@@ -1189,9 +1189,9 @@
       "text": "I watched the bridge move when the cart hit that plate. Keep clear of the wheels.",
       "sha256": "ad6fc8af901108a05b58e21f26ad6ee9781a1a459e1c06bde18951677aa479f7",
       "file": "public/3d/story/hollow-cliffs.json",
-      "audio": "./npc-voices/hp.skip.brake-ad6fc8af9011.mp3",
+      "audio": "./npc-voices/hp.skip.brake-mix-367360a7e07a.mp3",
       "option": "A",
-      "audio_sha256": "f9336305da6b10579f6f1d479912a29ec5ba1b2998a67b1ac6f28962e8036d13"
+      "audio_sha256": "367360a7e07a11fa1619cfd32f125264f6d64982f4e25886c70ba8c67ded1750"
     },
     "hub.quartermaster.intro": {
       "id": "hub.quartermaster.intro",
@@ -1319,9 +1319,9 @@
       "text": "Choose a class, learn its skills, then practice.",
       "sha256": "f15e17ed9c9c58ed89189dee61bf9371d12f8fce069d451b355fb2017a26172d",
       "file": "public/3d/story/hub-dialogue.json",
-      "audio": "./npc-voices/hub.drillmaster.intro-f15e17ed9c9c.mp3",
+      "audio": "./npc-voices/hub.drillmaster.intro-mix-113b0f1ccafe.mp3",
       "option": "B",
-      "audio_sha256": "23b671b99b99ce2e9783c9868f7914423f7bf1839b2ce428de86d2da60d1db60"
+      "audio_sha256": "113b0f1ccafe1996b6fcb1acb7851a84d83a8bd03974c743833c5a6df963d3ac"
     },
     "hub.drillmaster.guide": {
       "id": "hub.drillmaster.guide",
@@ -1339,9 +1339,9 @@
       "text": "You don't need to be fearless. Pay attention and keep practicing.",
       "sha256": "dc5313d0fdb3c7a7d59ebacfcab1273745797838851d05dde6316c6883d2c2f8",
       "file": "public/3d/story/hub-dialogue.json",
-      "audio": "./npc-voices/hub.drillmaster.about-dc5313d0fdb3.mp3",
+      "audio": "./npc-voices/hub.drillmaster.about-mix-0b2f4fbf8ea5.mp3",
       "option": "B",
-      "audio_sha256": "fb6ed4946fa41f296dc5be29a7ecc9b7034f204510f9214e5cf462500db2e338"
+      "audio_sha256": "0b2f4fbf8ea58c7fad591a89d6570b435e84abb5996e44c0aed317774e5634da"
     },
     "hub.drillmaster.news": {
       "id": "hub.drillmaster.news",
@@ -1509,9 +1509,9 @@
       "text": "Peace needs protecting. Keep practicing—but take today off.",
       "sha256": "f2e9426317c2df030395fd9da66c728066ea66d1cd8ff4a0a62aaaef86905d4a",
       "file": "public/3d/story/hub-dialogue.json",
-      "audio": "./npc-voices/hub.drillmaster.news.castle-f2e9426317c2.mp3",
+      "audio": "./npc-voices/hub.drillmaster.news.castle-mix-0dabb433357a.mp3",
       "option": "B",
-      "audio_sha256": "0862cc7580015f3597bd810ea13fa9ef798378bcd968bb37bf2dc44d8289bdcd"
+      "audio_sha256": "0dabb433357a2f313905c03e27e95f816ea461891e5b86a052b1fbf0f75d5e6d"
     },
     "hub.beastkeeper.news.keep": {
       "id": "hub.beastkeeper.news.keep",
@@ -1746,12 +1746,12 @@
     "la.miles.workers": {
       "id": "la.miles.workers",
       "speaker": "miles",
-      "text": "Clear the guards on the next turn and pull the cell wheel. I'll lead the prisoners through the service passage.",
-      "sha256": "58759b11a27911d3afda9a5bc204fa9ef11437d2597677cd375abc292a576135",
+      "text": "Clear the guards and pull the cell wheel. I'll lead the prisoners through the service passage.",
+      "sha256": "1c0ec0ed480b8917ca782353b8f70044943243d3aa6ec8e571e705239f6092c9",
       "file": "public/3d/story/long-ascent.json",
-      "audio": "./npc-voices/la.miles.workers-58759b11a279.mp3",
+      "audio": "./npc-voices/la.miles.workers-1c0ec0ed480b.mp3",
       "option": "A",
-      "audio_sha256": "48e163fbc9a1dc5d28aae8c738c8e562fe3dfb9574b08c78e81a0259cf2623fd"
+      "audio_sha256": "8665b38d5a5c906d5177ae907d129e48aa42748d4a0bd76e480e8e8d0e045152"
     },
     "la.miles.safe": {
       "id": "la.miles.safe",
@@ -1809,9 +1809,9 @@
       "text": "Holding yard. No visitors. State your work detail.",
       "sha256": "e8004dfaecb4d38629bc1b80e91e84b9c42c460d36b098e26b466d85a18928ea",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.first-e8004dfaecb4.mp3",
+      "audio": "./npc-voices/lc.ward.first-mix-94f07f44a8ad.mp3",
       "option": "B",
-      "audio_sha256": "5cff568d852d815aa110c322216c57d737dcfcb66addac4aeda9582dae3710f0"
+      "audio_sha256": "94f07f44a8ad28327222162af3e2f1ec042966751b0375f67299fead8e09c966"
     },
     "lc.ward.rules": {
       "id": "lc.ward.rules",
@@ -1819,9 +1819,9 @@
       "text": "Orders decide who passes. Check the records desk west of here.",
       "sha256": "562c39f9820029a84aa170825224f435c672b99cab0d85af3ab114e9f7500ba2",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.rules-562c39f98200.mp3",
+      "audio": "./npc-voices/lc.ward.rules-mix-476f49c1cbcd.mp3",
       "option": "B",
-      "audio_sha256": "a15b91811b51e2dbc8faeeb312ea31b57a4ab83b00b67aec6c98964f1d3369ed"
+      "audio_sha256": "476f49c1cbcd78357d0179f7254182d5bd2c2f6d67d65d04181aa1719fe505b0"
     },
     "lc.ward.families": {
       "id": "lc.ward.families",
@@ -1829,9 +1829,9 @@
       "text": "Families may request transport together. All names must be entered in the record.",
       "sha256": "8b3e465f195481e1cc251eeb2ec75ba0879b614aea400f42e70f3114eeb3c460",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.families-8b3e465f1954.mp3",
+      "audio": "./npc-voices/lc.ward.families-mix-e8377bad9e57.mp3",
       "option": "B",
-      "audio_sha256": "f2ee849bf620163d1c34c9193bf74c3ae5cb4861e9d91bc5a1d41f47269ffd8e"
+      "audio_sha256": "e8377bad9e577a74745290e0b4f4dbca74e810ebb3c92e50a5d3bca1fbec3c8a"
     },
     "lc.ward.pass": {
       "id": "lc.ward.pass",
@@ -1839,9 +1839,9 @@
       "text": "Fourth cart. West yard. Shift change. Order matches. The work detail will use the other stairs. Proceed.",
       "sha256": "fe4fd7d47ae5e630c138d6f4c039ad6df4e6e47de1cd723bdc0964a5e8ecc70d",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.pass-fe4fd7d47ae5.mp3",
+      "audio": "./npc-voices/lc.ward.pass-mix-705c4983bd40.mp3",
       "option": "B",
-      "audio_sha256": "bba5ff68284783a89c719d08d251a0a907a10f603d0ecd9c0a6276ac5226c238"
+      "audio_sha256": "705c4983bd40fa11f96467bee23e0a7661ab743116536c2298bd07b176068dee"
     },
     "lc.ward.done": {
       "id": "lc.ward.done",
@@ -1849,9 +1849,9 @@
       "text": "Your assigned path is open. Do not delay the next transport.",
       "sha256": "5f71ccad23b89c0bffe7481c008f0914911770f9c71da599b032b1dcc7644961",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.done-5f71ccad23b8.mp3",
+      "audio": "./npc-voices/lc.ward.done-mix-b1e542e5e587.mp3",
       "option": "B",
-      "audio_sha256": "e8086d898e6814589a94181b45cdf4415410701d5d0ceb38e5455d773993aff4"
+      "audio_sha256": "b1e542e5e58741920507d3c6ae8ebd1b93ab7ed88257dddaa1b8c00c9643b783"
     },
     "lc.ward.fail": {
       "id": "lc.ward.fail",
@@ -1859,9 +1859,9 @@
       "text": "No personal orders were received. False authority. Guards: seize the speaker.",
       "sha256": "d99ce317d6d2eb567d49a46f98565961fdf851d84ec3dc4d9d2e6531a475d82f",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.fail-d99ce317d6d2.mp3",
+      "audio": "./npc-voices/lc.ward.fail-mix-ad162462384f.mp3",
       "option": "B",
-      "audio_sha256": "c6e85e683f296f648c8e41645624719defb592af720c1ab8010ca82a2a2952ab"
+      "audio_sha256": "ad162462384f0dd9124357b32e984fbba223153dcc5ad80e9f92fe696f52b0f9"
     },
     "lc.ward.locked": {
       "id": "lc.ward.locked",
@@ -1869,9 +1869,9 @@
       "text": "Remain where you are. The gate is closed.",
       "sha256": "725046da340e95b46cd18375a243abff2c82d9a1a65d259e80198e0fddeeadf5",
       "file": "public/3d/story/lost-canyon.json",
-      "audio": "./npc-voices/lc.ward.locked-725046da340e.mp3",
+      "audio": "./npc-voices/lc.ward.locked-mix-90cb32aeec3e.mp3",
       "option": "B",
-      "audio_sha256": "65e5f419e6e2aa3145593207584cceaee723ac29a30b795b991ab623c98ab336"
+      "audio_sha256": "90cb32aeec3e6e9b0a5fbd814db452271db1eb5746dc5716580b109256b10838"
     },
     "lc.ruth.first": {
       "id": "lc.ruth.first",
@@ -1969,9 +1969,9 @@
       "text": "The Legion holds the palace. Watch the broken tiles.",
       "sha256": "636e53c9027516fcb720e0650ae7a5a53529f16f312e33404639ff0de2dfe2e7",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.hello-636e53c90275.mp3",
+      "audio": "./npc-voices/pc.grace.hello-mix-27f1e849af2f.mp3",
       "option": "B",
-      "audio_sha256": "f0f2542a86a5772ed2849df0b9c99d397225bba5ec3d16cdc03f96e12597bccf"
+      "audio_sha256": "27f1e849af2fd18a8806c49e66d46c0ed3973ea6f044b413ea149fd6a85aef0b"
     },
     "pc.grace.orb": {
       "id": "pc.grace.orb",
@@ -1979,9 +1979,9 @@
       "text": "The orb is beyond the Sky Library's locked doors. Help secure the courtyard first.",
       "sha256": "ecbc7f34d509e7a771f91cbf3ec665860c0d778a833c6fb2582031049ea4a7b6",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.orb-ecbc7f34d509.mp3",
+      "audio": "./npc-voices/pc.grace.orb-mix-9bcc52a20354.mp3",
       "option": "B",
-      "audio_sha256": "3746be056ca280fc8fbdfe5050a84f8123d75a2cbec644072e1e6cfcd77cd90c"
+      "audio_sha256": "9bcc52a203544f2a0e60272d3a03e948e278712ac5ac382ea9dde571bb6604ba"
     },
     "pc.grace.water": {
       "id": "pc.grace.water",
@@ -1999,9 +1999,9 @@
       "text": "The wheel supplies our healing station. Open it so we can help the wounded.",
       "sha256": "27dc8dc42ac286c4881e61f56085f3e5ea91c2911db17d61b3f2ba59fdaeca31",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.curt-27dc8dc42ac2.mp3",
+      "audio": "./npc-voices/pc.grace.curt-mix-dc9a0cf9275f.mp3",
       "option": "B",
-      "audio_sha256": "ab0cc0e573e67506f9b55cdbb4f42c055221877760b8f9e9c1c3dd43d4690621"
+      "audio_sha256": "dc9a0cf9275fcc95025a2403c152775b3f4191ca8c48dba6e83ce57b6757cfc8"
     },
     "pc.grace.wait": {
       "id": "pc.grace.wait",
@@ -2019,9 +2019,9 @@
       "text": "This large healing pad won't run out. Smaller pads along the paths have limited healing.",
       "sha256": "af3dfc94dd61238e6bd9f4b9a820a7c590eb5e11054b5ba83530ff499560dc05",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.restored-af3dfc94dd61.mp3",
+      "audio": "./npc-voices/pc.grace.restored-mix-50dfbf2f8841.mp3",
       "option": "B",
-      "audio_sha256": "6a243fafac2b13b09b829ae134f09ebbaa34963540839aed200efa860fa765b4"
+      "audio_sha256": "50dfbf2f8841a0e02a2be3a62abce88187d6466509657595059234981d2b5ece"
     },
     "pc.grace.route": {
       "id": "pc.grace.route",
@@ -2029,9 +2029,9 @@
       "text": "Find Victor beyond the fountain. He knows the guarded balconies.",
       "sha256": "5ffddfc51307b20de818cd17d10f0fa4fbd1eb0bf5a4e32fb95828b37b370196",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.route-5ffddfc51307.mp3",
+      "audio": "./npc-voices/pc.grace.route-mix-396fc860d4b0.mp3",
       "option": "B",
-      "audio_sha256": "897387870944b1b731bf601f6e689dfe16ce25552cbd583acf9fdb15a4218ae3"
+      "audio_sha256": "396fc860d4b02cda52d1bf568889485f8dfe2e3088ddfc6aa1acded6d50cbd7a"
     },
     "pc.grace.garden": {
       "id": "pc.grace.garden",
@@ -2059,9 +2059,9 @@
       "text": "Clear the garden channel and bring the seed tin.",
       "sha256": "f80e0c568de8b0cd4a45edd9faaeb7534e230ca1b32e66690902df5eadc2b18e",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.garden.wait-f80e0c568de8.mp3",
+      "audio": "./npc-voices/pc.grace.garden.wait-mix-7e0692735737.mp3",
       "option": "B",
-      "audio_sha256": "ec447a037f32bd31fa71d24409c3b7dbb3cb0702fed7f8279a7ec09a75a2914c"
+      "audio_sha256": "7e0692735737dbb9d9fc0a7a228fc453319b9a711437986e5e1765dfb0ac337a"
     },
     "pc.grace.thanks": {
       "id": "pc.grace.thanks",
@@ -2069,9 +2069,9 @@
       "text": "Take this Rift Shard and seeds for home. Thank you.",
       "sha256": "40aad3c012cbe5aa994031ce34d22f70c8099be6c115f35421660decc85284d0",
       "file": "public/3d/story/palace-courtyard.json",
-      "audio": "./npc-voices/pc.grace.thanks-40aad3c012cb.mp3",
+      "audio": "./npc-voices/pc.grace.thanks-mix-a92a026d8493.mp3",
       "option": "B",
-      "audio_sha256": "74be63479d7452d55f2e37bc16f5431fb9d43cf23b11532be936a10008d13311"
+      "audio_sha256": "a92a026d8493d9ae92e0cab369ffe7d80c585f60adbedba1df15808ebdf6e342"
     },
     "pc.victor.hello": {
       "id": "pc.victor.hello",
@@ -2219,9 +2219,9 @@
       "text": "Walter knows the way out. Speak to him first.",
       "sha256": "3fa0e7b63108be7b24e5d93fd7f4c26d1382e809d4c00731da906fce2723f118",
       "file": "public/3d/story/prison-dungeons.json",
-      "audio": "./npc-voices/kd.sly.busy-3fa0e7b63108.mp3",
+      "audio": "./npc-voices/kd.sly.busy-mix-5c68571ae6f8.mp3",
       "option": "C",
-      "audio_sha256": "b7f1f57d71da0982462a534104327ceacddaca8f15612ebbf884c709acdfe0cc"
+      "audio_sha256": "5c68571ae6f8a0fafb4369d0923956d28bbe305f4402f417e8b0db7f21af9fc2"
     },
     "kd.sly.truth": {
       "id": "kd.sly.truth",
@@ -2259,9 +2259,9 @@
       "text": "He keeps reaching for his missing locket. I hoped you'd help me put this right.",
       "sha256": "060f543dca3e046d1eedc468b744d670b65193635ba4f89c667f25ae2a848b97",
       "file": "public/3d/story/prison-dungeons.json",
-      "audio": "./npc-voices/kd.sly.angry-060f543dca3e.mp3",
+      "audio": "./npc-voices/kd.sly.angry-mix-b850ab1f91af.mp3",
       "option": "C",
-      "audio_sha256": "2757cc3d9dd56ffc648fd59d0af039544b8c138e9b4a8e5daf7981c3cc8da02f"
+      "audio_sha256": "b850ab1f91af24005f2670e7b0cf8f812656a4e2793d704317d6ac1a0690904a"
     },
     "kd.sly.repair": {
       "id": "kd.sly.repair",
@@ -2289,9 +2289,9 @@
       "text": "He knows. He made me carry his pack, then shared his bread. Take this shard.",
       "sha256": "b23347a19023c03508a3004df0324cc533fa7f73ec03e78db34ae308144d4caf",
       "file": "public/3d/story/prison-dungeons.json",
-      "audio": "./npc-voices/kd.sly.open.reward-b23347a19023.mp3",
+      "audio": "./npc-voices/kd.sly.open.reward-mix-08e9b1e7d62b.mp3",
       "option": "C",
-      "audio_sha256": "58a18213dd76f52f2b4816f25a13c61fa28ab86ebe2de2f5d7d2dd123fa14025"
+      "audio_sha256": "08e9b1e7d62b960ef74d1118af9adf1a20739a36b2666d97236364aca83f6526"
     },
     "kd.sly.done": {
       "id": "kd.sly.done",
@@ -2299,9 +2299,9 @@
       "text": "I'll stay with the others. No more stealing.",
       "sha256": "9be00cc8a1608ee4dc5cdf50e6a318162623e34cf443464858171700c492638b",
       "file": "public/3d/story/prison-dungeons.json",
-      "audio": "./npc-voices/kd.sly.done-9be00cc8a160.mp3",
+      "audio": "./npc-voices/kd.sly.done-mix-be81579082cd.mp3",
       "option": "C",
-      "audio_sha256": "55b4b134d645539f0c4d7652df2cd62e35ddc2fcff686bd4799eeb7c4dc9d7bc"
+      "audio_sha256": "be81579082cdfa7e5904c00f07c9f8cd4a195116dbf9a7801f719623600a4d36"
     },
     "rv.pattern.offer": {
       "id": "rv.pattern.offer",
@@ -2659,9 +2659,9 @@
       "text": "Show me you can fight fiercely without losing control.",
       "sha256": "dfcb59886a52fca093624e4dce0d75f97dbe22c320ca4899ecefa436151bc690",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.berserker.intro-dfcb59886a52.mp3",
+      "audio": "./npc-voices/trial.berserker.intro-mix-b128b0a398c5.mp3",
       "option": "A",
-      "audio_sha256": "f7e1393c8113ec2601b782a30c96c0cbab7689dfa498138b0a56cf6a8875900d"
+      "audio_sha256": "b128b0a398c517afc1ce662764369a282665533049f3000aca4e2f7166e146c8"
     },
     "trial.berserker.lesson": {
       "id": "trial.berserker.lesson",
@@ -2679,9 +2679,9 @@
       "text": "The fight is over. Come speak to me.",
       "sha256": "82b2cd48d931601cf1d0b8a243dfffa15d7b5630d269ebb5e58764b19b1855aa",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.berserker.proved-82b2cd48d931.mp3",
+      "audio": "./npc-voices/trial.berserker.proved-mix-6e5f57d6340a.mp3",
       "option": "A",
-      "audio_sha256": "7e7bb119646563bc79ecd690d7672458ec3429834e577e230fe089bb7e341a44"
+      "audio_sha256": "6e5f57d6340a5f5d8a7c4f561c6f77a23d0ec5901d2503049119a304087fbf3d"
     },
     "trial.berserker.learn": {
       "id": "trial.berserker.learn",
@@ -2709,9 +2709,9 @@
       "text": "Leave attack warnings before they land. Strike from a clear angle, then move.",
       "sha256": "47673e06b41d47c8451df6ca2f81832047c5081f5e340d3df5f47aded59ab5e5",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.ninja.lesson-47673e06b41d.mp3",
+      "audio": "./npc-voices/trial.ninja.lesson-mix-517eb5eba367.mp3",
       "option": "A",
-      "audio_sha256": "a37990f0132e0c45ecc94e0a6abb35029eb1019c77b9a6cf78d0d7b0acf20bdb"
+      "audio_sha256": "517eb5eba367faa875d57bdc4a83988ea720f6b5e897c277b7b89b0c427dd0eb"
     },
     "trial.ninja.proved": {
       "id": "trial.ninja.proved",
@@ -2779,9 +2779,9 @@
       "text": "Timing matters more than rushing. Show me you can use an opening.",
       "sha256": "b4943ea7d556ed4b414d333fa3001378ec1f78b45152a53689b7e1c1b539e74f",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.chronomancer.intro-b4943ea7d556.mp3",
+      "audio": "./npc-voices/trial.chronomancer.intro-mix-51a2ccdd12b5.mp3",
       "option": "C",
-      "audio_sha256": "24ecddc166bfa2d9c7a0b989b4442ef67229d3e1f64ef4d1e17493b401a56776"
+      "audio_sha256": "51a2ccdd12b58d1f3bad0b68096b8fbf106a15e8d86e08ad0e9a6fe4429502ac"
     },
     "trial.chronomancer.lesson": {
       "id": "trial.chronomancer.lesson",
@@ -2789,9 +2789,9 @@
       "text": "Use enemy pauses to move or attack. Your time skills create more of those openings.",
       "sha256": "bc19669e543b7566deb0fd2440dcc9ad987b574c043c1685216207bb2f4c3c0e",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.chronomancer.lesson-bc19669e543b.mp3",
+      "audio": "./npc-voices/trial.chronomancer.lesson-mix-88af1aa62c85.mp3",
       "option": "C",
-      "audio_sha256": "f76b474068ccc08129250441490f1c7bb0074cef0bf080acbeea1c8f64e046fc"
+      "audio_sha256": "88af1aa62c8534e86d03d4585a7ba5cfa75662f4c0010a1522826bee19275f90"
     },
     "trial.chronomancer.proved": {
       "id": "trial.chronomancer.proved",
@@ -2799,9 +2799,9 @@
       "text": "The trial is complete. Come speak to me.",
       "sha256": "c9d824a6267e00698102e91d225d9ca306045b895abb98ecbf73574371aeaa3b",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.chronomancer.proved-c9d824a6267e.mp3",
+      "audio": "./npc-voices/trial.chronomancer.proved-mix-85f1f8f067e5.mp3",
       "option": "C",
-      "audio_sha256": "273102d11b21d0849108a86791a312252fa0573a789a6405a4c0e37142a863de"
+      "audio_sha256": "85f1f8f067e500f812525af5c8a760135557b8b728e4e91dec38d42ea57fb466"
     },
     "trial.chronomancer.learn": {
       "id": "trial.chronomancer.learn",
@@ -2809,9 +2809,9 @@
       "text": "You've learned the Chronomancer discipline. Take the exit and make each moment count.",
       "sha256": "ac98f4d5293d3f23bfff9fefa27bf5c4754f39c4ee5ae035e39f7338d2c3c946",
       "file": "public/3d/story/rift-hall.json",
-      "audio": "./npc-voices/trial.chronomancer.learn-ac98f4d5293d.mp3",
+      "audio": "./npc-voices/trial.chronomancer.learn-mix-bf6176b64f1f.mp3",
       "option": "C",
-      "audio_sha256": "81f8a0f776eee2b539f46d70ad6b7731f2c57ae901e356685a7c5713bb6e436c"
+      "audio_sha256": "bf6176b64f1f41711a3fe42afbd86e2761a062a25d11ccc261029dab79bd69d1"
     },
     "trial.pirate.intro": {
       "id": "trial.pirate.intro",
@@ -2979,9 +2979,9 @@
       "text": "Martin sent you? Good. Let's get you to Sunspire.",
       "sha256": "f1f0970a427e5887c172e2e5244718c62914465a35454174d42cdce1c7f280b2",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.hello-f1f0970a427e.mp3",
+      "audio": "./npc-voices/sc.otto.hello-mix-4759667d5941.mp3",
       "option": "A",
-      "audio_sha256": "e0fb4327b226709d56a6c83b8961f9ce64780a946ba2d7c332109b9f50a431f5"
+      "audio_sha256": "4759667d5941df50a7c37ab2efc636ed78b1edc984d7193fcad85951dd585c08"
     },
     "sc.otto.plan": {
       "id": "sc.otto.plan",
@@ -2989,9 +2989,9 @@
       "text": "Sunspire lies beyond the island cliffs. Repair this boat with a rudder, sailcloth and rope.",
       "sha256": "583ed70547d727ccb885df719076f30d1d322ebdcabd7e24bd825d764933fb4c",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.plan-583ed70547d7.mp3",
+      "audio": "./npc-voices/sc.otto.plan-mix-bfeb41d3b4bf.mp3",
       "option": "A",
-      "audio_sha256": "d7b774845113470c2bd06c2b8a3c75521ea85f435bcec2d5da2a45b0ccd57f90"
+      "audio_sha256": "bfeb41d3b4bfc029b5a82c81d6498ce4d915f47fa58abe295b2db48ef6104a5f"
     },
     "sc.otto.work": {
       "id": "sc.otto.work",
@@ -2999,9 +2999,9 @@
       "text": "Fit what you find at my workbench. I can help if you prefer.",
       "sha256": "4eb200fb3ca6d0296bde586bf7e230b3cba04c4a6bddc4f5367f1eddd81165b5",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.work-4eb200fb3ca6.mp3",
+      "audio": "./npc-voices/sc.otto.work-mix-0906e340870a.mp3",
       "option": "A",
-      "audio_sha256": "64b4bf988cf53bb38d4e9a9a2d9709c1ac4f354136ea945ae4d33e530255c2e2"
+      "audio_sha256": "0906e340870a50f3e6d5fb455f07c415ce2b97fb4f86fe2d40ce9e8ce9fce197"
     },
     "sc.otto.rudder": {
       "id": "sc.otto.rudder",
@@ -3009,9 +3009,9 @@
       "text": "The rudder fits. Now we can steer.",
       "sha256": "2ba6eb59635f768c9cf7577b141b4d935e1cda02678e7787874ce3c78b700dfc",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.rudder-2ba6eb59635f.mp3",
+      "audio": "./npc-voices/sc.otto.rudder-mix-1d43e3980dab.mp3",
       "option": "A",
-      "audio_sha256": "fece91597f0508dd389e87b1f9793455dca7df9de87a3126fc015c14928e1dda"
+      "audio_sha256": "1d43e3980dab7e00574c0998c744ef2ae309272d81c89f08c9a861d2ea97e845"
     },
     "sc.otto.sail": {
       "id": "sc.otto.sail",
@@ -3019,9 +3019,9 @@
       "text": "Good sailcloth. That will hold.",
       "sha256": "3491121f1894e25d9a553c628da34c898cbcf72b2649db4480064278d2f3e487",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.sail-3491121f1894.mp3",
+      "audio": "./npc-voices/sc.otto.sail-mix-fdce923f9a8e.mp3",
       "option": "A",
-      "audio_sha256": "0dd22809cdda482da8d3e7b2ec59daa16d670537469228f85d094cc13c00ed7d"
+      "audio_sha256": "fdce923f9a8ebaa73275d76076134fda9ea529d6b1b7ec0349f20041f61b772f"
     },
     "sc.otto.rope": {
       "id": "sc.otto.rope",
@@ -3029,9 +3029,9 @@
       "text": "Strong rope. Just what we need.",
       "sha256": "c2645262642f9bd6e947f0288d02f66ded9412093dd5eee5a3191d17e2ed7ae0",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.rope-c2645262642f.mp3",
+      "audio": "./npc-voices/sc.otto.rope-mix-0d1694d778ca.mp3",
       "option": "A",
-      "audio_sha256": "c4f68163f4d5de0d8c93802d68d7c60824d6905f0abe3684eb6e0c1b03115ddb"
+      "audio_sha256": "0d1694d778ca23b535f1c276cb3c50796379bb8c1913800a00d8c96532519ead"
     },
     "sc.otto.routes": {
       "id": "sc.otto.routes",
@@ -3039,9 +3039,9 @@
       "text": "Rudder: western wreck's raised stern. Sailcloth: eastern lookout. Rope: cave below that ridge; drain it before lifting the inside latch.",
       "sha256": "ed7e59b219fe87313fe7d60f658bc695e795c410723a4e08acc77da26de1baf6",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.routes-ed7e59b219fe.mp3",
+      "audio": "./npc-voices/sc.otto.routes-mix-bb4bf68e48fc.mp3",
       "option": "A",
-      "audio_sha256": "b72f99f5e02c9da21556b6daa7e9a593baabee1df91b2e45b07cd5fe3516d9e8"
+      "audio_sha256": "bb4bf68e48fcce027f8d901940a25929b9012716834d9dbdf2c3cd2881e66597"
     },
     "sc.otto.ready": {
       "id": "sc.otto.ready",
@@ -3049,9 +3049,9 @@
       "text": "Avoid marked rocks and clear boarding enemies. Sheltered water halfway across lets you repair the hull and swap steering roles.",
       "sha256": "ded4e82e08002c68dc22dbf451ce81b6b965436e1c52b06d960449e27202fcd5",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.ready-ded4e82e0800.mp3",
+      "audio": "./npc-voices/sc.otto.ready-mix-abb0757a5d66.mp3",
       "option": "A",
-      "audio_sha256": "5dc84412f13729772e62c5c787a7a3cc212b382cf4cb1289e99633e79ad18aa9"
+      "audio_sha256": "abb0757a5d66e6f38108a082024a8338fcd655d46d55d4bc3127036816197800"
     },
     "sc.otto.farewell": {
       "id": "sc.otto.farewell",
@@ -3059,9 +3059,9 @@
       "text": "Check the shore before departing. You may still have unfinished tasks.",
       "sha256": "6a246157c9dd1e5da97ee977e0bbfe036df231a86f2cb9734d3435601fd37eba",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.otto.farewell-6a246157c9dd.mp3",
+      "audio": "./npc-voices/sc.otto.farewell-mix-d920521f0290.mp3",
       "option": "A",
-      "audio_sha256": "42e3b63b2ae61322ccd738d82b45903a4935967661ec32881351619a539d4dae"
+      "audio_sha256": "d920521f0290e6a777a299995aa33fc26cc8cff6dce3171b4cbb38b89769cd5f"
     },
     "sc.rose.hello": {
       "id": "sc.rose.hello",
@@ -3109,9 +3109,9 @@
       "text": "Some escaped. I needed that reminder. Take this Rift Shard, and stay safe at sea.",
       "sha256": "1916268831d56e410178d02e21117f8e4cedcae4e8cf2b833eefcfd2f1dac5f1",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.rose.kind-1916268831d5.mp3",
+      "audio": "./npc-voices/sc.rose.kind-mix-f3830c4c8460.mp3",
       "option": "B",
-      "audio_sha256": "2570607698070457ba8735f903b3c1ff2715ab55f5e3ac536b743139aa15e61f"
+      "audio_sha256": "f3830c4c8460d9d14c356b0d60e998824da4708b51ef3fbb868b3a4214b96af3"
     },
     "sc.rose.advice": {
       "id": "sc.rose.advice",
@@ -3149,9 +3149,9 @@
       "text": "Leave the bell on the beach if you want. Leave me in peace either way.",
       "sha256": "f31b330351ed227a859c6803261bfdab0230c1d545964d8498e7e2616e8aba12",
       "file": "public/3d/story/shipwreck-shore.json",
-      "audio": "./npc-voices/sc.rose.closed-f31b330351ed.mp3",
+      "audio": "./npc-voices/sc.rose.closed-mix-bad318186a5a.mp3",
       "option": "B",
-      "audio_sha256": "835489ff18d3aee29e74e6837f6867da082cb3c9a73cbc55f85e45ddf9ec07d2"
+      "audio_sha256": "bad318186a5a4d423492a5443f96d170dceecac1da8d6fe2dc0269701342e074"
     },
     "sl.hugh.hello": {
       "id": "sl.hugh.hello",
@@ -3349,9 +3349,9 @@
       "text": "The caves are uphill. Let me help you get there safely.",
       "sha256": "406a080f6edde5623e5b8c2a9986a815ec9936f3f79d132359af2d864ca1e9af",
       "file": "public/3d/story/snowbound-peaks.json",
-      "audio": "./npc-voices/ff.heath.blunt-406a080f6edd.mp3",
+      "audio": "./npc-voices/ff.heath.blunt-mix-0d5d865d8088.mp3",
       "option": "A",
-      "audio_sha256": "d5fea33593780a98be0e991849499b2e0aa95b4b056120b6efd511268e400328"
+      "audio_sha256": "0d5d865d80887db177b31e25981e1cbc5f32f05e9e6f3ecd302a2afd5edb7333"
     },
     "ff.heath.prepare": {
       "id": "ff.heath.prepare",
@@ -3389,9 +3389,9 @@
       "text": "West of the upper trail is an explorer’s camp. I can see his survey rig above it. Those broken ledges might still hold your weight.",
       "sha256": "65aa49a5e44a389fe1543e7bf80aa9f1f41bc9e332399241f853e56290412677",
       "file": "public/3d/story/snowbound-peaks.json",
-      "audio": "./npc-voices/ff.heath.camp-65aa49a5e44a.mp3",
+      "audio": "./npc-voices/ff.heath.camp-mix-7e1a50c83d4c.mp3",
       "option": "A",
-      "audio_sha256": "c7b9ab62fc1f21631382b8c3ea6e5cc63afc3a5bdc038b8a383d70401b368ea1"
+      "audio_sha256": "7e1a50c83d4c9e8aef716569623f70e2681be51301ff568853bf8fbf9b5d9ab9"
     },
     "ff.heath.repaired": {
       "id": "ff.heath.repaired",
@@ -3519,9 +3519,9 @@
       "text": "You crossed safely. Good. The climb to Sunspire starts here.",
       "sha256": "c720a12b79a402e672674b40c0c7a533957457d977ad1991823ee58f7036334c",
       "file": "public/3d/story/thunder-cliffs.json",
-      "audio": "./npc-voices/tc.abe.hello-c720a12b79a4.mp3",
+      "audio": "./npc-voices/tc.abe.hello-mix-f22a12355480.mp3",
       "option": "A",
-      "audio_sha256": "db47d6a8eaac6a2179efc7248794fee90b3adb11cfe69f2e711bb27ac7bf86ae"
+      "audio_sha256": "f22a12355480a3ac1dee50cbfedd9c051d5d7d00a0391ef45e503c5578ed7d38"
     },
     "tc.abe.path": {
       "id": "tc.abe.path",
@@ -3599,9 +3599,9 @@
       "text": "Help open the wreck cave and split the coins. Or beat my cliff race to keep them all.",
       "sha256": "35acfc76608f42d1ab3934435c06428572edbb4f67f63c722ed79711d0bdf6db",
       "file": "public/3d/story/thunder-cliffs.json",
-      "audio": "./npc-voices/tc.dash.offer-35acfc76608f.mp3",
+      "audio": "./npc-voices/tc.dash.offer-mix-d3aeb986bdfc.mp3",
       "option": "A",
-      "audio_sha256": "1bff182fd6b7b363d9f3182fa2ed5be7ecc0b37364ad9ff8aefc820766d76e4a"
+      "audio_sha256": "d3aeb986bdfc59f768c0c9b8013f5ef0b8a5faf98fdfce3af901413576198689"
     },
     "tc.dash.help": {
       "id": "tc.dash.help",
@@ -3619,9 +3619,9 @@
       "text": "Touch flags 1, 2 and 3, then ring the cave bell within two minutes. Return here to retry.",
       "sha256": "b5a1d8caa8cdcf8691027376a31b87917932309345c6bedb21d7bab8568a3e8e",
       "file": "public/3d/story/thunder-cliffs.json",
-      "audio": "./npc-voices/tc.dash.race-b5a1d8caa8cd.mp3",
+      "audio": "./npc-voices/tc.dash.race-mix-bfb656e1318d.mp3",
       "option": "A",
-      "audio_sha256": "69cd48e5fab8e2ecf8d957744e1fed754cfa8e90e11b13fbfece9068b21b736b"
+      "audio_sha256": "bfb656e1318d89c61ff95145ac92188181d420f55d3844e18d5b9e40b71efe1e"
     },
     "tc.dash.done": {
       "id": "tc.dash.done",
@@ -3629,9 +3629,9 @@
       "text": "You earned those coins. That climb was worth watching.",
       "sha256": "8e54f67c879f8b113424043b90a4e4c67d7a06005831679e3b6ed9a31b714378",
       "file": "public/3d/story/thunder-cliffs.json",
-      "audio": "./npc-voices/tc.dash.done-8e54f67c879f.mp3",
+      "audio": "./npc-voices/tc.dash.done-mix-517424a0ede8.mp3",
       "option": "A",
-      "audio_sha256": "4b308713ec67cc2a3a617ab3bc58ff1baaf8baba1b8308177602f4a61269ef0e"
+      "audio_sha256": "517424a0ede8a97628411ed427f5614ced5bc61ef28228f47b27901069b2e38d"
     },
     "shade.outskirts": {
       "id": "shade.outskirts",
@@ -3649,9 +3649,9 @@
       "text": "Free the canyon prisoners. Use cover when the Marksman aims.",
       "sha256": "a462312c54f640e1c43eb59e03d83359f4c3ea79e1c101c7b1e3d0d1d8c6647a",
       "file": "public/3d/story/warden-shade.json",
-      "audio": "./npc-voices/shade.hollow-a462312c54f6.mp3",
+      "audio": "./npc-voices/shade.hollow-mix-fbb33fddabd0.mp3",
       "option": "B",
-      "audio_sha256": "3075859e70ebde59c6677a44eee0c3d1b9e34c5e78cae16c1cd49b36148c76e7"
+      "audio_sha256": "fbb33fddabd01ec61e7f7ee952d8683b23d01b840c8b0e207bd4039af018990b"
     },
     "shade.keep": {
       "id": "shade.keep",
@@ -3659,9 +3659,9 @@
       "text": "Rescue the hidden prisoners. Their lift is the way out.",
       "sha256": "1cc1fc90ed3884fc1ac0bebfea5ed0083e2bc45295b3e62ba6a98ca39ca56993",
       "file": "public/3d/story/warden-shade.json",
-      "audio": "./npc-voices/shade.keep-1cc1fc90ed38.mp3",
+      "audio": "./npc-voices/shade.keep-mix-8a40a194b75b.mp3",
       "option": "B",
-      "audio_sha256": "3de69f32c7a5c99ce3d85fff903385884172b8049677c228a9896d050456a412"
+      "audio_sha256": "8a40a194b75b401b5b2c19eeea8644f870fefb74c4a73012d844a9595a6d1966"
     },
     "shade.frost": {
       "id": "shade.frost",
@@ -3669,9 +3669,9 @@
       "text": "Find Ellis in the ice caves. Three officers guard the exit.",
       "sha256": "b3c9f299d8132fd30496a00526c5a6db8096e92591b0a2c31d14d2a78f2095c0",
       "file": "public/3d/story/warden-shade.json",
-      "audio": "./npc-voices/shade.frost-b3c9f299d813.mp3",
+      "audio": "./npc-voices/shade.frost-mix-ab15b8e449e0.mp3",
       "option": "B",
-      "audio_sha256": "e917ae88b85f7298c65822f179870ad4196c1a328a392e430bede1667c8b2dce"
+      "audio_sha256": "ab15b8e449e0abfa69e155962c3009c13c0167816fe19916390880dd97086299"
     },
     "shade.ember": {
       "id": "shade.ember",
@@ -3679,9 +3679,9 @@
       "text": "Shelter the workers, then stop the Legion's weapon line.",
       "sha256": "782c91e9fa4e13cbdb8381dffdec4a2f6e18a9d419ff2f1d3cf6ad26b4e1c470",
       "file": "public/3d/story/warden-shade.json",
-      "audio": "./npc-voices/shade.ember-782c91e9fa4e.mp3",
+      "audio": "./npc-voices/shade.ember-mix-fb6f23c26d98.mp3",
       "option": "B",
-      "audio_sha256": "c54fe7add2929e4326be675c26b3d4853e8fe4a9d576585f57073d7cf8df5293"
+      "audio_sha256": "fb6f23c26d98de3c8701c7dcbac134cb8680fab220216f4d9cf92a9b9c015621"
     },
     "shade.abyss": {
       "id": "shade.abyss",
@@ -3689,9 +3689,9 @@
       "text": "Repair the boat. Beyond the coast, a chained hydra needs your help.",
       "sha256": "4968a2f68f4a6a5589ffe2e0045b2a1ba79a485ff9f56fafa1537db917989efd",
       "file": "public/3d/story/warden-shade.json",
-      "audio": "./npc-voices/shade.abyss-4968a2f68f4a.mp3",
+      "audio": "./npc-voices/shade.abyss-mix-29ea5a845ef4.mp3",
       "option": "B",
-      "audio_sha256": "2cda4c3fde3a720cbc023d2e4f6ffcad04e070b21a7e78ec8530705242b18d3c"
+      "audio_sha256": "29ea5a845ef47c62b2bd96c346aeec365d0ad89e5bae50153d60a865317c250c"
     },
     "shade.palace": {
       "id": "shade.palace",

@@ -1,0 +1,390 @@
+/* Homecoming. A common frame, visual hierarchy and controls for game menus. */
+:root{
+ --folio:#0a1823;--paper:#f6ecd6;--sand:#e7c487;--aged:#a28254;--mint:#80ddcb;--dim:#b8c8cf;
+ --rule:rgba(196,177,132,.32);--display:Georgia,'Palatino Linotype',serif;
+ --hill:url('assets/story/opening/ian-protects-aerth.jpg');
+ --village:url('assets/story/opening/briar-defends.jpg');
+ --night:url('assets/story/opening/hollowed-return.jpg');
+ --arch:url('assets/story/opening/eternal-gate.jpg');
+ --tablet:linear-gradient(115deg,#203947,#142633);
+}
+body:not(.t-title) #overlay{background:radial-gradient(ellipse at 56% 40%,#1a344798,#050d16ed 85%),linear-gradient(#050c159e,#051019ce),var(--hill) center/cover fixed;padding:clamp(9px,2.5vh,30px) 2.6vw;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#987c54 #061521}
+#overlay #ovcard:has(>.card){box-sizing:border-box;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:auto;max-width:min(1340px,100%);width:100%;overflow:visible}
+#ovcard:has(>.card)::before,#ovcard:has(>.card)::after{display:none}
+#ovcard .card.rpgmenu{
+ --scene:var(--hill);--tone:#84d6cc;
+ isolation:isolate;box-sizing:border-box;margin-inline:auto;position:relative;border:1px solid #92754b;
+ border-radius:12px;color:var(--paper);background-color:var(--folio);
+ background-image:linear-gradient(180deg, #06131dba,#102430e8 145px,#0b1c28 265px,#091620),var(--scene);
+ background-size:100% 100%,100% 270px;background-repeat:no-repeat;
+ background-position:0 0,50% 0;
+ box-shadow:0 0 0 4px #041019a6,0 0 0 5px #b7995c55,0 24px 90px #0009,inset 0 1px 0 #f7d7975c;
+ scrollbar-width:thin;scrollbar-color:#8e7b54 #0d1b26;
+}
+#ovcard .card[data-theme=void],#ovcard .card[data-theme=danger],#ovcard .prison-menu{--scene:var(--arch);--tone:#d7acee}
+#ovcard .card[data-theme=nature],#ovcard .card.menu-shop,#ovcard .card.menu-catalog{--scene:var(--village);--tone:#e4c188}
+#ovcard .card[data-theme=steel]{--scene:var(--night)}
+#ovcard .rpgmenu:before{background:linear-gradient(90deg,transparent,#c69b57 35%,#ffe6a7,#c69b57 65%,transparent);height:2px;opacity:.9;pointer-events:none}
+#ovcard .rpgmenu:after{border:0;inset:5px;border-radius:7px;pointer-events:none;background:linear-gradient(#c49854,#c49854) top left/18px 1px,linear-gradient(#c49854,#c49854) top left/1px 18px,linear-gradient(#c49854,#c49854) top right/18px 1px,linear-gradient(#c49854,#c49854) top right/1px 18px;background-repeat:no-repeat}
+#ovcard .rpgmenu :is(.ovkicker,.pausegrouplabel,.sect,.menu-section-kicker){letter-spacing:.16em;color:var(--tone);text-shadow:none;line-height:1.35;font:700 11px/1.4 system-ui;text-transform:uppercase}
+#ovcard .rpgmenu>.ovkicker{margin:0 0 6px;text-align:center;padding-inline:42px}
+#ovcard .rpgmenu :is(.ovh,h1,h2,.title){font-family:var(--display);font-weight:500;color:#ffeaca;text-shadow:0 2px 7px #0009;letter-spacing:.005em;line-height:1.1}
+#ovcard .rpgmenu>.ovh{font-size:clamp(26px,3.1vw,42px);margin:0 auto 14px;padding-inline:40px;text-align:center}
+#ovcard .rpgmenu>.ovh:after{content:"";display:block;width:min(58%,300px);height:9px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#987646 44%,transparent 46%,transparent 54%,#987646 56%,transparent) center/100% 1px no-repeat,conic-gradient(from 45deg,#b28e54,#f6dfad,#af8d59,#ffe2a3,#b28e54) center/8px 8px no-repeat;clip-path:polygon(0 42%,48% 42%,50% 0,52% 42%,100% 42%,100% 58%,52% 58%,50% 100%,48% 58%,0 58%)}
+#ovcard .rpgmenu :is(.ovsub,.hint,.gd,.menu-section-copy,.navdesc,.ccsmall),#ovcard .menu-guidance{color:var(--dim);line-height:1.5}
+#ovcard .rpgmenu .ovsub{margin-bottom:14px}
+#ovcard .menu-guidance{padding:9px 0 0;margin-top:14px;font-size:12px;border-color:var(--rule)}
+#ovcard .rpgmenu :is(.bigbtn,.navcard,.choice,.zrow,.gearrow,.achrow,.ctab,.menu-tabs button,.bagtab),#hubDialogue button,#mirrorui button,.social-panel button{border-radius:7px;transition:background-color .15s,border-color .15s,box-shadow .15s,filter .15s}
+#ovcard .rpgmenu .bigbtn,#openingStory.bf-opening #openingNext{border:1px solid #f4cf87;background:linear-gradient(170deg,#f8dc9f,#e9ba6d 65%,#d69b50);color:#25190b;box-shadow:inset 0 1px #fff8,0 3px 9px #0004;font-weight:720;text-shadow:none}
+#ovcard .rpgmenu .bigbtn:is(.ghost,.utility),#ovcard .rpgmenu .navcard,#ovcard .rpgmenu .choice,#ovcard .rpgmenu .ctab:not(.on),#ovcard .menu-tabs button:not([aria-pressed=true]),#ovcard .ccwizard :is(.ccpick,.ccviews button),.pref-body nav button,#hubDialogue .dialogue-choice,#mirrorui button:not([aria-pressed=true]){
+ background:linear-gradient(130deg,#233b4a,#112534 95%);border:1px solid #435d6b;color:#eae2d0;box-shadow:inset 0 1px #fff1,0 2px 4px #0002;text-shadow:none
+}
+#ovcard .rpgmenu button:not(:disabled):hover,#ovcard .rpgmenu button:focus-visible,#ovcard .rpgmenu [data-cmp]:focus-visible,#ovcard .rpgmenu .choice:hover,.pref-body nav button:hover{filter:brightness(1.13);border-color:#d4af77;box-shadow:inset 0 0 16px #ffda8812,0 2px 10px #0002;transform:none}
+#ovcard .rpgmenu :is(.gearrow,.achrow,.zrow){background:linear-gradient(115deg,#1a303e,#0e202e);border-color:#334b5b;box-shadow:none}
+#ovcard .rpgmenu .gearrow{border-left:3px solid var(--spine,#516e80)}
+#ovcard .rpgmenu .gearrow .gd{font-size:13px}
+#ovcard .rpgmenu .gearrow .gn{font-size:15px;line-height:1.3}
+#ovcard .rpgmenu .gearrow button:disabled{background:#132432;color:#dfcba3;opacity:1!important;box-shadow:none;border-color:#6d6249}
+#ovcard .rpgmenu :is(.gearrow,.perkrow):has(button:disabled){opacity:1!important}
+#ovcard .rpgmenu .gold-short{display:block;font-size:11px;color:#ffb5a0;line-height:1.4}
+#ovcard .rpgmenu :is(.menu-tabs,.bagtabs){background:#07162188;border:1px solid #324552;border-radius:8px;padding:5px}
+#ovcard .menu-tabs button[aria-pressed=true],#ovcard .rpgmenu .ctab.on,#ovcard .ccwizard :is(.ccpick,.ccviews button)[aria-pressed=true],.pref-body nav [aria-pressed=true]{color:#ffebc3;background:linear-gradient(110deg,#244e50,#18333d);box-shadow:inset 3px 0 #edc17c;border:1px solid #d3ac69}
+#ovcard .card .menu-wallet{background:linear-gradient(90deg,#132839,#1c3441);border-color:#7e6b4e;color:#ffe2a5;border-radius:6px}
+#ovcard .card .menu-wallet-label{color:#f6ebd1}
+#ovcard .card.menu-catalog{padding:24px clamp(14px,2.5vw,36px);max-height:93dvh;overflow-y:auto}
+#ovcard .menu-catalog .achlist{overflow:visible;max-height:none}
+#ovcard .rpgmenu #shopChests{margin:0 0 9px;background:#244048;border-color:#4e7c7d;color:#c8f1e6;padding:10px 14px}
+#ovcard .rpgmenu [data-cmp]{border-radius:4px}
+#ovcard .rpgmenu [data-cmp]:hover .gn{text-decoration:underline;text-underline-offset:3px}
+#ovcard .rpgmenu :is(.navcard .navname,.choice .cname){font-family:var(--display);font-weight:600;color:#ffeccc;letter-spacing:.01em}
+#ovcard .rpgmenu .navcard .navname{font-size:18px}
+#ovcard .rpgmenu .navcard img{filter:drop-shadow(0 4px 5px #0006)}
+#ovcard .rpgmenu :is(input[type=text],input[type=search],input[type=number],select,textarea,#ccName){background:#081621;color:#fff3d6;border:1px solid #637984;border-radius:6px;padding:10px 12px;font-family:inherit}
+#ovcard .rpgmenu input[type=range]{accent-color:#e8bd75}
+#ovcard .rpgmenu input::placeholder{color:#9db1bc}
+#ovcard .rpgmenu ::-webkit-scrollbar,#overlay::-webkit-scrollbar{width:8px;height:8px}
+#ovcard .rpgmenu ::-webkit-scrollbar-thumb,#overlay::-webkit-scrollbar-thumb{background:#947d50;border-radius:6px}
+#ovcard .rpgmenu ::-webkit-scrollbar-track,#overlay::-webkit-scrollbar-track{background:#071521}
+:is(#ovcard,#hubDialogue,#socialBoard,#chessLobby,#mirrorui,#inspectionLab,dialog) .menu-close-x,#mirrorEsc.menu-close-x{background:#10222d;color:#edddbb;border:1px solid #897856;box-shadow:0 2px 9px #0004;border-radius:50%;font-family:system-ui;font-weight:400}
+#ovcard .menu-close-x:hover{background:#623434;color:white}
+:is(#socialBoard,#chessLobby,.social-panel,#hubDialogue .hub-dialogue-panel,#mirrorui){background:linear-gradient(160deg,#192e39,#081623);border-color:#997e4f;color:var(--paper)}
+/* Keep informational illustrations separate from interactive elements. */
+#ovcard button[disabled],#ovcard [aria-disabled=true]{cursor:not-allowed}
+@media(max-width:650px){
+ #overlay #ovcard:has(>.card){max-width:100%}
+ #ovcard .card.rpgmenu{padding:18px 14px;max-width:100%}
+ #ovcard .rpgmenu>.ovh{padding-inline:38px;margin-bottom:10px}
+ #ovcard .rpgmenu>.ovkicker{padding-inline:32px}
+ #ovcard .rpgmenu .gearrow{flex-wrap:wrap;gap:8px}
+ #ovcard .rpgmenu .gearrow>div{min-width:0}
+ #ovcard .menu-guidance{display:none}
+ #ovcard .rpgmenu .menu-tabs button{flex:1 1 40%;min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){#ovcard *,#openingStory *{animation:none!important;transition:none!important}}
+
+/* Title screen. Keep the original full-bleed cover for the first tap. */
+body.t-title:not(.t-attract) #titlebg{background:linear-gradient(#07121e,#0c2132)}
+body.t-title:not(.t-attract) .tbimg{inset:0 0 0 23%;background-size:contain;background-position:52% 45%;animation:none}
+body.t-title:not(.t-attract) .tvign{background:linear-gradient(90deg,#07121cfb,#091925 22%,#09192500 39%),linear-gradient(#07121e,transparent 20%,transparent 73%,#050c13)}
+body.t-title:not(.t-attract) #overlay{padding:0 4vw;align-items:center;justify-content:flex-start;scrollbar-width:thin}
+body.t-title:not(.t-attract) #ovcard{margin:auto 0;max-width:min(32vw,410px);background:none;box-shadow:none;border:0}
+#tmenu.mainmenu .mmwrap{margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;max-height:none;overflow:visible;padding:20px 0 5px}
+#tmenu .mmbrand{grid-column:1/-1;margin:0 auto 10px;display:flex;align-items:center;gap:14px;color:#e1bc7b;text-transform:uppercase;letter-spacing:.31em;font:600 13px var(--display);letter-spacing:.34em}
+#tmenu .mmbrand:before,#tmenu .mmbrand:after{content:"";width:46px;height:1px;background:#97784e}
+#tmenu .mmbtn,#tmenu .mmcontinue{grid-column:1/-1;box-sizing:border-box}
+#tmenu .mmcontinue:has(#mmCont:disabled){display:none}
+#tmenu .mmwrap .mmbtn{display:flex;align-items:start;text-align:left;min-height:0;justify-content:center;padding:clamp(8px,1.64vh,18px) 14px clamp(8px,1.64vh,18px) 66px;gap:4px;background:linear-gradient(98deg,#1d3543dc,#091b29ba);border:1px solid #75888e4f;border-left:2px solid #8b9f9d;border-radius:2px 8px 8px 2px;color:var(--paper);box-shadow:none;transition:background-color .2s,border-color .2s}
+#tmenu .mmwrap .mmbtn:is(:hover,:focus-visible){border-color:#ddb87b;background:linear-gradient(100deg,#35515a,#112537);transform:translateX(3px)}
+#tmenu .mmbtn .mmtx{font:normal clamp(19px,1.9vw,25px) var(--display);letter-spacing:0;color:#ffedcc;text-shadow:none}
+#tmenu .mmbtn .mmsub{font:13px/1.35 system-ui;color:#b8c7d1;opacity:1;white-space:normal}
+#tmenu .mmwrap .mmbtn:before{content:"";display:block;position:absolute;left:14px;top:50%;height:37px;width:37px;opacity:1;border:0;transform:translateY(-50%);background:var(--emblem) center/contain no-repeat;filter:drop-shadow(0 3px 4px #0006)}
+#tmenu .mmbtn:after{display:none}
+#tmenu #mmNew{--emblem:url('icons/class-warrior.png')}
+#tmenu #mmLoad{--emblem:url('icons/character-sheet.png')}
+#tmenu #mmMP{--emblem:url('icons/multiplayer.svg')}
+#tmenu #mmSet{--emblem:url('icons/settings.png')}
+#tmenu #mmHistory{--emblem:url('icons/ui/journal-clue.png')}
+#tmenu #mmCont{--emblem:url('icons/portal.png');padding-right:40px}
+#tmenu .mmcontinue:has(.mmslotedge:not(:disabled)) #mmCont{padding-left:42px}
+#tmenu .mmcontinue:has(.mmslotedge:not(:disabled)) #mmCont:before{display:none}
+#tmenu .mmwrap #mmNew,#tmenu .mmwrap #mmCont{border-color:#c69c58;background:linear-gradient(112deg,#463823fc,#241f1dd6)}
+#tmenu .mmwrap:has(#mmCont:not(:disabled)) #mmNew{background:#152835d9;border-color:#516169}
+#tmenu .mmwrap :is(#mmDev,#mmStudio,#mmExit){padding:10px 6px;align-items:center;text-align:center;background:transparent;border:1px solid #6f879450;border-radius:5px;min-height:38px}
+#tmenu .mmwrap :is(#mmDev,#mmStudio){grid-column:span 1}
+#tmenu .mmwrap #mmExit{border:0}
+#tmenu :is(#mmDev,#mmStudio,#mmExit) .mmtx{font:600 13px system-ui;color:#bccecf}
+#tmenu :is(#mmDev,#mmStudio,#mmExit) :is(.mmsub),#tmenu .mmwrap :is(#mmDev,#mmStudio,#mmExit):before,#tmenu .menu-guidance{display:none}
+#tmenu .tver{color:#b9b29d;opacity:1;font:12px system-ui;padding-bottom:14px}
+@media(max-width:940px){
+ body.t-title:not(.t-attract) #ovcard{max-width:min(420px,94vw);margin:auto}
+ body.t-title:not(.t-attract) .tbimg{inset:0;background-size:cover}
+ body.t-title:not(.t-attract) .tvign{background:#03111bd9}
+ #tmenu .mmwrap .mmbtn{background:#102635ec}
+}
+@media(max-height:680px){
+ #tmenu.mainmenu .mmwrap{gap:4px;padding-top:9px}#tmenu .mmwrap .mmbtn{padding-block:8px}
+ #tmenu .mmwrap .mmbtn:before{width:31px;height:31px}#tmenu .mmbtn .mmtx{font-size:19px}
+}
+@media(max-height:530px){
+ #tmenu .mmwrap .mmbtn .mmsub,#tmenu .mmbrand{display:none}
+ #tmenu .mmwrap .mmbtn{padding-block:6px}
+}
+/* Illustrated prologue. Art and text are separate layers for accessible text sizes. */
+#openingStory.bf-opening{isolation:isolate;justify-content:space-between;align-items:stretch;overflow:hidden;background:#081321;--focus:53%;font-family:system-ui}
+#openingStory.bf-opening #openingArt{position:absolute;margin:0;aspect-ratio:auto;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--focus) 38%;pointer-events:none}
+.bf-opening[data-scene=ian-protects-aerth]{--focus:27%!important}
+.bf-opening[data-scene=hollowed-return]{--focus:32%!important}
+.bf-opening[data-scene=briar-defends]{--focus:40%!important}
+.bf-opening .bf-letterbox{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#020913c9,transparent 16%,transparent 32%,#050e1994 55%,#060e17f7 88%),linear-gradient(65deg,#06111a9e,transparent 60%)}
+.bf-opening header{display:flex;align-items:center;gap:22px;padding:clamp(16px,3.6vh,46px) 6vw}
+#openingStory #openingCount,#openingPlace{font:bold 12px/1.35 system-ui;text-transform:uppercase;color:#f5d399;letter-spacing:.19em;margin:0;text-shadow:0 1px 5px #000}
+.page-marks{display:flex;gap:8px}.page-marks i{height:3px;width:34px;background:#ebcca264}.page-marks i.lit{background:#ffdd9c}
+#openingStory.bf-opening button{cursor:pointer;color:#f3e3be;font:600 15px/1.2 system-ui;padding:13px 20px;border-radius:5px;border:1px solid #ae986c9c;background:#081722bd}
+#openingStory.bf-opening button[hidden]{display:none}
+#openingStory #openingSkip{margin-left:auto;font-size:13px;padding:10px 16px}
+#openingStory.bf-opening .openingCopy{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-height:76dvh;padding:24px 7vw max(5vh,env(safe-area-inset-bottom));overflow:auto;background:none;text-align:left;box-sizing:border-box;scrollbar-width:thin;touch-action:pan-y}
+#openingStory .storyPage{width:min(790px,100%);color:#fffaee;text-shadow:0 1px 7px #030c17,0 2px 22px #000}
+#openingStory #openingTitle{font:normal clamp(36px,4.5vw,67px)/1.05 var(--display);color:#fff2d5;letter-spacing:-.03em;margin:10px 0 18px}
+#openingStory .storyPage p{font:normal clamp(17px,1.35vw,23px)/1.55 system-ui;max-width:75ch;margin:0 0 10px;text-wrap:pretty}
+#openingStory .openingCopy nav{gap:12px;flex-wrap:wrap;width:100%;align-items:center}
+#openingStory .openingCopy nav button{flex:none;min-width:114px}
+#openingStory.bf-opening #openingNext{min-width:195px}
+#openingStory .narration-controls{order:-1;background:#071622d9;border-radius:6px}
+#openingStory button:focus-visible{outline:2px solid #f5e2ad;outline-offset:4px}
+#openingStory button:hover{filter:brightness(1.16)}
+#openingStory #openingBack:disabled{display:none}
+body.reading-large #openingStory .storyPage p{font-size:var(--reading-size)}
+@media(max-width:760px),(max-height:610px){
+ #openingStory.bf-opening #openingArt{height:60%;object-position:var(--focus) center}
+ .bf-opening .bf-letterbox{background:linear-gradient(#020912ac,transparent 15%,transparent 25%,#081321 60%)}
+ .bf-opening header{padding:16px 5vw;gap:10px}
+ .page-marks{display:none}
+ #openingStory.bf-opening .openingCopy{max-height:67dvh;padding:20px 5vw max(24px,env(safe-area-inset-bottom));gap:6px}
+ #openingStory #openingTitle{font-size:clamp(28px,7vw,38px);margin:6px 0 12px}
+ #openingStory .storyPage p{font-size:16px;line-height:1.44}
+ #openingStory.bf-opening .openingCopy nav button{min-width:0;padding:12px 10px;font-size:14px}
+ #openingStory.bf-opening #openingNext{flex:1}
+ #openingStory .narration-controls button{padding:8px;font-size:12px}
+}
+@media(max-height:530px) and (min-width:650px){
+ #openingStory.bf-opening #openingArt{height:100%;width:42%}
+ .bf-opening .bf-letterbox{background:linear-gradient(90deg,transparent 22%,#081321 42%)}
+ #openingStory.bf-opening .openingCopy{margin-left:37%;max-height:calc(100dvh - 70px);padding-block:8px 16px}
+ .bf-opening header{padding:8px 4vw}
+}
+
+/* The title artwork includes a printed prompt near its lower edge. */
+body.t-title:not(.t-attract) .tbimg{height:min(96dvh,43.32vw);top:46%;transform:translateY(-50%);mask-image:linear-gradient(0deg,transparent 7.5%,black 11%,black 93%,transparent)}
+@media(max-width:940px){body.t-title:not(.t-attract) .tbimg{height:100%;top:0;transform:none}}
+/* Character creation. One canvas stays mounted across all steps. */
+#ovcard .card.ccwizard{--aura:#fbad63;width:100%;max-width:1120px;max-height:94dvh;padding:24px 32px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% 25%,#263b46,#0c1c29 60%,#0c1923);overflow:auto;gap:16px}
+#ovcard .ccwizard[data-class=ranger]{--aura:#88edb3}
+#ovcard .ccwizard[data-class=mage]{--aura:#87c6ff}
+#ovcard .ccwizard header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;flex-shrink:0;padding:5px 54px 13px 0;border-bottom:1px solid var(--rule)}
+#ovcard .ccwizard h2{font-size:clamp(26px,2.6vw,38px);margin:0;order:-1}
+#ccSteps{display:flex;flex-wrap:wrap;gap:12px;font:600 13px system-ui;letter-spacing:0;margin:0;color:#98acb8}
+#ccSteps span{display:flex;align-items:center;gap:6px}
+#ccSteps b{width:25px;height:25px;line-height:23px;text-align:center;border:1px solid #4b6475;border-radius:50%;background:#0d1a23}
+#ccSteps .current{color:#ffde99}#ccSteps .current b{background:#efc17d;border-color:#ffdc9a;color:#182432}#ccSteps .done{color:var(--mint)}
+#ovcard .ccwizard .ccgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(16px,2.2vw,36px);flex:1 1 auto;min-height:0;align-items:stretch}
+#ovcard .ccwizard aside{display:flex;flex-direction:column;gap:9px;min-width:0;position:relative}
+#ovcard .ccwizard .ccprev{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--aura) 25%,transparent),transparent 70%),linear-gradient(180deg,#0b233599 2%,#12304782 57%,#081924ed 96%),var(--hill) 55% center/cover;isolation:isolate;overflow:hidden;min-height:205px;height:clamp(240px,50dvh,480px);border:1px solid #967c58;border-radius:7px;box-shadow:inset 0 0 98px #040e1999}
+#ovcard .ccwizard[data-class=mage] .ccprev{background-image:radial-gradient(ellipse at 50% 50%,#79ddff61,transparent 72%),linear-gradient(#050d26a6,#101e48ab 60%,#051427ec),var(--arch)}
+#ovcard .ccwizard[data-class=ranger] .ccprev{background-position:center,center,27% center}
+#ovcard .ccwizard .ccprev:before{content:"";position:absolute;left:17%;right:17%;bottom:6%;height:16%;transform:rotate(-2deg);border:1px solid var(--aura);border-radius:50%;z-index:-1;opacity:.7;background:radial-gradient(ellipse,#000b 20%,transparent 55%,#ecdba62b 64%,transparent 65%);box-shadow:0 0 30px color-mix(in srgb,var(--aura) 25%,transparent)}
+#ovcard .ccwizard:has(#ccFace[aria-pressed=true]) .ccprev:before{display:none}
+#ovcard #ccPreviewName{margin:0;position:absolute;top:12px;left:14px;z-index:1;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 17px var(--display);color:#fff4d5;text-shadow:0 2px 5px black;pointer-events:none}
+#ccPreviewHint{font:12px system-ui;color:#f8efdc;text-shadow:0 1px 4px #000}
+#ovcard #ccWeapon{margin:0;color:#efd3a3;font-size:14px}
+#ccWeapon:before,#ccWeapon:after{content:"✦";margin-inline:10px;color:#b0956c}
+#ovcard .ccviews{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px;margin:0}
+#ovcard .ccwizard .ccviews button{border-radius:5px;font-size:14px;min-width:0;padding:8px 4px;min-height:38px}
+#ovcard .ccwizard .ccpane{min-width:0;min-height:0;max-height:calc(94dvh - 240px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 9px 8px 2px;scrollbar-width:thin;scrollbar-color:#9e875d #081520;line-height:1.5;touch-action:pan-y}
+#ovcard .ccchoices{display:grid;gap:10px}
+#ovcard .ccchoices button{display:flex;gap:18px;align-items:center;text-align:left;padding:13px 18px;border-radius:6px}
+#ovcard .ccchoices button img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 5px 5px #0006)}
+#ovcard .ccchoices button[aria-pressed=true]:after{content:'◆';margin-left:auto;color:var(--aura)}
+#ovcard .ccchoices button[aria-pressed=true]{border-color:var(--aura);box-shadow:inset 3px 0 var(--aura);background:linear-gradient(100deg,color-mix(in srgb,var(--aura) 15%,#162637),#142536)}
+#ovcard .ccchoices strong{display:block;font:normal 25px var(--display);color:#fff0d6}
+#ovcard .ccchoices small{color:#c1d2d9;font-size:14px}
+#ovcard .ccdetail{background:none;border:none;border-top:1px solid var(--rule);padding:16px 0 0;margin-top:20px;border-radius:0}
+#ovcard .ccdetail h3,#ovcard .ccwizard legend,#ovcard .ccwizard label{font:normal 22px var(--display);color:var(--sand);margin:0 0 8px}
+#ovcard .ccdetail p{margin:0;line-height:1.55}
+#ovcard .ccwizard .ccsmall{font-size:14px;margin:12px 0}
+#ovcard .ccwizard fieldset{min-width:0;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+#ovcard .ccwizard .ccsw[aria-pressed=true]{box-shadow:0 0 0 2px #16242e,0 0 0 4px #f4ce89}
+#ovcard .ccwizard .ccsw{margin:4px}
+#ovcard .ccwizard .ccrow{gap:7px}
+#ovcard .ccwizard footer{border-color:var(--rule);margin:0;bottom:0;padding:13px 0 0;flex-shrink:0;background:none}
+#ovcard .ccwizard footer button{padding:12px 22px;margin:0;min-height:46px;border-radius:6px;font:600 16px system-ui}
+#ovcard .ccwizard #ccNext{min-width:255px}
+#ovcard .ccwizard #ccName{font:normal 26px var(--display);padding:15px;border:1px solid var(--sand)}
+#ovcard .ccwizard[data-step="3"] .ccpane{align-self:center}
+#ovcard .ccwizard .face-adjust label{font:14px system-ui}
+#ovcard .ccwizard input[type=range]{padding:0;border:none;max-width:100%}
+@media(max-height:705px) and (min-width:761px){
+ #ovcard .card.ccwizard{gap:8px;padding-block:12px}
+ #ovcard .ccwizard .ccprev{height:43dvh}
+ #ovcard .ccwizard .ccpane{max-height:calc(94dvh - 160px)}
+ #ovcard .ccchoices button{padding:6px 12px}
+ #ovcard .ccchoices button img{width:39px;height:39px}
+ #ovcard .ccchoices strong{font-size:21px}
+}
+@media(max-width:760px){
+ #ovcard .card.ccwizard{gap:10px;padding:15px 12px 12px;max-height:95dvh;height:95dvh}
+ #ovcard .ccwizard header{gap:6px;display:block;padding:0 0 8px}
+ #ovcard .ccwizard h2{font-size:24px;margin:0 0 7px;padding-right:42px}
+ #ovcard #ccSteps{gap:8px;font-size:12px}
+ #ccSteps span{gap:3px}
+ #ccSteps b{width:19px;height:19px;line-height:17px}
+ #ovcard .ccwizard .ccgrid{display:flex;flex-direction:column;gap:8px}
+ #ovcard .ccwizard aside{gap:5px;flex:none}
+ #ovcard .ccwizard .ccprev{height:25dvh;min-height:115px}
+ #ovcard #ccPreviewName{font-size:14px;top:7px;left:7px;max-width:34%}
+ #ovcard #ccWeapon{display:none}
+ #ovcard #ccPreviewHint{font-size:10px;bottom:4px}
+ #ovcard .ccwizard .ccviews button{font-size:13px;min-height:35px;padding:5px 4px}
+ #ovcard .ccwizard .ccpane{max-height:none;flex:auto;width:100%;padding:6px 5px;font-size:15px}
+ #ovcard .ccwizard .ccchoices{grid-template-columns:repeat(3,1fr);gap:5px}
+ #ovcard .ccwizard .ccchoices button{padding:7px 4px;gap:4px;flex-direction:column;text-align:center}
+ #ovcard .ccchoices button img{width:37px;height:37px}
+ #ovcard .ccchoices strong{font-size:18px}
+ #ovcard .ccchoices button[aria-pressed=true]:after{display:none}
+ #ovcard .ccchoices small{display:block;font-size:11px;line-height:1.35}
+ #ovcard .ccdetail{padding:10px 0 0;margin-top:12px}
+ #ovcard .ccwizard footer{padding:8px 0 0;gap:6px}
+ #ovcard .ccwizard footer button,#ovcard .ccwizard footer #ccNext{padding:9px;font-size:14px;min-width:0;flex:auto}
+}
+@media(max-height:540px){
+ #ovcard .card.ccwizard{display:block;height:auto}
+ #ovcard .ccwizard .ccgrid{display:grid;grid-template-columns:40% minmax(0,1fr)}
+ #ovcard .ccwizard .ccpane{max-height:none;overflow:visible}
+ #ovcard .ccwizard footer{background:#0a1b29;padding:8px;bottom:-14px}
+ #ovcard .ccwizard header{padding-bottom:6px;margin-bottom:10px}
+ #ovcard .ccwizard .ccviews{display:flex;flex-wrap:wrap}
+ #ovcard .ccwizard .ccprev{height:185px}
+}
+/* Settings use the same option nodes and input bindings in both layouts. */
+#ovcard .card.game-options{width:min(960px,100%);max-width:960px;padding:25px 32px;max-height:94dvh;overflow:auto}
+#ovcard .game-options>.ovsub,#ovcard .game-options>.menu-guidance{display:none}
+.pref-find{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+#ovcard #settingsFind{width:min(365px,60%);font-size:16px;padding-left:15px;min-height:43px}
+.pref-find small{font-size:13px;color:var(--mint);text-align:right}
+.pref-body{display:grid;grid-template-columns:minmax(210px,29%) minmax(0,1fr);gap:22px;text-align:left;align-items:start}
+.pref-body nav{display:grid;gap:7px}
+.pref-body nav button{display:flex;align-items:center;gap:12px;min-height:58px;text-align:left;padding:12px 14px;font:600 15px/1.3 system-ui;border-radius:6px;cursor:pointer}
+.pref-body nav button :is(img,.ico){height:30px;width:30px;object-fit:contain}
+.pref-panels{background:#0b1924b0;border:1px solid #415663;overflow:auto;height:clamp(300px,48dvh,500px);padding:12px 16px;scrollbar-width:thin;scrollbar-color:#b4915c #12202b;border-radius:8px;box-sizing:border-box}
+#ovcard .game-options .settingsSection{box-shadow:none;padding:0;background:none;border:none;margin:0}
+#ovcard .game-options .settingsSection>summary{display:none}
+#ovcard .game-options .settingsContents{padding:5px;background:none;box-shadow:none;display:flex;flex-direction:column;gap:9px;min-width:0}
+#ovcard .game-options .settingsContents .bigbtn{margin:0;border-color:#435d6b;border-radius:5px;text-align:left;padding:12px 15px;min-height:47px}
+#ovcard .game-options .settingsContents .setrow{padding:12px 3px;margin:0;background:none;border:0;border-bottom:1px solid var(--rule);width:100%;box-sizing:border-box}
+#ovcard .game-options .pref-filtered{display:none!important}
+#ovcard .game-options #settingsBack{margin:14px 0 0;padding:11px}
+@media(max-width:740px){
+ #ovcard .card.game-options{padding:17px 12px}
+ .pref-body{display:block}.pref-body nav{display:none}
+ .pref-panels{height:auto;overflow:visible;padding:0}
+ #ovcard .game-options .settingsSection>summary{display:flex;align-items:center;gap:8px;padding:14px 10px;color:var(--paper);border-bottom:1px solid var(--rule)}
+ #ovcard .game-options .settingsSection[open]>summary{color:var(--sand);background:#23414a}
+ #ovcard .game-options .settingsContents{padding:10px}
+ .pref-find small{font-size:12px;max-width:37%}
+}
+
+/* Play remains visible around the folio. Light parchment is reserved for teaching. */
+body:not(.t-title) #overlay:has(.card[data-in-world=true]){background:radial-gradient(ellipse at 50% 40%,#07121a4d,#06111cc9 85%);backdrop-filter:blur(4px)}
+body:not(.t-title) #overlay:has(.menu-pause){background:linear-gradient(#06132178,#031021b3)}
+#ovcard .rpgmenu .navcard.lock,#ovcard .rpgmenu .ctab.lock,#ovcard .rpgmenu .buildopt.future{opacity:.78;filter:saturate(.4)}
+#ovcard .rpgmenu .navcard.lock img{opacity:.48}
+#ovcard .rpgmenu .navcard.lock :is(.navname,.navdesc){color:#c3ced1}
+#ovcard .rpgmenu .navcard .navdesc{overflow:visible;display:block;max-height:none}
+#ovcard .difficulty-picker .navgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ovcard .difficulty-picker .navcard{height:auto;min-height:174px;display:grid;align-content:center;justify-items:start;text-align:left;grid-template-columns:76px 1fr;padding:18px;column-gap:16px;row-gap:5px}
+#ovcard .difficulty-picker img{width:72px;height:72px;grid-row:1/3;align-self:center}
+#ovcard .difficulty-picker .navmeta{display:block;margin-top:7px;font-size:13px;color:#9be6d8}
+#ovcard .difficulty-picker [data-last=true]{box-shadow:inset 3px 0 #ebc477;background:linear-gradient(105deg,#235052,#152c36);border-color:#caab72}
+#ovcard .card :is(.gsname,.wowname,.journal-lead h3),#hubDialogue h2,#mirrorui .msttl,#hubTour .tour-card h2,#socialBoard h2{font-family:var(--display);font-weight:500}
+#ovcard .rpgmenu :is(.gslot,.journal-fold,.journal-clue,.buildopt,.wowslot,.bagslot,.baginventory){border-radius:8px}
+#ovcard .rpgmenu :is(.gslot,.bagslot:not(.selected),.wowslot:not(.on),.journal-clue,.journal-fold){background:linear-gradient(120deg,#192c39,#10212e)}
+#ovcard .rpgmenu :is(.bagslotlabel,.gslot-label,.bagdollhint,.gsdollhint){color:#bfced5}
+#ovcard .rpgmenu :is(.bagequip,.gsdoll){background:radial-gradient(ellipse at 58% 40%,#3d5963bb,transparent 66%),linear-gradient(#0a1d2bc7,#061321ed),var(--arch) center/cover;border-color:#665a47}
+#ovcard .rpgmenu .bagtab{white-space:normal;line-height:1.25;min-width:0}
+#ovcard .bagmenu .bagslots{justify-content:flex-start;overflow:auto;scrollbar-width:thin;scrollbar-color:#9a8056 transparent}
+#ovcard .bagmenu .bagslot{flex:1 0 auto}
+#ovcard .rpgmenu .bagtab.selected{background:#254850;color:#ffe0a7;border-color:#caac71}
+#ovcard .rpgmenu .baginventory{background:#091a26}
+#ovcard .rpgmenu :is(.bagclear,.baglink,.bagaction,#bagSort){min-height:36px}
+#ovcard .journal-card .journal-fold summary{cursor:pointer;min-height:38px;align-content:center}
+#hubDialogue .hub-dialogue-panel,#mirrorui,#socialBoard:not(.chess-flat){border-radius:12px;box-shadow:0 22px 70px #0009,inset 0 0 0 4px #09141d,inset 0 0 0 5px #bea06750}
+#hubDialogue .hub-dialogue-panel button:not(.menu-close-x),#mirrorui button:not(.menu-close-x),#socialBoard .chess-actions button:not(.chess-primary){background:var(--tablet);color:var(--paper);border-color:#4f6775;min-height:42px}
+#hubDialogue .hub-dialogue-panel button:not(:disabled):hover,#mirrorui button:hover{border-color:var(--sand);background:#224545}
+#hubDialogue .hub-dialogue-label,#mirrorui .mssub{color:var(--mint)}
+#ovcard .card:has(#tutSkip,#skipYes){background:radial-gradient(ellipse at 50% 15%,#fff7df,#f0dbaf);border-color:#bb955c;color:#2b201a}
+#ovcard .card:has(#tutSkip,#skipYes) :is(.ovkicker,.ovh,.ovsub,.menu-guidance){color:#432f21;text-shadow:none}
+#ovcard .card:has(#tutSkip) #tutGo{background:linear-gradient(145deg,#295355,#113638);color:#fff3ce;border-color:#09282a}
+#ovcard .card :is(#tutSkip,#skipNo){background:#fff6df;color:#42352c;border-color:#876c49}
+@media(max-width:960px),(max-height:730px){
+ #ovcard .bagmenu .bagslotname small{display:none}
+ #ovcard .bagmenu .bagslot{min-height:42px;padding-block:4px}
+ #ovcard .bagmenu .bagslot :is(.bagslotimg,.bagslotempty){width:30px;height:30px}
+ #ovcard .bagmenu .bagslotname{font-size:11px}
+ #ovcard .bagmenu .bagslotcopy{line-height:1.15}
+}
+@media(max-width:920px){
+ #ovcard .difficulty-picker .navcard{display:flex;flex-direction:column;text-align:center;gap:6px;padding:12px}
+ #ovcard .difficulty-picker img{width:58px;height:58px}
+ #ovcard .bagmenu .bagtab :is(.ico,img){display:none}
+ #ovcard .bagmenu .bagtab{min-height:42px;flex:1 1 auto}
+ #ovcard .gearscreen .gsdoll{height:min(34dvh,360px);min-height:220px}
+}
+@media(max-width:650px){
+ #ovcard .difficulty-picker .navgrid{grid-template-columns:1fr}
+ #ovcard .difficulty-picker .navcard{min-height:unset;display:grid;grid-template-columns:54px 1fr;text-align:left;row-gap:2px;column-gap:15px}
+ #ovcard .gearscreen .gsbody{grid-template-columns:1fr;gap:9px}
+ #ovcard .gearscreen .gsstats{grid-template-columns:repeat(3,1fr)}
+ #ovcard .gearscreen .gslot{grid-template-columns:46px minmax(0,1fr);text-align:left}
+ #ovcard .gearscreen .gslot-ic{width:44px;height:44px}
+ #ovcard .gearscreen .gshead{padding-inline:34px}
+ #ovcard .bagmenu .bagslot{padding:4px;min-height:39px;gap:6px}
+ #ovcard .bagmenu .bagslots{width:48%;left:9px}
+ #ovcard .bagmenu .bagslotlabel{letter-spacing:0}
+ #ovcard .bagmenu .bagequiphead{left:10px;top:12px}
+ #ovcard .bagmenu .bagheader{padding-right:42px}
+ #ovcard .rpgmenu.menu-pause .navcard{padding:10px 6px;gap:4px;min-height:90px;height:auto}
+ #ovcard .rpgmenu.menu-pause .navcard img{width:42px;height:42px}
+ #ovcard .rpgmenu.menu-pause .navcard .navname{font-size:16px}
+ #ovcard .rpgmenu.menu-pause .navcard .navdesc{font-size:12px}
+}
+
+#ovcard .wowslot .wowport:not(.empty){display:grid;place-items:center;background:radial-gradient(#274552,#0b1823);border-color:#7b704f}
+#ovcard .wowport :is(img,.ico){width:46px;height:46px;margin-bottom:7px;filter:drop-shadow(0 3px 2px #00101c)}
+#ovcard .wowslot .wowname{font-size:19px;color:#fff0d6}
+#ovcard .wowslot .wowstats{flex-wrap:wrap;gap:4px 13px;opacity:1}
+#ovcard .wowslot .wowzbar i{background:linear-gradient(90deg,#2f837d,#add8be)}
+#ovcard .wowslot .wowbtns [data-del]{color:#ffb5a5!important}
+#ovcard .game-options .settingsContents .setrow label{font-size:14px}
+#ovcard .card.rpgmenu .gearrow .cmpinfo{min-height:42px}
+#ovcard .rpgmenu :is(.gn,.gd){overflow-wrap:anywhere}
+#ovcard .rpgmenu .vsrow{gap:12px}
+#ovcard .rpgmenu .vsrow b{white-space:nowrap}
+#ovcard .rpgmenu .vsrow>span{color:#ccdae1;opacity:1}
+#ovcard .rpgmenu .gn>span:last-child{white-space:nowrap}
+@media(max-width:540px){
+ #ovcard .rpgmenu .gearrow:has([data-cmp]){display:grid;grid-template-columns:54px minmax(0,1fr);padding:12px;column-gap:13px}
+ #ovcard .rpgmenu .gearrow:has([data-cmp]) img.bagav{width:54px;height:54px}
+ #ovcard .rpgmenu .gearrow:has([data-cmp]) button{grid-column:1/-1;width:100%!important;justify-self:stretch;min-height:41px}
+ #ovcard .rpgmenu .gearrow .gold-short{display:inline;margin-left:10px}
+ #ovcard .wowslot{gap:8px;padding:8px}
+ #ovcard .wowslot .wowport{width:55px;height:60px;flex-basis:55px}
+}
+
+@media(max-width:760px) and (max-height:735px){
+ #openingStory.bf-opening #openingArt{height:46%}
+ .bf-opening .bf-letterbox{background:linear-gradient(#020912b9,transparent 17%,#081321 46%)}
+ #openingStory.bf-opening .openingCopy{background:linear-gradient(transparent,#081321 24%)}
+}
+@media(max-height:530px) and (min-width:650px){
+ #openingStory.bf-opening #openingArt{height:100%;width:42%}
+ .bf-opening .bf-letterbox{background:linear-gradient(90deg,transparent 22%,#081321 42%)}
+}

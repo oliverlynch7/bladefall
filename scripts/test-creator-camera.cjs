@@ -1,9 +1,12 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 let checks=0;const ok=(v,s)=>{assert(v,s);checks++;};
 const nodes=new Map(),captures=new Set(),classButtons=['warrior','ranger','mage'].map(cls=>({dataset:{cls}})),choices={eye:[{dataset:{eye:'#4be08a'}}],mouth:[{dataset:{mouth:'smile'}}],brow:[{dataset:{brow:'none'}}]};
-const node=id=>{if(!nodes.has(id))nodes.set(id,{id,isConnected:true,innerHTML:'',textContent:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},focus(){},setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id),querySelectorAll:s=>s==='[data-cls]'?classButtons:choices[s.slice(6,-1)]||[]});return nodes.get(id);};
-const box={window:{},document:{getElementById:node,querySelector:()=>node('root'),body:{}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:()=>1,cancelAnimationFrame(){},BFFaceOptions:{normalize:x=>x||{},markup:()=>'',wire(){},random:()=>({eyeColor:'#ff0000',mouthStyle:'smile',browStyle:'none',faceAdjust:{}})},BFCharacterStats:{roll:()=>({health:10}),markup:()=>'',wire(){},foundation:()=>''}};
-vm.createContext(box);vm.runInContext(fs.readFileSync('public/3d/character-creator.js','utf8'),box);
+const node=id=>{if(!nodes.has(id))nodes.set(id,{id,isConnected:true,innerHTML:'',textContent:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},focus(){},setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id),querySelector:()=>null,querySelectorAll:s=>s==='[data-cls]'?classButtons:choices[s.slice(6,-1)]||[]});return nodes.get(id);};
+const box={window:{},document:{getElementById:node,querySelector:()=>node('root'),body:{}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:()=>1,cancelAnimationFrame(){},BFCharacterStats:{roll:()=>({health:10}),markup:()=>'',wire(){},foundation:()=>''}};
+vm.createContext(box);
+vm.runInContext(fs.readFileSync('public/3d/face-options.js','utf8'),box);
+box.BFFaceOptions=box.window.BFFaceOptions;
+vm.runInContext(fs.readFileSync('public/3d/character-creator.js','utf8'),box);
 const api={classes:classButtons.map(b=>({id:b.dataset.cls,name:b.dataset.cls,tag:'',text:'',tip:'',icon:''})),safe:s=>s,show(){},weapon:()=>({name:'test'}),start(){},back(){}};
 box.window.BFCharacterCreator.open(api);const state=()=>JSON.parse(JSON.stringify(box.window.__creatorWizardState()));
 ok(!state().face&&node('ccFull').attributes['aria-pressed']==='true','full body defaults on');

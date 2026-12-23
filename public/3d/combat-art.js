@@ -188,6 +188,35 @@ function render(g,d){
    }
   }
   if(ultimate&&!custom)for(let j=0;j<8;j++)motif(kind,25+v*65,14+Math.sin(q*Math.PI)*30,j*Math.PI/4,hot,a*.7);
+// Secondary movement follows the authored release and stays inside the
+  // friendly stroke allocation, after the identity pass.
+  const sig=root.BFSkillMotion?.signature?.(pr.id);
+  if(sig&&d.particles!==false&&!pr.weapon&&budget>32&&!root.__BF3?.meta?.reduceMotion){
+   const low=d.quality==='low',beat=sig.beat*(root.BFSkillMotion.profiles[pr.id]?.duration||.5)/e.life;
+   const t=Math.min(1,Math.max(0,(q-beat)/(1-beat))),out=1-t,charge=Math.min(1,q/beat);
+   const inward=['draw','drain','fold','vortex','mend','seal'].includes(sig.move);
+   const cutting=['sweep','reverse','wheel','twin','chop','flurry','kick'].includes(sig.move);
+   const lift=['raise','rise','sky','storm','roar','wall','shelter','brace'].includes(sig.move);
+   const count=low?2:ultimate?8:5;
+   const reach=Math.min(64,r)*(inward?out:.36+.64*charge);
+   for(let i=0;i<count;i++){
+    const angle=6.283*i/count,sign=i%2?1:-1;
+    const pts=[];
+    for(let j=0;j<4;j++){
+     const h=j/3,phase=Math.max(0,t-h*.19);
+     const theta=angle+(cutting?3.5:1.65)*(phase+.3*charge)*(inward?-1:1);
+     const radius=reach*(.55+.55*phase)*(1-.12*h);
+     const y=lift?6+78*phase:inward?12+30*t:12+Math.sin(phase*Math.PI)*(18+6*sign);
+     if(cutting)pts.push([Math.sin(theta)*radius,22+sign*12*Math.cos(theta),Math.cos(theta)*radius]);
+     else if(['beam','bolt','lance','fan'].includes(f))pts.push([Math.cos(theta)*11,30+Math.sin(theta)*11,14+phase*67-12*h]);
+     else pts.push([Math.sin(theta)*radius,y,Math.cos(theta)*radius])
+    }
+    const alpha=.76*a*out*charge;
+    trail(pts,[2.2,1.6,.94,.12],i%2?col:hot,alpha);
+    if(!low)glow(pts[0],ultimate?8:5,hot,alpha)
+   }
+  }
+
   popM();
  }
  // Projectile trails follow velocity and height; they are never collision volumes.

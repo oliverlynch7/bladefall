@@ -4208,3 +4208,109 @@ The King closes to sweep range before winding up. When a pillar stops his approa
 ### Shield Officer footwork (2.403.0)
 
 Walking around the Frostfell Shield Officer within wave range can now make it plant before turning. It resumes pursuit afterward and remains vulnerable to rear hits during wave recovery.
+
+## 2026-12-17 · 2.404.0-ink · Local main-game integration, unpublished
+
+All 17 classes use ink models and the existing rank 5 and 10 Stylist gates. Added skill motion accents, limb and weapon trails, projectile wakes and contact sparks. The five custom weapon studies in arsenal.html are isolated from equipment. Checked 51 wardrobe renders, 136 skill recovery cases, 816 effect cases, the projectile browser harness and an existing local rank 5 Warrior save. Live multiplayer and device performance remain unverified.
+
+### 2.405.0 Ink arsenal (local, unpublished)
+Custom equipped and thrown weapons, matching gloves, bow draw and Reaper swing corrections. Compare in /3d/arsenal.html. Local browser checks covered 13 comparisons, Ranger and Reaper zone entry, projectile rendering, 136 skill recoveries and 5,373 sampled poses. Head and torso clearance uses simplified volumes. Cape contact and live multiplayer remain unverified.
+
+### 2.406.0 Ink wardrobe (local, unpublished)
+Creator and Stylist edit the custom face directly. Uncover face is preview only. Wardrobe shows a rotatable equipped model. Verified both face views for 51 outfits, a 25 gold makeover through zone entry, camera controls and face validation. Multiplayer and mobile layout not tested.
+
+### 2.407.0 Ink identity (local, unpublished)
+Reworked Rank 5 colors and silhouettes across all 17 classes. Replaced tapered tails with folded fabric on Ninja and Blade Dancer and adjusted Warlock back ornaments. Creator and Stylist share saved gender, skin tone and eye shape options. Class wardrobe has a gender selector. Local browser checks covered 102 rank/class/gender combinations, character creation, reload, cancellation and purchase through gameplay. Automated progression, save, camera, face, Stylist, co-op data and skill checks passed. Live multiplayer untested.
+
+### Class mastery
+U-2408 · Local 2.408.0-class-mastery, unpublished. All 17 classes have individual Rank 10 fittings. Removed the shared spinning ring and revised Rank 5 silhouettes. Verified the three-rank gallery across both genders (102 models), inspected front and rear views, tested turn control and loaded four Rank 10 classes in local gameplay (Chronomancer, Necromancer, Mage, Skylancer). Progression, creation camera, skill, co-op serialization and weapon action tests passed. Live multiplayer and deployment untested.
+
+### 2.409.0 Homefields (local, unpublished)
+U-2409 · Reworked the main campaign village on the current geography. Walk through the dispensary, loop back to Mara and approach the mill by the wagon or the orchard stairs. Follow the minimap through the crossing and the defenders to the swinging wagon gate. Added Homefields lighting, mountain sky, wind, mill water, planted verges, roadside landmarks and remastered enemy details. Black Woods and later maps retain their current art.
+
+### 2.410.0 Crossroads (local, unpublished)
+U-2410 · Extended the Homefields direction across the playable worlds. The other fifteen campaign maps and seven side adventures have named physical crossings. The Waystation has two planted courts, Rift Hall has connecting aisles and the Gauntlet has seven boss-specific courts. Added section and class detail, terrain and sky treatments, a clearer helm view, arena and Descent routes, and a chess table refresh. The campaign and trial objectives are unchanged. Browser coverage and outstanding checks are in the requirements register.
+
+### 2.411.0 Homecoming (local, unpublished)
+U-2411 · Character creation now leads into the illustrated Briar prologue, then class practice. Open Chronicle from the main menu for the recorded history. Reworked shared menu presentation, merchant and gear comparisons, search in Settings and save selection. Local checks passed across three starter classes and three viewport shapes. Reproduce the intro and resume checks with scripts/qa-homecoming.cjs on a local server.
+
+### 2.412.0-voices · The people of Aerth · local build
+
+U-2412. The campaign, Waystation, trials, escorts, arena and NPC gallery now draw the same articulated Ink cast. Individual clothing, faces, trade tools and gestures follow the existing characters and casting notes. Dialogue uses the playing recording for jaw movement, expression changes and emphasis. The King returns to his combat form after dialogue. The Sunspire Orb pulses with its own voice. Compare groups or hear any of the 371 local lines in 3d/npc-wardrobe.html. For an intentional local game voice preview use 3d/?npcVoices=1. The master and voice volume controls and explicit mute still apply.
+
+### 2.413.0-dialogue · Voice restoration · local build
+
+U-2413. Restored 29 NPC recordings and adjusted the level of 33 others. The original cast, text and takes are preserved. Mouth timing now follows the revised recordings. Voice Studio lists all eight Warden’s Shade lines alongside the rest of the cast.
+
+### 2.414.0-apprentice · Mage of Briar · local build
+
+U-2414. The playable Mage has a clean-shaven face, swept chestnut hair and a higher front brim. Both variants share a young adult appearance across Azure Apprentice, Crystal Arcanist and Astral Archmage. The creator and Stylist show the same haircut with the hat removed.
+
+
+### 2.415.0-aerth · Reading the fight · local build
+
+U-2415. Enemies and bosses wind up on their attack clocks. The hero fades when scenery crowds the shoulder camera. Live waves, missiles and hazards remain visible. The Crown and Ink HUD adds a live portrait and Wayfinder landmarks. Directional hits, village life, dialogue shots, skippable boss sequences, arena damage, inspectable weapons and progression celebrations use the existing game state. No save migration. Local verification and known failures are recorded in the requirements register.
+
+
+### 2.416.0-breaker · The orchard and beyond · local build
+
+U-2416. All 17 classes have movement and landing adjustments. Groups screen allies, retreat and reposition. The eight main encounters add counters and reactions. In the orchard, duck behind a cart to expose the Brute, then watch for his branch. The new Hall of Deeds in Pause holds regional trophies, legendary finds and saved three-step challenges. Fourth-hit bonuses and impact pauses apply in solo play. The campaign adds breakable props, tracks, weather and light from casts. Thomas checks your strap and walks alongside you in Briar. No advance radius overlays. Local verification is recorded in the requirements register.
+
+
+### 2.417.0-legacy · Trails and class mastery · local build
+
+U-2417. All 17 classes have solo combat signatures. Open the Hall of Deeds for the class challenge and field clues. Named weapons grow at 15 and 50 contacts. Three matching armor pieces add a signature bonus. The campaign gains a changing sky, rain, Briar schedules, Nell’s kitchen and an optional cache in each of eight regions. Approach the orchard fox quietly. Find the return pennant after claiming its pouch. The shortcut only opens after visiting the site on each attempt. Thomas and the royal confrontation have new staging. The existing voices and music are joined by spatial sound and reactive accompaniment. In co-op, hit the same enemy with a partner within 2.25 seconds, using a skill or charge for at least one hit. Flank bosses to trigger a pincer. The host validates the attack before the shared effect plays. The paired stones support either one or two players. Other side encounters are solo. No new floor warnings. Local review only.
+
+
+### 2.418.0-homecoming · A promise to Thomas · local build
+
+U-2418. A four-knock promise starts in Briar and follows the player to a new Waystation lodge. Visit the teal roof southeast of the crystal in solo play. Eight hidden caches now lead to themed rooms. Use the two controls in either order or find a separate passage to the page. The archive adds engravings to legendary and mythic designs after two, five and eight pages. The Wardrobe now offers independent equipment designs and four optional auras. Compare held and stored equipment in the rotatable bag viewer. Revisit cleared areas for people rebuilding, memories, a field meal and occasional named foes.
+
+Starter lessons, charged Mage affinities, breakable scenery, enemy reactions and short boss finishes add combat feedback. A perfectly timed solo dodge opens a short counter. Attacks still use body cues. Revised directions cover the Briar shop, remaining orchard guards and the high walk between Captain Ward and the records desk. Palace lancers retire stale waypoints before locking a thrust.
+
+
+### 2.419.0-crossings · Road stories · local build
+
+U-2419 as amended. Crack stone, shoot pulleys and awaken wards in eight regions. Hybrids share both techniques. Each class has a signature route through the field archives, with ordinary puzzle solutions preserved. Use Pause → Road stories to see crossings, answer three dispatches, learn what your companion enjoys and toggle solo record ghosts for Treasure Sprint and the Gauntlet. Ten companions gain trust in battle and at the lodge.
+
+Elin cleared Normal from character creation to victory at level 17. Revised route guidance through the canyon, prison, ice, furnace and coast. Tuned the Frostfell officers, fall recovery and solo boss entry health. Previous saves and staged replay checks passed locally. No enemy rival system.
+
+
+### 2.420.0-tides · Campaign routes, the Sunken Fleet and Crownfall · local build
+
+U-2420. Reworked paths in both halves of eight regions. Added short-range route guidance, 13 travel mechanisms including six return links, the Frostfell avalanche, free swimming beside Otto and a post-campaign Waystation portal with eight playable boss forms. The travel interactions, hazard, dive and arena are solo. Existing story anchors, puzzles, campaign boss rooms and side adventures remain.
+
+52 focused Node suites passed. scripts/qa-tides-approaches.cjs verified 16 first waypoints, 19 selected approaches and 19 ride directions in a staged browser run. Checked a pre-change save, the three-light dive, both underwater travel exits, three waves as the Marksman and all eight kits. The 2.419 Normal clear predates these routes. A full replay, all-form balance, multiplayer and voice playback remain unverified. No deployment.
+
+
+### 2.421.0-rooms · U-2421 · Local game and field atlas
+
+Replaced the footprints and interiors of 167 named rooms across both halves of eight regions, retaining the story coordinate frame, functional quest devices, scripted gates, saves and some exterior terrain. Rebuilt all 63 side rooms, reshaped eight campaign boss arenas and authored routes for 11 class trials with 142 rooms. The design desk links to the standalone 42-map field atlas. Use scripts/capture-rooms-421.cjs to refresh the opening geometry, then run python scripts/build-campaign-blueprints.py --rooms Atlas421.json.
+
+One local automated Mage run on Normal went from creation to victory through every region with in-game retries. Lyra finished at level 19 with all eight clear flags, the final reward and Hardcore unlocked. The summit and the Hollow Marksman return journey were difficult. The full run used accelerated gameplay with audio muted. Later targeted checks covered the revised trial routes, first Mage trial to the hub, opening camera, mill grip, bridge platform, guard and edited dialogue. Caleb and Miles use shorter edits of their original takes with updated captions and performance tracks.
+
+scripts/qa-rooms-421.cjs passed in a fresh browser context. It loads all story rooms, checks 16 entries, 19 branch approaches, 19 ride directions, 52 side-route directions and seven exit conditions, then checks all 11 trial graphs, non-jump paths, cover clearances and kill quotas. The side test isolates traversal and exercises the Thornheart defeat handler directly. 73 distinct Node regression scripts plus trial art passed, including dialogue, saves and party simulations. All 371 voice recordings passed technical checks. No second complete run after corrections, exhaustive optional content, playable co-op session, human pacing review or deployment is claimed.
+
+
+### U-2422 · 2026-12-21 · 2.422.0-field · local browser build
+
+Two new automated Normal runs reached victory with all eight regions and the final reward. Orin finished at level 16 with an epic tier 8 Reliable Sword. Fern finished at level 17 with an epic tier 8 Reliable Longbow. Each used earned gold, upgrades and in-game retries. Lyra's full Mage clear was on 2.421. The new controlled Mage test held the attack fixed. With tier 1 gear, hits fell from 151 to 114, 85, 64, 48, 36, 27 and 21 across the eight regions. Matching each region kept the same hit at 151. In the last region the corresponding incoming hits were 96 and 36.
+
+Campaign gear now scales by region. Finds, fusion, shop stock and the Smith give paths to the next tier. Sixteen sites change after liberation with 32 discoverable journal entries and three rescue-dependent returns. Fixed Keep melee sight lines, healing through elevation on the Long Ascent and repeated staggers blocking the King's guards. The last change had a focused fight retest after the Warrior run.
+
+Local checks included 25 Node suites, 17 class upgrade offers and purchases, a legacy-shaped snapshot and reload, access to all 16 sites, and two-client tests of route devices, interactions, checkpoints, boss openings, rejoining and rewards. These were accelerated runs with direct menu and zone calls and targeted local multiplayer checks. No new full Mage run, real-network co-op campaign, human difficulty assessment or deployment.
+
+
+### U-2423 · 2026-12-22 · 2.423.0-legends · local browser build
+
+The Reliquary holds 16 boss relics and four secret relics, each with a model and a combat power. Added Smith salvage and tempering, new helmet and leggings bonuses, revised prices and capped regional boss gold after a partial run exposed outsized payouts. Added the lantern merchant, Rime, Vesper and the haunted wreck. Campaign squads can cover one another, close from the sides and seek help. Added falling rock and tower masonry, a playable prison convoy and Hydra strikes on the ship.
+
+An accelerated, muted Normal campaign in an isolated browser save took Lyra from character creation through all eight regions. Used game controls, direct game menu and zone calls, skipped training and the tour, and retried the prison and Ember Colossus. The Mage bought an epic T5 Reliable Fire Staff with earned gold and equipped armor found in Emberdeep. At victory she was level 16 with T8 weapon and chest, eight relics, the final reward and Hardcore unlocked. Verified equipment and relics after reload. In the separate fixed attack test each successive region reduced the T1 hit from 151 to 114, 85, 64, 48, 36, 27 and 21. Matching gear kept it at 151. In the finale a fixed incoming hit changed from 96 to 36 with appropriate chest armor.
+
+46 Node suites passed. Focused browser checks covered 17 classes at the Smith, pre-change save loading, salvage, reload, secret encounters, the ghost crew, convoy counters and landing, and a Hydra strike. The guardian checks forced health thresholds and damage. The convoy route and art were adjusted and retested after victory. Two-client boss, reconnect and reward checks relayed messages locally. No human balance assessment, online campaign or deployment.
+
+### 2026-12-23 · Production release from 2.403 to 2.423.0-legends
+
+Release includes the character and weapon redesigns, NPC performances and remastered dialogue, campaign and side routes, navigation, encounters, equipment progression and Legends features described above. This release supersedes the earlier local-only status. Keep the 2.423.0-legends version for the first public build with these features.
+
+Release checks used a clean export. All 77 targeted Node suites passed. Browser checks covered a save from 2.403, relics and salvage, the prison convoy, 167 campaign rooms, 63 side rooms, 20 ride directions and 11 trials. The facing checks now cover the Shield Officer's 2.7-second recovery. The traversal check includes the new ten-second convoy.

@@ -28,10 +28,10 @@ console.log(JSON.stringify({checks,normalRate:[.12,.18],eliteRate:[.35,.45],pers
 {
  const a=html.indexOf('  applyEnemies(en,ek){'),b=html.indexOf('// ================= P1.3 DOWNED',a);
  const peerCode='globalThis.peer={guest:()=>true,byMid:()=>null,ekey:()=>"grunt",_killed:{},'+html.slice(a,b)+'};';
- let xp=0,quests=0;const isolatedMath=Object.create(Math);isolatedMath.random=()=>0;
- Object.assign(mock,{Math:isolatedMath,ENEMY:{grunt:{kind:'walk'}},gainXp:n=>xp+=n,questKill:()=>quests++});mock.G.enemies=[];mock.G.p={x:0,z:0};mock.G.chests=[];mock.meta.chestRecords={};
+ let xp=0,quests=0,gold=0;const isolatedMath=Object.create(Math);isolatedMath.random=()=>0;
+ Object.assign(mock,{Math:isolatedMath,ENEMY:{grunt:{kind:'walk'}},hudUpdate(){},autosaveRun(){},awardGold:n=>gold+=n,gainXp:n=>xp+=n,questKill:()=>quests++});mock.G.enemies=[];mock.G.p={x:0,z:0};mock.G.chests=[];mock.meta.chestRecords={};
  vm.runInContext(peerCode,mock);const packet=[[700,0,false,false,10]];mock.peer.applyEnemies([],packet);mock.peer.applyEnemies([],packet);
- ok(xp===10&&quests===1,'repeated host packet cannot credit twice');ok(mock.G.chests.length===0,'missing local mob does not independently invent a chest');
+ ok(xp===10&&quests===1&&gold===6,'repeated host packet cannot credit twice');ok(mock.G.chests.length===0,'missing local mob does not independently invent a chest');
  mock.peer._killed={};mock.peer.applyEnemies([],packet);ok(mock.G.chests.length===0,'reconnect kill packet leaves chest existence to host manifest');
  console.log('3 actual co-op kill-packet authority checks passed.');
 }

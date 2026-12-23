@@ -1,0 +1,113 @@
+// Feedback is driven by resolved hits. No changes to attack timing, hit areas or incoming damage.
+(function(root){
+'use strict';
+const clamp=x=>Math.max(0,Math.min(1,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const training={
+ mage:['Tempered magic','Tap for fire. Hold and release for frost. Alternate the two on one foe.','Fire and frost'],
+ warrior:['Turn the blade','Watch the attacking arm. Dodge through the swing and answer with a cut.','Riposte'],
+ ranger:['The golden draw','Hold your shot and let go at the gold glint, just before full draw.','Perfect draw']
+};
+function school(w,el,spell){
+ // The affinity is selected before launch and reused for the particle, status and reaction.
+ const base=w?.el||'lightning';
+ return spell&&(!el||el===base)?(base==='ice'?'fire':'ice'):el||base;
+}
+function struck(g,e,src,block,heavy,el){
+ if(!e||e.dummy||e.bot||e._peer||e.practice||e.boss||e.hydraChain)return;
+ if(src!==g.p&&!src?._guest)return;
+ const role=e.briarRole||e.campaignRole||e.role;
+ const style=block||e.guardPlanted||role==='guard'||e.type==='sentinel'?'brace':
+  e.kind==='fly'||e.ranged||e.kind==='caster'||role==='hex'?'spin':
+  /boar|hound|jackal|spider|rat|wolf|slime|bat/.test(e.type)||role==='runner'?'skid':'reel';
+ e._response={style,start:g.time,yaw:e.hitYaw||0,el,weight:block?.42:heavy||e.hp<=0?1:.58};
+}
+function recoil(rootNode,e,g,dying,wind){
+ const a=e._response;
+ if(!a||!g||wind||root.__BF3?.meta?.reduceMotion||root.document?.body?.classList.contains('ae-still'))return;
+ const dead=dying!==null,d=dead?clamp(dying):clamp((g.time-a.start)/.33);
+ if(!dead&&d>=1)return;
+ const s=a.style,brace=s==='brace',skid=s==='skid',spin=s==='spin';
+ const swing=Math.sin(Math.PI*Math.pow(d,.76)),w=a.weight*swing;
+ const away=a.yaw-(e.yaw||0),sign=Math.sin(away)>=0?1:-1;
+ const bend=dead?d*d*(brace?.46:skid?.86:spin?.24:1.12):w*(brace?.08:skid?.13:.2);
+ const push=(dead?d*(2-d):w)*(brace?2:skid?10:5);
+ rootNode.position.x+=Math.sin(a.yaw)*push;rootNode.position.z+=Math.cos(a.yaw)*push;
+ rootNode.position.y+=dead?(spin?7*swing-10*d:skid?6*swing-4*d:-5*d):skid?2*w:-1.4*w;
+ rootNode.rotation.x=Math.cos(away)*bend;rootNode.rotation.z=-Math.sin(away)*bend+sign*(spin?.19:skid?.12:.03)*w;
+ rootNode.rotation.y=(e.yaw||0)+sign*(dead?d*(spin?2.6:brace?.19:.48):w*(spin?.51:.08));
+}
+function evade(g){
+ g._answer={until:g.time+1.12,at:g.time,scene:g.enemies};
+}
+function counter(g,e,src,blocked){
+ if(src!==g.p||blocked||g._artChild||!g._answer||g._answer.scene!==g.enemies||g.time>g._answer.until||e.dummy||e.practice||e._peer||e.bot||e.untargetable)return 1;
+ return e.boss||e.hydraChain?1.07:1.16;
+}
+function answer(g,e,api){
+ g._answer=null;
+ g._answered={x:e.x,z:e.z,y:e.y+(e.h||42)*.55,at:g.time};
+ api.text(e.x,e.y+(e.h||40)+30,e.z,'COUNTER','#aaffed',true);
+ api.mana(4);
+}
+function shatter(g,q,solo,clear){
+ if(!solo||!g.p||g.p.hp<=0)return;
+ const near=g.enemies.filter(e=>e.active&&!e.dead&&!e.dummy&&!e.boss&&!e.immobile&&!e.hydraChain&&!e.homeRaid&&e.hp>0&&Math.abs(e.y-q.y)<44&&dist(q,e)<119&&clear(q,e));
+ let count=0;
+ for(const e of near){
+  // Preserve committed poses. Debuffs affect subsequent movement.
+  if(e.windT>0||e.meleeW>0||e.shotW>0||e.chargeT>0||e.ceState==='strike')continue;
+  const d=Math.max(1,dist(e,q));e.slowT=Math.max(e.slowT||0,q.kind===3?2.1:1.1);
+  if(q.kind===4||q.kind===2)e.exposed=Math.max(e.exposed||0,1.3);
+  e.hurtKbX=(e.x-q.x)/d*96;e.hurtKbZ=(e.z-q.z)/d*96;
+  count++;
+ }
+ if(count)g._burstNote={...q,at:g.time,count};
+}
+function lesson(g,m,trial,hint){
+ if(!trial||!training[m.classId]||g._tutorialSafe||g.p.dead||g.p.downed)return;
+ const s=g._lesson||(g._lesson={at:g.time,done:false});
+ if(s.done||g.portal)return;
+ const [title,text]=training[m.classId];
+ if(!s.taught&&g.enemies.some(q=>!q.dead&&dist(q,g.p)<460)){
+  s.taught=true;
+  const manual=m.autoAttack&&m.classId!=='warrior'?'Switch Auto-Fight off ('+hint('auto')+'). '+text:text;
+  root.BFAerth?.award(g,'First technique',title,manual,'#f3c273',.14);
+ }
+}
+function practice(g,m,e,el,shot,wasCounter,text){
+ if(!training[m.classId]||g._tutorialSafe||!g._lesson||g._lesson.done||e.dummy||e.bot)return;
+ const s=g._lesson,id=m.classId;
+ const ok=id==='mage'?el==='ice'&&s.previous==='fire'||s.previous==='ice'&&el==='fire':id==='ranger'?shot?.precision:wasCounter;
+ s.previous=el;
+ if(ok){
+  s.done=true;const c=id==='mage'?'#9ae1ff':'#ffe09b';
+  text(e.x,e.y+(e.h||38)+18,e.z,training[id][2],c,true);
+  g._answered={x:e.x,y:e.y+20,z:e.z,at:g.time};
+ }
+}
+// Paired edge lamps show where the tutorial bridges end without painting a path over the level.
+function edges(g,floor){
+ const r=g.rooms||[],out=[];
+ for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){
+  const a=r[i],b=r[j],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);
+  if((Math.abs(dx)>4&&Math.abs(dz)>4)||l<330||l>710)continue;
+  const u=dx/l,v=dz/l;
+  for(const end of [0,1]){
+   const o=end?b:a,k=end?-1:1;
+   for(let step=54;step<l*.55;step+=9){
+    const x=o.x+k*u*step,z=o.z+k*v*step;
+    if(!Number.isFinite(floor(x,z,8,28))||floor(x,z,8,28)<-20){
+     for(const side of [-1,1]){
+      const X=x-k*u*32+v*31*side,Z=z-k*v*32-u*31*side,y=floor(X,Z,6,30);
+      if(Number.isFinite(y)&&Math.abs(y)<32)out.push({x:X,y,z:Z});
+     }
+     break;
+    }
+   }
+  }
+ }
+ return out;
+}
+root.BFHearth={school,training,struck,recoil,evade,counter,answer,shatter,lesson,practice,edges};
+if(typeof module!=='undefined')module.exports=root.BFHearth;
+})(globalThis);

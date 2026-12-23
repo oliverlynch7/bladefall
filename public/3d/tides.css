@@ -1,0 +1,25 @@
+#deepRoom {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;background:#102d3e;color:#ffedc8;border:0;font:600 15px/1.38 'Segoe UI',sans-serif;user-select:none;touch-action:none}
+#deepRoom canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#deepRoom button{font:inherit;color:#ffe4aa;border:1px solid #a17e48;border-radius:8px;background:linear-gradient(#233342,#101b2b);padding:11px 16px;min-height:42px;cursor:pointer;box-shadow:inset 0 0 0 2px #12202a65;touch-action:none}
+#deepRoom button:hover,#deepRoom button:focus-visible,#deepRoom button.active{color:white;border-color:#ffdc91;box-shadow:inset 0 0 16px #e5bf6b44,0 3px 15px #0008}
+#deepRoom button:active{background:#584736}
+#deepRoom .deck,#deepRoom .leave,#deepRoom .beacon,#deepRoom .ribbon,#deepRoom .tideKeys,#deepRoom .options,#deepRoom .touchPad {position:absolute}
+#deepRoom .deck{top:3%;left:2%;border:1px solid #e4bd797d;max-width:55%;min-width:min(250px,45vw);padding:15px 22px;border-radius:13px;pointer-events:none;background:linear-gradient(118deg,#0d1b2bf7,#112433cb);box-shadow:0 10px 24px #0004}
+#deepRoom .deck small{font-size:11px;letter-spacing:.16em;color:#f5c070}
+#deepRoom h2{font:bold clamp(18px,2.6vw,32px)/1.3 Georgia,serif;margin:2px 0 4px;color:#ffedc8;letter-spacing:normal}
+#deepRoom p{color:#d6f2f3;font-size:14px;margin:0}
+#deepRoom .leave{top:3%;right:2%;z-index:4}
+#deepRoom .beacon,#deepRoom .ribbon{transform:translate(-50%,-50%);border-radius:24px;pointer-events:none;padding:7px 14px;text-shadow:1px 1px 1px #000;background:#061728c9;box-shadow:0 2px 6px #0003;font-size:14px;text-align:center;max-width:45%}
+#deepRoom .ribbon{left:50%;top:79%;max-width:72%;color:#ffdd9c}
+#deepRoom .ribbon:empty,#deepRoom .beacon:empty,#deepRoom .options:empty{display:none}
+#deepRoom .tideKeys{display:flex;flex-wrap:wrap;justify-content:center;bottom:4%;width:100%;gap:7px;pointer-events:none}
+#deepRoom .tideKeys button{pointer-events:auto;font-size:14px}
+#deepRoom meter{width:100%;height:14px;margin-top:5px;accent-color:#65e7d7}
+#deepRoom meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#228b94,#87edd9)}
+#deepRoom.crown meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#a22345,#ff7960)}
+#deepRoom .options{bottom:13%;width:min(820px,93vw);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:50vh;overflow:auto}
+#deepRoom .options button{font-size:14px;padding:9px}
+#deepRoom .options .launch{grid-column:1/-1;background:linear-gradient(#ffe4ac,#daa35a);color:#211426;font-weight:bold}
+#deepRoom .touchPad{display:none}
+@media(pointer:coarse){#deepRoom .touchPad{display:grid;grid-template-columns:repeat(3,46px);gap:3px;bottom:5%;left:2%}#deepRoom .touchPad button:first-child{grid-column:2}#deepRoom .touchPad button:nth-child(2){grid-column:1}#deepRoom .tideKeys{width:52%;right:1%;gap:3px}#deepRoom:has(.options:not(:empty)) .touchPad{display:none}}
+@media(max-width:700px),(max-height:550px){#deepRoom .deck{padding:7px 10px}#deepRoom .tideKeys button,#deepRoom .options button,#deepRoom .leave{font-size:11px;padding:5px 8px;min-height:33px}#deepRoom .options{bottom:4%;grid-template-columns:repeat(2,1fr)}#deepRoom p,#deepRoom .ribbon,#deepRoom .beacon{font-size:11px}#deepRoom .ribbon{top:68%}#deepRoom h2{font-size:18px}}

@@ -1,0 +1,648 @@
+{
+ "0-1": [
+  [
+   "Hunters’ ford",
+   "Cut between the two camp approaches below the lookout. Use the grove as a retreat from the signal patrol.",
+   [
+    [
+     -650,
+     -1850,
+     0
+    ],
+    [
+     -150,
+     -1800,
+     0
+    ],
+    [
+     270,
+     -1780,
+     0
+    ],
+    [
+     700,
+     -1850,
+     0
+    ]
+   ]
+  ]
+ ],
+ "1-0": [
+  [
+   "Wreck spur",
+   "Thread the orders gorge by way of a high fossil shelf. Rejoin before the freight cart.",
+   [
+    [
+     -650,
+     -900,
+     0
+    ],
+    [
+     -590,
+     -1190,
+     62
+    ],
+    [
+     -560,
+     -1500,
+     88
+    ],
+    [
+     -670,
+     -1730,
+     38
+    ],
+    [
+     -980,
+     -1610,
+     0
+    ]
+   ]
+  ]
+ ],
+ "1-1": [
+  [
+   "Prisoners’ cut",
+   "Cross the holding pens between the cage lanes without returning through the entry checkpoint.",
+   [
+    [
+     -950,
+     -2380,
+     0
+    ],
+    [
+     -490,
+     -2450,
+     0
+    ],
+    [
+     250,
+     -2470,
+     0
+    ],
+    [
+     990,
+     -2920,
+     0
+    ]
+   ]
+  ]
+ ],
+ "2-0": [
+  [
+   "Siege gallery",
+   "Cross the breach court above the rubble, between the bell and workshop turns.",
+   [
+    [
+     -650,
+     -2070,
+     0
+    ],
+    [
+     -310,
+     -2030,
+     32
+    ],
+    [
+     310,
+     -2030,
+     32
+    ],
+    [
+     650,
+     -2070,
+     0
+    ]
+   ]
+  ]
+ ],
+ "2-1": [
+  [
+   "Warden’s inspection walk",
+   "Switch sides of the cell ring without descending into the drain or using the lift.",
+   [
+    [
+     -420,
+     -2330,
+     180
+    ],
+    [
+     -160,
+     -2190,
+     180
+    ],
+    [
+     160,
+     -2190,
+     180
+    ],
+    [
+     420,
+     -2330,
+     180
+    ]
+   ]
+  ]
+ ],
+ "3-0": [
+  [
+   "Icefall traverse",
+   "Cross from the snow camp to the lee of the summit ridge. The lift and mirror remain required.",
+   [
+    [
+     -820,
+     -3950,
+     580
+    ],
+    [
+     -290,
+     -3850,
+     620
+    ],
+    [
+     300,
+     -3790,
+     620
+    ],
+    [
+     890,
+     -3650,
+     540
+    ]
+   ]
+  ]
+ ],
+ "3-1": [
+  [
+   "Laboratory bypass",
+   "Move between the two laboratory approaches at the crevasse instead of retracing the entry ramp.",
+   [
+    [
+     -1000,
+     -1100,
+     240
+    ],
+    [
+     -800,
+     -1410,
+     250
+    ],
+    [
+     -860,
+     -1850,
+     285
+    ],
+    [
+     -960,
+     -2150,
+     300
+    ]
+   ]
+  ]
+ ],
+ "4-0": [
+  [
+   "Foundry transfer",
+   "Carry the tools back from stores on a descending gantry to the machine floor.",
+   [
+    [
+     -1700,
+     -2800,
+     160
+    ],
+    [
+     -1610,
+     -3160,
+     160
+    ],
+    [
+     -1190,
+     -3420,
+     120
+    ],
+    [
+     -450,
+     -3440,
+     100
+    ]
+   ]
+  ]
+ ],
+ "4-1": [
+  [
+   "Smelter switchback",
+   "Step down from the office into the cooling approach without doubling back through the transport fork.",
+   [
+    [
+     1910,
+     -4390,
+     360
+    ],
+    [
+     1620,
+     -4460,
+     320
+    ],
+    [
+     1120,
+     -4630,
+     235
+    ],
+    [
+     540,
+     -4710,
+     165
+    ],
+    [
+     250,
+     -4740,
+     120
+    ]
+   ]
+  ]
+ ],
+ "5-0": [
+  [
+   "Tide pier",
+   "Link the wreck descent to the lookout shore. The three salvage objectives still feed the ship at the beach.",
+   [
+    [
+     -760,
+     -2320,
+     130
+    ],
+    [
+     -490,
+     -1920,
+     65
+    ],
+    [
+     0,
+     -1780,
+     30
+    ],
+    [
+     570,
+     -1840,
+     115
+    ],
+    [
+     940,
+     -2230,
+     235
+    ],
+    [
+     1040,
+     -2280,
+     246
+    ]
+   ]
+  ]
+ ],
+ "5-1": [
+  [
+   "Windbreak stair",
+   "Take a seaward switchback from the upper cliff road and approach the high ridge from the south.",
+   [
+    [
+     -930,
+     -2370,
+     430
+    ],
+    [
+     -160,
+     -2350,
+     470
+    ],
+    [
+     380,
+     -2630,
+     560
+    ],
+    [
+     450,
+     -3390,
+     650
+    ]
+   ]
+  ]
+ ],
+ "6-0": [
+  [
+   "Garden cloister",
+   "Use a lower terrace between the two gardens. Its middle stair returns to Grace below the mirror puzzle.",
+   [
+    [
+     -800,
+     -1550,
+     160
+    ],
+    [
+     -450,
+     -1860,
+     160
+    ],
+    [
+     0,
+     -1700,
+     200
+    ],
+    [
+     460,
+     -1930,
+     200
+    ],
+    [
+     740,
+     -2250,
+     200
+    ]
+   ]
+  ]
+ ],
+ "6-1": [
+  [
+   "Scribes’ stair",
+   "Turn the evidence trip into a circuit through the high records stacks back to the central gallery.",
+   [
+    [
+     1480,
+     -3660,
+     360
+    ],
+    [
+     1010,
+     -3380,
+     340
+    ],
+    [
+     790,
+     -2710,
+     300
+    ],
+    [
+     625,
+     -2450,
+     300
+    ]
+   ]
+  ]
+ ],
+ "7-0": [
+  [
+   "Mustering walk",
+   "Connect the western yard to the supply compound around the watch patrol. Rejoin before the drawbridge.",
+   [
+    [
+     -1180,
+     -2100,
+     160
+    ],
+    [
+     -610,
+     -2010,
+     180
+    ],
+    [
+     -160,
+     -2160,
+     200
+    ],
+    [
+     420,
+     -2200,
+     160
+    ],
+    [
+     810,
+     -2040,
+     120
+    ]
+   ]
+  ]
+ ],
+ "7-1": [
+  [
+   "Bell stair",
+   "A short inner stair meets the first landing on the spiral, well below the first release mechanism.",
+   [
+    [
+     0,
+     940,
+     0
+    ],
+    [
+     375,
+     595,
+     108
+    ],
+    [
+     655,
+     260,
+     246
+    ],
+    [
+     940,
+     0,
+     250
+    ]
+   ]
+  ]
+ ],
+ "side0": [
+  [
+   "Crownwalk",
+   "Switch hunting trails across the roots.",
+   [
+    [
+     -480,
+     -810,
+     0
+    ],
+    [
+     -170,
+     -1000,
+     50
+    ],
+    [
+     100,
+     -1130,
+     48
+    ],
+    [
+     440,
+     -1040,
+     0
+    ]
+   ]
+  ]
+ ],
+ "side1": [
+  [
+   "Dry aqueduct",
+   "Return from the bell shrine by the high basin.",
+   [
+    [
+     -860,
+     -2700,
+     36
+    ],
+    [
+     -690,
+     -3220,
+     90
+    ],
+    [
+     -180,
+     -3540,
+     0
+    ]
+   ]
+  ]
+ ],
+ "side2": [
+  [
+   "Gaoler’s run",
+   "Loop behind the records cells to the upper gallery.",
+   [
+    [
+     400,
+     -1500,
+     0
+    ],
+    [
+     740,
+     -2090,
+     80
+    ],
+    [
+     780,
+     -2540,
+     210
+    ],
+    [
+     430,
+     -3020,
+     250
+    ]
+   ]
+  ]
+ ],
+ "side3": [
+  [
+   "Thaw channel",
+   "Cut through the western ice below the mirror hall.",
+   [
+    [
+     -590,
+     -954,
+     0
+    ],
+    [
+     -800,
+     -1480,
+     45
+    ],
+    [
+     -710,
+     -1930,
+     65
+    ],
+    [
+     -420,
+     -2380,
+     120
+    ]
+   ]
+  ]
+ ],
+ "side4": [
+  [
+   "Kiln conveyor",
+   "Route around the suspended refinery on the outer scaffolds.",
+   [
+    [
+     500,
+     -1740,
+     150
+    ],
+    [
+     855,
+     -2360,
+     260
+    ],
+    [
+     930,
+     -3190,
+     430
+    ],
+    [
+     430,
+     -3660,
+     430
+    ]
+   ]
+  ]
+ ],
+ "side5": [
+  [
+   "Pallbearers’ walk",
+   "Wrap the nave with a second ascent to the choir.",
+   [
+    [
+     430,
+     -1650,
+     140
+    ],
+    [
+     800,
+     -2090,
+     230
+    ],
+    [
+     850,
+     -2820,
+     370
+    ],
+    [
+     450,
+     -3380,
+     440
+    ]
+   ]
+  ]
+ ],
+ "side6": [
+  [
+   "Treasury arcade",
+   "Rejoin the treasury from the back of the ledger hall.",
+   [
+    [
+     -490,
+     -950,
+     0
+    ],
+    [
+     -490,
+     -1210,
+     40
+    ],
+    [
+     -960,
+     -1450,
+     120
+    ],
+    [
+     -850,
+     -2100,
+     230
+    ],
+    [
+     -420,
+     -2480,
+     290
+    ]
+   ]
+  ]
+ ]
+}

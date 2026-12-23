@@ -100,86 +100,115 @@ export function armTo(root,side,target,hint,wristQ,weight){
 }
 export function poseWeaponGrip(p,root,A,body,dt){
   const grip=root.getObjectByName('WeaponPalmGrip'),profile=grip?.userData.gripProfile;
-  if(!profile){A.gripReady=0;return;}
+  if(!profile){
+   const gun=root.getObjectByName('PirateFlintlock');
+   if(gun&&!p.dead){
+    const frame=new THREE.Quaternion().setFromEuler(new THREE.Euler(.16,-Math.PI/2,0,'YXZ'));
+    setHold(root,gun,body,new THREE.Vector3(-.43,1.23,.47),frame,null)
+   }
+   return
+  }
   const thrown=!!(p.throwHideT>0&&p.throwHideArche===p.weapon?.arche);
   grip.visible=!thrown;
-  const free=thrown||p.dead||p.onGround===false||p.dodgeTimer>0||p.combatPose?.remaining>0;
-  const attacking=p.atkTimer>0;
-  const bow=profile.kind==='bow',heavy=profile.support>0;
-  const javelin=p.weapon?.art==='javelin';
-  const cross=profile.kind==='crossbow';
-  const hammer=profile.name?.startsWith('Hammer_');
-  const ready=!free&&(!attacking||bow||javelin||cross);
-  if(bow){
-    const draw=!free?((p.chargeAmt||0)>.04?.05+.14*Math.min(1,p.chargeAmt):attacking?.16*Math.pow(Math.min(1,p.atkTimer/.18),2):0):0;
-    A.bowDraw=THREE.MathUtils.damp(A.bowDraw||0,draw,45,dt);
-    const string=grip.getObjectByName('BowString');
-    if(string){string.geometry.attributes.position.setX(1,profile.stringX-A.bowDraw);string.geometry.attributes.position.needsUpdate=true;string.geometry.computeBoundingSphere();}
-  }
-  A.gripReady=THREE.MathUtils.damp(A.gripReady||0,ready?1:0,ready?24:40,dt);
-  const weight=A.gripReady;
-  // The source idle leaves the left fingers open. A support pose must actually close around the shaft.
-  if(!thrown&&!p.dead)root.getObjectByName('Fist2R')?.quaternion.set(-.740597,-.032689,.058509,.668599).normalize();
-  const fingers=root.getObjectByName('Fist1R');
-  if(cross){
-    const phase=THREE.MathUtils.clamp(1-(p.atkTimer||0)/.20,0,1),release=attacking?Math.sin(Math.PI*phase):0;
-    const string=grip.getObjectByName('CrossbowString');if(string){string.geometry.attributes.position.setX(1,-.03+release*.38);string.geometry.attributes.position.needsUpdate=true;string.geometry.computeBoundingSphere();}
-    const bolt=grip.getObjectByName('CrossbowBolt');if(bolt)bolt.visible=!attacking;
-    if(weight>.002){
-      const wrist=root.getObjectByName('FistR');
-      if(fingers)fingers.quaternion.identity();root.updateMatrixWorld(true);
-      const tilt=.10+release*.07,f=Math.sqrt(1-tilt*tilt);
-      const frame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,tilt,f),new THREE.Vector3(0,f,-tilt),new THREE.Vector3(-1,0,0)));
-      const desired=root.getWorldQuaternion(new THREE.Quaternion()).multiply(frame),wq=wrist.getWorldQuaternion(new THREE.Quaternion()),gq=grip.getWorldQuaternion(new THREE.Quaternion());
-      const rotation=desired.clone().multiply(gq.clone().invert()),wristQ=rotation.clone().multiply(wq);
-      const offset=grip.getWorldPosition(new THREE.Vector3()).sub(wrist.getWorldPosition(new THREE.Vector3())).applyQuaternion(rotation);
-      const target=root.localToWorld(new THREE.Vector3(-.18,1.28,.36-release*.035)).sub(offset);
-      armTo(root,'R',target,root.localToWorld(new THREE.Vector3(-.7,1.15,.1)),wristQ,weight);
+  const bow=profile.kind==='bow',cross=profile.kind==='crossbow';
+  if(thrown||p.dead)return;
+  A.inkBody=body;
+  if(!thrown&&!p.dead&&(bow||cross||profile.name==='Scythe')){
+    if(profile.name==='Scythe')reapHold(root,grip,body);
+    else{
+     const charge=Math.max(0,Math.min(1,p.chargeAmt||0));
+     aimBow(root,grip,body,cross?1:charge,charge*.05,cross||charge>.03)
     }
+    return
   }
-  if(!cross&&weight>.002){
-    const stab=javelin&&attacking?Math.sin(Math.PI*THREE.MathUtils.clamp(1-p.atkTimer/.22,0,1)):0;
-    // Broad hammer heads need a low forward carry, clear of the face.
-    const tilt=hammer?.48:javelin&&attacking?.12:bow?.98:profile.kind==='pole'?.96:profile.kind==='dagger'?.65:heavy?.92:.84;
-    A.gripTilt=THREE.MathUtils.damp(A.gripTilt??tilt,tilt,35,dt);
-    const heldTilt=A.gripTilt;
-    const forward=Math.sqrt(1-heldTilt*heldTilt),x=new THREE.Vector3(0,-heldTilt,-forward),y=new THREE.Vector3(0,-forward,heldTilt),z=new THREE.Vector3(-1,0,0);
-    const frame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
-    const q=root.getWorldQuaternion(new THREE.Quaternion()).multiply(frame);
-    const target=root.localToWorld(new THREE.Vector3(hammer?-.32:bow?-.25:heavy?-.10:-.40,hammer?1.02:bow?1.45:heavy?1.15:1.08,hammer?.38:bow?.50:heavy?.22+stab*.22:.28));
-    armTo(root,'R',target,root.localToWorld(new THREE.Vector3(-.72,1.30,.12)),q,weight);
-    if(fingers)fingers.quaternion.slerp(new THREE.Quaternion(),weight);
-    root.updateMatrixWorld(true);
-  }
-  // Heavy weapons keep the support hand on the shaft through the authored swing.
-  // Bow's other hand pulls the string toward the chest; it never holds a limb as a sword.
-  if(!free&&(heavy||bow)){
-    const palm=PALMS[body]||PALMS.Warrior;
-    const left=root.getObjectByName('Fist1L'),wrist=root.getObjectByName('FistL'),shoulder=root.getObjectByName('UpperArmL'),elbow=root.getObjectByName('LowerArmL');
-    if(left&&wrist&&shoulder&&elbow){
-      left.quaternion.identity();
-      root.getObjectByName('Fist2L')?.quaternion.set(-.740597,.032689,-.058509,.668599).normalize();
-      const solveTarget=()=>{
-        root.updateMatrixWorld(true);
-        const anchor=grip.localToWorld(profile.supportPoint?new THREE.Vector3().fromArray(profile.supportPoint):new THREE.Vector3(bow?profile.stringX-A.bowDraw:(profile.supportX||0),bow?0:profile.support,0));
-        const orientation=grip.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2));
-        const offset=new THREE.Vector3().fromArray(palm.left).add(left.position).multiply(wrist.getWorldScale(new THREE.Vector3())).applyQuaternion(orientation);
-        return {target:anchor.sub(offset),orientation};
-      };
-      let desired=solveTarget();
-      // Keep the support grip reachable instead of stretching the arm or leaving it floating.
-      // Move the weapon arm as a whole, preserving the blade's animation direction.
-      for(let i=0;i<3;i++){
-        const s=shoulder.getWorldPosition(new THREE.Vector3()),e=elbow.getWorldPosition(new THREE.Vector3()),w=wrist.getWorldPosition(new THREE.Vector3());
-        const reach=(s.distanceTo(e)+e.distanceTo(w))*.98,delta=desired.target.clone().sub(s);
-        if(delta.length()<=reach)break;
-        const correction=s.add(delta.setLength(reach)).sub(desired.target),rw=root.getObjectByName('FistR');
-        if(!rw)break;
-        armTo(root,'R',rw.getWorldPosition(new THREE.Vector3()).add(correction),root.localToWorld(new THREE.Vector3(-.7,1.3,.1)),rw.getWorldQuaternion(new THREE.Quaternion()),1);
-        desired=solveTarget();
-      }
-      armTo(root,'L',desired.target,root.localToWorld(new THREE.Vector3(.65,1.25,.20)),desired.orientation,1);
-      root.updateMatrixWorld(true);
-    }
-  }
+  // Always start from the same carry pose. Action layers blend over this
+  // frame, including the first and last samples of a skill.
+  const heavy=profile.support>0,staff=profile.kind==='staff',hammer=profile.name.startsWith('Hammer');
+  const point=new THREE.Vector3(heavy?-.17:-.47,heavy?1.22:1.09,heavy?.48:.40);
+  const frame=new THREE.Quaternion().setFromEuler(new THREE.Euler(hammer?.68:staff?.18:.36,0,heavy?-.62:.13,'ZXY'));
+  setHold(root,grip,body,point,frame,heavy?new THREE.Vector3(profile.supportX||0,profile.support,0):null)
+}
+// A weapon target describes the grip, not the wrist. Solve in the character's
+// coordinate system, including the palm-to-socket offset on every body.
+export function setHold(root,grip,body,point,frame,support){
+ const v=(...a)=>new THREE.Vector3(...a),q=()=>new THREE.Quaternion();
+ const get=n=>root.getObjectByName(n),R=get('FistR'),L=get('FistL'),f=get('Fist1L');
+ if(!R||!L||!f)return;
+ get('Fist1R')?.quaternion.identity();if(support)f.quaternion.identity();
+ root.updateMatrixWorld(true);
+ const world=o=>o.getWorldPosition(v()),quat=o=>o.getWorldQuaternion(q());
+ const desired=quat(root).multiply(frame),delta=desired.clone().multiply(quat(grip).invert());
+ const wristQ=delta.clone().multiply(quat(R)),offset=world(grip).sub(world(R)).applyQuaternion(delta);
+ const target=root.localToWorld(point).sub(offset),hint=root.localToWorld(v(-.88,1.19,.08));
+ const orient=desired.clone().multiply(q().setFromAxisAngle(v(0,0,1),grip.userData.gripProfile?.kind==='crossbow'?-Math.PI/2:Math.PI/2));
+ const palm=v(...(PALMS[body]||PALMS.Warrior).left).add(f.position).multiply(L.getWorldScale(v())).applyQuaternion(orient);
+ const upper=get('UpperArmL'),lower=get('LowerArmL');
+ let other;
+ for(let i=0;i<5;i++){
+  armTo(root,'R',target,hint,wristQ,1);
+  if(!support)return;
+  other=grip.localToWorld(support.clone()).sub(palm);
+  const a=world(upper),b=world(lower),reach=(a.distanceTo(b)+b.distanceTo(world(L)))*.979;
+  const vec=other.clone().sub(a);if(vec.length()<=reach)break;
+  target.add(a.add(vec.setLength(reach)).sub(other))
+ }
+ armTo(root,'L',other,root.localToWorld(v(.87,1.26,.03)),orient,1);
+ root.updateMatrixWorld(true);
+ grip.userData.supportError=world(L).distanceTo(other)/root.getWorldScale(v()).x
+}
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+export function aimBow(root,grip,body,draw,lift=0,nocked=true){
+ const v=(...a)=>new THREE.Vector3(...a),profile=grip.userData.gripProfile;
+ const cross=profile.kind==='crossbow',load=Math.max(0,Math.min(1,draw));
+ const pitch=.045+lift,co=Math.cos(pitch),si=Math.sin(pitch);
+ const frame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v(0,si,co),v(0,co,-si),v(-1,0,0)));
+ const x=cross?.35-.38*load:profile.stringX-.21*load;
+ const str=grip.getObjectByName(cross?'CrossbowString':'BowString');
+ if(str){const a=str.geometry.attributes.position;a.setX(1,x);a.needsUpdate=true;str.frustumCulled=false}
+ const arrow=grip.getObjectByName(cross?'CrossbowBolt':'NockedArrow');
+ if(arrow){arrow.visible=nocked;if(!cross)arrow.position.set(x,.012,0)}
+ const center=cross?v(-.10,1.33,.475):v(-.10-.045*load,1.46+.15*load+lift*.32,.62+.105*load);
+ setHold(root,grip,body,center,frame,cross?v(...profile.supportPoint):v(x,0,0))
+}
+export function scytheFrame(tilt=.04,angle=.38){
+ return new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt,-1.08,-angle,'ZXY'))
+}
+// Keep the centerline outside the head and chest. Work in rig space so this
+// also applies to scaled previews, peers, and the inventory mirror.
+export function safeSwing(root,grip,body,point,axis,weight,support){
+ const V=THREE.Vector3,profile=grip.userData.gripProfile;
+ const inv=root.matrixWorld.clone().invert(),at=n=>root.getObjectByName(n).getWorldPosition(new V()).applyMatrix4(inv);
+ const start=grip.getWorldPosition(new V()).applyMatrix4(inv);
+ const initial=root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(grip.getWorldQuaternion(new THREE.Quaternion()));
+ axis.normalize();
+ const end=new THREE.Quaternion().setFromUnitVectors(new V(0,1,0),axis);
+ const frame=initial.slerp(end,weight),shaft=new V(0,1,0).applyQuaternion(frame);
+ const pos=start.lerp(point,weight);
+ const long=profile.kind==='staff'||profile.kind==='pole';
+ const rear=long?.58:.18,front=long?1.4:Math.min(1.36,profile.length);
+ for(const [center,radius] of [[at('Torso'),.35],[at('Head'),.39]]){
+  const along=THREE.MathUtils.clamp(center.clone().sub(pos).dot(shaft),-rear,front);
+  const near=pos.clone().addScaledVector(shaft,along).sub(center);
+  const gap=radius*radius-near.x*near.x-near.y*near.y;
+  if(gap>0&&near.z<Math.sqrt(gap)&&near.z>-.55)pos.z+=Math.sqrt(gap)-near.z
+ }
+ setHold(root,grip,body,pos,frame,support?new V(profile.supportX||0,profile.support||.26,0):null)
+}
+export function reapHold(root,grip,body,id='',phase=0){
+ const q=Math.max(0,Math.min(1,phase)),attack=ease(q/.24),rest=1-ease((q-.68)/.32),power=attack*rest;
+ const sweep=(ease((q-.14)/.48)*2-1)*power;
+ let angle=.38,tilt=.04,x=-.24,y=1.25,z=.52;
+ switch(id){
+ case 'x_reap':angle+=1.14*sweep;x+=.23*sweep;y+=.19*power;break;
+ case 'x_cleave':angle+=.92*sweep;tilt+=.32*power;z+=.18*power;break;
+ case 'x_step':angle-=.83*power;y-=.23*power;x-=.16*power;break;
+ case 'x_wraith':angle-=.42*power;y+=.33*power;break;
+ case 'x_pull':case 'x_bind':tilt+=.42*power;z+=.22*(1-ease((q-.3)/.35))*power;angle+=.49*power;break;
+ case 'x_siphon':angle+=.99*sweep;y+=.23*power;break;
+ case 'x_vortex':angle+=.57*Math.sin(q*6.283)*power;y+=.25*power;break;
+ case 'throw':angle+=.65*sweep;tilt+=.57*power;z+=.19*power;break;
+ default:angle+=.3*sweep;y+=.14*power
+ }
+ const frame=scytheFrame(tilt,angle);
+ setHold(root,grip,body,new THREE.Vector3(x,y,z),frame,new THREE.Vector3(0,.32,0))
 }

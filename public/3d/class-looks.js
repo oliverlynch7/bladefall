@@ -6,40 +6,40 @@ const catalog={
    "name": "Vanguard Recruit",
    "rank": 1,
    "id": "c_warrior",
-   "metal": "#a9b6c2",
-   "cloth": "#31527c",
+   "metal": "#ecb959",
+   "cloth": "#9b2331",
    "leather": "#584332",
-   "armor": "#64788e",
-   "accent": "#84baff",
+   "armor": "#53729c",
+   "accent": "#66eeff",
    "inlay": "#84baff",
    "lift": 1.15,
-   "detail": "Cobalt steel, leather straps and an uncovered head."
+   "detail": "A red field cloak and steel recruit’s armor."
   },
   {
    "name": "Cobalt Knight",
    "rank": 5,
    "id": "rank_warrior_1",
-   "metal": "#d9b869",
-   "cloth": "#244e90",
+   "metal": "#e9b350",
+   "cloth": "#e0e9ff",
    "leather": "#43382f",
-   "armor": "#526e9a",
-   "accent": "#a8d6ff",
+   "armor": "#234db8",
+   "accent": "#6bdfff",
    "inlay": "#a8d6ff",
    "lift": 1.15,
-   "detail": "Complete cobalt plate, fitted circlet, sword heraldry and layered gold-edged tassets."
+   "detail": "Cobalt pauldrons, gilded cheek guards and a white knight’s tabard."
   },
   {
    "name": "Immortal Vanguard",
    "rank": 10,
    "id": "rank_warrior_2",
    "metal": "#f2c664",
-   "cloth": "#203f79",
+   "cloth": "#661b34",
    "leather": "#3d302b",
-   "armor": "#284b8b",
-   "accent": "#ffdc83",
+   "armor": "#233883",
+   "accent": "#ffe08c",
    "inlay": "#ffdc83",
    "lift": 1.15,
-   "detail": "Royal plate ascends with radiant ancestral standards and floating oath heraldry."
+   "detail": "Royal plate and two sword standards carried into battle."
   }
  ],
  "berserker": [
@@ -47,40 +47,40 @@ const catalog={
    "name": "Wild Fighter",
    "rank": 1,
    "id": "c_berserker",
-   "metal": "#ac855d",
-   "cloth": "#74412c",
+   "metal": "#c79862",
+   "cloth": "#a22b20",
    "leather": "#4d3629",
-   "armor": "#8a563c",
-   "accent": "#e2a76c",
+   "armor": "#643431",
+   "accent": "#ff9a23",
    "inlay": "#e2a76c",
    "lift": 1.15,
-   "detail": "Weathered hide, bronze cuffs and short horns."
+   "detail": "Short bronze horns and a rough hide mantle."
   },
   {
    "name": "Bloodhorn Ravager",
    "rank": 5,
    "id": "rank_berserker_1",
-   "metal": "#c4a174",
-   "cloth": "#702829",
+   "metal": "#f0d7af",
+   "cloth": "#842338",
    "leather": "#302123",
-   "armor": "#78342d",
-   "accent": "#ff885c",
+   "armor": "#28202d",
+   "accent": "#ff6727",
    "inlay": "#ff885c",
    "lift": 1.15,
-   "detail": "Oxblood armor, ivory shoulder teeth and fitted temple horns."
+   "detail": "Blackened horns and ivory spikes set into oxblood armor."
   },
   {
    "name": "Infernal Warchief",
    "rank": 10,
    "id": "rank_berserker_2",
-   "metal": "#e1c08c",
-   "cloth": "#922c25",
+   "metal": "#ffb13a",
+   "cloth": "#3b142a",
    "leather": "#241d1e",
-   "armor": "#692821",
-   "accent": "#ff6545",
+   "armor": "#86271d",
+   "accent": "#ff7834",
    "inlay": "#ff6545",
    "lift": 1.15,
-   "detail": "Great horns, beast-jaw trophies and scarlet rage flares."
+   "detail": "Molten seams split a mantle of volcanic rock and great hooked tusks."
   }
  ],
  "pirate": [
@@ -88,27 +88,27 @@ const catalog={
    "name": "Freebooter",
    "rank": 1,
    "id": "c_pirate",
-   "metal": "#b49a69",
-   "cloth": "#e6d6af",
+   "metal": "#f4b953",
+   "cloth": "#a52233",
    "leather": "#513b29",
-   "armor": "#61544a",
-   "accent": "#e1c98a",
+   "armor": "#283859",
+   "accent": "#62f9ea",
    "inlay": "#e1c98a",
    "lift": 1.15,
-   "detail": "Ivory shirt, brown tricorn and a simple sailors buckle."
+   "detail": "A scarlet sash, salt-dark tricorn and captain’s patch."
   },
   {
    "name": "Tide Captain",
    "rank": 5,
    "id": "rank_pirate_1",
-   "metal": "#d5b767",
-   "cloth": "#225e68",
+   "metal": "#f6c568",
+   "cloth": "#139091",
    "leather": "#3c312a",
-   "armor": "#244d59",
-   "accent": "#65d1d3",
+   "armor": "#175460",
+   "accent": "#8afffa",
    "inlay": "#65d1d3",
    "lift": 1.15,
-   "detail": "Teal naval coat, gold braid and an embellished tricorn."
+   "detail": "A teal naval coat with a feathered tricorn and gold fringe."
   },
   {
    "name": "Grand Admiral",
@@ -121,7 +121,7 @@ const catalog={
    "accent": "#ffe09b",
    "inlay": "#ffe09b",
    "lift": 1.15,
-   "detail": "Grand navy admiral coat, red plume, navigation medals and tidal light."
+   "detail": "A navy dress coat, service medals and a skull pennant flying from the mast."
   }
  ],
  "ninja": [
@@ -129,40 +129,40 @@ const catalog={
    "name": "Scarlet Initiate",
    "rank": 1,
    "id": "c_ninja",
-   "metal": "#967453",
-   "cloth": "#78282d",
+   "metal": "#9885ca",
+   "cloth": "#b41539",
    "leather": "#35242a",
-   "armor": "#633036",
-   "accent": "#e75b55",
+   "armor": "#29294e",
+   "accent": "#ff526e",
    "inlay": "#e75b55",
    "lift": 1.15,
-   "detail": "Uncovered head, swept dark hair and practical crimson training wraps."
+   "detail": "Crimson training wraps, a dark mask and a split scarf."
   },
   {
    "name": "Crimson Shadow",
    "rank": 5,
    "id": "rank_ninja_1",
-   "metal": "#c79d60",
-   "cloth": "#862b34",
+   "metal": "#a0b9d4",
+   "cloth": "#6d091e",
    "leather": "#251f28",
-   "armor": "#4f2531",
-   "accent": "#ff8270",
+   "armor": "#141a29",
+   "accent": "#ff3b31",
    "inlay": "#ff8270",
    "lift": 1.15,
-   "detail": "A fitted crimson hood and face wrap, woven sash and finished assassin guards."
+   "detail": "Midnight armor, oxblood silk and silver-edged shoulder blades."
   },
   {
    "name": "Crimson Phantom",
    "rank": 10,
    "id": "rank_ninja_2",
-   "metal": "#e4b26a",
-   "cloth": "#a42634",
+   "metal": "#b6c5dd",
+   "cloth": "#0e1122",
    "leather": "#211c28",
-   "armor": "#732134",
-   "accent": "#ff5268",
+   "armor": "#93152a",
+   "accent": "#ff4537",
    "inlay": "#ff5268",
    "lift": 1.15,
-   "detail": "Ascended shadow-silk streamers, scarlet talismans and ruby-black assassin regalia."
+   "detail": "Crossed scabbards, scarlet paper seals and a reinforced shadow mask."
   }
  ],
  "bladedancer": [
@@ -170,40 +170,40 @@ const catalog={
    "name": "Tide Duelist",
    "rank": 1,
    "id": "c_bladedancer",
-   "metal": "#b6a37c",
-   "cloth": "#386d70",
+   "metal": "#ffbe83",
+   "cloth": "#d83375",
    "leather": "#3b4547",
-   "armor": "#568589",
-   "accent": "#8aceca",
+   "armor": "#843d85",
+   "accent": "#ff9eef",
    "inlay": "#8aceca",
    "lift": 1.15,
-   "detail": "Teal hood, light champagne trim and simple split cloth panels."
+   "detail": "Orchid silk, gold hoops and a pair of split sashes."
   },
   {
    "name": "Silken Blade",
    "rank": 5,
    "id": "rank_bladedancer_1",
-   "metal": "#ddc79d",
-   "cloth": "#28676c",
+   "metal": "#f9d780",
+   "cloth": "#18a293",
    "leather": "#34464b",
-   "armor": "#57959a",
-   "accent": "#bcf1df",
+   "armor": "#19657a",
+   "accent": "#95fff3",
    "inlay": "#bcf1df",
    "lift": 1.15,
-   "detail": "Ivory-teal fan armor, flowing silk panels and paired hip blades."
+   "detail": "Sea-green silk and flared pairs of gold-edged blades."
   },
   {
    "name": "Silk Tempest",
    "rank": 10,
    "id": "rank_bladedancer_2",
-   "metal": "#f2dbb1",
-   "cloth": "#235b60",
+   "metal": "#ffe4a2",
+   "cloth": "#243777",
    "leather": "#3c474b",
-   "armor": "#65a4a5",
-   "accent": "#d6fff0",
+   "armor": "#8ad5e8",
+   "accent": "#88fffa",
    "inlay": "#d6fff0",
    "lift": 1.15,
-   "detail": "Champagne filigree fans, pearl inlays and sweeping sea-silk energy."
+   "detail": "Two pleated war fans open into a sweep of pearl blades."
   }
  ],
  "reaper": [
@@ -211,40 +211,40 @@ const catalog={
    "name": "Dusk Harvester",
    "rank": 1,
    "id": "c_reaper",
-   "metal": "#87748e",
-   "cloth": "#51316d",
+   "metal": "#b2a4d8",
+   "cloth": "#181327",
    "leather": "#282231",
-   "armor": "#665270",
-   "accent": "#b78bfa",
+   "armor": "#312749",
+   "accent": "#bd81ff",
    "inlay": "#b78bfa",
    "lift": 1.15,
-   "detail": "Violet hood and dark curved shoulder hooks."
+   "detail": "A skull mask beneath a dusk hood and curved shoulder hooks."
   },
   {
    "name": "Soul Reaper",
    "rank": 5,
    "id": "rank_reaper_1",
-   "metal": "#b5a1c5",
-   "cloth": "#3c2357",
+   "metal": "#b7e7ef",
+   "cloth": "#20283f",
    "leather": "#25202e",
-   "armor": "#80618e",
-   "accent": "#cf9bff",
+   "armor": "#506888",
+   "accent": "#52f7e9",
    "inlay": "#cf9bff",
    "lift": 1.15,
-   "detail": "Carved pale ribs, violet soul clasp and an unobstructed cloth hood."
+   "detail": "Cold steel hooks with turquoise spirit shards."
   },
   {
    "name": "Veil Sovereign",
    "rank": 10,
    "id": "rank_reaper_2",
-   "metal": "#d5c3dc",
-   "cloth": "#291b3f",
+   "metal": "#c7b7f7",
+   "cloth": "#29163f",
    "leather": "#211b2b",
-   "armor": "#9a77bc",
-   "accent": "#c987ff",
+   "armor": "#9256be",
+   "accent": "#dd81ff",
    "inlay": "#c987ff",
    "lift": 1.15,
-   "detail": "Crowned soul reliquary, violet soul mantle and sweeping bone hooks."
+   "detail": "Soul lanterns swing from twin scythe hooks above a violet mantle."
   }
  ],
  "paladin": [
@@ -252,40 +252,40 @@ const catalog={
    "name": "Dawn Initiate",
    "rank": 1,
    "id": "c_paladin",
-   "metal": "#bfa56d",
-   "cloth": "#d9cfb0",
+   "metal": "#eab54c",
+   "cloth": "#2746a1",
    "leather": "#76603d",
-   "armor": "#c5c3ae",
-   "accent": "#ffe5a2",
+   "armor": "#d9eaff",
+   "accent": "#fff69f",
    "inlay": "#ffe5a2",
    "lift": 1.15,
-   "detail": "Ivory armor, warm gold trim and a modest sun brooch."
+   "detail": "A blue tabard, ivory plate and a winged circlet."
   },
   {
    "name": "Sun Guardian",
    "rank": 5,
    "id": "rank_paladin_1",
-   "metal": "#dfbe71",
-   "cloth": "#f0e4c6",
+   "metal": "#ffe48f",
+   "cloth": "#fff2cc",
    "leather": "#8b693d",
-   "armor": "#ded5b5",
-   "accent": "#fff1bd",
+   "armor": "#e19c32",
+   "accent": "#fffff6",
    "inlay": "#fff1bd",
    "lift": 1.15,
-   "detail": "Radiant sun plate, a golden halo and an ivory tabard."
+   "detail": "Gilded shield plates and a sunburst diadem."
   },
   {
    "name": "Radiant Champion",
    "rank": 10,
    "id": "rank_paladin_2",
    "metal": "#f1ce7b",
-   "cloth": "#fff2d3",
+   "cloth": "#27378b",
    "leather": "#917043",
-   "armor": "#f6ecd2",
-   "accent": "#fff7cd",
+   "armor": "#fff1da",
+   "accent": "#ffdd63",
    "inlay": "#fff7cd",
    "lift": 1.15,
-   "detail": "A bright double solar halo, layered sun wings and golden rays."
+   "detail": "Two crowned kite shields bear the light of the oath."
   }
  ],
  "monk": [
@@ -293,40 +293,40 @@ const catalog={
    "name": "Temple Novice",
    "rank": 1,
    "id": "c_monk",
-   "metal": "#a98b55",
-   "cloth": "#c49655",
+   "metal": "#ffc86c",
+   "cloth": "#f59728",
    "leather": "#5b442d",
-   "armor": "#9b7544",
-   "accent": "#d9c28a",
+   "armor": "#ae421d",
+   "accent": "#6cffee",
    "inlay": "#d9c28a",
    "lift": 1.15,
-   "detail": "Simple saffron wraps, wooden prayer beads and bare shoulders."
+   "detail": "Saffron robes and a necklace of wooden prayer beads."
   },
   {
    "name": "Saffron Adept",
    "rank": 5,
    "id": "rank_monk_1",
-   "metal": "#cca767",
-   "cloth": "#d29b47",
+   "metal": "#ffce55",
+   "cloth": "#d05612",
    "leather": "#62442e",
-   "armor": "#ae753c",
-   "accent": "#eed1a0",
+   "armor": "#5f2020",
+   "accent": "#4effc5",
    "inlay": "#eed1a0",
    "lift": 1.15,
-   "detail": "Layered saffron cloth, prayer-bead bracelets and a lotus sash."
+   "detail": "Amber prayer beads drape over both shoulders."
   },
   {
    "name": "Awakened Sage",
    "rank": 10,
    "id": "rank_monk_2",
    "metal": "#d8b888",
-   "cloth": "#bb874a",
+   "cloth": "#781e27",
    "leather": "#63433c",
-   "armor": "#aa7b57",
-   "accent": "#d6b0ff",
+   "armor": "#ed6423",
+   "accent": "#fff18a",
    "inlay": "#d6b0ff",
    "lift": 1.15,
-   "detail": "Psychic lotus mandala, lavender mind-light and floating prayer jewels; no heavy plate."
+   "detail": "Lotus petals unfold at the waist as prayer beads rise above them."
   }
  ],
  "ranger": [
@@ -334,40 +334,40 @@ const catalog={
    "name": "Woodland Scout",
    "rank": 1,
    "id": "c_ranger",
-   "metal": "#af9a5f",
-   "cloth": "#426c3b",
+   "metal": "#c59450",
+   "cloth": "#183f39",
    "leather": "#4d3c29",
-   "armor": "#55784c",
-   "accent": "#acd38a",
+   "armor": "#226053",
+   "accent": "#99ff85",
    "inlay": "#acd38a",
    "lift": 1.15,
-   "detail": "Green scout hood, brown leather and a small leaf clasp."
+   "detail": "A forest hood and a leather quiver with a feathered clasp."
   },
   {
    "name": "Verdant Warden",
    "rank": 5,
    "id": "rank_ranger_1",
-   "metal": "#c1a46a",
-   "cloth": "#355e39",
+   "metal": "#eac479",
+   "cloth": "#82a041",
    "leather": "#403727",
-   "armor": "#527744",
-   "accent": "#c0eb9f",
+   "armor": "#3a6334",
+   "accent": "#d4ff78",
    "inlay": "#c0eb9f",
    "lift": 1.15,
-   "detail": "The natural green hood, a long woodland coat, stitched harness and carved leaf clasp."
+   "detail": "Leaf-green layers and curved shoulder leaves with gilt edges."
   },
   {
    "name": "Heart of the Wild",
    "rank": 10,
    "id": "rank_ranger_2",
-   "metal": "#dbb970",
-   "cloth": "#264c35",
+   "metal": "#d8bb62",
+   "cloth": "#143332",
    "leather": "#3b3625",
-   "armor": "#466b36",
-   "accent": "#b5f38b",
+   "armor": "#154f3d",
+   "accent": "#81ffae",
    "inlay": "#b5f38b",
    "lift": 1.15,
-   "detail": "A living mantle of emerald fronds and luminous three-dimensional leaves."
+   "detail": "Living branches, luminous new leaves and seed jewels frame the hood."
   }
  ],
  "beastmaster": [
@@ -375,27 +375,27 @@ const catalog={
    "name": "Wild Tracker",
    "rank": 1,
    "id": "c_beastmaster",
-   "metal": "#b9a17d",
-   "cloth": "#596044",
+   "metal": "#d9ac6b",
+   "cloth": "#274b42",
    "leather": "#57402b",
-   "armor": "#766444",
-   "accent": "#d4b07b",
+   "armor": "#805032",
+   "accent": "#86ef84",
    "inlay": "#d4b07b",
    "lift": 1.15,
-   "detail": "Hide straps, moss cloth and small tooth clasps."
+   "detail": "A fanged hunting hood and layered hide mantle."
   },
   {
    "name": "Horned Keeper",
    "rank": 5,
    "id": "rank_beastmaster_1",
-   "metal": "#d1bc93",
-   "cloth": "#4d553c",
+   "metal": "#fff0c4",
+   "cloth": "#69512f",
    "leather": "#49392a",
-   "armor": "#857050",
-   "accent": "#ebcf96",
+   "armor": "#c19859",
+   "accent": "#88e979",
    "inlay": "#ebcf96",
    "lift": 1.15,
-   "detail": "Ivory horned mantle, a carved beast crest and layered hides."
+   "detail": "Branching antlers and a row of ivory shoulder trophies."
   },
   {
    "name": "Greatbeast Warden",
@@ -408,7 +408,7 @@ const catalog={
    "accent": "#f1d08b",
    "inlay": "#f1d08b",
    "lift": 1.15,
-   "detail": "Great branching antlers, bone trophies and amber spirit light. Companion remains separate."
+   "detail": "Two watchful guardian wolves flank the great antlered headdress."
   }
  ],
  "skylancer": [
@@ -416,27 +416,27 @@ const catalog={
    "name": "Sky Initiate",
    "rank": 1,
    "id": "c_skylancer",
-   "metal": "#c5ad6c",
-   "cloth": "#4776ac",
+   "metal": "#dfefff",
+   "cloth": "#203d82",
    "leather": "#404c62",
-   "armor": "#d5dce0",
-   "accent": "#acdfff",
+   "armor": "#3587ae",
+   "accent": "#65faff",
    "inlay": "#acdfff",
    "lift": 1.15,
-   "detail": "White-azure flight armor and small feather guards."
+   "detail": "Azure flight armor and a crested helm."
   },
   {
    "name": "Azure Wingguard",
    "rank": 5,
    "id": "rank_skylancer_1",
-   "metal": "#ddc080",
-   "cloth": "#315f9b",
+   "metal": "#ffd185",
+   "cloth": "#99dcf9",
    "leather": "#36445d",
-   "armor": "#dce7ef",
-   "accent": "#c4e8ff",
+   "armor": "#2864ae",
+   "accent": "#ecffff",
    "inlay": "#c4e8ff",
    "lift": 1.15,
-   "detail": "Layered feather wings, golden spars and paired feather crests."
+   "detail": "Sky-blue plate, wing guards and paired feather crests."
   },
   {
    "name": "Celestial Lancer",
@@ -449,7 +449,7 @@ const catalog={
    "accent": "#94d5ff",
    "inlay": "#94d5ff",
    "lift": 1.15,
-   "detail": "Great white flight wings, ice-blue crest and azure slipstream light."
+   "detail": "Layered flight feathers spread from gilded spars behind the shoulders."
   }
  ],
  "mage": [
@@ -457,11 +457,11 @@ const catalog={
    "name": "Azure Apprentice",
    "rank": 1,
    "id": "c_mage",
-   "metal": "#c6a966",
-   "cloth": "#2b4e99",
+   "metal": "#b8905c",
+   "cloth": "#244475",
    "leather": "#353448",
-   "armor": "#526ca2",
-   "accent": "#8ab9ff",
+   "armor": "#375996",
+   "accent": "#58e9ff",
    "inlay": "#8ab9ff",
    "lift": 1.15,
    "detail": "Blue apprentice robes, gold bands and a sapphire clasp."
@@ -470,27 +470,27 @@ const catalog={
    "name": "Crystal Arcanist",
    "rank": 5,
    "id": "rank_mage_1",
-   "metal": "#dfbe73",
-   "cloth": "#213c87",
+   "metal": "#ffe0a2",
+   "cloth": "#c5f1f6",
    "leather": "#2c3045",
-   "armor": "#3b59a0",
-   "accent": "#9dceff",
+   "armor": "#147690",
+   "accent": "#49efff",
    "inlay": "#9dceff",
    "lift": 1.15,
-   "detail": "Complete sapphire robes, crystal clasps, a woven stole and decorated cuffs."
+   "detail": "Glacier silk, teal armor and clusters of luminous shoulder crystals."
   },
   {
    "name": "Astral Archmage",
    "rank": 10,
    "id": "rank_mage_2",
    "metal": "#f0cb7e",
-   "cloth": "#192e72",
+   "cloth": "#341961",
    "leather": "#282c40",
-   "armor": "#29478d",
-   "accent": "#a3e6ff",
+   "armor": "#562897",
+   "accent": "#81ffff",
    "inlay": "#a3e6ff",
    "lift": 1.15,
-   "detail": "Constellation robes, a clean celestial halo and a three-dimensional galaxy of orbiting stars."
+   "detail": "A floating grimoire and its constellation flank the archmage’s violet robes."
   }
  ],
  "pyromancer": [
@@ -498,40 +498,40 @@ const catalog={
    "name": "Ember Apprentice",
    "rank": 1,
    "id": "c_pyromancer",
-   "metal": "#bba05e",
-   "cloth": "#9d3429",
+   "metal": "#ff9822",
+   "cloth": "#41172d",
    "leather": "#49302b",
-   "armor": "#79372d",
-   "accent": "#ff9a47",
+   "armor": "#952233",
+   "accent": "#ffdf62",
    "inlay": "#ff9a47",
    "lift": 1.15,
-   "detail": "Red robes, bronze flame cuts and an ember clasp."
+   "detail": "Ember robes and a bronze flame crest."
   },
   {
    "name": "Flame Adept",
    "rank": 5,
    "id": "rank_pyromancer_1",
-   "metal": "#dfaf62",
-   "cloth": "#92251e",
+   "metal": "#ffad32",
+   "cloth": "#d1480b",
    "leather": "#302325",
-   "armor": "#702c26",
-   "accent": "#ffc15b",
+   "armor": "#242034",
+   "accent": "#ffe777",
    "inlay": "#ffc15b",
    "lift": 1.15,
-   "detail": "Crimson-black robes, living ember flames and glowing shoulder seams."
+   "detail": "Obsidian pauldrons split by molten seams above a blaze-orange robe."
   },
   {
    "name": "Phoenix Sovereign",
    "rank": 10,
    "id": "rank_pyromancer_2",
    "metal": "#f2bd62",
-   "cloth": "#6d1b20",
+   "cloth": "#640924",
    "leather": "#251d24",
-   "armor": "#4d2527",
-   "accent": "#ffad37",
+   "armor": "#ec3b0d",
+   "accent": "#ffea5a",
    "inlay": "#ffad37",
    "lift": 1.15,
-   "detail": "Living flame crown, obsidian furnace heart and a mantle of fire."
+   "detail": "A bright double mantle of phoenix fire rises from the shoulders."
   }
  ],
  "stormcaller": [
@@ -539,40 +539,40 @@ const catalog={
    "name": "Storm Adept",
    "rank": 1,
    "id": "c_stormcaller",
-   "metal": "#b6a7d8",
-   "cloth": "#645195",
+   "metal": "#afdeff",
+   "cloth": "#453478",
    "leather": "#353045",
-   "armor": "#756295",
-   "accent": "#bda9ff",
+   "armor": "#344682",
+   "accent": "#74ffff",
    "inlay": "#bda9ff",
    "lift": 1.15,
-   "detail": "Lavender storm robes and small silver conductors."
+   "detail": "Indigo robes with silver lightning forks."
   },
   {
    "name": "Thunder Herald",
    "rank": 5,
    "id": "rank_stormcaller_1",
-   "metal": "#d4bcf3",
-   "cloth": "#403778",
+   "metal": "#e5f3ff",
+   "cloth": "#8b64cf",
    "leather": "#302b43",
-   "armor": "#5e4b9e",
-   "accent": "#b8d5ff",
+   "armor": "#303159",
+   "accent": "#ffe85e",
    "inlay": "#b8d5ff",
    "lift": 1.15,
-   "detail": "Violet-cobalt armor, forked crown and electric shoulder conductors."
+   "detail": "Violet armor and golden bolts leap between shoulder conductors."
   },
   {
    "name": "Tempest Crown",
    "rank": 10,
    "id": "rank_stormcaller_2",
-   "metal": "#e4cfb1",
-   "cloth": "#282d68",
+   "metal": "#b5cbff",
+   "cloth": "#1a1f4f",
    "leather": "#29293d",
-   "armor": "#4d499c",
-   "accent": "#9bdcff",
+   "armor": "#5742aa",
+   "accent": "#63efff",
    "inlay": "#9bdcff",
    "lift": 1.15,
-   "detail": "Great lightning crown, caged storm cores and branching cyan-violet arcs."
+   "detail": "Two storm crystals discharge branching bolts of cyan lightning."
   }
  ],
  "warlock": [
@@ -580,40 +580,40 @@ const catalog={
    "name": "Ruby Pactbinder",
    "rank": 1,
    "id": "c_warlock",
-   "metal": "#ac7c72",
-   "cloth": "#5d2338",
+   "metal": "#d9965d",
+   "cloth": "#321743",
    "leather": "#302129",
-   "armor": "#623445",
-   "accent": "#f28a9d",
+   "armor": "#5d287f",
+   "accent": "#f979ff",
    "inlay": "#f28a9d",
    "lift": 1.15,
-   "detail": "Wine-red robes, rose-copper collar and a ruby pact clasp."
+   "detail": "Amethyst robes and a dark pair of pact horns."
   },
   {
    "name": "Crimson Covenant",
    "rank": 5,
    "id": "rank_warlock_1",
-   "metal": "#d3978b",
-   "cloth": "#4a1c31",
+   "metal": "#efac62",
+   "cloth": "#351321",
    "leather": "#291e27",
-   "armor": "#823749",
-   "accent": "#ff8caa",
+   "armor": "#8e1832",
+   "accent": "#ff4c42",
    "inlay": "#ff8caa",
    "lift": 1.15,
-   "detail": "Black-cherry vestments, split rose horns and rotating ruby seals."
+   "detail": "Crimson vestments and faceted ruby seals set in black armor."
   },
   {
    "name": "Eclipse Sovereign",
    "rank": 10,
    "id": "rank_warlock_2",
    "metal": "#e9b2a0",
-   "cloth": "#2f1627",
+   "cloth": "#29102e",
    "leather": "#241c25",
-   "armor": "#6d2c43",
-   "accent": "#ff729d",
+   "armor": "#7d2460",
+   "accent": "#ff6df2",
    "inlay": "#ff729d",
    "lift": 1.15,
-   "detail": "Faceted eclipse crown, black-cherry armor and rose-red pact energy. No bones or green souls."
+   "detail": "Watchful eyes open across a pair of dark, jewel-tipped wings."
   }
  ],
  "necromancer": [
@@ -621,27 +621,27 @@ const catalog={
    "name": "Bone Scholar",
    "rank": 1,
    "id": "c_necromancer",
-   "metal": "#c7bda1",
-   "cloth": "#383a32",
+   "metal": "#c5c69b",
+   "cloth": "#162a37",
    "leather": "#38332c",
-   "armor": "#a39f89",
-   "accent": "#9dd7b0",
+   "armor": "#235043",
+   "accent": "#49ffab",
    "inlay": "#9dd7b0",
    "lift": 1.15,
-   "detail": "Bone-rib mantle over black-green cloth."
+   "detail": "Bone ribs and skull clasps over dark green cloth."
   },
   {
    "name": "Gravebinder",
    "rank": 5,
    "id": "rank_necromancer_1",
-   "metal": "#dbd0af",
-   "cloth": "#293b33",
+   "metal": "#e4d7a8",
+   "cloth": "#305043",
    "leather": "#302f28",
-   "armor": "#b8af8d",
-   "accent": "#95efbb",
+   "armor": "#cec39c",
+   "accent": "#72ffb0",
    "inlay": "#95efbb",
    "lift": 1.15,
-   "detail": "Ivory skull mask, carved spine clasp, mortuary robes and a bone-capped reliquary."
+   "detail": "An ivory mantle with a jade skull crest and bone spurs."
   },
   {
    "name": "Sovereign of Souls",
@@ -654,7 +654,7 @@ const catalog={
    "accent": "#9dffbe",
    "inlay": "#9dffbe",
    "lift": 1.15,
-   "detail": "A master death mask, soul lanterns and three ancestral skulls trailing jade ectoplasm."
+   "detail": "Six ancestral skulls drift beside the robes, trailing jade spirit fire."
   }
  ],
  "chronomancer": [
@@ -662,40 +662,40 @@ const catalog={
    "name": "Hour Keeper",
    "rank": 1,
    "id": "c_chronomancer",
-   "metal": "#c5a164",
-   "cloth": "#2b716f",
+   "metal": "#f9b94c",
+   "cloth": "#1a5762",
    "leather": "#403b30",
-   "armor": "#548c84",
-   "accent": "#8be4e0",
+   "armor": "#724327",
+   "accent": "#83ffff",
    "inlay": "#8be4e0",
    "lift": 1.15,
-   "detail": "Teal robes, brass trim and a working clock clasp."
+   "detail": "A brass clock clasp, a lens hat and a simple winding gear."
   },
   {
    "name": "Clockwork Seer",
    "rank": 5,
    "id": "rank_chronomancer_1",
-   "metal": "#dfbc72",
-   "cloth": "#245d61",
+   "metal": "#ffd782",
+   "cloth": "#1e8d86",
    "leather": "#39382e",
-   "armor": "#398583",
-   "accent": "#a0f2e8",
+   "armor": "#b86928",
+   "accent": "#8cffef",
    "inlay": "#a0f2e8",
    "lift": 1.15,
-   "detail": "Gold clockwork guards, shoulder gears and a turquoise time jewel."
+   "detail": "Brass shoulder gears and a turquoise clockwork collar."
   },
   {
    "name": "Master of Hours",
    "rank": 10,
    "id": "rank_chronomancer_2",
    "metal": "#f4cf7f",
-   "cloth": "#19494f",
+   "cloth": "#122747",
    "leather": "#3a382b",
-   "armor": "#367672",
-   "accent": "#a1f8ff",
+   "armor": "#16756f",
+   "accent": "#85ffe6",
    "inlay": "#a1f8ff",
    "lift": 1.15,
-   "detail": "Great clock halo, hourglass movement and floating cyan time crystals."
+   "detail": "A working clock on the cape drives two pairs of counter-rotating gears."
   }
  ]
 };

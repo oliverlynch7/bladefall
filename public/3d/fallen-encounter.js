@@ -1,7 +1,7 @@
 /* Campaign release-hall duel. Host advances; peers share the locked attack geometry. */
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
-const pillars=[{x:-220,z:-230,w:90,d:90,h:240},{x:220,z:-230,w:90,d:90,h:240},{x:-220,z:220,w:90,d:90,h:240},{x:220,z:220,w:90,d:90,h:240}];
+const pillars=[{x:-247,z:-213,w:90,d:90,h:240},{x:252,z:-142,w:90,d:90,h:240},{x:-231,z:134,w:90,d:90,h:240},{x:328,z:316,w:90,d:90,h:240}];
 const fields=['fallenDuel','fallState','fallClock','fallTurn','fallSeq','fallKind','fallX','fallZ','fallDX','fallDZ','fallRange','fallTravel','fallAttack','phase','yaw','h','r'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function blocked(x,z,tx,tz,pad=0){const n=Math.ceil(Math.hypot(tx-x,tz-z)/8);for(let i=1;i<=n;i++){const f=i/n;for(const p of pillars)if(Math.abs(x+(tx-x)*f-p.x)<p.w/2+pad&&Math.abs(z+(tz-z)*f-p.z)<p.d/2+pad)return true;}return false;}
@@ -28,17 +28,19 @@ function inAttack(e,p){if(e.dead||e.hp<=0||!(e.fallAttack>0)||p.hp<=0||p.downed|
 }
 function snapshot(e){return Object.fromEntries(fields.map(k=>[k,e[k]??0]));}
 function build(a){const {G,seg,col,spawn}=a;G.fallenArena={pillars};G.haz=null;G.spireRY=null;G.vertical=true;G._scapeTable='FALLEN_RELEASE_HALL';
- seg(0,0,1100,1500);seg(-610,0,220,480);seg(610,0,220,480);
+ for(const [x,z,w,d]of [[0,-687,866,150],[0,-489,1100,246],[-97,-190,1294,352],[0,0,1100,28],[97,190,1294,352],[0,489,1100,246],[0,687,866,150]])seg(x,z,w,d);
  for(const p of pillars)col(p.x,p.z,p.w,p.d,p.h);
- for(const [x,z,w,d,h]of [[-570,-480,35,580,250],[570,-480,35,580,250],[-570,480,35,580,250],[570,480,35,580,250],[0,-780,1170,35,260],[0,780,1170,35,260],[-735,0,30,520,230],[735,0,30,520,230]])col(x,z,w,d,h);
+ for(const [x,z,w,d,h]of [[-570,-568,35,395,250],[570,-397,35,744,250],[-570,397,35,744,250],[570,568,35,395,250],[0,-780,1170,35,260],[0,780,1170,35,260],[-735,-188,30,393,230],[735,188,30,393,230]])col(x,z,w,d,h);
  G.rooms=[{name:'The Release Hall',x:0,z:0,y:0,w:1100,d:1500,monsters:[],encounter:false,cleared:true}];G.bounds={minX:-760,maxX:760,minZ:-820,maxZ:820};G.startPos={x:0,z:650};G.lastSafe={x:0,z:650,y:0};G.portalPos={x:0,z:-650,y:0};G.goalPos={...G.portalPos};G.progressEnd=-750;G.campaignLayout={revision:2007,zone:'keep',area:-1};
  const e=spawn('warden',0,-440,null);Object.assign(e,{fallenDuel:true,h:58,r:20,dropT:0,home:{x:0,z:0,hw:500,hd:680}});G.boss=e;Object.assign(G.p,{x:0,z:650,y:0,vy:0,vx:0,vz:0,onGround:true});G.camYaw=Math.PI;G.camPitch=.12;
 }
 function draw({G,bx},t){if(!G.fallenArena)return;const e=G.boss;if(!e||e.dead)return;
- const wind=['thrust','sweep','feint'].includes(e.fallState),hit=e.fallAttack>0;if(!wind&&!hit)return;const x=hit?e.fallX:e.x,z=hit?e.fallZ:e.z,dx=e.fallDX||0,dz=e.fallDZ||1;
- const color=hit?'#fff0ce':e.fallState==='feint'?'#acbad0':'#efb06d';
- if(e.fallKind==='sweep'){const angle=Math.atan2(dx,dz);for(let i=0;i<=28;i++){const a=angle-1.75+i*3.5/28;bx(x+Math.sin(a)*190,4,z+Math.cos(a)*190,9,4,9,color,color,.55);}if(e.fallState==='feint')for(const s of [-1,1])bx(e.x+s*23,e.y+e.h+16,e.z,5,12,5,color);}
- else for(let d=25;d<(hit?e.fallRange:440);d+=22){const tx=x+dx*d,tz=z+dz*d;if(blocked(x,z,tx,tz))break;for(const s of [-1,1])bx(tx+dz*s*25,4,tz-dx*s*25,6,4,9,color,color,.55);}
+ if(!(e.fallAttack>0))return;
+ // A short blade trail only while the sweep actually connects.
+ if(e.fallKind==='sweep')for(let i=0;i<15;i++){
+  const a=Math.atan2(e.fallDX,e.fallDZ)-1.75+i*.25;
+  bx(e.fallX+Math.sin(a)*154,46,e.fallZ+Math.cos(a)*154,15,5,12,'#fff0ce','#ffc17c',.6);
+ }
 }
 root.BFFallen={pillars,fields,blocked,step,inAttack,snapshot,build,draw};if(typeof module!=='undefined')module.exports=root.BFFallen;
 })(typeof window!=='undefined'?window:globalThis);

@@ -136,6 +136,13 @@ function tick(g,mode,dt,input,api){
  const practice=guide.steps[guide.i].practice;
  if(mode!=='play'){if(practice==='bag'&&document.getElementById('bagItems')||practice==='pause'&&document.getElementById('resBtn'))guide.practiceOpened=true;suspend();return false;}
  if(practice&&guide.practiceOpened){guide.practiceOpened=false;complete();}
+ const lesson=guide.steps[guide.i];
+ // Keep essential practice and the skill lesson. A nearby attack takes priority over optional HUD reading.
+ if(!lesson.safe&&lesson.id!=='exit'&&lesson.id!=='skill-use'&&
+   g.enemies?.some(e=>e.active&&!e.dead&&Math.hypot(g.p.x-e.x,g.p.z-e.z)<350)){
+  if(panel&&!panel.hidden){panel.hidden=true;window.BFNarration?.hide(guide);BFTutorialCallout.clear()}
+  return false;
+ }
  if(panel)panel.hidden=false;draw(api.hint);position();
  const step=guide.steps[guide.i],a=step.action,core=coreActions.includes(a);g._tutorialSafe=!!step.safe;
  if(step.safe)g.p.invuln=Math.max(g.p.invuln||0,1);
@@ -158,16 +165,33 @@ function tick(g,mode,dt,input,api){
  return false;
 }
 function map(g,mode){
- if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.id='localMap';mapCanvas.width=320;mapCanvas.height=320;mapCanvas.setAttribute('aria-label','Map: mint mentor after clearing a class trial, gold objective, blue teammates, cyan pings, red enemies; orange Hunt or green Turn-in markers for active repeatable quests; purple search areas from the Abyssal Heart. In the Waystation, 1 marks the first campaign gate, $ the shops, star training, C challenges, R the Rift Hall. The map follows your camera orientation.');document.body.append(mapCanvas);}
- mapCanvas.hidden=!g||mode!=='play'||g.bonusActive;if(mapCanvas.hidden)return;
+ if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.id='localMap';mapCanvas.width=320;mapCanvas.height=320;mapCanvas.setAttribute('aria-label','Map: gold routes, turquoise crossings and side passages, mint mentor after clearing a class trial, gold objective, blue teammates, cyan pings, red enemies; orange Hunt or green Turn-in markers for active repeatable quests; purple search areas from the Abyssal Heart. In the Waystation, 1 marks the first campaign gate, $ the shops, star training, C challenges, R the Rift Hall. The map follows your camera orientation.');document.body.append(mapCanvas);}
+ mapCanvas.hidden=!g||mode!=='play'||g.bonusActive||!!g.sparringRoom;if(mapCanvas.hidden)return;
  // Draw the same heading as this frame's world; smoothing here makes navigation lag.
  const nav=window.__BF_MAP_PARTY?.()||{},heading=nav.heading;
  const mapHeading=Number.isFinite(heading)?heading:(g.p.yaw||0);
  const turn=mapHeading+Math.PI,c=mapCanvas.getContext('2d'),p=g.p,scale=145/800,mid=160;
  c.clearRect(0,0,320,320);c.save();c.beginPath();c.roundRect(4,4,312,312,24);c.clip();c.fillStyle='#101923';c.fillRect(0,0,320,320);c.translate(mid,mid);c.rotate(turn);
  const xy=o=>[(o.x-p.x)*scale,(o.z-p.z)*scale];c.fillStyle='#435747';for(const o of g.segments||[]){const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);}
+ // Project the same paths used to build the Homefields ground mesh.
+ if(g.briarDistrict&&g.briarJourney){
+  c.save();c.lineCap=c.lineJoin='round';
+  for(const path of g.briarJourney.paths){
+   c.strokeStyle=path.width>=140?'#b29b68':'#92845e';
+   c.lineWidth=Math.max(3,path.width*scale*.6);c.beginPath();
+   for(const [x,z] of path.points)c.lineTo((x-p.x)*scale,(z-p.z)*scale);
+   c.stroke();
+  }
+  if(g.briarMill){
+   c.fillStyle='#338299';c.fillRect((80-p.x)*scale,(-2235-p.z)*scale,310*scale,150*scale);
+   if(g.briarMill.bridge>=1){c.fillStyle='#c7a875';c.fillRect((85-p.x)*scale,(-2270-p.z)*scale,190*scale,220*scale);}
+  }
+  c.restore();
+ }
  for(const o of g.obstacles||[]){c.fillStyle=o.kind==='plat'?'#819488':'#56636a';const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);}
+ window.BFCrossroads?.map(g,c,scale);
  c.fillStyle='#26302d';for(const o of g.walls||[]){const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);}
+ window.BFAerth?.landmarks(g,c,xy,turn);
  // Approximate search areas deliberately avoid revealing the exact shard position.
  c.fillStyle='#b26ef52d';c.strokeStyle='#ce9aff88';c.lineWidth=2;
  for(const o of nav.shards||[]){if(!Number.isFinite(o.x)||!Number.isFinite(o.z))continue;

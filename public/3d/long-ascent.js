@@ -2,11 +2,23 @@
 (function(root){'use strict';
 const f=(s,k)=>!!s.flags['la.'+k],TAU=Math.PI*2;
 function stairHeight(t){const q=Math.floor(t*4)/4,u=t-q;return (q+(u<.045?0:u>.205?.25:(u-.045)*.25/.16))*1000;}
-function point(t,r=940){const a=t*TAU;return [Math.round(Math.sin(a)*r),Math.round(Math.cos(a)*r),Math.round(stairHeight(t)/10)*10];}
+// Four interlocked wings. The first circuit runs on the ramparts, the second
+// crosses the open belfry. Keep storey landings and catch heights exact.
+const wings=[
+ [0,940],[540,1090],[950,935],[955,440],[940,0],
+ [934,-325],[700,-690],[390,-940],[0,-940],
+ [-390,-940],[-630,-690],[-690,-320],[-940,0],
+ [-993,355],[-785,800],[-409,1120],[0,940],
+ [400,945],[882,1140],[1090,588],[940,0],
+ [760,-360],[705,-780],[350,-940],[0,-940],
+ [-395,-940],[-940,-1060],[-1240,-605],[-940,0],
+ [-1040,455],[-865,820],[-525,1060],[0,940]
+];
+function point(t){
+ const u=Math.min(32,Math.max(0,t*16)),i=Math.min(31,Math.floor(u)),a=wings[i],b=wings[i+1];
+ return [0,1].map(k=>Math.round(a[k]+(b[k]-a[k])*(u-i))).concat(Math.round(stairHeight(t)/10)*10);
+}
 const path=Array.from({length:241},(_,i)=>point(i/120));
-// A broken flight becomes a short exposed ledge, then returns to the same staircase.
-for(let i=129;i<=147;i++){const u=(i-129)/18;path[i]=point(i/120,940+Math.sin(u*Math.PI)*360);}
-for(let i=213;i<=229;i++){const u=(i-213)/16;path[i]=point(i/120,940+Math.sin(u*Math.PI)*300);}
  const gaps=[135,143,219,225];
  const anchors={entry:point(0),service:point(.25),cells:point(.75),lower:point(.5),upper:point(1.5),memorial:point(1.75),summit:point(2)};
  const stairGates=[{id:'lower',p:point(.55)},{id:'upper',p:point(1.55)}];
@@ -25,7 +37,7 @@ function build({G,plat,spawn}){
   Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[],spireRY:true,ascent:{gateSeen:{lower:null,upper:null},gateAt:{lower:-Infinity,upper:-Infinity},vaultSeen:null,vaultAt:-Infinity,vaultSteps}});
  const floor=(p,w=260,d=w)=>plat(p[0],p[1],p[2],w,d,{slab:32,checkpoint:true});
  const route=(ps,w=200)=>{for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/75,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(a.map((v,k)=>v+(b[k]-v)*i/n),w);}};
- for(const [i,p]of path.entries()){if(gaps.includes(i))continue;const a=i/120*TAU;for(let j=-2;j<=2;j++)plat(p[0]+Math.sin(a)*j*48,p[1]+Math.cos(a)*j*48,p[2],76,76,{slab:24,checkpoint:true,invisible:true});}
+ for(const [i,p]of path.entries()){if(gaps.includes(i))continue;const a=i/120*TAU;for(let j=-2;j<=2;j++)plat(p[0]+Math.sin(a)*j*48,p[1]+Math.cos(a)*j*48,p[2],92,92,{slab:24,checkpoint:true,invisible:true});}
  for(const i of gaps){const p=path[i];plat(p[0],p[1],p[2]-70,220,220,{slab:20,ascentCatch:true});}
  const side={service:[anchors.service,[1270,0,250],[1460,-250,250]],cells:[anchors.cells,[-1310,0,750],[-1460,-310,750]],vault:[[1460,-250,250],[1740,-250,250],[1860,90,250]],memorial:[anchors.memorial,[-1240,0,1750],[-1440,350,1800],[-1730,350,1800]],liftUpper:[point(1.25),[1420,-170,1250]],upperCatch:[anchors.upper,[350,-1190,1500]],lowerCatch:[anchors.lower,[-350,-1190,500]]};
  for(const [id,ps]of Object.entries(side)){if(id!=='memorial'){route(ps,190);continue;}const steps=[ps[0],ps[1]];route(steps,190);const a=ps[1],b=ps[2],n=4;for(let i=1;i<=n;i++){const q=a.map((v,k)=>v+(b[k]-v)*i/n);floor(q,75,85);floor([q[0],q[1],q[2]-80],190,190);steps.push(q);}route([ps[2],ps[3]],190);steps.push(ps[3]);side.memorial=steps;}

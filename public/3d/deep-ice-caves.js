@@ -1,19 +1,19 @@
 /* Deep Ice Caves: authored rescue, waterworks and optional climbing routes. */
 (function(root){'use strict';
 const paths={
- entry:[[0,300,340],[0,-300,340],[-200,-900,240],[0,-1400,240]],
- laboratory:[[0,-1400,240],[-520,-1660,270],[-850,-2080,300],[-1350,-2250,300]],
- west:[[-200,-1100,240],[-1000,-1100,240],[-1700,-1500,240],[-2000,-2100,300],[-1700,-2250,300],[-1350,-2250,300]],
- notes:[[-1700,-2250,300],[-2150,-2510,240],[-2250,-2800,200]],
- descent:[[-1350,-2250,300],[-850,-2600,300],[-500,-3100,180],[0,-3400,180],[0,-3780,180]],
- hugo:[[0,-1400,240],[650,-1600,190],[1100,-1900,100],[1450,-2130,100],[1450,-2600,100]],
- rope:[[1450,-2600,100],[1450,-3280,140],[800,-3500,140],[0,-3500,180]],
- channels:[[-300,-3500,180],[-700,-3720,120],[-1100,-4070,80],[-1350,-4300,80]],
- lower:[[-1350,-4960,80],[-1350,-5310,80]],
- waterfall:[[800,-3500,140],[1620,-3740,200],[2020,-4200,290],[1680,-4650,380],[1300,-4900,440],[1050,-4900,440]],
- ledge:[[1050,-4900,440],[940,-5080,470],[740,-5140,500],[540,-5100,520]],
- recovery:[[1050,-4900,360],[850,-4730,300],[550,-4720,230],[0,-4860,180]],
- exit:[[0,-4450,180],[0,-4900,180],[0,-5460,180]]
+  entry:[[0,300,340],[250,20,320],[240,-440,280],[180,-720,240],[-120,-1040,240],[0,-1400,240]],
+  laboratory:[[0,-1400,240],[-430,-1500,240],[-540,-1750,270],[-850,-1860,300],[-1350,-2250,300]],
+  west:[[-120,-1040,240],[-620,-780,265],[-1280,-950,300],[-1860,-1110,314],[-2190,-1570,290],[-2200,-2010,250],[-1740,-2240,300],[-1350,-2250,300]],
+  notes:[[-1350,-2250,300],[-1740,-2240,300],[-2230,-2430,245],[-2250,-2800,210],[-1890,-3240,180],[-1260,-3460,140],[-810,-3520,150],[-360,-3480,180]],
+  descent:[[-1350,-2250,300],[-905,-2460,300],[-590,-2630,245],[-310,-2850,197],[-493,-3170,172],[-360,-3480,180],[0,-3500,180],[0,-3780,180]],
+  hugo:[[0,-1400,240],[530,-1480,180],[1080,-1150,152],[1490,-1530,100],[1230,-2020,100],[1450,-2600,100]],
+  rope:[[1450,-2600,100],[1450,-3280,140],[800,-3500,140],[0,-3500,180]],
+  channels:[[-360,-3480,180],[-860,-3710,116],[-1270,-3880,80],[-1350,-4300,80]],
+  lower:[[-1350,-4960,80],[-1350,-5310,80]],
+  waterfall:[[800,-3500,140],[1620,-3740,200],[2020,-4200,290],[1680,-4650,380],[1300,-4900,440],[1050,-4900,440]],
+  ledge:[[1050,-4900,440],[940,-5080,470],[740,-5140,500],[540,-5100,520]],
+  recovery:[[1050,-4900,360],[850,-4730,300],[550,-4720,230],[0,-4860,180]],
+  exit:[[0,-4450,180],[0,-4860,180],[220,-5100,180],[0,-5460,180]]
 };
 // The side-channel reward is reached by climbing around the spill mouth, not toggling pipe switches.
 const serviceLedges=[[-1600,-4290,95,190],[-1760,-4405,125,132],[-1680,-4530,155,118],[-1540,-4620,185,138],[-1360,-4555,215,160]];
@@ -64,7 +64,7 @@ function build({G,seg,plat,solid,spawn}){
  G.iceCaves.sheet={iceSheet:true,x:0,x0:0,z:-4290,w:220,d:260,h:-80,px:0,py:-80,amp:0,sp:0,ph:0};
  G.movers.push(G.iceCaves.float,G.iceCaves.sheet);
  for(const [x,z,y]of [[190,-1280,240],[-990,-2300,300],[230,-3450,180],[140,-4750,201]])G.healpads.push({x,z,y,r:31,charge:1,_acc:0});
- for(const [type,x,z,y,guard]of [['frostling',-100,-630,280],['frostling',200,-1380,240],['frostling',-1100,-1200,240],['grunt',-1250,-2310,300,true],['caster',-1570,-2300,300,true],['grunt',-1100,-2100,300,true],['frostling',-2120,-2620,220],['frostling',1100,-2010,100],['frostling',1670,-2410,100],['frostlobber',1430,-3130,130],['grunt',-100,-3500,180],['caster',140,-3680,180],['frostling',-1310,-4130,80],['frostling',1800,-4000,255],['frostlobber',1750,-4530,350],['grunt',120,-5020,180]]){const e=spawn(type,x,z,false);e.y=y;e.iceGuard=!!guard;}
+ for(const [type,x,z,y,guard]of [['frostling',320,-628,256],['frostling',200,-1380,240],['frostling',-1170,-916,296],['grunt',-1250,-2310,300,true],['caster',-1570,-2300,300,true],['grunt',-1100,-2100,300,true],['frostling',-2120,-2620,220],['frostling',1100,-2010,100],['frostling',1670,-2410,100],['frostlobber',1430,-3130,130],['grunt',-100,-3500,180],['caster',140,-3680,180],['frostling',-1310,-4130,80],['frostling',1800,-4000,255],['frostlobber',1750,-4530,350],['grunt',120,-5020,180]]){const e=spawn(type,x,z,false);e.y=y;e.iceGuard=!!guard;}
  seg(0,-4200,500,640,{icePool:true});seg(-1350,-4680,400,590,{icePool:true});
  G.bounds={minX:-2660,maxX:2750,minZ:-5800,maxZ:700};G.progressEnd=-5610;G.startPos={x:0,z:300,y:340};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-5550,y:180};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }
@@ -78,7 +78,7 @@ function sync({G,state:s,plat,openWay,toast,sound}){const k=G.iceCaves,f=s.flags
 }
 function tick({G,state:s,host,toast},dt){const k=G.iceCaves;if(flag(s,'ic.hugo.free'))k.rescueT=Math.min(30,k.rescueT+dt);actors(G,s);
  const level=s.items['ic.lock.level']||0,main=flag(s,'ic.lock.open')?0:level*88,side=flag(s,'ic.channel.open')?0:52;k.water+=(main-k.water)*Math.min(1,dt*2);k.sideWater+=(side-k.sideWater)*Math.min(1,dt*2);if(flag(s,'ic.channel.open'))k.channelDrop=Math.min(1,k.channelDrop+dt*1.25);k.float.h=flag(s,'ic.lock.open')?180:k.water+8;k.sheet.h=flag(s,'ic.lock.open')?180:flag(s,'ic.lock.frozen')?level*88+8:-80;
- const p=G.p,wet=p.hp>0&&!p.downed&&p.y<35&&((Math.abs(p.x)<250&&p.z<-3900&&p.z>-4470)||(p.x>-1840&&p.x<-1050&&p.z<-4310&&p.z>-5000));k.wet=wet?k.wet+dt:0;
+ const p=G.p,wet=p.hp>0&&!p.downed&&p.y<35&&((Math.abs(p.x)<295&&p.z<-3810&&p.z>-4540)||(p.x>-1840&&p.x<-1050&&p.z<-4310&&p.z>-5000));k.wet=wet?k.wet+dt:0;
  if(k.wet>1){const side=p.x<-600;Object.assign(p,{x:side?-1350:0,z:side?-4200:-3620,y:side?80:180,vy:0,vx:0,vz:0,onGround:true});k.wet=0;toast?.('The safety steps bring you back to the dry controls.');}
 }
 function apply(G,p,s){G.iceCaves.remote=p;G.iceCaves.rescueT=p.rescueT;actors(G,s);}

@@ -6,7 +6,7 @@ function castManifest(){
  const now=Date.now();
  if(castPromise&&now<castUntil)return castPromise;
  castUntil=Infinity;
- castPromise=fetch('./npc-voices/manifest.json?v=2336',{signal:AbortSignal.timeout(3000)})
+ castPromise=fetch('./npc-voices/manifest.json?v=2421h',{signal:AbortSignal.timeout(3000)})
   .then(async r=>r.ok?await r.json():null)
   .then(data=>{if(!data)castUntil=Date.now()+5000;return data})
   .catch(()=>{castUntil=Date.now()+5000;return null});

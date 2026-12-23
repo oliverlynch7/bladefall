@@ -1,7 +1,20 @@
 /* Castle Gates: one shared infiltration, optional personal discovery, finite assault. */
 (function(root){'use strict';
 const f=(s,k)=>!!s.flags['cg.'+k];
-const paths={landing:[[0,650,0],[0,-150,80],[-470,-660,120],[-780,-1050,120]],yard:[[-780,-1050,120],[-1200,-1430,120],[-1200,-2140,160],[-540,-2490,200],[0,-2780,200]],supply:[[-780,-1050,120],[-140,-1270,120],[700,-1480,120],[1310,-1620,120],[1310,-1970,160],[1050,-2530,200],[0,-2780,200]],drain:[[0,-2780,200],[-700,-3000,100],[-960,-3430,100]],bridge:[[0,-2780,200],[0,-3250,240],[0,-3840,240]],court:[[0,-3840,240],[0,-4500,280],[0,-5040,280],[0,-5580,280]],store:[[1310,-1970,160],[1790,-2050,160],[1960,-2460,220],[1630,-2880,240]],returnStore:[[1630,-2880,240],[1220,-3180,240],[680,-2780,200],[0,-2780,200]],roof:[[-1200,-2140,160],[-1740,-2270,270],[-1930,-2740,390],[-1860,-3000,410]],catchReturn:[[-1720,-3490,310],[-2160,-3350,310],[-2260,-2810,390],[-1930,-2740,390]]};
+const paths={
+  landing:[[0,650,0],[440,305,25],[260,-120,70],[-475,-295,120],[-460,-560,120],[-460,-791,120],[-780,-1050,120]],
+  yard:[[-780,-1050,120],[-1100,-1160,120],[-1140,-1380,120],[-1490,-1610,130],[-1200,-1960,140],[-1200,-2140,160],[-1050,-2550,180],[-300,-2650,200],[0,-2780,200]],
+  supply:[[-780,-1050,120],[-280,-1390,120],[310,-1310,120],[830,-1080,120],[1310,-1520,120],[1050,-1810,120],[874,-1930,120],[845,-2160,132],[720,-2490,187],[0,-2780,200]],
+  drain:[[0,-2780,200],[-700,-3000,100],[-960,-3430,100]],
+  bridge:[[0,-2780,200],[0,-3250,240],[0,-3840,240]],
+  court:[[0,-3840,240],[390,-4140,260],[410,-4530,280],[0,-5040,280],[0,-5580,280]],
+  store:[[1050,-1810,120],[1670,-1860,160],[1960,-2460,220],[1630,-2880,240]],
+  returnStore:[[1630,-2880,240],[1220,-3180,240],[680,-2780,200],[0,-2780,200]],
+  roof:[[-1200,-2140,160],[-1740,-2270,270],[-1930,-2740,390],[-1860,-3000,410]],
+  catchReturn:[[-1720,-3490,310],[-2160,-3350,310],[-2260,-2810,390],[-1930,-2740,390]],
+  rampart:[[-1200,-2140,160],[-950,-1750,235],[-550,-1630,290],[240,-1640,300],[650,-1890,254],[980,-2080,120]],
+  buttress:[[0,-3840,240],[-570,-4080,295],[-735,-4520,340],[-390,-4790,292],[0,-5040,280]]
+};
 const flagReady=s=>f(s,'entry');
 function status(G){return {wave:G.castleGates?.wave||0,remaining:G.enemies.filter(e=>e.castleWave&&!e.dead&&e.hp>0).length,supply:G.enemies.filter(e=>e.castleGuard==='supply'&&!e.dead&&e.hp>0).length,store:G.enemies.filter(e=>e.castleGuard==='store'&&!e.dead&&e.hp>0).length};}
 function quest(s,a={}){return f(s,'entry')?'Enter the tower when you are ready':f(s,'alarm')?(a.wave===3&&!a.remaining?'Raise the inner gate with the court wheel':'Break through the gate guard: wave '+(a.wave||1)+'/3'+(a.remaining?' · '+a.remaining+' left':'')):!f(s,'met')?'Find the repair yard above the western landing':!f(s,'bridge.open')?f(s,'catch.west')?'Return on the new walkway; turn the bridge wheel by the bell post':'Cross the broken drain and release the bridge brake':!f(s,'disguise')?'Recover a coat, helmet and papers for Roland — or confront Cross':'Speak to Captain Cross at the castle gate';}
@@ -79,7 +92,7 @@ function build({G,plat,spawn}){
  const o=(k,label,x,z,y,kind='lever',more={})=>({key:'cg.'+k,label,x,z,y,kind,...more});
  G.storyObjects=[o('coat','Take the matching coat',980,-2080,120,'armor',{blockedLabel:'Clear the supply patrol first'}),o('helmet','Take the repaired helmet',-1290,-1930,140,'helmet'),o('papers','Take the stamped supply papers',1040,-1810,120,'book'),o('orders','Read the gate roster',-300,-2650,200,'book'),o('bells','Read the bell notice',275,-2710,200,'book'),o('catch.west','Release the bridge brake',-1050,-3390,100,'brake'),o('bridge','Lower the crossing bridge',-120,-2850,200,'wheel',{blockedText:'The drain brake still holds the bridge. Cross the broken masonry first.'}),o('personal','Recover Roland’s old armor',1970,-2670,220,'armor',{blockedLabel:'Clear the store guards first'}),o('store.note','Read the seized goods list',1620,-2310,220,'book'),o('break','Sound the challenge — fight the gate guard',-270,-4890,280,'bell'),o('release','Raise the inner gate',-350,-5150,280,'wheel',{blockedLabel:'Defeat the gate guard first'}),o('balcony.note','Read the loose supply tag',-1590,-2240,250,'book',{artYaw:Math.PI/2})];
  G.healpads=[{x:-1000,z:-790,y:120,r:36,charge:1,_acc:0},{x:1410,z:-2900,y:240,r:33,charge:1,_acc:0},{x:440,z:-3840,y:280,r:34,charge:1,_acc:0},{x:260,z:-5490,y:280,r:36,charge:1,_acc:0}];
- for(const [type,x,z,y,guard]of [['grunt',630,-1960,120,'supply'],['caster',1110,-2020,120,'supply'],['grunt',940,-1510,120,'supply'],['grunt',-1360,-1700,140],['royalarcanist',-1060,-2260,180],['grunt',1870,-2570,220,'store'],['caster',1710,-2720,220,'store'],['grunt',-840,-3310,100],['royalarcanist',-330,-4070,280]]){const e=spawn(type,x,z,false);Object.assign(e,{y,sx:x,sz:z,castleGuard:guard||null});}
+ for(const [type,x,z,y,guard]of [['grunt',1210,-1700,120,'supply'],['caster',1110,-2020,120,'supply'],['grunt',940,-1510,120,'supply'],['grunt',-1360,-1700,140],['royalarcanist',-1060,-2260,180],['grunt',1870,-2570,220,'store'],['caster',1710,-2720,220,'store'],['grunt',-840,-3310,100],['royalarcanist',-330,-4070,280]]){const e=spawn(type,x,z,false);Object.assign(e,{y,sx:x,sz:z,castleGuard:guard||null});}
  G.bounds={minX:-2530,maxX:2480,minZ:-6320,maxZ:1050};G.progressEnd=-5620;G.startPos={x:0,z:610,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-5590,y:280};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }
 function addBridgeDeck(G){if(G.castleGates.bridgeDeck)return;G.castleGates.bridgeDeck=true;for(let j=1;j<paths.bridge.length;j++){const a=paths.bridge[j-1],b=paths.bridge[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/95,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++){const p=a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),h=p[2];G.obstacles.push({kind:'plat',x:p[0],z:p[1],h,y0:h-38,w:260,d:260,slab:38,checkpoint:true,castleBridgeDeck:true});}}}

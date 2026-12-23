@@ -20,6 +20,42 @@ function install(g){const a=entry(g);if(!a)return;g.obstacles=g.obstacles.filter
  });}
 function nearestStep(g,points,goalIndex){let best=Infinity,index=0;for(let i=0;i<=goalIndex;i++){const q=points[i],d=Math.hypot(q[0]-g.p.x,q[1]-g.p.z)+Math.abs(q[2]-g.p.y)*4;if(d<best){best=d;index=i;}}return {index,d:best};}
 function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=g.p;
+ if(g.zone===4&&g.area===1&&g.furnace&&p){
+  if(f['gf.access']&&!f['gf.martin.met']&&p.z> -1670)return {...t,x:0,z:-1750,y:120,navLabel:'Cross the gatehouse'};
+  if(f['gf.martin.met']&&!f['gf.passage']&&p.x> -590)return {...t,x:-700,z:-2700,y:120,navLabel:'Factory floor'};
+  if(f['gf.transport']&&!f['gf.evacuated']&&p.x< -1300){
+   if(p.x< -1550&&p.z> -3930)return {...t,x:-1780,z:-4080,y:220,navLabel:'South end of the chain walk'};
+   return {...t,x:-900,z:-4120,y:137,navLabel:'Turn toward the work bell'};
+  }
+  if(f['gf.passage']&&f['gf.quiet']&&!f['gf.transport']&&p.z> -3170){
+   if(p.x> -1290&&p.z< -2790)return {...t,x:-1140,z:-2680,y:134,navLabel:'Transport walkway'};
+   if(p.x> -1380)return {...t,x:-1480,z:-2600,y:165,navLabel:'Chain house walk'};
+   if(p.x> -1820)return {...t,x:-1920,z:-2720,y:220,navLabel:'Chain house turn'};
+   return {...t,x:-1950,z:-3320,y:220,navLabel:'Transport brake'};
+  }
+ }
+ // Keep the compass on the mountain switchbacks and off the drops between floors.
+ if(g.zone===3&&p&&g.area===0&&g.peaks){
+  const roads=root.BFSnowbound?.paths;
+  const ascent=!f['ff.part']&&p.y<361,upper=f['ff.heater']&&!f['ff.reflect.open']&&p.y<726;
+  if(roads&&(ascent||upper)){
+   const path=ascent?roads.climb:roads.summit;
+   const n=nearestStep(g,path,path.length-1);
+   if(n.d<675&&n.index<path.length-1){
+    const next=path[n.index+1],here=path[n.index];
+    const projected=(p.x-here[0])*(next[0]-here[0])+(p.z-here[1])*(next[1]-here[1]);
+    const [x,z,y]=n.d>160&&projected<0?here:next;return {...t,x,z,y,navLabel:ascent?'Climb the western switchback':'Follow the eastern ridge'};
+   }
+  }
+ }
+ if(g.zone===3&&g.area===1&&g.iceCaves){
+  if(!f['ic.free']&&p.z> -1190&&p.x> -600)return {...t,x:0,z:-1390,y:240,navLabel:'Descend through the ice gallery'};
+  if(f['ic.ellis.lead']&&!f['ic.lock.open']){
+   if(p.x< -690&&p.z> -2900)return {...t,x:-820,z:-2620,y:300,navLabel:'Service slope to the pumps'};
+   if(p.z> -3130&&p.x< -200)return {...t,x:-400,z:-3190,y:180,navLabel:'Down to the channel'};
+   if(!f['ic.lock.frozen']&&g.storyState?.items?.['ic.lock.level']===2&&p.z> -3920)return {...t,x:0,z:-3890,y:180,navLabel:'Jump from the edge to the float'};
+  }
+ }
  // Do not point straight through two revolutions of the tower. Each landing
  // shares X/Z with another floor, so height must select the correct flight.
  if(g.zone===7&&g.area===1&&(['la.lower','la.upper','la.summit'].includes(t.key)||t.navLabel==='Clear the guards')){

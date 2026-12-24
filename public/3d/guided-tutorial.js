@@ -165,7 +165,7 @@ function tick(g,mode,dt,input,api){
  return false;
 }
 function map(g,mode){
- if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.id='localMap';mapCanvas.width=320;mapCanvas.height=320;mapCanvas.setAttribute('aria-label','Map: gold routes, turquoise crossings and side passages, mint mentor after clearing a class trial, gold objective, blue teammates, cyan pings, red enemies; orange Hunt or green Turn-in markers for active repeatable quests; purple search areas from the Abyssal Heart. In the Waystation, 1 marks the first campaign gate, $ the shops, star training, C challenges, R the Rift Hall. The map follows your camera orientation.');document.body.append(mapCanvas);}
+ if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.id='localMap';mapCanvas.width=320;mapCanvas.height=320;mapCanvas.setAttribute('aria-label','Map: gold routes, turquoise crossings and side passages, mint mentor after clearing a class trial, gold objective, blue teammates, cyan pings, green plus signs for healing pads, red enemies; orange Hunt or green Turn-in markers for active repeatable quests; purple search areas from the Abyssal Heart. In the Waystation, 1 marks the first campaign gate, $ the shops, star training, C challenges, R the Rift Hall. The map follows your camera orientation.');document.body.append(mapCanvas);}
  mapCanvas.hidden=!g||mode!=='play'||g.bonusActive||!!g.sparringRoom;if(mapCanvas.hidden)return;
  // Draw the same heading as this frame's world; smoothing here makes navigation lag.
  const nav=window.__BF_MAP_PARTY?.()||{},heading=nav.heading;

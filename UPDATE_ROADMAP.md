@@ -4346,3 +4346,7 @@ The Mage corridor previously changed pitch by 32 degrees in a single frame. A wa
 Hold the left mouse button and drag outside the dialogue panel to orbit and tilt the view around the speaker. The angle carries through replies. Closing the conversation restores the gameplay camera. Waystation badges now show only on the front of each stall.
 
 Sixteen local suites passed. Browser checks covered the Quartermaster and Thomas, dragging across a choice, switching focus, closing mid-drag in a narrow window and loading a pre-update Mage save. Online co-op was not exercised.
+
+### 2026-12-23 · 2.429.0-healing · Healing pad map icon
+
+Healing pads now appear as green plus signs with a dark outline on the minimap. The accessible map description includes the new symbol. Checked in Briar Town at both minimap sizes and loaded a pre-update Mage save.

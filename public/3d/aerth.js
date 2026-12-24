@@ -284,8 +284,9 @@ function landmarks(g,c,xy,turn){
    for(let k=0;k<4;k++){brush('#fcdfa4','M0 0L-3 -12L1 -13L1 0Z');c.rotate(Math.PI/2)}
   }else if(kind==='gate'){
    brush('#aaccce','M-11 9V-10H-7V-5H-4V-9H4V-5H7V-10H11V9H4V3Q0 -5 -4 3V9Z');
-  }else if(kind==='fire'){
-   brush('#ffac67','M0 -11Q-1 -5 -6 0Q-13 9 0 11Q11 9 6 0L3 -3L2 1Z');brush('#ffe4a5','M0 0Q-6 8 0 10Q5 8 0 0Z');
+  }else if(kind==='heal'){
+   brush('#082b22','M-5 -12H5V-5H12V5H5V12H-5V5H-12V-5H-5Z');
+   brush('#70ffa2','M-3 -10H3V-3H10V3H3V10H-3V3H-10V-3H-3Z');
   }else{
    brush('#f9deb0','M-8 8L-8 -1L0 -9L8 -1L8 8Z');brush('#bf5f3b','M-12 -1L0 -12L12 -1L8 0L0 -7L-8 0Z');
    c.fillStyle=kind==='aid'?'#b93632':'#514237';if(kind==='aid'){c.fillRect(-5,0,10,3);c.fillRect(-1.5,-4,3,11)}else c.fillRect(-2,1,4,7);
@@ -296,7 +297,7 @@ function landmarks(g,c,xy,turn){
   place({x:436,z:-220},'aid');place({x:210,z:-1740},'mill');place({x:-1460,z:-790},'home');
   place({x:195,z:-2020},'gate');place({x:-2500,z:-545},'home');
  }
- for(const q of g.healpads||[])place(q,'fire');
+ for(const q of g.healpads||[])place(q,'heal');
  for(const n of g.storyNpcs||[])if(!n.hidden&&!n.dead&&n.id!=='abyss_king'){
   const [x,y]=xy(n);if(Math.hypot(x,y)>142||Math.hypot(x,y)<12)continue;
   c.save();c.translate(x,y);c.rotate(-turn);brush('#081e2b','M-7 7Q-7 0 0 0Q7 0 7 7ZM-5 -4A5 5 0 1 1 5 -4A5 5 0 0 1 -5 -4');brush('#a4e2de','M-5 6Q-5 1 0 1Q5 1 5 6ZM-3 -4A3 3 0 1 1 3 -4A3 3 0 0 1 -3 -4');c.restore()

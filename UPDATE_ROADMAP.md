@@ -4321,3 +4321,10 @@ Release checks used a clean export. All 77 targeted Node suites passed. Browser 
 Clicking the world in over-the-shoulder and first-person views now starts mouse look even if the browser refuses or lacks pointer lock. Native lock takes over when available. Ignore large cursor jumps on acquisition and accept normal motion immediately. Opening a menu, losing focus or leaving play clears cursor tracking. Overhead remains free of mouse look.
 
 All 16 targeted input, camera, menu and save suites passed locally. scripts/qa-mouse-look.cjs checks both views with native capture, release, permission denial, a missing API and synchronous failure. A separate Settings check switched views and confirmed yaw, pitch and camera position changed after Resume.
+
+
+### 2026-12-23 · 2.425.0-aim · Projectile targeting
+
+Projectiles acquire enemies within 60 degrees to either side and up to 70 degrees at close quarters. Aim direction now carries more weight than distance when selecting among enemies. Homing shots share the new sight limits. Kept the existing reach, damage, line of sight and direct skill rules.
+
+29 targeted suites passed. In a muted isolated browser, 12 Mage and Ranger tap, charge and skill shots hit stationary targets 58 to 59 degrees off center across shoulder and first-person views. Regression checks include target priority, angle limits, auto-attack, range, doors, walls, overhead and enemies behind the player.

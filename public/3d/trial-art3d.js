@@ -36,25 +36,33 @@ export function buildTrialArt(w){
  const geo=key=>{if(!base.has(key))base.set(key,key==='box'?new T.BoxGeometry(1,1,1):key==='sphere'?new T.SphereGeometry(1,10,8):key==='cone'?new T.ConeGeometry(1,1,8):key==='ring'?new T.TorusGeometry(1,.09,5,28):new T.CylinderGeometry(1,1,1,8));return base.get(key);};
  const add=(kind,x,y,z,sx,sy,sz,key='trim',rx=0,ry=0,rz=0,quaternion=null)=>{scratch.position.set(x,y,z);scratch.rotation.set(rx,ry,rz);if(quaternion)scratch.quaternion.copy(quaternion);scratch.scale.set(sx,sy,sz);scratch.updateMatrix();const g=geo(kind).clone().applyMatrix4(scratch.matrix);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(g);};
  const surfaces=(rects,y,key,vertical=false)=>{const pos=[],uv=[],normal=[],unit=key==='floor'&&['rune','clock'].includes(t.pattern)?256:64;const quad=(a,b,c,d,n)=>{for(const p of [a,b,c,a,c,d]){pos.push(...p);normal.push(...n);uv.push((Math.abs(n[0])>.5?p[2]:p[0])/unit,(Math.abs(n[1])>.5?p[2]:p[1])/unit);}};
-  for(const r of rects){const {a,b,c,d,h}=r,Y=vertical?h:y;quad([a,Y,c],[a,Y,d],[b,Y,d],[b,Y,c],[0,1,0]);if(vertical){quad([a,0,c],[a,h,c],[b,h,c],[b,0,c],[0,0,-1]);quad([b,0,d],[b,h,d],[a,h,d],[a,0,d],[0,0,1]);quad([a,0,d],[a,h,d],[a,h,c],[a,0,c],[-1,0,0]);quad([b,0,c],[b,h,c],[b,h,d],[b,0,d],[1,0,0]);}}
+  for(const {a,b,c,d,h} of rects){
+   if(!vertical){quad([a,y,c],[a,y,d],[b,y,d],[b,y,c],[0,1,0]);continue;}
+   // The cap owns the entire top and the upper band. End the stone at its seam.
+   const cap=Math.min(h,8),seam=h-cap;
+   if(cap>0)add('box',(a+b)/2,h-cap/2,(c+d)/2,b-a,cap,d-c,'trim');
+   if(seam<=0)continue;
+   quad([a,0,c],[a,seam,c],[b,seam,c],[b,0,c],[0,0,-1]);
+   quad([b,0,d],[b,seam,d],[a,seam,d],[a,0,d],[0,0,1]);
+   quad([a,0,d],[a,seam,d],[a,seam,c],[a,0,c],[-1,0,0]);
+   quad([b,0,c],[b,seam,c],[b,seam,d],[b,0,d],[1,0,0]);
+  }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const mesh=new T.Mesh(g,mats.get(key));mesh.receiveShadow=true;root.add(mesh);
  };
  surfaces(surfaceRects(w.segments||[]),1.35,'floor');surfaces(surfaceRects((w.walls||[]).filter(o=>!o.invisible)),0,'wall',true);
- // Trim is inside the existing wall footprint, never in a doorway or playable lane.
- for(const q of surfaceRects((w.walls||[]).filter(o=>!o.invisible)))add('box',(q.a+q.b)/2,q.h-4,(q.c+q.d)/2,q.b-q.a,8,q.d-q.c,'trim');
  let emblems=0;const used=new Set();
  for(const r of w.rooms||[]){
   const walls=(w.walls||[]).filter(q=>!q.invisible&&q.h>=80&&Math.max(q.w,q.d)>=100&&!used.has(q)&&Math.abs(q.x-r.x)<r.w/2+40&&Math.abs(q.z-r.z)<r.d/2+40).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z+r.d/2)-Math.hypot(b.x-r.x,b.z-r.z+r.d/2));
   const q=walls[0];if(!q)continue;used.add(q);const along=q.w>=q.d,nx=along?0:Math.sign(r.x-q.x)||1,nz=along?Math.sign(r.z-q.z)||1:0,yaw=Math.atan2(nx,nz),x=q.x+nx*((along?q.d:q.w)/2+1),z=q.z+nz*((along?q.d:q.w)/2+1);
   const anchorRotation=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);
   const put=(kind,X,Y,Z,sx,sy,sz,key='trim',rx=0,ry=0,rz=0)=>{const rotation=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)).premultiply(anchorRotation);add(kind,x+X*Math.cos(yaw)+Z*Math.sin(yaw),Y,z-X*Math.sin(yaw)+Z*Math.cos(yaw),sx,sy,sz,key,0,0,0,rotation);};
-  put('box',0,55,1,60,65,1,'cloth');put('cylinder',0,89,2,2,70,2,'trim',0,0,Math.PI/2);put('box',0,22,1,42,6,1,'trim');
+  put('box',0,56.25,1,60,62.5,1,'cloth');put('cylinder',0,89,2,2,70,2,'trim',0,0,Math.PI/2);put('box',0,22,1,42,6,1,'trim');
   const ring=(X,Y,R,key='accent')=>put('ring',X,Y,4,R,R,R,key);
   const blade=(X,tilt,key='bone')=>{put('box',X,61,5,4,42,3,key,0,0,tilt);put('box',X,42,6,16,3,4,'trim',0,0,tilt);};
   switch(t.id){
    case 'warrior':blade(-6,-.48);blade(6,.48);put('box',0,55,8,17,22,6,'trim');put('cone',0,42,8,8.5,9,3,'trim',0,0,Math.PI);break;
    case 'berserker':for(const sign of [-1,1]){put('box',sign*5,58,6,4,48,4,'trim',0,0,sign*.5);put('box',sign*12,72,8,20,14,5,'bone',0,0,sign*.4);put('cone',sign*23,72,8,8,13,3,'bone',0,0,-sign*Math.PI/2);}break;
-   case 'ranger':for(const [rr,key]of [[23,'trim'],[17,'bone'],[10,'cloth'],[4,'accent']])put('cylinder',0,58,4,rr,2,rr,key,Math.PI/2);for(const sign of [-1,1])for(let k=0;k<4;k++)put('cone',sign*(24-k*2),36+k*11,5,5,12,2,'accent',0,0,sign*.5);break;
+   case 'ranger':for(const [rr,key]of [[23,'trim'],[17,'bone'],[10,'cloth'],[4,'accent']])put('cylinder',0,58,4+(23-rr)*.08,rr,2,rr,key,Math.PI/2);for(const sign of [-1,1])for(let k=0;k<4;k++)put('cone',sign*(24-k*2),36+k*11,5,5,12,2,'accent',0,0,sign*.5);break;
    case 'mage':ring(0,58,23);ring(0,58,18,'bone');for(let k=0;k<6;k++){const a=k*Math.PI/3;put('box',Math.sin(a)*12,58+Math.cos(a)*12,5,2,24,2,'accent',0,0,-a);}put('cone',0,58,8,7,20,5,'accent');break;
    case 'ninja':for(const sign of [-1,1]){put('box',sign*6,57,5,4,43,3,'dark',0,0,sign*.48);put('cone',sign*15,75,7,7,19,3,'bone',0,0,-sign*.48);put('box',sign*3,38,6,13,3,4,'accent');}break;
    case 'reaper':put('cylinder',-7,55,5,2,54,2,'bone',0,0,-.2);put('cone',8,76,6,9,35,3,'accent',0,0,Math.PI/2);ring(0,57,25,'trim');break;

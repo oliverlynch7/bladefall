@@ -133,7 +133,7 @@ export function homefields(scene,root,w,st){
   }
  }
  box(bark,530,57,-223,6,114,127);
- for(const z of [-283,-163])box(wood,520,57,z,18,114,7);
+ for(const z of [-283,-163])box(wood,519,57,z,16,114,7);
  for(const y of [38,82]){
   box(wood,521,y,-223,17,6,119);
   for(let j=0;j<7;j++){
@@ -184,7 +184,7 @@ export function homefields(scene,root,w,st){
  }
  // Roof the existing gate stones. Sleeves keep the distant lights attached at low detail.
  for(const x of [-370,-50]){
-  box('#856750',x,270,-4450,32,220,32);
+  // The gate columns themselves belong to the stone builder.
   for(const y of [183,346,379])box(wood,x,y,-4450,45,14,45);
   stamp('cap',teal,x,406,-4450,77,50,77);lantern(x,270,-4427)
  }

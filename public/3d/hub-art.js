@@ -1,3 +1,4 @@
+import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {makeHubMirror} from './hub-mirror3d.js?v=2342';
 import {buildHubUpgrades} from './hub-upgrades.js?v=2121';
@@ -39,15 +40,15 @@ export function buildHubArt(scene,w){
   if(w.hubArt?.riftHall)return buildRiftHallArt(scene,w);
   const root=new THREE.Group();root.name='The Waystation · Lantern Court';
   const batches=new Map(),owned=[],lamps=[],animated=[],pets=[];let disposed=false;const HU=w.hubArt.upgrades||{};
-  let origin={x:0,z:0,ry:0};
+  let origin={x:0,z:0,ry:0,beams:[]};
   const point=(x,z)=>({x:origin.x+Math.cos(origin.ry)*x+Math.sin(origin.ry)*z,z:origin.z-Math.sin(origin.ry)*x+Math.cos(origin.ry)*z});
   function add(name,x,y,z,sx=1,sy=sx,sz=sx,color=null,ry=0){
     const p=point(x,z);if(!batches.has(name))batches.set(name,[]);
     batches.get(name).push({x:p.x,y,z:p.z,sx,sy,sz,color,ry:ry+origin.ry});
   }
-  function at(x,z,ry,fn){const prev=origin;origin={x,z,ry};fn();origin=prev}
+  function at(x,z,ry,fn){const prev=origin;origin={x,z,ry,beams:[]};fn();origin=prev}
   const block=(x,y,z,w,h,d,c,ry=0)=>add('block',x,y,z,w,h,d,c,ry);
-  const beam=(x,y,z,w,h,d,c='#493b2b')=>add('beam',x,y,z,w,h,d,c);
+  const beam=(x,y,z,w,h,d,c='#493b2b')=>claimBox(origin.beams,x,y,z,w,h,d,(...part)=>add('beam',...part,c));
   function panel(map,x,y,z,width,height,opacity=1){
     const p=point(x,z),geo=new THREE.PlaneGeometry(width,height);
     const mat=new THREE.MeshBasicMaterial({map,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false});

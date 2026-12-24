@@ -3,7 +3,7 @@ import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {loadBriarTrees,briarTreesReady,campaignTreesReady,buildCampaignTrees} from './briar-trees.js?v=2182f';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
-import {claimSurface} from './surface-regions.js?v=1972';
+import {claimBox,claimSurface} from './surface-regions.js?v=2426';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
 import {buildWoodsSignalArt} from './woods-signal-art.js?v=2181b';
 /* Outskirts: original Blender kit, fitted to the game's existing geometry.
@@ -42,7 +42,8 @@ function builder(root){
   }
   function solid(o,c='#726754',wood=false){
     const w=o.w||20,d=o.d||w,b=o.y0||0,h=o.kind==='plat'?Math.max(1,o.h-b):(o.h||1),top=b+h;
-    add(wood?'timber':'tile',o.x,b+(h-.6)/2,o.z,Math.max(1,w-.8),Math.max(.4,h-.6),Math.max(1,d-.8),wood&&w>100&&d>80?'#988362':c);
+    const body=Math.max(.4,h-(!wood&&h>=18?1.2:.6));
+    add(wood?'timber':'tile',o.x,b+body/2,o.z,Math.max(1,w-.8),body,Math.max(1,d-.8),wood&&w>100&&d>80?'#988362':c);
     if(h<18)return;
     const rows=Math.min(7,Math.max(1,Math.round(h/17))),rh=h/rows;
     if(wood){
@@ -84,7 +85,7 @@ function builder(root){
     }};
 }
 const covers=(s,x,z,margin=0)=>Math.abs(x-s.x)<=s.w/2+margin&&Math.abs(z-s.z)<=s.d/2+margin;
-import {homefields} from './briar-vista.js?v=2409h';
+import {homefields} from './briar-vista.js?v=2426';
 export function buildOutskirts(scene,w){
   const matureTrees=[];const root=new THREE.Group();root.name='Outskirts authored art';const B=builder(root),add=B.add;
   const woods=w.area===1||w.side||(w.delve&&w.theme==='forest'),boss=w.area<0,segs=(w.segments||[]).filter(s=>!s.nofloor&&s.w>8&&s.d>8),paths=segs.filter(s=>s.path);
@@ -119,6 +120,12 @@ export function buildOutskirts(scene,w){
     if(o.autoCol||o.treeCol||o.pillarCol||o.invisible||o.h<=0)continue;
     // A structure deco is the visible owner of this matching collider.
     if(o.structure||o.craftOwned){obstacles.add(o);continue;}
+    // A taller base can share its top with a wider decorative stone sleeve.
+    // Keep only the exposed stem beneath that sleeve.
+    if(o.kind==='col'){
+      const sleeve=deco.find(d=>d.kind==='standstone'&&d.lead!==false&&d.x===o.x&&d.z===o.z&&d.w>=o.w&&d.d>=o.d&&d.y0>0&&d.y0+d.h===o.h);
+      if(sleeve){B.solid({...o,h:sleeve.y0+1});obstacles.add(o);continue;}
+    }
     if(o.orchardStair){B.solid(o,'#8b704c',true);obstacles.add(o);continue;}
     const pieces=o.kind==='plat'?claimSurface(platformSurfaces,o,'top:'+o.h):[o];
     B.structure(o,()=>{for(const o of pieces){if(o.earth){
@@ -134,6 +141,7 @@ export function buildOutskirts(scene,w){
   if(granaryRoof.length)B.structure({granaryRoof:true,x:1150,z:90,w:570,d:510,h:280},()=>{
     for(const d of granaryRoof.filter(d=>!craftReplacesDeco({craftHidden:d.w!==80},w)))add('timber',d.x,(d.y0||0)+d.h/2,d.z,d.w,d.h,d.d||d.w,d.c);
   });
+  const fixtures=[];
   for(const d of deco){if(craftReplacesDeco(d,w))continue;
     if(d.granaryRoof)continue;
     const kind=d.kind;if(d.lead===false||(kind==='tree'&&d.lead!==true))continue;
@@ -168,7 +176,12 @@ export function buildOutskirts(scene,w){
       });
     }else if(ww>55&&dd>45&&hh>32){
       const o={...d};B.structure(o,()=>B.solid(o,d.c,timber));
-    }else add(timber?'timber':'tile',d.x,y+hh/2,d.z,ww,Math.max(.8,hh),dd,d.c||soil);
+    }else{
+      // Seat decorative footings on the finished meadow, retaining the authored top.
+      const seat=d.nocol&&y===0&&hh>3&&segs.some(s=>s.meadow&&Math.abs(s.x-d.x)+ww/2<=s.w/2&&Math.abs(s.z-d.z)+dd/2<=s.d/2)?1.45:0;
+      claimBox(fixtures,d.x,y+(hh+seat)/2,d.z,ww,Math.max(.8,hh-seat),dd,
+        (...part)=>add(timber?'timber':'tile',...part,d.c||soil));
+    }
   }
   if(w.bruteOrchard){
     // Fruit crowns distinguish this orchard from the bare woodland kit.

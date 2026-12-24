@@ -1,11 +1,11 @@
-import {buildTrialArt} from './trial-art3d.js?v=2315';
+import {buildTrialArt} from './trial-art3d.js?v=2426';
 import {attachGeographyArt,updateGeographyArt} from './campaign-geography-art.js?v=2187a';
 import {attachCampaignCraft,updateCampaignCraft} from './campaign-craft-scene.js?v=2342';
 import {loadBriarTrees,briarTreesReady} from './briar-trees.js?v=2182f';
 import {buildBriarBetaArt} from './briar-beta-art.js?v=2236';
 window.__briarAssetsPreload=loadBriarTrees;
 import {buildPrisonArt} from './prison-art3d.js?v=2342';
-import {claimSurface} from './surface-regions.js?v=1972';
+import {claimSurface} from './surface-regions.js?v=2426';
 import {buildFinalKing,updateFinalKing} from './final-king-art.js?v=2342';
 import {buildLongAscent} from './long-ascent-art.js?v=2420u';
 import {buildCastleGates} from './castle-gates-art.js?v=2342';
@@ -18,7 +18,7 @@ import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './porta
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
 import {buildWoodsSignalArt} from './woods-signal-art.js?v=2181b';
-import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2342';
+import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2426';
 import {wantsDeep,deepReady,loadDeep,buildDeep,updateDeep} from './deep-art.js?v=2342';
 import {wantsFrost,frostReady,loadFrost,buildFrost,updateFrost} from './frost-art.js?v=2342';
 import {wantsKeep,keepReady,loadKeep,buildKeep,updateKeep} from './keep-art.js?v=2342';
@@ -1786,7 +1786,7 @@ function buildWoodsSignalCanopy(world){
  window.__WOODS_SIGNAL_3D_ACTIVE=true;
 }
 
-import {dress} from './realm-light.js?v=2410f';
+import {dress} from './realm-light.js?v=2426';
 let districtTick=null;
 function finishWorld(scene,world){
  if(group){districtTick=dress(scene,group,world);districtTick?.(world)}

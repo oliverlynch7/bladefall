@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import {claimBox} from './surface-regions.js?v=2426';
 // Timber/stone, trim, foliage, fabric, flowers and edge light.
 const swatches={
  haven:'6a382e e2a955 4d923e 197d83 ff8b53 fff299',woods:'3e2e34 8c6950 217467 306e51 c99ef8 dbff7b',
@@ -70,7 +71,11 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
   const dv=b.clone().sub(a),mid=a.clone().lerp(b,.5);
   put('beam',c,mid.x,mid.y,mid.z,r,dv.length(),r,new T.Quaternion().setFromUnitVectors(up,dv.normalize()),m)
  }
- const box=(...a)=>put('beam',...a),stone=(...a)=>put('crag',...a);
+ const solids=[],stone=(...a)=>put('crag',...a);
+ function box(color,x,y,z,w,h,d,rot=0,m=0){
+  if(rot)return put('beam',color,x,y,z,w,h,d,rot,m);
+  claimBox(solids,x,y,z,w,h,d,(...part)=>put('beam',color,...part,0,m));
+ }
  const glow=[];
  function lamp(x,y,z,color=fire){
   put('tile',dark,x,y+8,z,17,4,17);put('tile',trim,x,y-9,z,16,4,16);
@@ -108,7 +113,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
   box(trim,x,y+h-5,z,52,4,5);
   for(let j=-2;j<=2;j++){
    const len=52-6*Math.abs(j);
-   box(Math.abs(j)===2?trim:c,x+j*8,y+h-7-len*.5,z,8.2,len,2.4)
+   box(Math.abs(j)===2?trim:c,x+j*8,y+h-7-len*.5,z,8,len,2.4)
   }
   box('#ffe0a0',x,y+h-26,z+1.6,13,13,1.5,[0,0,.785]);
   box(c,x,y+h-26,z+3,7,7,1.5,[0,0,.785])
@@ -146,12 +151,13 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    if(index%2===0)pennant(x+26,y,z-12,cloth,h+52)
   }
  }
- // Deck faces and inset edging share the physics boxes exactly.
+ // Seat the deck just inside its collision footprint. The steps overlap by
+ // one unit, leaving a continuous surface after this quarter-unit inset.
  const deckColor=key==='ice'?'#8caac5':key==='sun'?'#e3c39c':key==='lava'?'#58454a':key==='castle'?'#70678b':['crypt','void'].includes(key)?'#615b75':'#9c6c48';
  for(const [i,o] of (route?.steps||[]).entries()){
   const {x,z,w:W,d:D,h,across}=o;
-  const top=h+.25+(i%3)*.08;
-  box(i%2?deckColor:new T.Color(deckColor).multiplyScalar(.86),x,top-6.5,z,W,13,D,0,2);
+  const top=h+.25;
+  box(i%2?deckColor:new T.Color(deckColor).multiplyScalar(.86),x,top-6.5,z,W-.5,13,D-.5,0,2);
   if(['coast','woods','meadow','canyon'].includes(key)){
    // Board joints sit on the mesh, not on a second floating plane.
    for(let n=1;n<Math.ceil((across?W:D)/17);n++){
@@ -160,8 +166,8 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    }
   }else if(i%3===0)box(trim,x,top+.33,z,12,.56,12,.785,2);
   for(const side of [-1,1]){
-   const X=x+(across?0:side*(W/2-6)),Z=z+(across?side*(D/2-6):0);
-   box(trim,X,top+.6,Z,across?W:8,2,across?8:D);
+   const X=x+(across?0:side*(W/2-6.5)),Z=z+(across?side*(D/2-6.5):0);
+   box(trim,X,top+.8,Z,across?W-2:8,1.6,across?8:D-2);
    if(i%4===1)box('#92f6cc',X,top+2,Z,across?15:5,1,across?5:15,0,1);
    if(i%8===3){
     // The pier is braced to the underside, never across the walking lane.
@@ -252,7 +258,8 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    else stone(j%2?trim:dark,xx,y+1,zz,5+rnd()*10,2+rnd()*3,4+rnd()*7,angle,2)
   }
   for(const side of [-1,1]){
-   const x=r.x+side*(r.w/2-26),z=r.z+(i%2?1:-1)*(r.d/2-32),y=floor(x,z,h);
+   // Leave clearance for the full pennant crossbar and the inset trial walls.
+   const x=r.x+side*(r.w/2-(w.trial?46:26)),z=r.z+(i%2?1:-1)*(r.d/2-32),y=floor(x,z,h);
    if(y==null||!clear(x,z)||extent<200)continue;
    if(w.trial||w.delve||w.escape||w.arena||w.bossRush||w.endless||g.sparringRoom){
     if(side===1)pennant(x,y,z,cloth,101);else if(w.escape){put('tile',dark,x,y+39,z,24,78,24);lamp(x,y+84,z)}else landmark(x,y,z,i);
@@ -268,12 +275,20 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
  // Horizon architecture beyond the bounds. Only the skyline varies with the biome.
  if(bounds&&!g.voyage){
   const {minX,maxX,minZ,maxZ}=bounds;
+  const castle=['haven','castle','sun','ruins','crypt'].includes(key);
   for(let i=0;i<64;i++){
-   const t=(i%16+rnd()*.43)/16,s=i<32?1:-1,h=170+rnd()*420;
+   const span=i%32<16?maxX-minX:maxZ-minZ;
+   // Reserve a full bay for the widest tower trim, even around compact arenas.
+   const bays=castle?Math.max(1,Math.min(16,Math.floor(span/180))):16;
+   const jitter=rnd(),s=i<32?1:-1,h=170+rnd()*420;
+   if(i%16>=bays)continue;
+   const slack=Math.max(0,1-170*bays/span);
+   const offset=castle ? .5+(jitter-.5)*Math.min(.43,slack) : jitter*.43;
+   const t=(i%16+offset)/bays;
    const x=i%32<16?minX+t*(maxX-minX):(s>0?minX-205:maxX+205);
    const z=i%32<16?(s>0?minZ-235:maxZ+235):minZ+t*(maxZ-minZ);
    const base=Math.max(0,...anchors.filter(r=>Math.hypot(r.x-x,r.z-z)<1400).map(r=>r.y||0))-86;
-   if(['haven','castle','sun','ruins','crypt'].includes(key)){
+   if(castle){
     const v=i%3?dark:trim;
     box(v,x,base+h/2,z,154,h,154);
     for(const y of [h-8,h-57])box(trim,x,base+y,z,168,12,168);

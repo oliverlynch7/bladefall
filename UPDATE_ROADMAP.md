@@ -4328,3 +4328,9 @@ All 16 targeted input, camera, menu and save suites passed locally. scripts/qa-m
 Projectiles acquire enemies within 60 degrees to either side and up to 70 degrees at close quarters. Aim direction now carries more weight than distance when selecting among enemies. Homing shots share the new sight limits. Kept the existing reach, damage, line of sight and direct skill rules.
 
 29 targeted suites passed. In a muted isolated browser, 12 Mage and Ranger tap, charge and skill shots hit stationary targets 58 to 59 degrees off center across shoulder and first-person views. Regression checks include target priority, angle limits, auto-attack, range, doors, walls, overhead and enemies behind the player.
+
+### 2026-12-23 · 2.426.0-surfaces · Stable walls and scenery
+
+Class trial masonry ends where the trim begins. Each cap draws its own top and upper sides once. Banners, target emblems, bridge edging, skyline towers, Waystation fixtures and Briar masonry have separate surfaces. Shared scenery builders cut overlapping, axis-aligned solids when a room loads. Movement, camera projection, collision and saves are unchanged.
+
+Eleven local suites passed, including new volume and wall mesh regression tests. The Mage browser check found 1,905 overlapping face pairs with different colors or materials before the change and zero afterward. The same check sampled all 11 trials, the Waystation, 16 campaign halves, eight boss scenes and seven side adventures in shoulder, first-person and overview views. It covers axis-aligned opaque box faces and trial quads. It does not cover every rotated mesh, transparent effect or possible viewpoint. The room checks covered 167 campaign rooms, 63 side rooms and 142 trial rooms. A save from 2.425 loaded with its character, weapon and gold intact.

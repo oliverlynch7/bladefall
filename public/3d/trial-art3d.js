@@ -28,6 +28,45 @@ export function makeTrialTexture(style,color){
  }
  const map=new T.CanvasTexture(canvas);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.name='Trial '+style;return map;
 }
+// Overhead only. The walls are merged by material, so fading a whole mesh
+// would remove every wall in the academy. Feather only the pixels between
+// the viewer and the hero. Keep the wall foot, its silhouette and all floors.
+function trialSightline(root,floor){
+ const focus={value:new T.Vector3()},layers=[];
+ for(const mesh of root.children){
+  const solid=mesh.material;
+  if(!solid||solid===floor)continue;
+  const cut=solid.clone();
+  cut.transparent=true;
+  cut.onBeforeCompile=shader=>{
+   shader.uniforms.trialFocus=focus;
+   shader.fragmentShader='uniform vec3 trialFocus;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 hero=(viewMatrix*vec4(trialFocus,1.)).xyz;
+    vec3 delta=-vViewPosition-hero;
+    float front=dot(delta,viewMatrix[2].xyz);
+    float height=dot(delta,viewMatrix[1].xyz)+30.;
+    float scale=max(.1,-vViewPosition.z/hero.z);
+    vec2 offset=-vViewPosition.xy/scale-hero.xy;
+    float edge=smoothstep(33.,74.,length(offset*vec2(1.,.86)));
+    float mask=smoothstep(2.,14.,front)*smoothstep(5.,15.,height)*(1.-edge);
+    diffuseColor.a*=1.-.93*mask;
+    #include <opaque_fragment>`);
+  };
+  layers.push({mesh,solid,cut});
+ }
+ let active=false;
+ root.userData.sightline=world=>{
+  const on=!!(world.trialCutaway&&world.p);
+  if(on)focus.value.set(world.p.x,(world.p.y||0)+30,world.p.z);
+  if(on===active)return;
+  active=on;
+  for(const {mesh,solid,cut} of layers){
+   mesh.material=on?cut:solid;
+   mesh.renderOrder=on?10:0;
+  }
+ };
+ return ()=>{for(const {cut} of layers)cut.dispose();};
+}
 export function buildTrialArt(w){
  const t=w.trialLook,root=new T.Group();root.name=t.name;const bins=new Map(),mats=new Map(),textures=[],base=new Map(),scratch=new T.Object3D();
  const material=(key,col,map=null,glow=false)=>{if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color:map?'#ffffff':col,map,roughness:.82,metalness:key==='trim'?.45:.12,emissive:glow?col:'#000000',emissiveIntensity:glow?.32:0}));return mats.get(key);};
@@ -76,6 +115,8 @@ export function buildTrialArt(w){
  for(const [key,gs]of bins){const merged=mergeGeometries(gs,false);for(const g of gs)g.dispose();if(!merged)throw Error('Trial geometry '+key);const mesh=new T.Mesh(merged,mats.get(key));mesh.receiveShadow=true;root.add(mesh);}
  for(const g of base.values())g.dispose();
  const counts={trial:t.id,trialRoomTheme:t.name,trialWalls:(w.walls||[]).length,trialEmblems:emblems,floorTiles:(w.segments||[]).length,drawCalls:root.children.length,triangles:0};root.traverse(n=>{if(n.isMesh)counts.triangles+=(n.geometry.index?.count||n.geometry.attributes.position.count)/3;});
- root.userData.dispose=()=>{root.traverse(n=>{if(n.isMesh)n.geometry.dispose();});for(const m of mats.values())m.dispose();for(const m of textures)m.dispose();};
+ const disposeSightline=trialSightline(root,mats.get('floor'));
+ root.userData.sightline(w);
+ root.userData.dispose=()=>{disposeSightline();root.traverse(n=>{if(n.isMesh)n.geometry.dispose();});for(const m of mats.values())m.dispose();for(const m of textures)m.dispose();};
  return {group:root,counts};
 }

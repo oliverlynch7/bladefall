@@ -32,7 +32,7 @@ function constrain(world,target,desired){
 // diagonal boom into their head. Try steeper rays at the same height before
 // accepting that close-up. Each candidate still passes the identical wall,
 // door and ceiling test; this never makes geometry or actors see-through.
-function overview(world,target,desired){
+function confinedOverview(world,target,desired){
  const normal=constrain(world,target,desired),minRise=76;
  if(normal.y-target.y>=minRise)return {...normal,steep:false};
  let best=normal,steep=false,ray=desired;
@@ -46,4 +46,74 @@ function overview(world,target,desired){
  // must not apply a previous ray's fraction to a newly steeper view.
  return {...best,steep,ray,look:{x:best.x,y:target.y-8,z:Math.min(target.z-4,best.z-4)}};
 }
-window.BFCameraOcclusion={blocks,constrain,overview};})();
+function smooth(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+
+// For the ordinary north-up follow view, swing on an arc with a constant
+// radius. Begin lifting at the sides of a blocker, before the centre ray hits.
+// A roof or a deliberately short interior view still needs a confined boom.
+function overview(world,target,desired,last,dt=0){
+ const dx=desired.x-target.x,dz=desired.z-target.z,dy=desired.y-target.y;
+ if(world.cameraSolids?.length||world.escape||world.endless||world.sparringRoom||world.colossusArena||dz<150||dy<80)
+  return confinedOverview(world,target,desired);
+ const radius=Math.hypot(dx,dy,dz),base=Math.atan2(dy,dz);
+ // Preview only the side we are walking into. A parallel wall beside the
+ // hero must not pull the view up as its near corner goes past.
+ const heading=last?.mode==='far'&&dt>0&&Number.isFinite(last.x)
+  ?(target.x-last.x)/dt:0;
+ let want=0,minimum=0;
+ for(const group of [world.walls,world.obstacles,world.doors]){
+  for(const o of group||[]){
+   if((group===world.doors&&o.open)||o.disabled||o.cameraSolid===false||!(o.w>0&&o.d>0))continue;
+   const top=(o.h??96)-target.y;
+   if(top<=-24||(o.y0||0)>target.y+7)continue;
+   const front=o.z-o.d*.5-7-target.z;
+   if(front>dz+110||front<=-o.d-14)continue;
+   const side=Math.abs(o.x-target.x)-o.w*.5-7;
+   const clearance=Math.max(0,front);
+   // Account for lateral follow lag at the wall, not at the camera.
+   const direction=Math.sign(o.x-target.x);
+   const gap=side-Math.max(0,dx*direction)*Math.min(1,(front+o.d+14)/dz);
+   const preview=Math.min(130,Math.max(0,direction*heading*.54,-direction*dx*3));
+   if(gap>preview)continue;
+   const rise=top+12;
+   if(rise<=0||rise*dz<=clearance*dy)continue;
+   const angle=Math.atan2(rise,clearance)-base;
+   const lead=gap<=0?1:smooth((preview-gap)/Math.max(1,preview*.78));
+   // Approach tall walls before their near face reaches the lens.
+   const weight=lead*smooth(1+front/Math.min(72,o.d+14))*smooth((dz+110-front)/85);
+   want=Math.max(want,angle*weight);
+   if(front>=0&&front<=dz&&gap<=0)minimum=Math.max(minimum,angle);
+  }
+ }
+ const prev=last?.mode==='far'?last.lift:null;
+ // Critically damped return: both position and speed ease out of a corner.
+ let lift=want,speed=0;
+ if(prev!=null){
+  const up=want>prev,rate=up?36:10,decay=Math.exp(-rate*dt);
+  const v=up?Math.max(0,last.speed||0):Math.min(0,last.speed||0);
+  const step=(v+rate*(prev-want))*dt;
+  lift=want+(prev-want+step)*decay;
+  speed=(v-rate*step)*decay;
+  if(lift<minimum){lift=minimum;speed=0;}
+  else if(up?lift>want:lift<want){lift=want;speed=0;}
+ }
+ if(lift<.0005)return {...constrain(world,target,desired),steep:false,lift:0,speed};
+ const reach=Math.max(0,Math.tan(Math.PI/2-base-lift));
+ const y=radius/Math.hypot(1,reach,reach*dx/dz),scale=y*reach/dz;
+ const ray={x:target.x+dx*scale,y:target.y+y,z:target.z+dz*scale};
+ // The final solid sweep remains authoritative for overhangs and moving objects.
+ const safe=constrain(world,target,ray);
+ return {...safe,steep:true,lift,speed,ray,look:{x:safe.x,y:desired.y-270,z:target.z-4+(dz-330)*scale}};
+}
+
+// The gate frames and cover in the trials are native boxes. Match the
+// sightline cut on the stone without hiding posts on the other side of a room.
+function foregroundAlpha(p,o){
+ const dz=o.z-p.z,depth=(o.d||o.w)*.5;
+ const gap=Math.max(0,dz-depth),side=Math.max(0,Math.abs(o.x-p.x)-o.w*.5);
+ const rise=(o.h??96)-(p.y||0);
+ const cut=smooth((dz+depth-2)/14)*smooth((rise-6)/20)
+          *smooth((66-side)/42)*smooth((rise*1.32+26-gap)/66);
+ return 1-.90*cut;
+}
+window.BFCameraOcclusion={blocks,constrain,overview,foregroundAlpha};})();

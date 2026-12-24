@@ -1185,7 +1185,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./class-looks.js?v=2408c"></script>
 <link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2411d"></script>
 <script src="./emotes.js?v=2225"></script>
-<script src="./camera-occlusion.js?v=2341"></script>
+<script src="./camera-occlusion.js?v=2427"></script>
 <script src="./field-gear.js?v=2423"></script>
 <script src="./campaign-threat.js?v=2337"></script>
 <script src="./boss-tactics.js?v=2416e"></script>
@@ -1286,7 +1286,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.426.0-surfaces';
+const VERSION3D='2.427.0-overhead';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4671,7 +4671,7 @@ const HUB_STONE={x:0,y:0,z:30};
    ARENA_STAGE is `var` (declared with an explicit comment saying so) precisely so this line can
    reference it ahead of its assignment without a TDZ throw. */
 window.__BF_WORLD=()=>{const st=BFTrialThemes.stage((G.arena&&ARENA_STAGE)||STAGES[G.stageIndex]||{},G.trial);
-  return {trialLook:G.trialLook||null,trialArtKey:G.trial?[G.trial,G.runSeed,G.areaSeed,G.stageIndex].join(':'):null,geography:G?.geography||null,briarBeta:G?.devBriar||null,devKeep:!!G?.devKeep,finalStage:G?.kingFinal?(G.kingFinal.void?(['restored','home'].includes(G.boss.akStage)?'restored':'void'):'hall'):null,castleScene:inLongAscent()?'ascent:'+BFLongAscent.visualKey(adventureStoryState()):inCastleGates()?BFCastleGates.visualKey(adventureStoryState()):null,palaceScene:G.marbleArena?'guardian:'+!!G.boss?.dead:inSkyLibrary()?BFSkyLibrary.visualKey(adventureStoryState()):inPalaceCourtyard()?BFPalaceCourtyard.visualKey(adventureStoryState()):null,shipScene:G.hydraArena?'hydra':inThunderCliffs()?'cliffs:'+!!G.thunder?.lift+':'+!!G.thunder?.['cave.open']+':'+!!G.thunder?.['tide.open']+':'+!!G.thunder?.approach:inShipwreck()?(G.voyage?'voyage':'shore:'+!!G.shore?.hatchOpen+':'+!!G.shore?.rudderreturn+':'+!!G.shore?.sailreturn+':'+!!G.shore?.ropereturn):null,ironScene:inGreatFurnace()?'furnace:'+!!G.furnace?.access+':'+!!G.furnace?.cooled+':'+!!G.furnace?.evacuated+':'+!!G.furnace?.pressure:inIronHalls()?String(!!G.iron?.cart)+String(!!G.iron?.return):null,frostScene:G.frostOfficers?'officers':inIceCaves()?'caves:'+!!G.iceCaves?.['ic.lock.open']+':'+!!G.iceCaves?.['ic.channel.open']:inSnowbound()?'peaks:'+!!G.peaks?.crossing+':'+!!G.peaks?.lift:null,keepScene:G.fallenArena?'fallen':inPrison()?'dungeons':inBrokenWalls()?'broken-walls':null,prison:G.prison||null,storyState:G.storyState||null,movers:G.movers,marksmanCrossing:!!G.marksmanArena,cliffScene:G.marksmanArena?'marksman':inLostCanyon()?'canyon:'+BFLostCanyon.visualKey(adventureStoryState()):inWindingCliffs()?String(!!G.cliffs?.bridgeWalkable)+String(!!G.cliffs?.ridge):null,bruteOrchard:!!G.bruteArena,canyonWind:G.canyonWind,course:G.bonusActive?G.bonusPath:null,sprintSections:G.bonusActive?G.bonusSections:null,endless:!!G.endless,endlessLayout:G.endless?G.endLayout?.id:null,bossRush:!!G.bossRush,sprintFun:!!G.sprintFun,arenaLava:!!G.arenaLava,floor:G.floor,stage:G.stageIndex,bounds:G.bounds,portalPos:G.portalPos,walls:G.walls,hubArt:G.hub&&G.hubArt?{...G.hubArt,frames:G.riftHall?riftHallFrames():undefined,upgrades:meta.hubUpgrades||{},zoneDone:meta.zoneDone||{}}:null,area:G.area,side:!!G.side,delve:!!G.delve,obstacles:G.obstacles,eye:G.eye,deco:G.deco,rooms:G.rooms,segments:G.segments,enemies:G.enemies.filter(e=>!e.hydraChain),gates:G.gates,chests:G.chests,keys:G.keys,waystone:G.waystone,hubStone:(G.hub&&!G.sparringRoom&&!window.__HUB_ART_ACTIVE)?HUB_STONE:null,hubNpcs:(G.hub&&!G.sparringRoom)?G.hubNpcs:null,hubLayout:G.hubLayout||null,p:G.p,zone:(curZone&&curZone().id)||'hub',hub:!!G.hub,trial:!!G.trial,arena:!!G.arena,bonus:!!G.bonusActive,theme:(G.hub?'hub':st.theme)||'',ground:st.ground||'#8a8445'};};   // live player meta (classId, skin) for the 3D hero layer
+  return {trialLook:G.trialLook||null,trialCutaway:G._trialCutaway,trialArtKey:G.trial?[G.trial,G.runSeed,G.areaSeed,G.stageIndex].join(':'):null,geography:G?.geography||null,briarBeta:G?.devBriar||null,devKeep:!!G?.devKeep,finalStage:G?.kingFinal?(G.kingFinal.void?(['restored','home'].includes(G.boss.akStage)?'restored':'void'):'hall'):null,castleScene:inLongAscent()?'ascent:'+BFLongAscent.visualKey(adventureStoryState()):inCastleGates()?BFCastleGates.visualKey(adventureStoryState()):null,palaceScene:G.marbleArena?'guardian:'+!!G.boss?.dead:inSkyLibrary()?BFSkyLibrary.visualKey(adventureStoryState()):inPalaceCourtyard()?BFPalaceCourtyard.visualKey(adventureStoryState()):null,shipScene:G.hydraArena?'hydra':inThunderCliffs()?'cliffs:'+!!G.thunder?.lift+':'+!!G.thunder?.['cave.open']+':'+!!G.thunder?.['tide.open']+':'+!!G.thunder?.approach:inShipwreck()?(G.voyage?'voyage':'shore:'+!!G.shore?.hatchOpen+':'+!!G.shore?.rudderreturn+':'+!!G.shore?.sailreturn+':'+!!G.shore?.ropereturn):null,ironScene:inGreatFurnace()?'furnace:'+!!G.furnace?.access+':'+!!G.furnace?.cooled+':'+!!G.furnace?.evacuated+':'+!!G.furnace?.pressure:inIronHalls()?String(!!G.iron?.cart)+String(!!G.iron?.return):null,frostScene:G.frostOfficers?'officers':inIceCaves()?'caves:'+!!G.iceCaves?.['ic.lock.open']+':'+!!G.iceCaves?.['ic.channel.open']:inSnowbound()?'peaks:'+!!G.peaks?.crossing+':'+!!G.peaks?.lift:null,keepScene:G.fallenArena?'fallen':inPrison()?'dungeons':inBrokenWalls()?'broken-walls':null,prison:G.prison||null,storyState:G.storyState||null,movers:G.movers,marksmanCrossing:!!G.marksmanArena,cliffScene:G.marksmanArena?'marksman':inLostCanyon()?'canyon:'+BFLostCanyon.visualKey(adventureStoryState()):inWindingCliffs()?String(!!G.cliffs?.bridgeWalkable)+String(!!G.cliffs?.ridge):null,bruteOrchard:!!G.bruteArena,canyonWind:G.canyonWind,course:G.bonusActive?G.bonusPath:null,sprintSections:G.bonusActive?G.bonusSections:null,endless:!!G.endless,endlessLayout:G.endless?G.endLayout?.id:null,bossRush:!!G.bossRush,sprintFun:!!G.sprintFun,arenaLava:!!G.arenaLava,floor:G.floor,stage:G.stageIndex,bounds:G.bounds,portalPos:G.portalPos,walls:G.walls,hubArt:G.hub&&G.hubArt?{...G.hubArt,frames:G.riftHall?riftHallFrames():undefined,upgrades:meta.hubUpgrades||{},zoneDone:meta.zoneDone||{}}:null,area:G.area,side:!!G.side,delve:!!G.delve,obstacles:G.obstacles,eye:G.eye,deco:G.deco,rooms:G.rooms,segments:G.segments,enemies:G.enemies.filter(e=>!e.hydraChain),gates:G.gates,chests:G.chests,keys:G.keys,waystone:G.waystone,hubStone:(G.hub&&!G.sparringRoom&&!window.__HUB_ART_ACTIVE)?HUB_STONE:null,hubNpcs:(G.hub&&!G.sparringRoom)?G.hubNpcs:null,hubLayout:G.hubLayout||null,p:G.p,zone:(curZone&&curZone().id)||'hub',hub:!!G.hub,trial:!!G.trial,arena:!!G.arena,bonus:!!G.bonusActive,theme:(G.hub?'hub':st.theme)||'',ground:st.ground||'#8a8445'};};   // live player meta (classId, skin) for the 3D hero layer
 let VW=0,VH=0,DPR=1;
 function targetRenderDpr(){
   const raw=window.devicePixelRatio||1, q=(typeof meta!=='undefined'&&meta.quality)||'high';
@@ -22043,6 +22043,7 @@ function drawCourse(s,t){
   // dungeon walls (in far-cam, near-front walls go translucent so they never hide you; distance-culled)
   LATE.length=0;
   const CAMX=(G.eye?G.eye.x:G.cam.x), CAMZ=(G.eye?G.eye.z:G.cam.z), shoulder=meta.camMode!=='far'; // Phase 19: rays start at the TRUE eye (G.cam is the follow-point at the hero — a zero-length ray)
+  const cutaway=G._trialCutaway;
   const noFade=meta.camMode==='fps';   // first-person: the camera IS the eye, so NOTHING should ever go see-through (fixes platforms turning translucent when you jump off them)
   const cull=(x,z)=>((x-CAMX)*(x-CAMX)+(z-CAMZ)*(z-CAMZ))>1200*1200;
   // does the camera->player sightline cross this footprint? (shoulder cam sits low, so an XZ line test is honest)
@@ -22091,16 +22092,17 @@ function drawCourse(s,t){
   const _wallDefer = !G.hub || !(_w3d && _w3d.counts && _w3d.counts.wall > 0);
   const stone=tint(s.ground,'#fff',0.13), stoneTop=tint(s.ground,'#fff',0.22), stoneDk=tint(s.ground,'#000',0.25);
   if(_wallDefer) deferOn();
-  const wallBox=(wl)=>{ bx(wl.x,wl.h/2,wl.z, wl.w,wl.h,wl.d, stone);
-    bx(wl.x,wl.h+1.5,wl.z, wl.w+3,4,wl.d+3, stoneTop);
-    bx(wl.x,5,wl.z, wl.w+2,10,wl.d+2, stoneDk); };
+  const wallBox=(wl,alpha=1)=>{ bx(wl.x,wl.h/2,wl.z, wl.w,wl.h,wl.d, stone,null,alpha);
+    bx(wl.x,wl.h+1.5,wl.z, wl.w+3,4,wl.d+3, stoneTop,null,alpha);
+    bx(wl.x,5,wl.z, wl.w+2,10,wl.d+2, stoneDk,null,alpha); };
   if(G.walls) for(const wl of G.walls){ if(cull(wl.x,wl.z)) continue;
     if(three3DLive()&&_w3d?.on&&_w3d?.ready&&window.__keepWallDrawn?.(wl))continue;
     if(three3DLive()&&_w3d?.on&&_w3d?.ready&&window.__frostWallDrawn?.(wl))continue;
     if(three3DLive()&&_w3d?.on&&_w3d?.ready&&(inStormCampaign()||window.__deepWallDrawn?.(wl)))continue;
     if(G.trialLook&&three3DLive()&&_w3d?.on&&_w3d?.ready&&_w3d?.counts?.trial===G.trial)continue;
     if(wl.invisible) continue;                                                               // collision-only blockers (e.g. hub fixtures) — no mesh
-    if(standingOn(wl)) wallBox(wl);                                                       // rim you're standing on: keep it solid underfoot
+    if(cutaway&&!standingOn(wl))wallBox(wl,BFCameraOcclusion.foregroundAlpha(G.p,wl));
+    else if(standingOn(wl)) wallBox(wl);                                                       // rim you're standing on: keep it solid underfoot
     else if(!noFade && !shoulder && wl.z>G.p.z+26 && wl.z-G.p.z<320 && Math.abs(wl.x-G.p.x)<340) LATE.push({kind:'wall',o:wl});
     else if(!noFade && shoulder && (wl.h||96)>50 && rayHits(wl,12)) LATE.push({kind:'wall',o:wl});   // camera-blocking wall -> see-through
     else wallBox(wl);
@@ -22108,12 +22110,14 @@ function drawCourse(s,t){
   // doors: sealed slabs glow by type; open ones become archways. ori 'z' = opening along z (side wall)
   const doorCol={combat:'#ff5e54',plates:'#4aa3e0',key:'#ffd24a'};
   if(G.doors) for(const dr of G.doors){ if(dr.prisonGate||cull(dr.x,dr.z)) continue; const zd=dr.ori==='z';
-    if(zd){ bx(dr.x,48,dr.z-dr.d/2-8, 20,96,16, stone); bx(dr.x,48,dr.z+dr.d/2+8, 20,96,16, stone); bx(dr.x,92,dr.z, 20,10,dr.d+32, stoneTop); }
-    else { bx(dr.x-dr.w/2-8,48,dr.z, 16,96,20, stone); bx(dr.x+dr.w/2+8,48,dr.z, 16,96,20, stone); bx(dr.x,92,dr.z, dr.w+32,10,20, stoneTop); }
+    const frame=cutaway?BFCameraOcclusion.foregroundAlpha(G.p,dr):1;
+    if(zd){ bx(dr.x,48,dr.z-dr.d/2-8, 20,96,16, stone,null,frame); bx(dr.x,48,dr.z+dr.d/2+8, 20,96,16, stone,null,frame); bx(dr.x,92,dr.z, 20,10,dr.d+32, stoneTop,null,frame); }
+    else { bx(dr.x-dr.w/2-8,48,dr.z, 16,96,20, stone,null,frame); bx(dr.x+dr.w/2+8,48,dr.z, 16,96,20, stone,null,frame); bx(dr.x,92,dr.z, dr.w+32,10,20, stoneTop,null,frame); }
     if(!dr.open){
-      if(!noFade && ((!shoulder && dr.z>G.p.z+26 && dr.z-G.p.z<320 && Math.abs(dr.x-G.p.x)<340) || (shoulder && rayHits(dr,12)))) LATE.push({kind:'door',o:dr});
-      else if(zd){ bx(dr.x,dr.h/2,dr.z, 10,dr.h,dr.d, tint(s.ground,'#000',0.3)); bx(dr.x,dr.h/2,dr.z, 11,dr.h*0.8,dr.d*0.16, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9); }
-      else { bx(dr.x,dr.h/2,dr.z, dr.w,dr.h,10, tint(s.ground,'#000',0.3)); bx(dr.x,dr.h/2,dr.z, dr.w*0.16,dr.h*0.8,11, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9); }
+      const gate=Math.max(.25,frame);
+      if(!cutaway&&!noFade && ((!shoulder && dr.z>G.p.z+26 && dr.z-G.p.z<320 && Math.abs(dr.x-G.p.x)<340) || (shoulder && rayHits(dr,12)))) LATE.push({kind:'door',o:dr});
+      else if(zd){ bx(dr.x,dr.h/2,dr.z, 10,dr.h,dr.d, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,dr.h/2,dr.z, 11,dr.h*0.8,dr.d*0.16, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
+      else { bx(dr.x,dr.h/2,dr.z, dr.w,dr.h,10, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,dr.h/2,dr.z, dr.w*0.16,dr.h*0.8,11, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
     }
   }
   if(_wallDefer) deferOff();
@@ -22201,16 +22205,17 @@ function drawCourse(s,t){
     if(_w3dOn && window.__outskirtsObstacleDrawn?.(ob)) continue;
     if((ob.treeCol || ob.pillarCol) && _w3dOn) continue;   // world3d draws the real tree / the real pillar; skip the voxel shaft
     if(ob.lampCol && _hubLamp) continue;                   // ...and the real lightpost; skip the voxel lamp post
-    if(!noFade && ob.h>=40 && rayHits(ob,8) && (shoulder || ob.z>G.p.z+20) && !standingOn(ob)){ LATE.push({kind:'ob',o:ob}); continue; }   // blockers fade (Phase 19: threshold 90->40 — mid-height plats/cols hid the hero too) — but never the one you stand on, never in first-person
+    const cover=cutaway&&ob.trialCover&&!standingOn(ob)?BFCameraOcclusion.foregroundAlpha(G.p,ob):1;
+    if(!cutaway&&!noFade && ob.h>=40 && rayHits(ob,8) && (shoulder || ob.z>G.p.z+20) && !standingOn(ob)){ LATE.push({kind:'ob',o:ob}); continue; }   // blockers fade (Phase 19: threshold 90->40 — mid-height plats/cols hid the hero too) — but never the one you stand on, never in first-person
     /* A plat was ALWAYS drawn from the ground to its top - a box of height `h` centred at h/2 - which
        is the visual half of the pillar assumption the collision made. A slab with air beneath it has
        to LOOK like one or a walkable underside reads as a rendering bug. y0 absent = unchanged. */
     if(ob.kind==='plat'){ const b=(ob.y0!=null?ob.y0:0), th=Math.max(1,ob.h-b);
-      bx(ob.x,b+th/2,ob.z, ob.w,th,ob.d, tint(s.ground,'#fff',0.10));
-      bx(ob.x,ob.h+0.8,ob.z, ob.w,1.6,ob.d, tint(s.ground,'#fff',0.24)); }
-    else { bx(ob.x,ob.h/2,ob.z, ob.w,ob.h,ob.d, tint(s.ground,'#000',0.14));
-      bx(ob.x,ob.h*0.52,ob.z, ob.w*0.5,ob.h*0.9,ob.d*1.06, tint(s.ground,'#fff',0.06));
-      bx(ob.x,ob.h+2.5,ob.z, ob.w*1.35,5,ob.d*1.35, tint(s.ground,'#fff',0.13)); }
+      bx(ob.x,b+th/2,ob.z, ob.w,th,ob.d, tint(s.ground,'#fff',0.10),null,cover);
+      bx(ob.x,ob.h+0.8,ob.z, ob.w,1.6,ob.d, tint(s.ground,'#fff',0.24),null,cover); }
+    else { bx(ob.x,ob.h/2,ob.z, ob.w,ob.h,ob.d, tint(s.ground,'#000',0.14),null,cover);
+      bx(ob.x,ob.h*0.52,ob.z, ob.w*0.5,ob.h*0.9,ob.d*1.06, tint(s.ground,'#fff',0.06),null,cover);
+      bx(ob.x,ob.h+2.5,ob.z, ob.w*1.35,5,ob.d*1.35, tint(s.ground,'#fff',0.13),null,cover); }
   }
   deferOff();
   // theme decorations
@@ -24245,23 +24250,28 @@ function render(t){
     VIEW=mLookAt([G.eye.x,G.eye.y,G.eye.z],[pressLookX,cyy+48,pressLookZ],[0,1,0]);
     PROJ=mPersp(65*Math.PI/180,VW/VH,6,2400);
   }
-  if(G?.p&&G.eye&&meta.camMode!=='fps'&&(!G.hub||G.sparringRoom)&&!_ed?.on&&!G.shore?.ballista?.aiming){
+  // Trial foreground geometry can clear the sightline in place. Keep the
+  // same follow point, projection and zoom through both sides of a doorway.
+  if(G)G._trialCutaway=!!(G.trialLook&&meta.camMode==='far'&&!_ed?.on&&!p.spectating&&!G.cameraSolids?.length);
+  if(G&&(G._trialCutaway||meta.camMode==='fps')){
+    G._cameraBoom=null;G.cameraObstruction=0;
+  }else if(G?.p&&G.eye&&meta.camMode!=='fps'&&(!G.hub||G.sparringRoom)&&!_ed?.on&&!G.shore?.ballista?.aiming){
     const target={x:p.x,y:p.y+34+(p.dragonRide?24:0),z:p.z};let desired=G.eye;
     const now=performance.now(),last=G._cameraBoom;
-    const limit=meta.camMode==='far'&&!prisonPressView?BFCameraOcclusion.overview(G,target,desired):BFCameraOcclusion.constrain(G,target,desired);
-    if(limit.steep)desired=limit.ray;
     const dt=last?Math.min(.05,Math.max(0,(now-last.time)/1000)):0;
+    const limit=meta.camMode==='far'&&!prisonPressView?BFCameraOcclusion.overview(G,target,desired,last,dt):BFCameraOcclusion.constrain(G,target,desired);
+    if(limit.steep)desired=limit.ray;
     // Retract for safety immediately; extend gradually instead of popping out at an edge.
     // The lower works switches the far view to face back along the press
     // corridor. Do not ease an old, retracted boom through the player's model.
     const fraction=prisonPressView||limit.steep||last?.steep?limit.fraction:last&&last.mode===meta.camMode?Math.min(limit.fraction,last.fraction+(limit.fraction-last.fraction)*(1-Math.exp(-dt*7))):limit.fraction;
-    G._cameraBoom={time:now,fraction,mode:meta.camMode,steep:!!limit.steep};G.cameraObstruction=1-fraction;
+    G._cameraBoom={time:now,fraction,mode:meta.camMode,steep:!!limit.steep,lift:limit.lift,speed:limit.speed,x:target.x};G.cameraObstruction=1-fraction;
     const eye={x:target.x+(desired.x-target.x)*fraction,y:target.y+(desired.y-target.y)*fraction,z:target.z+(desired.z-target.z)*fraction};
     G.eye=eye;
     const cy=G.camYaw??0,pit=Math.max(-.5,Math.min(.9,G.camPitch??.12));
     const look=limit.steep?[limit.look.x,limit.look.y,limit.look.z]:meta.camMode==='shoulder'?[cx+Math.sin(cy)*120,50-Math.sin(pit)*72+cyy,cz+Math.cos(cy)*120]:prisonPressView?[pressLookX,cyy+48,pressLookZ]:[cx,cyy+(G.escape?34:26),cz-(G.escape?90:4)];
     if(G.escape||prisonPressView||limit.steep||fraction<.999){VIEW=mLookAt([eye.x,eye.y,eye.z],look,[0,1,0]);
-    PROJ=mPersp((meta.camMode==='shoulder'?62:G.escape?70:prisonPressView?65:50)*Math.PI/180,VW/VH,3,2400);}
+    if(!limit.lift||fraction<.999)PROJ=mPersp((meta.camMode==='shoulder'?62:G.escape?70:prisonPressView?65:50)*Math.PI/180,VW/VH,3,2400);}
   }
   const talkFocus=window.BFHubDialogue?.focus()||window.BFInspection?.focus();
   if(talkFocus){
@@ -24311,6 +24321,7 @@ function render(t){
     }
   }
   const cinema=window.BFAerth?.camera(G,G?.eye);
+  if(G&&(cinema||talkFocus))G._trialCutaway=false;
   if(cinema&&!talkFocus){const {from,look,fov}=cinema;VIEW=mLookAt(from,look,[0,1,0]);PROJ=mPersp(fov*Math.PI/180,VW/VH,3,7000);G.eye={x:from[0],y:from[1],z:from[2]};}
   // Phase 19: G.eye is the TRUE camera position. The old occlusion ray started at G.cam — the
   // smoothed follow-point AT the player — so the camera->hero test was near-zero-length and
@@ -25816,7 +25827,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2426"></script>
+<script type="module" src="./hero3d.js?v=2427"></script>
 <script type="module" src="./progression-model-preview.js?v=2414b"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

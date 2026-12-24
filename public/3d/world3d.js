@@ -1,4 +1,4 @@
-import {buildTrialArt} from './trial-art3d.js?v=2426';
+import {buildTrialArt} from './trial-art3d.js?v=2427';
 import {attachGeographyArt,updateGeographyArt} from './campaign-geography-art.js?v=2187a';
 import {attachCampaignCraft,updateCampaignCraft} from './campaign-craft-scene.js?v=2342';
 import {loadBriarTrees,briarTreesReady} from './briar-trees.js?v=2182f';
@@ -2061,7 +2061,7 @@ export function syncWorld(scene){
     window.__PRISON_ART_ACTIVE=true;WORLD3D.ready=true;return true;
   }
   const sig = signature(world);
-  if(sig === WORLD3D.built){ districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
+  if(sig === WORLD3D.built){ if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
   WORLD3D.ready = false; // Loading must wait for this scene, not the previous scene.
   const customPortal=wantsPortal(world);
   if(customPortal&&!portalReady(world)){loadPortal(world);return false;}

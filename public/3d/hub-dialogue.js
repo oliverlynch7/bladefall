@@ -79,7 +79,7 @@
   }
   start();
  }
- function close(service=false,remote=false){if(!active)return;if(active.external&&!remote){active.a.requestClose();return;}generation++;stopVoice();const {n,a,afterClose}=active;active=null;el('hubDialogue')?.remove();document.body.classList.remove('npc-conversation');a.leave(service);if(service){if(a.openService)a.openService();else n.open()}else afterClose?.()}
+ function close(service=false,remote=false){if(!active)return;if(active.external&&!remote){active.a.requestClose();return;}releaseDrag();generation++;stopVoice();const {n,a,afterClose}=active;active=null;el('hubDialogue')?.remove();document.body.classList.remove('npc-conversation');a.leave(service);if(service){if(a.openService)a.openService();else n.open()}else afterClose?.()}
  function commit(){active.a.save()}
  function serviceButton(id,n){const icon={quartermaster:'🛒',anvil:'⚒️',keeper:'🎨',drillmaster:'⚔️',beastkeeper:'🐾'}[n.id]||'✦';return `<button id="${id}" class="hub-service-primary"><span class="hub-service-icon" aria-hidden="true">${icon}</span><span>${esc(book?.npcs[n.id]?.service||n.role||'Open services')}</span><span class="hub-service-arrow" aria-hidden="true">›</span></button>`}
  const questBadge='<span class="hub-quest-badge" aria-hidden="true">!</span>';
@@ -120,8 +120,74 @@
  function navigationItems(root){return [...root.querySelectorAll('button:not(:disabled):not([hidden]),summary')].filter(b=>b.getClientRects().length&&!b.closest('[inert]'));}
  function selectFirst(root){const items=navigationItems(root);const first=root.querySelector('#hubGreetingContinue:not(:disabled)')||root.querySelector('#hubChoices [data-dialogue-category="main"]:not(:disabled)')||root.querySelector('#hubChoices [data-dialogue-end="true"]:not(:disabled)')||root.querySelector('#hubChoices button:not(:disabled):not([hidden])')||root.querySelector('.quest-facts-actions button:not(:disabled)')||root.querySelector('#hubService');(first?.getClientRects().length?first:items.find(b=>!b.hasAttribute('data-menu-close')))?.focus({preventScroll:true});}
  document.addEventListener('focusin',e=>{const root=e.target.closest?.('#hubDialogue,[data-dialogue-menu]');if(!root)return;root.querySelectorAll('.dialogue-selected').forEach(b=>b.classList.remove('dialogue-selected'));if(e.target.matches('button,summary'))e.target.classList.add('dialogue-selected');});
+ // Capture the backdrop, never the panel. The section persists when a reply
+ // replaces its contents, so crossing a button cannot accidentally select it.
+ function releaseDrag(event){
+  const drag=active?.drag;
+  if(!drag||(event?.pointerId!=null&&event.pointerId!==drag.id))return;
+  delete active.drag;
+  drag.root.classList.remove('dialogue-dragging');
+  if(drag.root.hasPointerCapture(drag.id))drag.root.releasePointerCapture(drag.id);
+  window.removeEventListener('blur',releaseDrag);
+ }
+ function bindOrbit(root){
+  root.onpointerdown=e=>{
+   if(e.target!==root||e.button!==0||!e.isPrimary||!active||active.drag)return;
+   e.preventDefault();
+   root.setPointerCapture(e.pointerId);
+   active.drag={root,id:e.pointerId,x:e.clientX,y:e.clientY};
+   root.classList.add('dialogue-dragging');
+   window.addEventListener('blur',releaseDrag);
+  };
+  root.onpointermove=e=>{
+   const drag=active?.drag;
+   if(!drag||e.pointerId!==drag.id)return;
+   if(!(e.buttons&1)){releaseDrag(e);return;}
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.moved&&dx*dx+dy*dy<9)return;
+   if(!active.orbit){
+    const view=active.view;
+    if(!view)return;
+    const {eye,aim}=view,x=eye.x-aim[0],y=eye.y-aim[1],z=eye.z-aim[2];
+    active.orbit={yaw:Math.atan2(x,z),pitch:Math.atan2(y,Math.hypot(x,z)),
+     radius:Math.max(12,Math.hypot(x,y,z)),aim:aim.slice(),start:performance.now()};
+   }
+   const orbit=active.orbit;
+   orbit.yaw-=dx*.006;
+   orbit.pitch=Math.max(-.28,Math.min(1.08,orbit.pitch+dy*.0045));
+   drag.x=e.clientX;drag.y=e.clientY;drag.moved=true;
+  };
+  root.onpointerup=root.onpointercancel=root.onlostpointercapture=releaseDrag;
+ }
+ // Called after the dialogue director has posed the actors. Pick up the
+ // actual shot on the first drag, then follow the speaker across replies.
+ function frameCamera(f,eye,aim,desired,subject,by,height){
+  if(!active)return 3;
+  const orbit=active.orbit;
+  if(!orbit){
+   active.view=f.blend<1?{eye:desired,aim:subject}:{eye,aim};
+   return 3;
+  }
+  const t=active.a.meta.reduceMotion?1:Math.min(1,(performance.now()-orbit.start)/280);
+  const blend=t*t*(3-2*t);
+  for(let i=0;i<3;i++)aim[i]=orbit.aim[i]+(subject[i]-orbit.aim[i])*blend;
+  const y=Math.max(by+10-aim[1],Math.sin(orbit.pitch)*orbit.radius);
+  const reach=Math.sqrt(Math.max(0,orbit.radius*orbit.radius-y*y));
+  eye.x=aim[0]+Math.sin(orbit.yaw)*reach;
+  eye.y=aim[1]+y;
+  eye.z=aim[2]+Math.cos(orbit.yaw)*reach;
+  // A drag during the opening move still finishes the approach.
+  if(f.blend<1&&f.from){
+   const u=f.blend*f.blend*(3-2*f.blend);
+   eye.x=f.from.x+(eye.x-f.from.x)*u;
+   eye.y=f.from.y+(eye.y-f.from.y)*u;
+   eye.z=f.from.z+(eye.z-f.from.z)*u;
+  }
+  // Keep nearby stall walls on the camera side of the portrait.
+  return Math.max(3,(orbit.radius-(height||80)*.5)*blend);
+ }
  function shell(content){
-  const {n}=active;let root=el('hubDialogue');if(!root){root=document.createElement('section');root.id='hubDialogue';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','hubSpeaker');document.body.append(root)}
+  const {n}=active;let root=el('hubDialogue');if(!root){root=document.createElement('section');root.id='hubDialogue';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','hubSpeaker');document.body.append(root);bindOrbit(root)}
   delete root.dataset.dialogueArming;
   root.innerHTML=`<div class="hub-dialogue-panel"><p class="hub-dialogue-label">${active.external?esc(active.a.location||'BRIAR TOWN'):'WAYSTATION'}</p><h2 id="hubSpeaker">${esc(n.name)}</h2>${content}<p class="dialogue-key-hint">W / S or ↑ / ↓ · ${esc(window.__BF3?.controlHint?.('interact')||'E')} choose</p><footer>${!active.greeting&&!active.spectator&&active.lineId&&(!active.external||active.a.hubMenu&&active.canChoose)?'<button id="hubTopics">'+(active.external?(n.questOnly?'Back to quests':'Shop & quests'):'Other questions / quests')+'</button>':''}${!active.greeting&&!active.external&&!active.spectator&&active.lineId&&n.open&&!n.questOnly?serviceButton('hubQuickService',n):''}<button id="hubLeave">Leave conversation <small>Q / Esc</small></button></footer></div>`;
   if(el('hubTopics'))el('hubTopics').onclick=returnToMenu;
@@ -189,5 +255,5 @@ function focus(){if(!active)return null;const {n,a}=active,p=a.player();const x=
   }
  }
  if(!active)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.code==='Tab'){const buttons=[...el('hubDialogue').querySelectorAll('button:not(:disabled):not([hidden]),summary')].filter(e=>e.getClientRects().length);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}},true);
- window.BFHubDialogue={warm,voiceVolume,selectFirst,open,close,present,listen,focus,ready,hasNews,known:id=>!!book?.npcs[id]||['quartermaster','anvil','keeper','drillmaster','beastkeeper','thomas'].includes(id),get active(){return active},get speaking(){return speaking}};
+ window.BFHubDialogue={warm,voiceVolume,selectFirst,open,close,present,listen,focus,frameCamera,ready,hasNews,known:id=>!!book?.npcs[id]||['quartermaster','anvil','keeper','drillmaster','beastkeeper','thomas'].includes(id),get active(){return active},get speaking(){return speaking}};
 })();

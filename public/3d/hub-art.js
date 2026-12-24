@@ -198,7 +198,8 @@ export function buildHubArt(scene,w){
         for(const side of [-1,1]){beam(side*53,65,-40,3,118,3,'#d9b86c');block(side*45,102,-39,11,31,3,n.c2||'#b24b37');block(side*45,87,-39,12,3,4,'#edc76e');}
         block(0,2,13,116,3,65,'#b7a487');
         const spec=stationArt[n.id];label(spec?.[0]||n.name,0,110,0,119);
-        if(spec?.[1])panel(texture('./icons/'+spec[1]),0,74,-51,32,32);
+        // Wall-mounted badges have no visible reverse, even during a dialogue orbit.
+        if(spec?.[1])panel(texture('./icons/'+spec[1]),0,74,-51,32,32).material.side=THREE.FrontSide;
       }
       if(n.id==='quartermaster'||n.id==='drillmaster'){
         if(n.id==='quartermaster'&&HU.returnSupplies)for(let j=0;j<4;j++){block(-58,12+j*19,-15,32,18,27,'#96774d');block(-58,13+j*19,-.8,24,9,1,'#d2c29b');}

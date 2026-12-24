@@ -1168,13 +1168,13 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./loading.js?v=2292"></script>
 <script src="./sprint-race.js?v=2255"></script>
 <link rel="stylesheet" href="./sprint-race.css?v=2255">
-<link rel="stylesheet" href="./hub-dialogue.css?v=2367">
+<link rel="stylesheet" href="./hub-dialogue.css?v=2428">
 <script src="./voice-content.js?v=2421k"></script>
 <script src="./dialogue-speech.js?v=2081-2033"></script>
 <script src="./render-motion.js?v=2304"></script>
 <script src="./quest-panels.js?v=2365"></script>
 <script src="./npc-performance.js?v=2421h"></script>
-<script src="./hub-dialogue.js?v=2412a"></script>
+<script src="./hub-dialogue.js?v=2428"></script>
 <link rel="stylesheet" href="./hub-tour.css?v=2282">
 <script src="./hub-tour.js?v=2294"></script>
 <script src="./controller.js?v=2323"></script>
@@ -1286,7 +1286,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.427.0-overhead';
+const VERSION3D='2.428.0-conversation';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -24280,10 +24280,14 @@ function render(t){
     const desired={x:f.x+f.dx*dist,y:by+(actorH?actorH*(orbTalk?.67:.83):62),z:f.z+f.dz*dist};
     const u=f.blend*f.blend*(3-2*f.blend),origin=f.from||desired;
     const eye={x:origin.x+(desired.x-origin.x)*u,y:origin.y+(desired.y-origin.y)*u,z:origin.z+(desired.z-origin.z)*u};
-    PROJ=mPersp(44*Math.PI/180,VW/VH,3,4600);
-    if(innerWidth>650){const panel=document.querySelector('#hubDialogue .hub-dialogue-panel');PROJ[8]=((panel?.getBoundingClientRect().width||430)+48)/innerWidth*u;}else PROJ[9]=-.52*u;
     const composition=window.BFAerth?.dialogue(f,window.BFHubDialogue?.active,G.p,eye,by,actorH,meta.reduceMotion||document.body.classList.contains('ae-still'));
-    VIEW=mLookAt([eye.x,eye.y,eye.z],composition||[f.x,by+(actorH?actorH*(orbTalk?.6:actor==='abyss_king'?.76:.715):37),f.z],[0,1,0]);G.eye=eye;
+    const partner=window.BFAerth?.partner;
+    const subject=[partner?.nx??f.x,by+(actorH?actorH*(orbTalk?.6:actor==='abyss_king'?.76:.715):37),partner?.nz??f.z];
+    const look=composition||subject.slice();
+    const near=window.BFHubDialogue?.frameCamera(f,eye,look,desired,subject,by,actorH)??3;
+    PROJ=mPersp(44*Math.PI/180,VW/VH,near,4600);
+    if(innerWidth>650){const panel=document.querySelector('#hubDialogue .hub-dialogue-panel');PROJ[8]=((panel?.getBoundingClientRect().width||430)+48)/innerWidth*u;}else PROJ[9]=-.52*u;
+    VIEW=mLookAt([eye.x,eye.y,eye.z],look,[0,1,0]);G.eye=eye;
   }
   if((G?.kingFinal||inLongAscent()||inCastleGates()||G?.marbleArena||inPalaceCourtyard()||inSkyLibrary())&&meta.camMode==='far'&&!talkFocus){PROJ=mPersp(54*Math.PI/180,VW/VH,30,7000);VIEW=mLookAt([cx,590+cyy,cz+720],[cx,35+cyy,cz-110],[0,1,0]);G.eye={x:cx,y:590+cyy,z:cz+720};gl.uniform2f(U.uFogNF,1100,4500);}
   if(inLongAscent()&&meta.camMode==='far'&&!talkFocus){
@@ -25827,7 +25831,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2427"></script>
+<script type="module" src="./hero3d.js?v=2428"></script>
 <script type="module" src="./progression-model-preview.js?v=2414b"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

@@ -4340,3 +4340,9 @@ Eleven local suites passed, including new volume and wall mesh regression tests.
 The trial overhead camera keeps the chosen zoom, pitch and follow distance through doorways. Foreground masonry, door frames and cover clear the hero’s sightline locally. The floor stays solid. Ordinary outdoor overhead views follow a continuous arc around solid obstacles and ease back as the path clears. Rooms with solid ceilings and special short camera setups keep their existing constraints.
 
 The Mage corridor previously changed pitch by 32 degrees in a single frame. A walk through two passages and back held the same framing across 2,304 sampled frames. Local browser checks covered 880 positions and 44 mode checks across all 11 trials, plus walls, roofs, floor protection and a prior-version save. Seventeen focused suites passed. The browser run sampled campaign areas without replaying the full campaign.
+
+### 2026-12-23 · 2.428.0-conversation · Conversation camera
+
+Hold the left mouse button and drag outside the dialogue panel to orbit and tilt the view around the speaker. The angle carries through replies. Closing the conversation restores the gameplay camera. Waystation badges now show only on the front of each stall.
+
+Sixteen local suites passed. Browser checks covered the Quartermaster and Thomas, dragging across a choice, switching focus, closing mid-drag in a narrow window and loading a pre-update Mage save. Online co-op was not exercised.

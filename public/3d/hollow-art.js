@@ -57,10 +57,12 @@ export function buildHollow(scene,w){
       const bottom=-360,depth=top-bottom;
       add('cliffFace',o.x,bottom+depth/2,o.z,ww,depth,dd,'#977047');
       add('timber',o.x,top+.55,o.z,ww,1.1,dd,c);
-      for(let y=bottom+65;y<top-10;y+=72){
+      // A clipped sliver has no room for four facing strips. Leave a
+      // small mitre gap at each corner so the bands never cross or double.
+      if(ww>4&&dd>4)for(let y=bottom+65;y<top-10;y+=72){
         for(const side of [-1,1]){
-          block(o.x,y,o.z+side*(dd/2-.7),ww,4,1.6,'#b28a57');
-          block(o.x+side*(ww/2-.7),y,o.z,1.6,4,dd,'#b28a57');
+          if(ww>10)block(o.x,y,o.z+side*(dd/2-.7),ww-3.5,4,1.6,'#b28a57');
+          if(dd>10)block(o.x+side*(ww/2-.7),y,o.z,1.6,4,dd-3.5,'#b28a57');
         }
       }
       if(String(w.cliffScene).startsWith('canyon:')&&ww>150&&dd>150){

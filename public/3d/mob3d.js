@@ -1,4 +1,4 @@
-import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2416e';
+import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2432';
 import {makeMimic} from './mimic3d.js?v=2339';
 import {makeStrawDummy} from './training-dummy3d.js?v=2233';
 import {officerClips} from './officer-motion.js?v=2339';
@@ -261,7 +261,9 @@ function syncMobsInner(scene,dt,camera){
     const acting=performanceState(rec,e,state,dt,window.__BF3?.G);
     const hue=e.boss?(window.BFAerth?.theme(e).color||'#ffd37a'):e.shot?.color||'#ffb35f';
     for(const m of rec.materials){
-      if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float crack=step(0.94,sin(vKingLocal.y*13.0+vKingLocal.z*9.0));diffuseColor.rgb=mix(vec3(0.055,0.035,0.10),vec3(0.62,0.42,0.86),crack);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v1';m.needsUpdate=true;}
+      // A crack covers only 11% of a wave. Blend toward its mean when
+      // that bright part falls below a pixel, including on sloping armour.
+      if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat phase=vKingLocal.y*13.0+vKingLocal.z*9.0;float span=fwidth(phase);if(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float aa=clamp(span*0.5,0.002,0.35);float edge=acos(clamp(sin(phase),-1.0,1.0));float crack=mix(1.0-smoothstep(0.348-aa,0.348+aa,edge),0.111,smoothstep(0.16,0.84,span));diffuseColor.rgb=mix(vec3(0.055,0.035,0.10),vec3(0.62,0.42,0.86),crack);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v2';m.needsUpdate=true;}
       if(m.userData.kingPhase)m.userData.kingPhase.value=e.finalKing?e.phase:0;
       if(e.boss||m.userData.fracture){
        const data=m.userData.fracture||fracture(m,hue);

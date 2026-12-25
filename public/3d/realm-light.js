@@ -141,7 +141,13 @@ function surfaces(root,key,p){
  float field(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rn(a),rn(a+vec2(1,0)),f.x),mix(rn(a+vec2(0,1)),rn(a+vec2(1)),f.x),f.y);}
  `+s.fragmentShader.replace('#include <opaque_fragment>',`
  vec2 uv=posRealm.xz+vec2(.51,.83)*posRealm.y;
- float coarse=field(uv*.038),fine=field(uv*.35),grain=rn(floor(uv*1.65));
+ // Suppress detail finer than the pixel footprint. Preserve the mean tone
+ // instead of letting the grain toggle as a distant wall crosses a pixel.
+ vec2 footprint=fwidth(uv);
+ float span=max(footprint.x,footprint.y);
+ float coarse=mix(field(uv*.038),.5,smoothstep(.5,1.4,span*.038));
+ float fine=mix(field(uv*.35),.5,smoothstep(.35,1.,span*.35));
+ float grain=mix(rn(floor(uv*1.65)),.5,smoothstep(.25,1.,span*1.65));
  float seam=abs(coarse+.12*fine-.49);
  outgoingLight*=.76+.28*coarse+.13*fine+.08*grain;
  vec3 eye=normalize(cameraPosition-posRealm);

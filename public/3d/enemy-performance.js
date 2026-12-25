@@ -141,9 +141,12 @@ export function fracture(m,hue){
   s.vertexShader='varying vec3 bfLocal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbfLocal=position;');
   s.fragmentShader='varying vec3 bfLocal;uniform float bfWear;uniform vec3 bfHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    vec3 p=bfLocal*14.;
-   float vein=abs(sin(p.x*1.18+p.y*.53+sin(p.y*1.7+p.z)*.7+sin(p.y*4.1)*.16));
+   float phaseWear=p.x*1.18+p.y*.53+sin(p.y*1.7+p.z)*.7+sin(p.y*4.1)*.16;
+   float vein=abs(sin(phaseWear));
    float mask=smoothstep(.67,1.,sin(p.y*.6+p.x*.34)*.5+.5);
-   totalEmissiveRadiance+=bfHeat*(1.-smoothstep(.008,.095,vein))*bfWear*mask*1.45;`);
+   // Keep broad fractures, integrate unresolved lines into a faint glow.
+   float band=mix(1.-smoothstep(.008,.095,vein),.033,smoothstep(.05,.9,fwidth(phaseWear)));
+   totalEmissiveRadiance+=bfHeat*band*bfWear*mask*1.45;`);
  };
  m.needsUpdate=true;return data;
 }

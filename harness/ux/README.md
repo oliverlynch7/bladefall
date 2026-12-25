@@ -6,12 +6,20 @@ Use Node 22.15 or later with the Playwright dependency in `harness`. From the ha
 |---|---|
 | `npm run ux` | Input and menu checks, fresh Mage, merchant, F8, dialogue, mouse look, healing icon, first-visit text overlap, four scene entries, three classes and focused regression suites |
 | `npm run ux:full` | Adds all campaign areas, side adventures, class trials, class combat fixtures, corridor inspections and an assisted campaign attempt |
+| `npm run ux:motion` | Moving cameras at room, entrance and landmark positions in campaign maps, trials, the hub, arenas, side adventures and expeditions |
+| `npm run ux:motion -- --only=hub,mage-trial,castle-boss` | Rerun selected moving camera checks |
 | `npm run ux:watch` | Run once, then repeat quick checks after changes to local game JS, HTML, CSS or JSON. Stop with Ctrl+C. Changes during a run queue one follow-up. |
 | `npm run ux -- --only=fresh,journal,shop` | Repeat selected groups |
 | `npm run ux -- --only=rooms --scene=reaper-trial` | Repeat one scene, using its ID from results.json |
 | `npm run ux -- --review "/path/to/export.json"` | Build a local timeline and movement plot from a flag. No game launch or code execution from the file. |
 
 The runner prints a new report path on each run and returns a nonzero exit code on failed checks. Open `index.html` for the queue, screenshots and route plots. `results.json` retains the measurements. The journal check writes a synthetic flag and its offline review under `sample/`. If an area fails during a graphics reset, keep its screenshot and rerun the isolated scene before treating it as a gameplay defect.
+
+## Reviewing moving cameras
+
+Open the new `harness/out/movement/<timestamp>/index.html` after a run. Select a five-frame strip to inspect the suspect area. Match its name and camera to the position and pixel bounds in `results.json`. The gallery also contains the starting view of each scene. For repeatable output locations pass `--out=<directory>` after `--`.
+
+The sweep uses a fresh assisted save. Each stop samples a lateral move and a small pan, then measures five fine steps inside that path with the simulation held still. The detector looks for brightness reversals after tracking nearby edges. Four repeatedly reversing pixels or a peak of 0.05% generate an inspection strip. Sharp edges and foreground silhouettes can still trigger a review. The process exits with an error for missing or failed scenes, unresolved geometry conflicts, camera failures, low contrast and GL errors. Use the quick UX run as well for animation over time. Randomized floors use sample seeds and the underwater and Crownfall modes use their own cameras.
 
 ## Using the playtest journal
 

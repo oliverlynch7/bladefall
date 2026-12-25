@@ -1,5 +1,5 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
-import {syncLife} from './aerth-world.js?v=2423f';
+import {syncLife} from './aerth-world.js?v=2432';
 import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2418f';
 import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2408c';
 import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2408c';
@@ -49,7 +49,7 @@ import * as THREE from './three.module.js';
 import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
-import { WORLD3D, syncWorld } from './world3d.js?v=2428';
+import { WORLD3D, syncWorld } from './world3d.js?v=2432';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -2644,7 +2644,7 @@ window.__hero3dProbe = () => {
 if(document.getElementById('gl'))boot();
 /* Inventory portrait owns its canvas, scene and posed skeleton. No world capture or readback. */
 let bagPortrait=null;
-window.__deepRoom=async opts=>(await import('./tides.js?v=2423b')).openExpedition({...opts,actor,clips,scale:HERO3D.scale});
+window.__deepRoom=async opts=>(await import('./tides.js?v=2432')).openExpedition({...opts,actor,clips,scale:HERO3D.scale});
 window.__interior=opts=>enterInterior({...opts,actor,clips,scale:HERO3D.scale});
 window.__hero3dBagPreview=(canvas,opts)=>{
  if(!canvas||!actor||!HERO3D.ready)return false;

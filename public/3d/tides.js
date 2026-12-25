@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import {stabilizeWorld} from './scenery-stability.js?v=2432';
 import * as Bones from './jsm/utils/SkeletonUtils.js';
 import {sunkenFleet} from './sunken-fleet.js?v=2423b';
 
@@ -18,7 +19,7 @@ export async function openExpedition(options){
  const held=new Set(),edges=new Set(),analog={x:0,z:0},joy=new Set();
  const press=k=>{if(!held.has(k))edges.add(k);held.add(k)};
  function release(){held.clear();joy.clear();edges.clear();analog.x=analog.z=0;drag=null}
- const geometries=new Map(),materials=new Map(),extra=[];
+ const geometries=new Map(),materials=new Map(),extra=[],surfaces=[];
  function clean(){
   if(closed)return;closed=true;cancelAnimationFrame(frame);ac.abort();release();
   for(const fn of extra)fn();
@@ -53,12 +54,16 @@ export async function openExpedition(options){
  }
  // Batch just the immobile set dressing. Moving bodies and player rigs are independent.
  function pack(root){
-  const piles=new Map();root.updateMatrixWorld(true);
+  const piles=new Map(),scenery=new T.Group();root.updateMatrixWorld(true);
   root.traverse(o=>{if(!o.isMesh)return;const k=o.geometry.uuid+o.material.uuid;if(!piles.has(k))piles.set(k,[]);piles.get(k).push(o)});
   for(const list of piles.values()){
    const m=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);
-   list.forEach((o,i)=>m.setMatrixAt(i,o.matrixWorld));scene.add(m)
+   list.forEach((o,i)=>m.setMatrixAt(i,o.matrixWorld));scenery.add(m)
   }
+  const pass=stabilizeWorld(scenery);surfaces.push(pass.stats);
+  // Reef lighting finds the packed batches among the direct scene children.
+  for(const m of [...scenery.children])scene.add(m);
+  extra.push(()=>pass.dispose());
   root.removeFromParent()
  }
  function rig(src,scale){
@@ -138,5 +143,8 @@ export async function openExpedition(options){
    }catch(e){fail(e)}
   };
   frame=requestAnimationFrame(draw);
+  // Diagnostic consumers can inspect the independent camera and renderer
+  // without exposing the paused campaign or changing the active game loop.
+  options.onReady?.({scene,cam,renderer,surfaces});
  }catch(err){fail(err)}
 }

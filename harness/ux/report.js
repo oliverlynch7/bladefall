@@ -72,7 +72,7 @@ export function findings(data) {
         add(
           '3',
           s.name,
-          v.cam + ' had ' + v.flickerPct + '% reversing pixels. Review animation and surface overlap.',
+          v.cam + ' had ' + v.flickerPct + '% brightness reversals after motion compensation. Review animation and surface overlap.',
         );
     }
     const motion = s.walk?.camera;

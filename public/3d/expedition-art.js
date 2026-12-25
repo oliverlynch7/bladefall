@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import {stabilizeWorld} from './scenery-stability.js?v=2432';
 import {paintLegends} from './legend-effects.js?v=2423f';
 // Regional silhouettes use shared instanced geometry. Static buildings only rebuild at a scene change.
 const {sin,cos,PI}=Math,turn=2*PI,at=new T.Object3D(),color=new T.Color(),up=new T.Vector3(0,1,0),d=new T.Vector3();
@@ -444,10 +445,12 @@ export function paintJourney(scene,g,t){
  const identity=r?.trace||site||r;
  land.group.visible=!!identity;live.group.visible=!!r||hub||g.legendState?.scene===g.enemies;
  if(identity!==active){
+  land.surfaces?.dispose();
   active=identity;batches=land;for(const m of land.group.children)m.count=0;
   if(r)scenery(r);
   if(site)furnish421(site);
-  update(land)
+  update(land);
+  land.surfaces=stabilizeWorld(land.group)
  }
  if(!live.group.visible)return;
  batches=live;for(const m of live.group.children)m.count=0;

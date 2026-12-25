@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {paintJourney} from './expedition-art.js?v=2423f';
+import {paintJourney} from './expedition-art.js?v=2432';
 import {enemyActionState} from './enemy-action-state.js?v=2339';
 // Reuse a bounded set of batches. These objects never enter the physics, targeting or save lists.
 const {sin,cos,PI,max,min,abs}=Math,clamp=x=>max(0,min(1,x));

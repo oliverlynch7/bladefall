@@ -1099,6 +1099,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./fieldcraft.js?v=2423"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2430"></script>
+<script src="./render-precision.js?v=2432"></script>
 <script src="./aerth.js?v=2431"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 </head>
@@ -1288,7 +1289,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.431.0-arrival';
+const VERSION3D='2.432.0-stability';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4805,6 +4806,8 @@ function bindSceneVA(){ gl.useProgram(prog);   // (re)establish scene vertex-arr
 bindSceneVA();
 gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 // ======= PostFX: render the scene to a texture, then add a blurred bright-pass (bloom) so glows/embers/gems radiate =======
+const defaultDepthBits=gl.getParameter(gl.DEPTH_BITS)||16;
+let bloomDepthBits=0;
 const PostFX=(function(){
   const URL_NOBLOOM=/[?&]nobloom/.test(location.search);
   const BLOOM_OFF=()=>URL_NOBLOOM || (typeof qBloomOn==='function' && !qBloomOn());   // bloom is HIGH-quality only
@@ -4852,8 +4855,9 @@ const PostFX=(function(){
     sTex=sFBO=sDepth=null; bTex=[]; bFBO=[];
   }
   function alloc(){ disposeTargets(); W=canvas.width; H=canvas.height; const hw=Math.max(1,W>>1), hh=Math.max(1,H>>1);
-    sTex=tex(W,H); sFBO=fboFor(sTex); sDepth=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,sDepth); gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+    sTex=tex(W,H); sFBO=fboFor(sTex); sDepth=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,sDepth);
     gl.bindFramebuffer(gl.FRAMEBUFFER,sFBO); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,sDepth);
+    bloomDepthBits=BFDepth.depthTarget(gl,IS_GL2,W,H);
     for(let i=0;i<2;i++){ bTex[i]=tex(hw,hh); bFBO[i]=fboFor(bTex[i]); }
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); }
   function drawTri(loc){ gl.bindBuffer(gl.ARRAY_BUFFER,qb); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0); gl.drawArrays(gl.TRIANGLES,0,3); }
@@ -4998,6 +5002,7 @@ function flushDeferred(){
      VAO is bound, so unbinding first is what stops this pass from being written into Three's. */
   if(IS_GL2 && gl.bindVertexArray) gl.bindVertexArray(null);
   gl.disable(gl.CULL_FACE);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
   gl.enable(gl.BLEND); if(gl.blendEquation) gl.blendEquation(gl.FUNC_ADD);
   bindSceneVA();
@@ -24332,6 +24337,8 @@ function render(t){
   const cinema=window.BFAerth?.camera(G,G?.eye);
   if(G&&(cinema||talkFocus))G._trialCutaway=false;
   if(cinema&&!talkFocus){const {from,look,fov}=cinema;VIEW=mLookAt(from,look,[0,1,0]);PROJ=mPersp(fov*Math.PI/180,VW/VH,3,7000);G.eye={x:from[0],y:from[1],z:from[2]};}
+  if(G?.eye&&meta.camMode!=='fps'&&!talkFocus&&!tourCamera&&!chessCamera&&!shoreSight&&!cinema&&!p.spectating&&!_ed?.on)
+    BFDepth.fit(PROJ,G.eye,p,G.cameraObstruction,PostFX.on&&bloomDepthBits?Math.min(defaultDepthBits,bloomDepthBits):defaultDepthBits);
   // Phase 19: G.eye is the TRUE camera position. The old occlusion ray started at G.cam — the
   // smoothed follow-point AT the player — so the camera->hero test was near-zero-length and
   // whole walls of deco could hide the hero (the Hollow spawn bug). Every ray test uses G.eye now.
@@ -25457,6 +25464,7 @@ window.__BF3={buyCompanionWhistle,fieldEquipCompanion,openFieldCompanions,COMPAN
      you just assigned, which passes just as happily against the single-SLOT version whose bug
      ("I turned invisible on my screen") is the entire reason the queue exists. With these, the
      test drives the game's own queueing and its own flush. */
+  renderState:()=>({view:VIEW.slice(),projection:PROJ.slice(),depth:defaultDepthBits,bloom:PostFX.on?bloomDepthBits:0}),
   drawHero3, flushHero3D, renderFrame(){PostFX.begin();render(G?G.time:1);deferOff();flushBatch();PostFX.end();flushHero3D();flushDeferred();}, get HERO3D_MAX(){ return HERO3D_MAX; },
   /* THE LIST useSkill ACTUALLY CASTS FROM. curSkills() is the legacy CLASSES kit; useSkill(i)
      branches on c2def() and, since all sixteen classes now have a CLASS2 tree, ALWAYS casts
@@ -25828,7 +25836,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2420u","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2418f","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2418f","./mob3d.js?v=2216":"./mob3d.js?v=2418f","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2418f","./mob3d.js?v=2311":"./mob3d.js?v=2418f"}}</script>
+<script type="importmap">{"imports":{"./mob3d.js?v=2418f":"./mob3d.js?v=2432","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2432","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -25844,7 +25852,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2428"></script>
+<script type="module" src="./hero3d.js?v=2432"></script>
 <script type="module" src="./progression-model-preview.js?v=2414b"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

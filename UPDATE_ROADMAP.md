@@ -4362,3 +4362,9 @@ The external harness includes quick, full and watch commands with isolated brows
 ### 2026-12-24 · 2.431.0-arrival · First-visit readability
 
 First-visit story lines now start after travel. The arrival directions wait until the story fades. The browser sweep checks that both messages appear and that the two lines stay clear of each other at Castle Gates. The quick checks also cover campaign replay and both paths through the opening.
+
+### 2026-12-25 · 2.432.0-stability · Moving camera stability
+
+Separate overlapping scenery faces during room construction, give decals and transparent details consistent depth rules and use higher precision for bloom where supported. The cameras share one projection across world and effects rendering. Fixed duplicate Waystation planters, Frostfell summit layers, Storm Coast cliff ledges, wall trim and high-frequency shading on the final boss.
+
+Run `npm run ux:motion` in `harness` to inspect local moving camera paths and five-frame comparisons. The assisted sweep covered 72 scenes including the main campaign, all class trials and side adventures, the hub, extra portal modes and the two standalone expeditions. Randomized modes use representative layouts.

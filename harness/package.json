@@ -7,6 +7,7 @@
     "quick": "node runner.js --quick",
     "ux": "node ux/run.js",
     "ux:full": "node ux/run.js --full",
+    "ux:motion": "node ux/sweep.js",
     "ux:watch": "node ux/run.js --watch",
     "regression": "node runner.js --baseline latest"
   },

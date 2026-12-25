@@ -40,6 +40,9 @@ function selected(id) {
   return filters ? filters.includes(id) : full || !['corridors', 'campaign'].includes(id);
 }
 const rules = [
+  'floor-surfaces',
+  'scenery-surfaces.mjs',
+  'render-stability.mjs',
   'camera-controls',
   'creator-camera',
   'menu-close',
@@ -68,7 +71,7 @@ function tests(data) {
   data.rules = [];
   for (const name of rules) {
     try {
-      execFileSync(process.execPath, ['scripts/test-' + name + '.cjs'], {
+      execFileSync(process.execPath, ['scripts/test-' + name + (name.endsWith('.mjs') ? '' : '.cjs')], {
         cwd: root,
         stdio: 'pipe',
         timeout: 40000,

@@ -12,7 +12,7 @@ import {buildCastleGates} from './castle-gates-art.js?v=2342';
 import {buildMarbleGuardian,updateMarbleOrb} from './marble-guardian-art.js?v=2342';
 import {buildSkyLibrary} from './sky-library-art.js?v=2342';
 import {buildPalaceCourt} from './palace-courtyard-art.js?v=2342';
-import {buildCoastHigh,updateCoastHigh} from './thunder-art.js?v=2342';
+import {buildCoastHigh,updateCoastHigh} from './thunder-art.js?v=2432';
 import {buildStorm,updateStorm} from './storm-art.js?v=2423b';
 import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './portal-art.js?v=2342';
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
@@ -22,7 +22,7 @@ import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub
 import {wantsDeep,deepReady,loadDeep,buildDeep,updateDeep} from './deep-art.js?v=2342';
 import {wantsFrost,frostReady,loadFrost,buildFrost,updateFrost} from './frost-art.js?v=2342';
 import {wantsKeep,keepReady,loadKeep,buildKeep,updateKeep} from './keep-art.js?v=2342';
-import {wantsHollow,hollowReady,loadHollow,buildHollow,updateHollow} from './hollow-art.js?v=2342';
+import {wantsHollow,hollowReady,loadHollow,buildHollow,updateHollow} from './hollow-art.js?v=2432';
 /* ─────────────────────────────────────────────────────────────────────────────
    WORLD3D — draws the game's REAL levels with 3D art.
 
@@ -1786,10 +1786,17 @@ function buildWoodsSignalCanopy(world){
  window.__WOODS_SIGNAL_3D_ACTIVE=true;
 }
 
-import {dress} from './realm-light.js?v=2426';
+import {dress} from './realm-light.js?v=2432';
+import {stabilizeWorld} from './scenery-stability.js?v=2432';
+let surfaces=null,activeScene,activeRoute;
+function prepareScenery(){
+  surfaces?.dispose();
+  activeScene=window.__BF3?.G;activeRoute=activeScene?.crossroads;
+  surfaces=group?stabilizeWorld(group):null;
+}
 let districtTick=null;
 function finishWorld(scene,world){
- if(group){districtTick=dress(scene,group,world);districtTick?.(world)}
+ if(group){districtTick=dress(scene,group,world);prepareScenery();districtTick?.(world)}
 }
 export function buildWorld(scene,world){const result=buildWorldBase(scene,world);if(group){attachCampaignCraft(group,world,WORLD3D.counts||{});attachGeographyArt(group,world);finishWorld(scene,world);}return result;}
 function buildWorldBase(scene,world){
@@ -2000,6 +2007,7 @@ function buildWorldBase(scene,world){
 }
 
 export function clearWorld(scene){
+  surfaces?.dispose();surfaces=null;activeScene=activeRoute=undefined;
   districtTick=null;window.__BFRealms=null;
   /* Put the hero's lighting back, so disabling world3d cannot leave the character lit for a
      scene that is no longer there. */
@@ -2042,7 +2050,7 @@ export function syncWorld(scene){
   if(world.briarBeta){
     if(!briarTreesReady())loadBriarTrees();
     const key='briar-beta:'+world.briarBeta.id+':'+briarTreesReady();
-    if(WORLD3D.built!==key){clearWorld(scene);clearMobs();clearProps();const art=buildBriarBetaArt(world);group=art.group;scene.add(group);WORLD3D.counts=art.counts;WORLD3D.built=key;}
+    if(WORLD3D.built!==key){clearWorld(scene);clearMobs();clearProps();const art=buildBriarBetaArt(world);group=art.group;scene.add(group);prepareScenery();WORLD3D.counts=art.counts;WORLD3D.built=key;}
     group?.userData.tick?.(world.p);window.__BRIAR_BETA_ART=true;WORLD3D.ready=true;return true;
   }
   window.__BRIAR_BETA_ART=false;
@@ -2061,7 +2069,10 @@ export function syncWorld(scene){
     window.__PRISON_ART_ACTIVE=true;WORLD3D.ready=true;return true;
   }
   const sig = signature(world);
-  if(sig === WORLD3D.built){ if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
+  // Re-entering an identical layout replaces route ownership. Rebind the scenery
+  // so the fallback renderer never draws a second copy of the same district.
+  const liveScene=window.__BF3?.G;
+  if(sig === WORLD3D.built && liveScene===activeScene && liveScene?.crossroads===activeRoute){ if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
   WORLD3D.ready = false; // Loading must wait for this scene, not the previous scene.
   const customPortal=wantsPortal(world);
   if(customPortal&&!portalReady(world)){loadPortal(world);return false;}
@@ -2106,7 +2117,7 @@ export function syncWorld(scene){
 }
 
 window.__world3d = () => ({ on: WORLD3D.on, ready: WORLD3D.ready, built: WORLD3D.built,
-                            counts: WORLD3D.counts, err: WORLD3D.err });
+                            counts: WORLD3D.counts, err: WORLD3D.err, surfaces: surfaces?.stats });
 /* Toggle the world layer off for a frame. The bag paper-doll and the skin avatars render the hero
    into the MAIN canvas and blit the result, and drawHero3D syncs the whole world before it draws -
    so without this the doll came back with the Waystation's cobbles and a lamp post behind the

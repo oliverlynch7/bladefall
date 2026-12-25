@@ -1,5 +1,6 @@
 import { setup, scout } from './journeys.js';
 import { waitWorld } from './browser.js';
+import { installMotion } from './motion.js';
 
 export async function sceneList(page) {
   return page.evaluate(() => {
@@ -23,7 +24,7 @@ export async function sceneList(page) {
   });
 }
 
-async function enter(page, room) {
+export async function enter(page, room) {
   // An assisted scene switch must never carry a story overlay to another map.
   if (await page.evaluate(() => !!window.BFHubDialogue?.active || __BF3.mode !== 'play'))
     await setup(page, page.url());
@@ -41,7 +42,14 @@ async function enter(page, room) {
     else if (r.kind === 'side') b.enterSide(r.zone);
     else b.enterZone(r.zone, r.area);
   }, room);
-  await waitWorld(page);
+  // The final boss can begin in a spoken encounter before entering play.
+  if (room.kind === 'boss')
+    await page.waitForFunction(
+      () =>
+        !!window.BFHubDialogue?.active ||
+        (!window.BF_LOADING?.active && !window.BFPortalTravel?.blocking && __BF3.mode === 'play'),
+    );
+  else await waitWorld(page);
   await page.waitForTimeout(220);
   if (await page.locator('#aerthSkip:visible').count())
     await page.locator('#aerthSkip').click({ timeout: 3000 });
@@ -116,13 +124,12 @@ async function view(page, cam) {
       last = { r, h, ...eye };
       if (i % 4 === 0) still.push(read());
     }
-    let changed = 0,
-      flipped = 0;
-    const [a, c, d] = still;
+    let changed = 0;
+    const motion = window.__bfMeasureMotion(still, 96, 4);
+    const [a, c] = still;
     for (let i = 0; i < a.length; i++) {
       if (Math.abs(a[i] - c[i]) > 40) {
         changed++;
-        if (Math.abs(d[i] - a[i]) < 12) flipped++;
       }
     }
     return {
@@ -132,7 +139,8 @@ async function view(page, cam) {
       distanceStep: +jump.toFixed(1),
       eyeStep: +peakSpeed.toFixed(1),
       changePct: +((changed * 100) / a.length).toFixed(2),
-      flickerPct: +((flipped * 100) / a.length).toFixed(2),
+      rawReversals: motion.raw,
+      flickerPct: motion.pct,
       contrast: Math.max(...a) - Math.min(...a),
       scripted: !!window.BFAerth?.hold(g),
       mode: b.mode,
@@ -184,6 +192,7 @@ export async function arrival(page, url, capture) {
 }
 
 export async function rooms(page, url, record, capture, full, filter = () => true) {
+  await installMotion(page);
   await setup(page, url);
   const list = (await sceneList(page)).filter(filter);
   const plan = full

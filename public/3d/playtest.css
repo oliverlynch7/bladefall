@@ -1,0 +1,160 @@
+#ptNotice {
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483646;
+  background: #0a1a23f5;
+  border: 1px solid #bca26c;
+  border-radius: 10px;
+  color: #ffecbc;
+  padding: 12px 19px;
+  text-align: center;
+  pointer-events: none;
+  font: 600 15px system-ui;
+}
+#ptBook {
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 24px;
+  box-sizing: border-box;
+  width: min(960px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  border: 1px solid #bba06c;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #192e37, #0a1421 70%);
+  color: #e9edf0;
+  font: 15px/1.45 system-ui;
+  text-align: left;
+  box-shadow: 0 25px 90px #0009;
+}
+#ptBook::backdrop {
+  background: #020910c9;
+}
+#ptBook [hidden] {
+  display: none !important;
+}
+#ptBook header,
+#ptBook .ptRow,
+#ptBook .ptSwitch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#ptBook header {
+  justify-content: space-between;
+}
+#ptBook small {
+  letter-spacing: 2px;
+  font-size: 11px;
+  color: #92dccf;
+}
+#ptBook h2 {
+  font:
+    600 29px Georgia,
+    serif;
+  color: #ffe4a9;
+  margin: 2px 0;
+}
+#ptBook p {
+  color: #d1dce2;
+  margin: 12px 0;
+}
+#ptBook .ptGrid {
+  display: grid;
+  grid-template-columns: minmax(170px, 31%) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+}
+#ptBook #ptList {
+  max-height: 54vh;
+  overflow: auto;
+}
+#ptBook button,
+#ptBook textarea {
+  box-sizing: border-box;
+  font: inherit;
+  background: #1b3340;
+  border: 1px solid #6e888c;
+  border-radius: 8px;
+  padding: 9px 13px;
+  color: #ecf3f1;
+}
+#ptBook button {
+  cursor: pointer;
+}
+#ptBook #ptList button {
+  width: 100%;
+  text-align: left;
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+#ptBook button:is([aria-pressed='true'], :hover),
+#ptBook #ptSave {
+  color: #151719;
+  background: #edcf91;
+  border-color: #ffe9b1;
+}
+#ptBook :focus-visible {
+  outline: 2px solid #98fff0;
+  outline-offset: -3px;
+}
+#ptBook #ptPicture {
+  display: block;
+  width: 100%;
+  max-height: 31vh;
+  object-fit: contain;
+  margin: 9px 0;
+  background: #071018;
+  border-radius: 6px;
+}
+#ptBook #ptRange {
+  flex: 1;
+  min-width: 95px;
+}
+#ptBook input {
+  accent-color: #85ddc0;
+}
+#ptBook #ptReadout,
+#ptBook #ptTime {
+  font-size: 13px;
+  color: #9adfd6;
+  font-variant-numeric: tabular-nums;
+}
+#ptBook #ptGoal {
+  font-size: 13px;
+  color: #e7c88d;
+  margin: 7px 0;
+}
+#ptBook textarea {
+  display: block;
+  width: 100%;
+  margin: 4px 0 10px;
+  padding: 9px;
+  resize: vertical;
+  user-select: text;
+}
+#ptBook .ptRow {
+  flex-wrap: wrap;
+}
+#ptBook #ptStatus {
+  color: #ffda9f;
+}
+@media (max-width: 650px) {
+  #ptBook {
+    padding: 14px;
+  }
+  #ptBook .ptGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #ptBook #ptList {
+    max-height: 118px;
+  }
+  #ptBook button {
+    font-size: 14px;
+  }
+}

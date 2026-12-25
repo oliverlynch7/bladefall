@@ -32,7 +32,11 @@ function open(api){active?.();let step=0,uncovered=false,yaw=.45,pitch=0,drag=nu
   st[b.dataset.trait]=b.dataset.value;
   pane.querySelectorAll('[data-trait]').forEach(o=>o.setAttribute('aria-pressed',String(st[o.dataset.trait]===o.dataset.value)));
  });
- el('ccRandomFace').onclick=()=>{const v=BFFaceOptions.random();Object.assign(st,{eyeShape:v.eyeShape,eye:v.eyeColor,mouth:v.mouthStyle,brow:v.browStyle,faceAdjust:v.faceAdjust});draw();};for(const key of ['eye','mouth','brow'])pane.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{st[key]=b.dataset[key];draw();});}
+ el('ccRandomFace').onclick=()=>{const v=BFFaceOptions.random();Object.assign(st,{eyeShape:v.eyeShape,eye:v.eyeColor,mouth:v.mouthStyle,brow:v.browStyle,faceAdjust:v.faceAdjust});draw();};for(const key of ['eye','mouth','brow'])pane.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{st[key]=b.dataset[key];
+  // Keep the active option in the tab order when rebuilding the face preview.
+  const focused=document.activeElement===b;
+  draw();
+  if(focused)pane.querySelector('[data-'+key+'][aria-pressed="true"]')?.focus({preventScroll:true});});}
  if(step===2){pane.innerHTML=`<p>${safe(BFCharacterStats.foundation(st.cls))}</p><div id="ccStats"></div><button class="ccpick" id="ccRoll"><img class="randomize-dice" src="icons/actions/randomize-dice.png" alt="" aria-hidden="true">Randomize points</button><p class="ccsmall">You can spend leftover points later in Character Stats (${safe(api.statKey||'C')}).</p>`;stats();el('ccRoll').onclick=()=>{rolls[st.cls]=BFCharacterStats.roll(st.cls);stats();};}
  if(step===3){pane.innerHTML=`<label for="ccName">Character name</label><input id="ccName" maxlength="20" autocomplete="off" placeholder="Nameless" value="${safe(st.name)}"><p class="ccsmall">Leave blank to be called Nameless. Up to 20 characters.</p><div class="ccdetail"><h3>${safe(c.name)} · ${safe(api.weapon(st.cls).name)}</h3><p>Your story begins in Briar Town. Try your first skill in training or skip straight to the Waystation.</p></div>`;el('ccName').oninput=e=>{st.name=e.target.value;label();};el('ccName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();e.stopPropagation();next.click()}};}
  pane.scrollTop=scroll;syncViews();

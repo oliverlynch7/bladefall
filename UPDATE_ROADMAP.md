@@ -4350,3 +4350,11 @@ Sixteen local suites passed. Browser checks covered the Quartermaster and Thomas
 ### 2026-12-23 · 2.429.0-healing · Healing pad map icon
 
 Healing pads now appear as green plus signs with a dark outline on the minimap. The accessible map description includes the new symbol. Checked in Briar Town at both minimap sizes and loaded a pre-update Mage save.
+
+### 2026-12-24 · 2.430.0-playtest · Playtest journal and browser checks
+
+F8 saves a local flag without interrupting combat. Shift + F8 opens the journal, also available in Settings under Help & tutorial. Review up to 15 seconds of game actions, camera movement and combat, add notes, export a flag or delete it. Earlier world images are optional. The latest 20 flags stay in this browser separately from character saves.
+
+Character creation keeps keyboard focus after selecting an eye color, mouth or eyebrow style. Advanced class trials now leave room behind the hero for the shoulder camera on arrival.
+
+The external harness includes quick, full and watch commands with isolated browser profiles, screenshots, a review queue, assisted scene and class checks and campaign route plots. See harness/ux/README.md for coverage and limitations.

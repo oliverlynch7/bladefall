@@ -264,6 +264,10 @@ function frame(g,live,mp,meta,zone){
  if(time>giftUntil){
   gift.hidden=true;
   if(!shot&&queue.length&&queue[0].show<=time){
+   // The story and directions occupy the same screen space. Leave the next
+   // notice queued until the first-visit line has finished fading.
+   const card=$('storycard');
+   if(g._arrivalLine||card?.classList.contains('show')||(card?.textContent&&Number(root.getComputedStyle(card).opacity)>.03))return;
    const q=queue.shift();if(q.g===g){mark(g,q.tag,q.title,q.note,q.color);giftUntil=time+3.05}
   }
  }else gift.hidden=!!shot;

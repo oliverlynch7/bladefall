@@ -4,7 +4,7 @@ Use Node 22.15 or later with the Playwright dependency in `harness`. From the ha
 
 | Command from harness | What runs |
 |---|---|
-| `npm run ux` | Input and menu checks, fresh Mage, merchant, F8, dialogue, mouse look, healing icon, four scene entries, three classes and focused regression suites |
+| `npm run ux` | Input and menu checks, fresh Mage, merchant, F8, dialogue, mouse look, healing icon, first-visit text overlap, four scene entries, three classes and focused regression suites |
 | `npm run ux:full` | Adds all campaign areas, side adventures, class trials, class combat fixtures, corridor inspections and an assisted campaign attempt |
 | `npm run ux:watch` | Run once, then repeat quick checks after changes to local game JS, HTML, CSS or JSON. Stop with Ctrl+C. Changes during a run queue one follow-up. |
 | `npm run ux -- --only=fresh,journal,shop` | Repeat selected groups |

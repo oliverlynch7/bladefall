@@ -4358,3 +4358,7 @@ F8 saves a local flag without interrupting combat. Shift + F8 opens the journal,
 Character creation keeps keyboard focus after selecting an eye color, mouth or eyebrow style. Advanced class trials now leave room behind the hero for the shoulder camera on arrival.
 
 The external harness includes quick, full and watch commands with isolated browser profiles, screenshots, a review queue, assisted scene and class checks and campaign route plots. See harness/ux/README.md for coverage and limitations.
+
+### 2026-12-24 · 2.431.0-arrival · First-visit readability
+
+First-visit story lines now start after travel. The arrival directions wait until the story fades. The browser sweep checks that both messages appear and that the two lines stay clear of each other at Castle Gates. The quick checks also cover campaign replay and both paths through the opening.

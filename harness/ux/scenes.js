@@ -34,7 +34,8 @@ async function enter(page, room) {
     b.meta.hero = null;
     b.meta.classId = 'mage';
     b.meta.zoneMax = b.ZONES.length - 1;
-    b.meta.zoneDone = Object.fromEntries(b.ZONES.map((z) => [z.id, true]));
+    // A first visit must not enqueue rewards for clearing every region at once.
+    b.meta.zoneDone = r.firstVisit ? {} : Object.fromEntries(b.ZONES.map((z) => [z.id, true]));
     b.meta.classUnlocked = Object.fromEntries(Object.keys(b.CLASSES).map((id) => [id, true]));
     if (r.kind === 'trial') b.startTrial(r.trial, 0);
     else if (r.kind === 'side') b.enterSide(r.zone);
@@ -138,6 +139,50 @@ async function view(page, cam) {
     };
   }, cam);
 }
+// Use a first visit, with the normal two independent message timers.
+export async function arrival(page, url, capture) {
+  await setup(page, url);
+  await enter(page, { kind: 'campaign', zone: 7, area: 0, firstVisit: true });
+  const result = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const start = performance.now();
+        let samples = 0,
+          story = 0,
+          guide = 0,
+          overlap = 0;
+        function read() {
+          const a = document.getElementById('storycard'),
+            b = document.getElementById('aerthGift');
+          const visible = (node) =>
+            node &&
+            !node.hidden &&
+            node.getClientRects().length &&
+            Number(getComputedStyle(node).opacity) > 0.05;
+          samples++;
+          const first = visible(a) && a.textContent.includes('The last gate');
+          const second = visible(b) && b.textContent.includes('The last drawbridge');
+          if (first) story++;
+          if (second) guide++;
+          if (first && second) {
+            const x = a.getBoundingClientRect(),
+              y = b.getBoundingClientRect();
+            if (x.left < y.right && x.right > y.left && x.top < y.bottom && x.bottom > y.top) overlap++;
+          }
+          if (overlap > 1 || (guide > 3 && !first) || performance.now() - start > 10000)
+            resolve({ samples, story, guide, overlap });
+          else requestAnimationFrame(read);
+        }
+        read();
+      }),
+  );
+  await capture(page, result.overlap ? 'arrival-overlap' : 'arrival-guide');
+  if (!result.guide || !result.story)
+    throw Error('Missing first-visit line or drawbridge instructions · ' + JSON.stringify(result));
+  if (result.overlap) throw Error('Castle Gates instructions obscured the first-visit text');
+  return result;
+}
+
 export async function rooms(page, url, record, capture, full, filter = () => true) {
   await setup(page, url);
   const list = (await sceneList(page)).filter(filter);

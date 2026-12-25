@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { browserSession, withPage } from './browser.js';
 import { fresh, shopping, companion, sight } from './journeys.js';
-import { rooms, combat } from './scenes.js';
+import { rooms, combat, arrival } from './scenes.js';
 import { focus } from './focus.js';
 import { campaign } from './campaign.js';
 import { save, review } from './report.js';
@@ -30,6 +30,7 @@ const commands = [
   'dialogue',
   'sight',
   'rooms',
+  'arrival',
   'combat',
   'corridors',
   'campaign',
@@ -46,6 +47,9 @@ const rules = [
   'menu-shortcuts',
   'menu-routing',
   'onboarding-controls',
+  'first-arrival',
+  'journey-followthrough',
+  'campaign-replay',
   'minimap-heading',
   'projectile-aim',
   'overhead-camera',
@@ -267,6 +271,10 @@ async function run() {
         return count + ' assisted fixtures · ' + data[id].filter((x) => !x.error).length + ' completed.';
       });
     }
+    await play('arrival', 'First visit to Castle Gates', async (page) => {
+      const result = (data.arrival = await arrival(page, url, capture));
+      return 'Story and directions both visible in sequence · ' + result.samples + ' frames inspected.';
+    });
     await play('corridors', 'Trial wall clearance', async (page) => {
       const r = (data.corridors = await existing(page, url, 'overhead-hallways'));
       return (

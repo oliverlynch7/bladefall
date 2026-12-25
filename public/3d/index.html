@@ -1099,7 +1099,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./fieldcraft.js?v=2423"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2430"></script>
-<script src="./aerth.js?v=2429"></script>
+<script src="./aerth.js?v=2431"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 </head>
 <body class="adventure-hud">
@@ -1288,7 +1288,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.430.0-playtest';
+const VERSION3D='2.431.0-arrival';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1634,7 +1634,8 @@ function zoneCardMaybe(){                 // one card the FIRST time a zone is e
   meta.zoneSeen=meta.zoneSeen||{}; if(meta.zoneSeen[Z.id]) return;
   meta.zoneSeen[Z.id]=1; persistGlobal();
   addText(G.p.x,G.p.y+96,G.p.z,'', '#fff'); // (spacer noop to keep timing consistent)
-  storyToast(line);
+  // Start the reading timer after travel, even when the first load takes several seconds.
+  G._arrivalLine=line;
 }
 function clearStoryNotice(){
   clearTimeout(storyToast._t);storyToast._t=null;
@@ -6026,7 +6027,7 @@ function loadArea(){
   G._brittle=null;G._assist=null;G._flare=null;G._nextAssist=0;G._kick=null;G._impactHold=0;G._tracks=null;
   cancelPortalWarp();
   BFChestReveal.clear();
-  clearStoryNotice();
+  clearStoryNotice();G._arrivalLine=null;
  G.briarDistrict=null;G.campaignDistrict=null;G.returnActive=null;G.pendingReturnItems=[];G.returnAdventure=null;G.returnAnimals=[];
   G.kingFinal=null;document.getElementById('finalCharge')?.remove();G.ascent=null;G.ascentWorkers=[];G.castleGates=null;G.library=null;G.court=null;G.thunder=null;G.shore=null;G.voyage=null;G.voyageLanded=false;document.getElementById("voyagehud")?.remove();G.cliffs=null;G.canyon=null;G.canyonPrisoners=[];G.keep=null;G.keepPrisoners=[];G.prison=null;G.peaks=null;G.iceCaves=null;G.iron=null;G.furnace=null;G.ironWorkers=[];
   const Z=curZone();
@@ -24846,6 +24847,9 @@ function frame(ts){
   window.BFNarration?.tick();musicMixUpdate();journalNoticeSync();if(G?.expedition?.active?.battle||document.getElementById("convoyHud"))convoyHud();BFJournalNotice.tick(dt,mode==='play'&&!window.BF_LOADING?.active);BFAdventureHud.tick(dt,mode==='play'&&!window.BF_LOADING?.active,G);
   if(mode!=='play'||!window.HERO3D?.on){const restHint=document.getElementById('campaignRestHint');if(restHint)restHint.hidden=true;}
   window.BF_LOADING?.tick(G,mode);
+  if(G?._arrivalLine&&mode==='play'&&!window.BF_LOADING?.active&&!window.BFPortalTravel?.blocking&&!document.hidden){
+    storyToast(G._arrivalLine);G._arrivalLine=null;
+  }
    if(window.BF_LOADING?.active){acc=0;}else{acc+=dt; while(acc>=DT){ BFRenderMotion.capture(G);update(DT); acc-=DT; }}
    updateSparringHud();
   renderDelta=dt;const restoreMotion=BFRenderMotion.begin(G,acc/DT,mode==='play'&&!backgroundMenuMode&&!BF_LOADING.active&&!BFPortalTravel.blocking);

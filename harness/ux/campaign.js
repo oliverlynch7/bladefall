@@ -1,4 +1,5 @@
 import { traverse } from './mage-route.js';
+import { sampleRoute } from './friction.js';
 import { ready } from './browser.js';
 
 // The driver runs simulated ticks in page JS. Hold only normal gameplay frames,
@@ -16,6 +17,7 @@ export async function campaign(page, url, record) {
             else cb(t);
           });
   });
+  await page.addInitScript('window.sampleRoute=' + sampleRoute.toString());
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await ready(page);
   await page.keyboard.press('Enter');
@@ -40,11 +42,11 @@ export async function campaign(page, url, record) {
       step = b.update;
     window.route = [];
     b.update = function (...args) {
-      const g = b.G;
+      const g = b.G,
+        move = Math.hypot(b.input.jx, b.input.jz);
       const result = step.apply(b, args);
       if (++window.ticks % 30 === 0) {
-        const p = g.p;
-        route.push([Math.round(p.x), Math.round(p.z), Math.round(p.y), Math.round(p.hp), g.kills || 0]);
+        if (g === b.G && b.mode === 'play') route.push(window.sampleRoute(g, b, move));
       }
       return result;
     };

@@ -1,3 +1,4 @@
+import { friction } from './friction.js';
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const esc = (s) =>
@@ -72,7 +73,10 @@ export function findings(data) {
         add(
           '3',
           s.name,
-          v.cam + ' had ' + v.flickerPct + '% brightness reversals after motion compensation. Review animation and surface overlap.',
+          v.cam +
+            ' had ' +
+            v.flickerPct +
+            '% brightness reversals after motion compensation. Review animation and surface overlap.',
         );
     }
     const motion = s.walk?.camera;
@@ -112,15 +116,19 @@ export function findings(data) {
           ' during the assisted run. Review the previous route and equipment.',
       );
     if (r.trace && r.n % 3 !== 2) {
-      const p = pathStats(r.trace);
-      if (p.longestStill >= 24 || p.revisits >= 20)
+      for (const e of friction(r.trace).events.slice(0, 4))
         add(
-          '3',
+          e.kind === 'blocked' ? '2' : '3',
           chapterName(data, r.n),
-          p.revisits +
-            ' return visits and ' +
-            p.longestStill / 2 +
-            's longest stop. Combat, scripted pauses and puzzle solutions can explain these.',
+          (e.kind === 'blocked'
+            ? 'Movement held with little progress'
+            : 'Revisited the same spot after ' + e.distance + ' units') +
+            ' for ' +
+            e.seconds +
+            's near ' +
+            e.position.join(', ') +
+            (e.target ? ' heading to ' + e.target : '') +
+            '.',
         );
     }
   }

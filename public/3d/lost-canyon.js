@@ -108,7 +108,10 @@
   plat(0,-2550,180,520,380,{slab:18,checkpoint:true});
   // The prison is spread around a large rock spine. Circling either side is a real route choice.
   for(const [x,z,w,d,h]of [[-520,70,170,620,480],[520,80,180,620,530],[-1050,-650,190,580,440],[350,-850,170,550,460],[-1450,-1780,210,650,530],[100,-3190,420,590,550],[-450,-3060,210,400,410],[1440,-3250,170,600,530],[-2600,-3490,230,900,600],[-1900,-4070,400,160,400],[2740,-3240,220,800,550],[2820,-4210,230,700,660],[-650,-4620,210,570,580],[600,-5110,210,500,610]])plat(x,z,h,w,d,{canyonCliff:true});
-  const block=(id,x,z,y,w,d,h=170)=>G.obstacles.push({kind:'col',x,z,y0:y,h:y+h,w,d,invisible:true,lcBlock:id});
+  // Combat can put a player on the yard side of the holding gate. Let
+  // either side reach its handle. Only the cleared gate owns this control.
+  const block=(id,x,z,y,w,d,h=170)=>G.obstacles.push({kind:'col',x,z,y0:y,h:y+h,w,d,invisible:true,lcBlock:id,
+   interactionKey:id==='gate'?'lc.gate':undefined});
   block('gate',0,-940,70,400,28);block('wagon',1420,-2460,0,40,340);block('rail',-2280,-3830,0,330,22);block('escape',0,-4610,0,400,28);
   for(const [id,c]of Object.entries(cages)){
    block(id,c.x,c.z+95,c.y,170,15,140);

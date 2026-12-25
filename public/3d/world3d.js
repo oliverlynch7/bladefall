@@ -1787,7 +1787,23 @@ function buildWoodsSignalCanopy(world){
 }
 
 import {dress} from './realm-light.js?v=2432';
-import {stabilizeWorld} from './scenery-stability.js?v=2432';
+import {stabilizeWorld} from './scenery-stability.js?v=2433';
+// Request at most the next campaign kit. A hint cannot build a scene or
+// change readiness. These are the same single-flight loaders used on entry.
+const nextKits={outskirts:loadOutskirts,hollow:loadHollow,keep:loadKeep,frost:loadFrost,
+  ember:()=>loadDeep({zone:'ember'}),palace:()=>loadDeep({zone:'palace'}),castle:()=>loadDeep({zone:'castle'})};
+let hinted;
+window.__bfWarmRegion=zone=>{
+  const net=navigator.connection;
+  if(!Object.hasOwn(nextKits,zone)||hinted===zone||net?.saveData||/2g/.test(net?.effectiveType)||navigator.deviceMemory<4)return;
+  hinted=zone;
+  const warm=()=>{
+    if(hinted!==zone||document.hidden||!WORLD3D.on)return;
+    Promise.resolve().then(nextKits[zone]).catch(()=>{if(hinted===zone)hinted=null});
+  };
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2200});
+  else setTimeout(warm,400);
+};
 let surfaces=null,activeScene,activeRoute;
 function prepareScenery(){
   surfaces?.dispose();

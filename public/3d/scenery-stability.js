@@ -10,7 +10,17 @@ const vector = () => new T.Vector3();
 
 // A face is two half-edges and a centre. Test both sets of tangent axes, even
 // for rotated slats on the same wall. Edge-only contact is intentional.
+function faceCenter(face){
+  face.rect=false;
+  const center=face.c.clone(),axis=axes[face.i];
+  center[axis]+=face.sign*face.box.direction[face.i]*face.box.half[face.i];
+  return center;
+}
 function intersects(a, b) {
+  if (a.rect && b.rect) return Math.abs(a.c[axes[(a.i+1)%3]]-b.c[axes[(a.i+1)%3]])<a.w+b.w-.002 &&
+    Math.abs(a.c[axes[(a.i+2)%3]]-b.c[axes[(a.i+2)%3]])<a.h+b.h-.002;
+  if(a.rect)a.c=faceCenter(a);
+  if(b.rect)b.c=faceCenter(b);
   for (const axis of [a.u, a.v, b.u, b.v]) {
     const span =
       Math.abs(a.u.dot(axis)) * a.w +
@@ -63,9 +73,38 @@ function blockGeometry(g) {
   blockTypes.set(g, result);
   return result;
 }
-function collect(mesh, slot, local, world, bounds, planes, stats) {
+// Most kit pieces have no rotation. Reuse a unit basis and store four
+// bounds instead of building a normal, centre and axes per face. Feed both
+// paths to the same sweep so a slanted block can still touch an upright one.
+const basis = [new T.Vector3(1,0,0),new T.Vector3(0,1,0),new T.Vector3(0,0,1)];
+const alignedPlanes = ['-10000,0,0','10000,0,0','0,-10000,0','0,10000,0','0,0,-10000','0,0,10000'];
+function aligned(box, c, planes) {
+  const {half}=box;
+  for(let i=0;i<3;i++){
+    const j=(i+1)%3,k=(i+2)%3, horizontal=i===0?2:0;
+    const mid=c[axes[horizontal]];
+    for(let sign=-1;sign<=1;sign+=2){
+      const normal=sign*box.direction[i];
+      const id=alignedPlanes[2*i+(normal>0?1:0)];
+      let list=planes.get(id);
+      if(!list)planes.set(id,(list=[]));
+      list.push({box,i,sign,c,u:basis[j],v:basis[k],w:half[j],h:half[k],
+        level:normal*c[axes[i]]+half[i],min:mid-half[horizontal],max:mid+half[horizontal],
+        rect:true,touch:null,final:null});
+    }
+  }
+}
+function collect(mesh, slot, local, world, bounds, planes, stats, size, origin) {
+  const e=world.elements;
+  if(!(e[1]||e[2]||e[4]||e[6]||e[8]||e[9])&&e[0]*(1/e[0])===1&&e[5]*(1/e[5])===1&&e[10]*(1/e[10])===1){
+    const half=[Math.abs(e[0])*size.x*.5,Math.abs(e[5])*size.y*.5,Math.abs(e[10])*size.z*.5];
+    if(!(half[0]>.0001&&half[1]>.0001&&half[2]>.0001&&Number.isFinite(half[0]+half[1]+half[2])))return;
+    stats.boxes++;
+    const direction=[Math.sign(e[0]),Math.sign(e[5]),Math.sign(e[10])];
+    aligned({mesh,slot,local,half,size,origin,offset:null,direction},origin.clone().applyMatrix4(world),planes);
+    return;
+  }
   const c = bounds.getCenter(vector()).applyMatrix4(world);
-  const size = bounds.getSize(vector());
   const dir = [0, 1, 2].map((i) => vector().setFromMatrixColumn(world, i));
   const half = dir.map((d, i) => size[axes[i]] * 0.5 * d.length());
   if (half.some((n) => !(n > 0.0001 && Number.isFinite(n)))) return;
@@ -100,7 +139,7 @@ function collect(mesh, slot, local, world, bounds, planes, stats) {
         h,
         level: center.dot(normal),
         min: center[horizontal] - radius,
-        max: center[horizontal] + radius,
+        max: center[horizontal] + radius,rect:false,touch:null,final:null,
       });
     }
   }
@@ -320,7 +359,8 @@ export function stabilizeWorld(root) {
     )
       return;
     if (!g.boundingBox) g.computeBoundingBox();
-    const entries = new Set();
+    const size=g.boundingBox.getSize(vector()),origin=g.boundingBox.getCenter(vector());
+    const entries = new Map();
     for (let slot = 0; slot < (mesh.isInstancedMesh ? mesh.count : 1); slot++) {
       const local = new T.Matrix4();
       if (mesh.isInstancedMesh) {
@@ -329,15 +369,24 @@ export function stabilizeWorld(root) {
         // Cull only identical draws with identical tint in the same batch.
         // Keep indices stable for doors, movable parts and cutaways.
         const rgb = mesh.instanceColor?.array;
-        const id =
-          local.elements.join(',') +
-          (rgb ? '|' + rgb[3 * slot] + ',' + rgb[3 * slot + 1] + ',' + rgb[3 * slot + 2] : '');
-        if (entries.has(id)) {
+        // Hash is only a bucket. Compare every matrix component and tint
+        // before hiding a duplicate, including when several trims share a centre.
+        const e=local.elements, arr=mesh.instanceMatrix.array;
+        let id=0;
+        for(let j=0;j<15;j++)id=Math.imul(id,31)+(e[j]*1024|0)|0;
+        let same=false;
+        const bucket=entries.get(id);
+        if(bucket) for(const k of bucket){
+          if(rgb&&(rgb[k*3]!==rgb[slot*3]||rgb[k*3+1]!==rgb[slot*3+1]||rgb[k*3+2]!==rgb[slot*3+2]))continue;
+          let j=0;while(j<16&&arr[k*16+j]===e[j])j++;
+          if(j===16){same=true;break}
+        }
+        if (same) {
           record(mesh, slot, local, new T.Matrix4().makeScale(0, 0, 0));
           stats.duplicates++;
           continue;
         }
-        entries.add(id);
+        if(bucket)bucket.push(slot); else entries.set(id,[slot]);
         world.multiplyMatrices(mesh.matrixWorld, local);
       } else {
         local.copy(mesh.matrix);
@@ -352,7 +401,7 @@ export function stabilizeWorld(root) {
         }
         continue;
       }
-      collect(mesh, slot, local, world, g.boundingBox, planes, stats);
+      collect(mesh, slot, local, world, g.boundingBox, planes, stats,size,origin);
     }
   });
   for (const stack of summits.values()) {

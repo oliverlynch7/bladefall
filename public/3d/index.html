@@ -1096,9 +1096,9 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./legend-menu.js?v=2423b"></script>
 <script src="./deeds.js?v=2423"></script>
 <script src="./company-tactics.js?v=2423f"></script>
-<script src="./fieldcraft.js?v=2423"></script>
+<script src="./fieldcraft.js?v=2433"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
-<script src="./playtest.js?v=2430"></script>
+<script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
 <script src="./aerth.js?v=2431"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
@@ -1220,13 +1220,13 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./briar-district.js?v=2420u"></script>
 <script src="./campaign-interaction.js?v=2185"></script>
 <script src="./hollow-cliffs.js?v=2421k"></script>
-<script src="./lost-canyon.js?v=2420u"></script>
-<script src="./broken-walls.js?v=2420u"></script>
+<script src="./lost-canyon.js?v=2433"></script>
+<script src="./broken-walls.js?v=2433"></script>
 <script src="./prison-dungeons.js?v=2420u"></script>
 <script src="./snowbound-peaks.js?v=2421k"></script>
 <script src="./deep-ice-caves.js?v=2420u"></script>
 <script src="./iron-machinery.js?v=2318"></script>
-<script src="./iron-halls.js?v=2420u"></script>
+<script src="./iron-halls.js?v=2433"></script>
 <script src="./thunder-cliffs.js?v=2420u"></script>
 <script src="./castle-gates.js?v=2421g"></script>
 <script src="./long-ascent.js?v=2420u"></script>
@@ -1242,7 +1242,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hydra.js?v=2421k"></script>
 <script src="./shipwreck-shore.js?v=2420u"></script>
 <script src="./ship-crossing.js?v=2423"></script>
-<script src="./great-furnace.js?v=2420u"></script>
+<script src="./great-furnace.js?v=2433"></script>
 <script src="./furnace-colossus.js?v=2421k"></script>
 <link rel="stylesheet" href="./journal-notice.css?v=2201">
 <script src="./journal-notice.js?v=2254"></script>
@@ -1289,7 +1289,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.432.0-stability';
+const VERSION3D='2.433.0-flow';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3685,7 +3685,12 @@ function voyageTick(dt){if(!G.voyage)return;const C=BFShipCrossing,v=G.voyage;
  if(!MP.active||MP.isHost){C.reconcileCrew(v,voyageCrew());if(C.current(v).kind==='fight')C.clearWave(v,C.current(v).wave,G.enemies.filter(e=>e.shipBoarder===C.current(v).wave&&!e.dead&&e.hp>0).length);C.advance(v,dt);
   for(const e of C.drain(v)){
    if(e.type==='boarding'){for(let i=0;i<3;i++){const q=spawnEnemy(i===2?'caster':'grunt',-65+i*65,-180+i*20,false);Object.assign(q,{y:16,active:true,dropT:0,shipBoarder:e.wave});}toast('Boarders! Clear the deck with your weapons.');}
-   else if(e.type==='shelter')toast(e.swapped?'Sheltered water - trade helm and deck roles.':'Sheltered water - repair before continuing.');
+   else if(e.type==='shelter'){
+    if(!MP.active&&!isPermadeath()&&G.p.hp>0){
+      const floor=Math.ceil(effMaxHp(G.p)*.65);
+      if(G.p.hp<floor){G.p.hp=floor;addText(G.p.x,G.p.y+82,G.p.z,'Sheltered · 65% HP','#90e9bf',true);}
+    }
+    toast(e.swapped?'Sheltered water - trade helm and deck roles.':'Sheltered water - repair before continuing.');}
    else if(e.type==='hull-hit'){G.shake=5;playFx('heavyhit');}
    else if(e.type==='failed'){if(MP.active)MP.doWipe();else die();}
    else if(e.type==='landed'){G.voyageLanded=true;G.qs['sc.crossing']=1;nextArea();musicCue('ship_arrival');return;}
@@ -5989,6 +5994,7 @@ function bindFieldOffer(n){
 }
 function openCampaignEntry(zi,back=wsResume){
  const Z=ZONES[zi];if(!Z||zi>(meta.zoneMax||0))return;
+ window.__bfWarmRegion?.(Z.id);
  if(!meta.zoneDone?.[Z.id]){
   const travel=()=>portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id]});
   const offer=fieldOffer(zi+1);
@@ -6470,13 +6476,23 @@ function nextArea(partyActor=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!pa
   const Z=curZone(), na=G.area+1;
   if(isCampaignAdventure())BFRoadStories.remember(G,meta.fieldBook);
   if(na>=Z.areas.length){
+    // Runners who finish both opening districts with few kills still earn their first stat point.
+    if(G.zone===0&&G.p.level===1&&isCampaignAdventure()&&!MP.active&&!isPermadeath()&&!meta.zoneDone?.[Z.id]){
+      gainXp(Math.ceil(Math.max(0,G.p.xpNext-G.p.xp)/1.6875));
+    }
     // A solo chapter clear should not make the first failed boss attempt a free heal.
     if(!MP.active&&isCampaignAdventure()&&!isPermadeath()){
      const floor=Math.ceil(effMaxHp(G.p)*.75);
      if(G.p.hp>0&&G.p.hp<floor){G.p.hp=floor;window.BFAerth?.award(G,'Chapter cleared','A moment to rest','Health restored to 75% before the boss.','#90e9bf',.1)}
     }
     G.area=-1; toast('⚔ '+Z.boss.name+' awaits'); }
-  else G.area=na;
+  else {
+    if(!MP.active&&isCampaignAdventure()&&!isPermadeath()){
+      const floor=Math.ceil(effMaxHp(G.p)*.5);
+      if(G.p.hp>0&&G.p.hp<floor){G.p.hp=floor;window.BFAerth?.award(G,'District cleared','A moment to rest','Health restored to 50%.','#90e9bf',.1)}
+    }
+    G.area=na;
+  }
   loadArea(); captureCampaignCheckpoint(); musicForScene(); SFX.pickup();
   toast(G.area<0?'Progress saved — '+Z.boss.name+' awaits.':'Part complete — progress saved.');
   if(MP.active) MP.onEnter(G.zone);                           // co-op: synchronize the exact district, including area -1 (boss room)
@@ -10621,7 +10637,7 @@ function ensureKeybinds(){
 }
 let _codeToAction={};
 const heldKeyboard=new Map();
-function releaseKeyboard(){for(const act of Object.keys(MOVE_ACTS))input[act]=false;input.jx=0;input.jz=0;heldKeyboard.clear();partyHeld=false;partyNeedsRelease=false;partyCancel();}
+function releaseKeyboard(){window.BFField?.resetControls?.(G);for(const act of Object.keys(MOVE_ACTS))input[act]=false;input.jx=0;input.jz=0;heldKeyboard.clear();partyHeld=false;partyNeedsRelease=false;partyCancel();}
 function fullscreenMouseAllowed(e){return e.button===1&&(!e.pointerType||e.pointerType==='mouse')&&!BFMenuKeys.typing(e.target)&&!(typeof _rebindState!=='undefined'&&_rebindState);}
 window.addEventListener('pointerdown',e=>{if(!fullscreenMouseAllowed(e))return;e.preventDefault();e.stopImmediatePropagation();},true);
 // Browsers grant middle-button activation on release, not on pointerdown.
@@ -10915,6 +10931,7 @@ const ECLIMB=44; // ground enemies can climb anything up to this height (all pla
 function resolveObstacles(ent,r,yRef,climbMax){
   if(!G||!G.obstacles) return;
   const nearby=arguments[4],obstacles=nearby?.obstacles||G.obstacles;
+  const walk=arguments[5];
   const ey=(yRef==null?ent.y:yRef);
   const push=(ob)=>{
     if(ey>=ob.h-2) return;
@@ -10932,6 +10949,9 @@ function resolveObstacles(ent,r,yRef,climbMax){
     if(!(px>0&&pz>0))return;
     // A walkway can pass through its supporting building. Check it only when this box overlaps.
     if(ob.structure){for(const p2 of obstacles){if(p2.kind==='plat'&&Math.abs((p2.h||0)-ent.y)<7&&Math.abs(ent.x-p2.x)<p2.w/2+r&&Math.abs(ent.z-p2.z)<p2.d/2+r)return;}}
+    if(walk&&!walk.nudge&&!ob.structure&&!ob.courtWall&&!ob.gate){
+      walk.nudge=BFField.corner(ent,r,dx,dz,px,pz,walk.dt);walk.blockX=px<pz;
+    }
     if(px<pz)ent.x+=(dx>=0?1:-1)*px;else ent.z+=(dz>=0?1:-1)*pz;
   };
   for(const ob of obstacles){ if(climbMax && ob.h<=ey+climbMax) continue; push(ob); }
@@ -11724,6 +11744,9 @@ function enemySupport(e){
   for(const cr of context.crumbles){ if(cr.state<2 && Math.abs(e.x-cr.x)<cr.w/2+e.r*0.4 && Math.abs(e.z-cr.z)<cr.d/2+e.r*0.4) f=Math.max(f,cr.h||0); }
   for(const wl of (context.walls||[])){ if(wl.stand && e.y>=(wl.h||0)-3 && Math.abs(e.x-wl.x)<wl.w/2+e.r*0.4 && Math.abs(e.z-wl.z)<wl.d/2+e.r*0.4) f=Math.max(f,wl.h||0); }
   for(const ob of context.obstacles){ if((ob.h<=e.y+ECLIMB) && Math.abs(e.x-ob.x)<ob.w/2+e.r*0.5 && Math.abs(e.z-ob.z)<ob.d/2+e.r*0.5) f=Math.max(f,ob.h); }
+  // A lower flight underneath the spiral is not a step down. Keep the
+  // guard on its last supported tile when a knockback crosses the rim.
+  if(e.ascentGuard && f<e.y-100)return -Infinity;
   return f;
 }
 // Support and collision probes along one edge only need boxes overlapping its swept footprint.
@@ -11784,16 +11807,20 @@ function moveGroundEnemy(e,dx,dz,speed,dt,range=300,faceStep=false){
  else {e._route=null;e._facingRoute=false;e._routeAt=Math.min(e._routeAt||0,G.time+.15);}
 }
 function syncedMelee(e){return !!e.dive||e.kind==='walk'&&!e.boss&&!e.ceKind&&!e.prisonFoe&&(!e.spec||e.role==='shielder');}
-function enemyPartyTarget(e,p){
+function forcedPartyTarget(e,p){
  if((e.petTauntT||0)>0){
   if(!MP.active||e.petTauntId===MP.myId){if(G.pet&&!G.pet.dead&&G.pet.hp>0)return G.pet;}
   else {const owner=MP.peers[e.petTauntId];if(owner&&owner.zone===MP.zone&&owner.area===G.area&&owner.pet&&!owner.pet.dead&&owner.pet.hp>0)return owner.pet;}
  }
  if((e.tauntT||0)>0){
-  if(!MP.active||e.tauntId===MP.myId)return p;
+  if(!MP.active||e.tauntId===MP.myId)return p.hp>0&&!p.downed&&!p.dead?p:null;
   const forced=MP.peers[e.tauntId];
   if(forced&&forced.zone===MP.zone&&forced.area===G.area&&forced.hp>0&&!forced.downed)return forced;
  }
+ return null;
+}
+function enemyPartyTarget(e,p){
+ const forced=forcedPartyTarget(e,p);if(forced)return forced;
  if(!MP.host_())return p;
  const targets=p.hp>0&&!p.downed&&!p.dead?[p]:[];
  for(const q of Object.values(MP.peers)){
@@ -12506,6 +12533,10 @@ function campaignBossDamage(e,dmg,src,kind='direct',guardSrc=src){
  if(kind==='direct'&&src===G.p&&!MP.guest()&&BFBossTactics.parry?.(e,guardSrc)){
   playFx('heavyhit',.72);addText(e.x,e.y+e.h+24,e.z,'PARRIED','#ffe4a5');window.BFAerth?.wreck(G,e,'#ffebbf');
  }
+ // Closing the distance consumes the first part of a cart stun. Reward
+ // contact within striking distance, still subject to the same crash cap.
+ if(e.bruteOrchard&&e.bruteState==='stagger'&&kind==='direct'&&guardSrc&&!src?.pet&&
+    Math.abs((guardSrc.y||0)-e.y)<90&&Math.hypot(guardSrc.x-e.x,guardSrc.z-e.z)<(e.r||0)+75)dmg*=1.4;
  const r=BFBossTactics.rule(G,e,src,kind,guardSrc),n=BFBossTactics.damage(G,e,src,dmg,kind,guardSrc);
  if(r.hint&&n<=0&&kind==='direct'&&(e._tacticHintAt||0)<G.time){e._tacticHintAt=G.time+1.8;addText(e.x,(e.y||0)+e.h+24,e.z,r.transition?'PHASE CHANGING':r.ended?'OPENING ENDED':'GUARDED','#ebcf8a');}
  return n;
@@ -13487,7 +13518,7 @@ SKILL_FX.bst_step=function(p,ok,am){ const pet=beastCompanion(),t=beastTarget(p,
 SKILL_FX.bst_mend=function(p){ const pet=beastCompanion(); if(!pet)return 'refund'; p.beastMendT=5;pet.beastMendT=5;pet.beastMendHp=pet.maxHp*.30;p.beastMendHp=effMaxHp(p)*.10;skillRing(p.x,p.z,'#7de08a','#315d42',110); };
 SKILL_FX.bst_roar=function(p){ const pet=beastCompanion(); if(!pet)return 'refund'; const R=230,dmg=petAtkDmg(pet.id)*1.2*beastCommandPower();
   skillRing(pet.x,pet.z,'#efb85c','#6e3d20',R); for(const e of combatTargets()){if(e.dead||!e.active||e.dummy||dXZ(e.x,e.z,pet.x,pet.z)>R+e.r)continue;hitEnemy(e,dmg,{x:pet.x,z:pet.z,pet:true},260,0,null);e.slowT=Math.max(e.slowT||0,2.5);e.petTauntT=3;coopSkillEffect(e,'beastRoar',0,pet);} addText(pet.x,pet.y+55,pet.z,'ALPHA ROAR','#efb85c',true); };
-SKILL_FX.bst_stampede=function(p){ const pet=beastCompanion(),range=640,half=105,dmg=petAtkDmg(pet.id)*1.35*beastCommandPower(),sx=Math.sin(p.yaw),sz=Math.cos(p.yaw);
+SKILL_FX.bst_stampede=function(p){ const pet=beastCompanion(); if(!pet)return 'refund'; const range=640,half=105,dmg=petAtkDmg(pet.id)*1.35*beastCommandPower(),sx=Math.sin(p.yaw),sz=Math.cos(p.yaw);
   for(let k=0;k<9;k++){const d=50+k*70;setTimeout(()=>{if(!G)return;const x=p.x+sx*d,z=p.z+sz*d;burst(x,p.y+18,z,k%2?'#d7c59c':'#8bb8c4',12);skillRing(x,z,'#d7c59c','#6f6250',70);},k*45);}
   for(const e of combatTargets()){if(e.dead||!e.active||e.dummy)continue;const dx=e.x-p.x,dz=e.z-p.z,forward=dx*sx+dz*sz,side=Math.abs(dx*sz-dz*sx);if(forward>0&&forward<range&&side<half+e.r)hitEnemy(e,dmg,{x:p.x,z:p.z,pet:true},420,0,null);} };
 SKILL_FX.bst_apex=function(p){ const pet=beastCompanion(); if(!pet)return 'refund';pet.apexT=8;skillRing(pet.x,pet.z,'#f3c65f','#8c4d22',125);addText(pet.x,pet.y+54,pet.z,'APEX UNLEASHED','#f3c65f',true); };
@@ -13606,8 +13637,28 @@ function bdArc(p,dmg,reach,arc,kb,stun){const fx=Math.sin(p.yaw),fz=Math.cos(p.y
   for(const e of combatTargets()){if(e.dead||!e.active)continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);if(d>reach+e.r||losBlocked(p.x,p.z,e.x,e.z,p.y,e.y))continue;if(d>e.r&&(dx*fx+dz*fz)/d<cos)continue;hitEnemy(e,dmg,p,kb||180,0,null);if(stun){e.stunT=Math.max(e.stunT||0,stun);coopSkillEffect(e,stun>.5?'bladeCross':'bladeRiposte');}n++;}return n;}
 SKILL_FX.bd_counter=function(p){p.bdParryT=c2Passive('bd_patient')?.85:.65;p.bdMirrorDmg=0;p.bdPerfectDmg=0;p.atkTimer=.34;skillRing(p.x,p.z,'#dce7f5','#ffffff',95);addText(p.x,p.y+p.h+18,p.z,'PARRY READY','#dce7f5',true);SFX.dodge();};
 SKILL_FX.bd_twin=function(p,ok,am){const d=(p.weapon?p.weapon.dmg:10)*effPower(p)*am*(ok?1:OFFCLASS_MUL);p.atkTimer=.42;bdArc(p,d*.78,150,2.8,120);bdArc(p,d,175,2.45,260);skillRing(p.x,p.z,'#d7b4ff','#ffffff',175);SFX.slash();};
+function riposteAdvance(p,range){
+  // Leave the attacker inside the slash arc, including at point blank.
+  const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),r=p.r||13;
+  for(const e of combatTargets()){
+    if(e.dead||!e.active||Math.abs(e.y-p.y)>85)continue;
+    const dx=e.x-p.x,dz=e.z-p.z,along=dx*fx+dz*fz;
+    if(along<0||along>range+r+e.r)continue;
+    const side=Math.abs(dx*fz-dz*fx);
+    if(side>Math.max(e.r,along*Math.tan(.625)))continue;
+    range=Math.min(range,Math.max(0,along-Math.max(r+e.r,side/Math.tan(.625))));
+  }
+  // Check the full path so narrow gates and drops cannot be skipped.
+  const n=Math.ceil(range/10);
+  for(let i=1;i<=n;i++){
+    const x=p.x+fx*range/n,z=p.z+fz*range/n;
+    if(p.onGround&&floorAt(x,z,r,p.y)<p.y-24)break;
+    if(!BFCampaignInteraction.reachable(G,p,{x,z,y:p.y})||losBlocked(p.x,p.z,x,z,p.y,p.y))break;
+    p.x=x;p.z=z;
+  }
+}
 SKILL_FX.bd_riposte=function(p,ok,am){const charged=!!p.bdRiposte,mul=charged?(c2Passive('bd_sharp')?4.4:3.3):1.75,d=(p.weapon?p.weapon.dmg:10)*effPower(p)*mul*am*(ok?1:OFFCLASS_MUL);
-  p.bdRiposte=0;p.atkTimer=.48;p.x+=Math.sin(p.yaw)*(charged?95:55);p.z+=Math.cos(p.yaw)*(charged?95:55);bdArc(p,d,charged?235:170,1.25,charged?430:240,charged?.35:0);skillRing(p.x,p.z,charged?'#ffd36a':'#c8d2df','#ffffff',charged?220:145);addText(p.x,p.y+p.h+18,p.z,charged?'RIPOSTE!':'QUICK CUT',charged?'#ffd36a':'#dce7f5',true);SFX.slash();};
+  p.bdRiposte=0;p.atkTimer=.48;riposteAdvance(p,charged?95:55);bdArc(p,d,charged?235:170,1.25,charged?430:240,charged?.35:0);skillRing(p.x,p.z,charged?'#ffd36a':'#c8d2df','#ffffff',charged?220:145);addText(p.x,p.y+p.h+18,p.z,charged?'RIPOSTE!':'QUICK CUT',charged?'#ffd36a':'#dce7f5',true);SFX.slash();};
 SKILL_FX.bd_step=function(p,ok,am){const d=(p.weapon?p.weapon.dmg:10)*effPower(p)*1.45*am*(ok?1:OFFCLASS_MUL),ox=p.x,oz=p.z,ex=ox+Math.sin(p.yaw)*235,ez=oz+Math.cos(p.yaw)*235;
   for(const e of combatTargets()){if(e.dead||!e.active)continue;const dx=ex-ox,dz=ez-oz,l2=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((e.x-ox)*dx+(e.z-oz)*dz)/(l2||1))),dd=Math.hypot(e.x-(ox+dx*t),e.z-(oz+dz*t));if(dd<48+e.r)hitEnemy(e,d,p,180,0,null);}
   p.dodgeTimer=.20;p.invuln=Math.max(p.invuln,.20);p.dashX=Math.sin(p.yaw);p.dashZ=Math.cos(p.yaw);p.bdFlowT=3;skillRing(ox,oz,'#b995e8','#ffffff',70);skillRing(ex,ez,'#e5d5ff','#ffffff',70);SFX.dodge();};
@@ -15186,6 +15237,12 @@ function hurtPlayer(dmg,sx,sz,by){
      Deleted rather than repaired: Frenzy is attack speed, it is already correctly implemented in
      effAtkSpeed, and there is nothing it could honestly mean to damage taken. Giving `v` a meaning
      here would be inventing a defensive bonus the card does not promise. */
+  // In a crowd, committing to a close swing leaves little room to evade.
+  // Brace during the active swing only. No protection from bosses or hazards.
+  if(p.atkTimer>0&&p.weapon?.cls==='melee'&&G.area>=0&&isCampaignAdventure()&&!MP.active&&!isPermadeath()){
+    const attacker=attackerOf(by);
+    if(attacker&&!attacker.boss&&Math.hypot(attacker.x-p.x,attacker.z-p.z)<135)dmg*=.78;
+  }
   if(meta.classId==='monk'&&c2Passive('mon_iron')&&(p.dodgeCdT||0)<=0)dmg*=.88;
   if(meta.classId==='berserker'){
     if(c2Passive('bsk_heavy'))dmg*=.88;
@@ -15872,7 +15929,13 @@ const MP={
       else if(d.t==='ping'){ try{c.send({t:'pong',ts:d.ts});}catch(e){} }
       else if(d.t==='pong'){ this.ping=Math.round(performance.now()-d.ts); }
     });
-    c.on('close',()=>{ this.conns=this.conns.filter(x=>x!==c);briarDisconnect(c._pid); }); }); },
+    c.on('close',()=>{
+      if(!this.conns.includes(c))return;
+      this.conns=this.conns.filter(x=>x!==c);
+      // A replacement connection gets a new id. Do not count its old body
+      // for three more seconds of boss scaling or revive eligibility.
+      if(c._pid){delete this.peers[c._pid];briarDisconnect(c._pid);}
+    }); }); },
   broadcast(){ const all=[this.selfState()]; for(const id in this.peers) all.push(this.snap(this.peers[id]));
     const now=G?G.time:0; this.kills=this.kills.filter(k=>now-k.ts<1.5);   // keep a short kill window so a dropped packet is still caught
     const ek=this.kills.map(k=>[k.m,k.t,k.el,k.bo,k.xp]);
@@ -17238,11 +17301,12 @@ function updateWorld(dt){
     p.chillAura=Math.max(0,(p.chillAura||0)-dt*1.1);
     moveSpd*=(1-thorn*0.34)*(1-Math.min(0.28,p.chillAura*0.28));
     if(!ice&&p.onGround&&isCampaignAdventure()&&!p.dragonRide&&!p.castPlantT)window.BFField?.drive(p,mx,mz,dt,meta.classId);
-    if(mx!==0) p.vx+=mx*moveSpd*dt*acc; p.vx*=fr; if(Math.abs(p.vx)<cut) p.vx=0;
-    if(mz!==0) p.vz+=mz*moveSpd*dt*acc; p.vz*=fr; if(Math.abs(p.vz)<cut) p.vz=0;
+    const gain=!ice&&p.onGround&&!p.dragonRide&&!p.castPlantT?BFField.response(p,mx,mz,moveSpd):1;
+    if(mx!==0) p.vx+=mx*moveSpd*dt*acc*gain; p.vx*=fr; if(Math.abs(p.vx)<cut) p.vx=0;
+    if(mz!==0) p.vz+=mz*moveSpd*dt*acc*gain; p.vz*=fr; if(Math.abs(p.vz)<cut) p.vz=0;
     const sp=Math.hypot(p.vx,p.vz); if(sp>moveSpd){ p.vx*=moveSpd/sp; p.vz*=moveSpd/sp; }
     if(Math.hypot(mx,mz)>0.2){ const ty=Math.atan2(p.vx,p.vz); let d=ty-p.yaw;
-      while(d>Math.PI)d-=6.283; while(d<-Math.PI)d+=6.283; p.yaw+=d*Math.min(1,dt*14); }
+      while(d>Math.PI)d-=6.283; while(d<-Math.PI)d+=6.283; p.yaw+=d*Math.min(1,dt*(!ice&&p.onGround?18:14)); }
   }
   // Keep the blink strike facing its victim through recovery; movement must not undo it next frame.
   if(p._unseenFacing){
@@ -17310,7 +17374,8 @@ function updateWorld(dt){
   if((G.time*4|0)!==G._skTick){ G._skTick=(G.time*4|0); skillbarUpdate(); }
   if(G.lootCard) lootTick();
   if(!p.dragonRide){
-  if(input.jumpEdge){ input.jumpEdge=false; if(p.onGround||p.jumps<p.maxJumps){ p.vy=p.onGround?560:400; /* second jump is a small hop */ p.onGround=false; p.jumps++; p.varJump=true;
+  const ledgeJump=BFField.readControls(G,p,input,dt,!!backgroundMenuMode||mode!=='play');
+  if(input.jumpEdge){ input.jumpEdge=false; if(p.onGround||p.jumps<p.maxJumps){ p.vy=p.onGround||ledgeJump?560:400; /* second jump is a small hop */ p.onGround=false; p.jumps++; p.varJump=true;
     /* SKY ARMOR, the Skylancer's rank-9 option b: "Nothing can hit you in the first moment after a
        jump." Wired 2026-08-11 — it was one of the 35 in docs/SKILL_TRIAGE.md section E that the rank
        menu offers, describes, and no code has ever read.
@@ -17354,14 +17419,17 @@ function updateWorld(dt){
      duration here would be inventing a balance number. */
   document.getElementById('bDodge').classList.toggle('cooling',p.dodgeCdT>0||_noDodge);
   const _w=p.weapon;
-  if(thrownWeaponHidden(p,_w)){ p.charging=false; p.chargeAmt=0; p.attackHeld=false; p.holdT=0; }
+  const hiddenWeapon=thrownWeaponHidden(p,_w);
+  const bufferedAttack=BFField.attackTap(G,p,input,dt,hiddenWeapon||meta.autoAttack||p.downed);
+  if(hiddenWeapon){ p.charging=false; p.chargeAmt=0; p.attackHeld=false; p.holdT=0; }
   else if(isChargeWeapon(_w) && !meta.autoAttack){                // charge-capable weapon: tap attacks, hold builds its signature release
+    if(bufferedAttack)playerAttack(1);
     if(input.attack){ if(!p.attackHeld){ p.attackHeld=true; p.holdT=0; if(p.atkCd<=0 && p.dodgeTimer<=0) playerAttack(1); }   // press = an instant quick attack...
       p.holdT+=dt; if(p.holdT>=0.24 && p.dodgeTimer<=0){ if(!p.charging){ p.charging=true; p.chargeAmt=0; } p.chargeAmt=Math.min(1,p.chargeAmt+dt/0.8); } }   // ...then keep holding and it goes into the charge (0.24s grace so a normal click never starts a charge)
     else { if(p.charging){ chargeRelease(p,_w,p.chargeAmt); p.charging=false; p.chargeAmt=0; p.atkCd=Math.max(p.atkCd,0.42); } p.attackHeld=false; p.holdT=0; }
   } else { p.charging=false; p.holdT=0; p.attackHeld=false;
     if(p.atkCd<=0 && p.dodgeTimer<=0){
-      if(input.attack) playerAttack(1);                                              // manual: always swings/fires
+      if(input.attack||bufferedAttack) playerAttack(1);                              // manual: always swings/fires
       else if(meta.autoAttack && !(p.combatPose?.skill&&p.combatPose.remaining>0) && autoAtkTarget(p,_w)) playerAttack(1.176); } }        // auto: only when a hittable enemy is in range + line of sight (15% slower)
   if(p.atkTimer>0) resolveSwing();
   } // mounted travel owns jump, descent and combat input
@@ -17382,11 +17450,20 @@ function updateWorld(dt){
     for(const cr of (G.crumbles||[])){ if(cr.state!==2&&within(cr.h||0)&&near(cr,cr.w,cr.d)) st=Math.max(st,cr.h||0); }
     if(st>-1e8){ p.y=st; if(p.vy<0)p.vy=0; p.onGround=true; p.jumps=0; stepped=true; }
   }
-  if(!p.sitting)resolveObstacles(p,p.r, stepped?p.y:yPrev);    // walls: obstacles whose top was above your feet (a mounted step isn't a wall)
+  if(!p.sitting){
+    const foot=stepped?p.y:yPrev,walk=p.onGround&&!stepped&&!p.downed&&!(p.dodgeTimer>0||p._slipT>0||p.slide>0||p.hurtFlash>0)&&Math.hypot(mx,mz)>.5?{dt}:null;
+    resolveObstacles(p,p.r,foot,null,null,walk);
+    if(walk?.nudge){
+      const x=p.x,z=p.z;
+      if(walk.blockX)p.z+=walk.nudge;else p.x+=walk.nudge;
+      resolveObstacles(p,p.r,foot);
+      if(Math.abs(floorAt(p.x,p.z,p.r,foot)-foot)>2||Math.hypot(p.x-x,p.z-z)>Math.abs(walk.nudge)+.01){p.x=x;p.z=z}
+    }
+  }
   const floor=p.sitting?p.y:floorAt(p.x,p.z,p.r, stepped?p.y:yPrev);
   if(G.devBriar?.terrain&&p.onGround&&Math.abs(yPrev-floor)<12&&p.vy<=0)p.y=floor;
   if(!p.onGround && p.vy<=0 && floor>-1e8 && p.y<=floor){ if(p.vy<-640) playFx('bigland'); p.y=floor; p.vy=0; burst(p.x,p.y+2,p.z,'#888',4); SFX.land(); p.onGround=true; p.jumps=0; }
-  else if(p.onGround && (floor<-1e8 || p.y>floor+0.5)){ p.onGround=false; if(p.vy>0) p.vy=0; } // walked off an edge
+  else if(p.onGround && (floor<-1e8 || p.y>floor+0.5)){ p.onGround=false; BFField.leftLedge(G); if(p.vy>0) p.vy=0; } // walked off an edge
   else if(p.onGround) p.y=floor;
   { const mv2=Math.hypot(p.vx||0,p.vz||0)>25 && p.onGround;   // file-SFX loops: footsteps while walking, heartbeat when critical
     if(mv2 && mode==='play'&&(!isCampaignAdventure()||!window.BFScoring||meta.actionDetailAudio===false)){ loopFx('footstep'); } else { stopFx('footstep'); }
@@ -17519,7 +17596,10 @@ function updateWorld(dt){
     if(e.stunT>0&&e.boss&&G.area<0&&isCampaignAdventure()&&BFBossTactics.rule(G,e,p).transition)e.stunT=0;
     if(e.stunT>0){ e.stunT-=dt; eff=0; }
     const partyTarget=e.ceKind||e.prisonFoe||syncedMelee(e)||patrolManaged?enemyPartyTarget(e,p):p;
-    const meleeTarget=inBrokenWalls()&&e.keepEscort?BFBrokenWalls.target(G,e,partyTarget):inGreatFurnace()&&e.furnaceEscort?BFGreatFurnace.target(G,e,partyTarget):inLostCanyon()&&(e.canyonEscort||e.canyonAlarm)?BFLostCanyon.target(G,e,partyTarget):partyTarget;
+    // Escort attackers must respect a living taunter for both pursuit
+    // and contact. An expired or disconnected protector cannot shield NPCs.
+    const diverted=(e.keepEscort||e.furnaceEscort||e.canyonEscort||e.canyonAlarm)&&forcedPartyTarget(e,p);
+    const meleeTarget=diverted|| (inBrokenWalls()&&e.keepEscort?BFBrokenWalls.target(G,e,partyTarget):inGreatFurnace()&&e.furnaceEscort?BFGreatFurnace.target(G,e,partyTarget):inLostCanyon()&&(e.canyonEscort||e.canyonAlarm)?BFLostCanyon.target(G,e,partyTarget):partyTarget);
     const d=Math.max(1,dXZ(meleeTarget.x,meleeTarget.z,e.x,e.z)); let dirX=(meleeTarget.x-e.x)/d, dirZ=(meleeTarget.z-e.z)/d;
     // Scripted guards choose a target or return waypoint inside their encounter AI.
     const facingTarget=e.prisonFoe||e.ceKind||e.frostOfficer?null:e.boss?bossTarget:meleeTarget;
@@ -17671,9 +17751,9 @@ function updateWorld(dt){
     }
     if(!e.dummy){if(mirrorFacing)BFEnemyFacing.mirror(e);else BFEnemyFacing.finish(e,dt,facingFrame);}
     if(!e.dead && !encounterReturning && !e.ceKind && !e.prisonFoe && !(MP.guest()&&e.normalMelee&&(e._meleeSeenSerial!==e.meleeSerial||(e._meleeSeen||0)<.4)) && e.dmg>0 && (e.boss?e.lunge>0:e.kind==='charger'?e.chargeT>0&&(!MP.guest()||!e.hostCharge||e._chargeSeen>=.18):e.meleeActive>0)){ const pd=G.pet&&!G.pet.dead?dXZ(e.x,e.z,G.pet.x,G.pet.z):1e9, petClose=pd<e.r+15&&Math.abs(e.y-G.pet.y)<42;
-      if(inBrokenWalls()&&!MP.guest()&&e.keepEscort&&e.meleeActive>0&&BFBrokenWalls.hitEscort(G,e)){/* The host owns escort health and retry state. */}
-      else if(inGreatFurnace()&&!MP.guest()&&e.furnaceEscort&&e.meleeActive>0&&BFGreatFurnace.hitEscort(G,e)){/* The host owns worker health and retry state. */}
-      else if(inLostCanyon()&&!MP.guest()&&(e.canyonEscort||e.canyonAlarm)&&e.meleeActive>0&&BFLostCanyon.hitEscort(G,e)){/* The host owns the north crossing. */}
+      if(!diverted&&inBrokenWalls()&&!MP.guest()&&e.keepEscort&&e.meleeActive>0&&BFBrokenWalls.hitEscort(G,e)){/* The host owns escort health and retry state. */}
+      else if(!diverted&&inGreatFurnace()&&!MP.guest()&&e.furnaceEscort&&e.meleeActive>0&&BFGreatFurnace.hitEscort(G,e)){/* The host owns worker health and retry state. */}
+      else if(!diverted&&inLostCanyon()&&!MP.guest()&&(e.canyonEscort||e.canyonAlarm)&&e.meleeActive>0&&BFLostCanyon.hitEscort(G,e)){/* The host owns the north crossing. */}
       else if(petClose&&enemyMeleeClear(e,G.pet)&&BFEnemyFacing.contact(e,G.pet)) hurtPet((e.boss&&e.lunge>0)?e.dmg*1.6:(e.chargeT>0?e.dmg*1.5:e.dmg),e.x,e.z);
       else if(dXZ(e.x,e.z,p.x,p.z)<(e.r+p.r+(e.meleeReach||0)) && vOverlap(e,p)&&enemyMeleeClear(e,p)&&BFEnemyFacing.contact(e,p)) hurtPlayer((e.boss&&e.lunge>0)?e.dmg*1.6:(e.chargeT>0?e.dmg*1.5:e.dmg),e.x,e.z, foeHit(e, e.boss&&e.lunge>0?'a crushing lunge':e.chargeT>0?'a charging ram':'a melee blow')); }
   }
@@ -19334,6 +19414,7 @@ function openHub(){
   if(!meta.introSeen){meta.introSeen=true;persistGlobal();}
   ensureClassWeapon(meta.hero);persist();
   enterWaystation();
+  window.__bfWarmRegion?.(ZONES[meta.zoneMax||0]?.id);
 }
 /* Phase 20: the hub gets its OWN look — a warm golden-hour home, NOT the grey/grassy
    Outskirts it borrowed. Soft plum-warm sky, honeyed lantern haze, warm cobblestone. */
@@ -25836,7 +25917,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./mob3d.js?v=2418f":"./mob3d.js?v=2432","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2432","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2432","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2433","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -25852,7 +25933,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2432"></script>
+<script type="module" src="./hero3d.js?v=2433"></script>
 <script type="module" src="./progression-model-preview.js?v=2414b"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

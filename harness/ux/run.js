@@ -40,6 +40,13 @@ function selected(id) {
   return filters ? filters.includes(id) : full || !['corridors', 'campaign'].includes(id);
 }
 const rules = [
+  'control-windows',
+  'field-flow',
+  'iron-halls',
+  'great-furnace',
+  'campaign-farming',
+  'friction.mjs',
+  'keep-journey',
   'floor-surfaces',
   'scenery-surfaces.mjs',
   'render-stability.mjs',

@@ -16,6 +16,65 @@ const styles={
  stormcaller:[.79,.16,.16,1.16,.29,.42],pyromancer:[.91,.134,.14,1.06,.17,.33],
  chronomancer:[.81,.055,.119,1,-.15,.21]
 };
+// Transient input timing belongs to the current attempt, never to a save.
+const controls=new WeakMap();
+function resetControls(g){if(g)controls.delete(g)}
+function readControls(g,p,input,dt,locked){
+ if(locked||p.dead||p.downed||p.dragonRide||p.sitting||p.recoverT>0){
+   resetControls(g);return false;
+ }
+ let c=controls.get(g);
+ if(!c||c.player!==p||c.stage!==g.stageIndex||c.warp!==p.warpSerial){
+   c={player:p,stage:g.stageIndex,warp:p.warpSerial,ledge:0,jump:0,dodge:0};
+   controls.set(g,c);
+ }
+ const grace=!p.onGround&&c.ledge>0&&p.vy<=0&&!p.jumps;
+ if(p.onGround||p.vy>0||p.jumps)c.ledge=0;
+ else c.ledge=Math.max(0,c.ledge-dt);
+ // Never spend an extra jump or grant armour just for a buffered press.
+ c.jump=Math.max(0,c.jump-dt);
+ if(input.jumpEdge)c.jump=!p.onGround&&p.vy<0&&p.jumps>=p.maxJumps ? .105 : 0;
+ else if(c.jump>0&&p.onGround){input.jumpEdge=true;c.jump=0}
+ c.dodge=Math.max(0,c.dodge-dt);
+ if(input.dodgeEdge)c.dodge=p.dodgeCdT>0&&p.dodgeCdT<=.08 ? .095 : 0;
+ else if(c.dodge>0&&p.dodgeCdT<=0){input.dodgeEdge=true;c.dodge=0}
+ if(grace&&input.jumpEdge){c.ledge=0;return true}
+ return false;
+}
+// A short tap in the last frames of recovery should produce one attack.
+// Keep it separate from the held input so we never start a phantom charge.
+function attackTap(g,p,input,dt,locked){
+ const c=controls.get(g);
+ if(!c||c.player!==p)return false;
+ const pressed=input.attack&&!c.held;
+ c.held=!!input.attack;
+ const delay=Math.max(p.atkCd||0,p.dodgeTimer||0);
+ if(locked||p.charging||c.weapon!==p.weapon){c.tap=0;c.weapon=p.weapon;if(locked||p.charging)return false}
+ c.tap=Math.max(0,(c.tap||0)-dt);
+ if(pressed)c.tap=delay>0&&delay<=.08 ? .1 : 0;
+ if(c.tap>0&&delay<=0){c.tap=0;return true}
+ return false;
+}
+function leftLedge(g){
+ const c=controls.get(g);if(c)c.ledge=.083;
+}
+// Only at walking speed. The normal component is resolved first. This
+// small tangent is rechecked against the whole collision set and the floor.
+function corner(p,r,dx,dz,px,pz,dt){
+ const blockX=px<pz,side=blockX?dz:dx,gap=blockX?pz:px;
+ const inward=blockX?-Math.sign(dx)*p.vx:-Math.sign(dz)*p.vz;
+ const tangent=Math.sign(side)*(blockX?p.vz:p.vx);
+ if(!side||inward<30||gap>r*.6||tangent< -14||tangent>inward*.45)return 0;
+ return Math.sign(side)*Math.min(gap,dt*inward*.42);
+}
+function response(p,mx,mz,limit){
+ const len=hypot(mx,mz);
+ if(len<.45||!(limit>0))return 1;
+ const along=(p.vx*mx+p.vz*mz)/len;
+ if(along>limit*1.05||p.hurtFlash>0)return 1;
+ // Counter-steer without boosting cruising speed or changing the ice curve.
+ return 1+.42*clamp(1-Math.max(0,along)/(limit*.65),0,1);
+}
 function drive(p,mx,mz,dt,id){
  const mass=(styles[id]||styles.warrior)[0],speed=hypot(p.vx,p.vz);
  if(speed<4)return;
@@ -204,6 +263,6 @@ function fieldStep(g,solo,clear){
 }
 
 const joints=new WeakMap();
-root.BFField={scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
+root.BFField={attackTap,readControls,corner,leftLedge,response,resetControls,scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
 if(typeof module!=='undefined')module.exports=root.BFField;
 })(globalThis);

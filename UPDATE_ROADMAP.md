@@ -4368,3 +4368,11 @@ First-visit story lines now start after travel. The arrival directions wait unti
 Separate overlapping scenery faces during room construction, give decals and transparent details consistent depth rules and use higher precision for bloom where supported. The cameras share one projection across world and effects rendering. Fixed duplicate Waystation planters, Frostfell summit layers, Storm Coast cliff ledges, wall trim and high-frequency shading on the final boss.
 
 Run `npm run ux:motion` in `harness` to inspect local moving camera paths and five-frame comparisons. The assisted sweep covered 72 scenes including the main campaign, all class trials and side adventures, the hub, extra portal modes and the two standalone expeditions. Randomized modes use representative layouts.
+
+### 2026-12-25 · 2.433.0-flow · Movement and campaign flow
+
+Grounded heroes accelerate and turn faster at the same top speed. A small window after leaving a ledge preserves a full jump. Early taps for landing jumps, dodges and basic attacks can carry through the end of a cooldown. Walking past a corner is less likely to snag.
+
+Fixed the Broken Walls tower stairs and route guidance. After clearing the guards in Lost Canyon, you can use the gate handle from either side. Long Ascent guards keep their footing over lower floors. Blade Dancer's Riposte stops short of close targets and ledges. Added healing stops in the Iron Halls and Great Furnace, partial recovery between districts for solo standard runs and protection during close melee swings against ordinary enemies. Striking the Brute up close during a cart stun deals extra damage. Escort enemies now follow living taunters and a returning co-op guest no longer leaves an extra body in the fight.
+
+Dense rooms spend less time checking overlapping scenery. Supported devices can prepare region scenery while idle. F8 playtest diagnostics group long frames by location and combat state. The harness includes assisted campaigns for all 17 classes, route analysis and a local two-player connection check.

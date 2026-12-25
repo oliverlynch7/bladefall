@@ -77,6 +77,7 @@
       while (list.length && list[0].t < t - WINDOW_MS) list.shift();
   }
   function clear() {
+    armed=false;lastScene=null;
     samples = [];
     events = [];
     images = [];
@@ -146,8 +147,29 @@
       });
     return snap;
   }
+  // Group slow frames into incidents. Keep these in the existing local
+  // rolling journal, with a bounded summary for automated playtests.
+  const hitches=[];
+  let lastScene=null,armed=false;
+  function monitor(s,snap,gap){
+    const g=s.g;
+    const active=s.mode==='play'&&!s.loading&&!!g?.p;
+    if(active&&armed&&lastScene===g&&gap>=50){
+      const combat=!!(snap.attackHeld||snap.attack>0||snap.shots||snap.foes.some(f=>f.windup>0||f.attack>0));
+      const type=combat?'combat':snap.velocity?.some(v=>Math.abs(v)>8)?'travel':'idle';
+      snap.hitch=type;
+      const prev=hitches.at(-1);
+      if(prev&&prev.type===type&&prev.zone===g.zone&&prev.area===g.area&&prev.room===g.areaName&&snap.t-prev.t<500){
+        prev.t=snap.t;prev.peak=Math.max(prev.peak,gap);prev.count++;
+      }else{
+        hitches.push({t:snap.t,type,zone:g.zone,area:g.area,room:g.areaName,peak:gap,count:1,position:snap.position});
+        if(hitches.length>48)hitches.shift();
+      }
+    }
+    lastScene=g;armed=active;
+  }
   function frame() {
-    if (!api || drawer?.open || document.hidden) return;
+    if (!api || drawer?.open || document.hidden) {previous=0;armed=false;return;}
     const t = now();
     if (previous) longest = Math.max(longest, t - previous);
     previous = t;
@@ -160,7 +182,9 @@
         if (samples.length) clear();
         return;
       }
-      samples.push(sample(t, s));
+      const snap=sample(t,s);
+      monitor(s,snap,longest);
+      samples.push(snap);
       lastSample = t;
       longest = frames = 0;
       if (history && t - lastShot >= 2000) {
@@ -303,6 +327,7 @@
         s.hp != null && Math.ceil(s.hp) + ' HP',
         s.foes?.length > 0 && s.foes.length + ' foes nearby',
         s.frameMs > 0 && s.frameMs + ' ms peak',
+        s.hitch && 'Slow frame during '+s.hitch,
         line.join(' + '),
       ]
         .filter(Boolean)
@@ -487,5 +512,5 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clear();
   });
-  window.BFPlaytest = { configure: (adapter) => (api = adapter), frame, review };
+  window.BFPlaytest = { hitches:()=>structuredClone(hitches), configure: (adapter) => (api = adapter), frame, review };
 })();

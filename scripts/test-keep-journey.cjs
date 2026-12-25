@@ -9,10 +9,18 @@ function fixture(flags={}){
 }
 assert.doesNotThrow(()=>K.status({keep:null,enemies:[]}),'quest construction can precede scene construction');
 const a=fixture(),G=a.G,f=G.storyState.flags;assert.equal(nav(G).id,'grant');f['rk.help']=true;
-assert.match(nav(G).navLabel,/Stairs/);G.p.y=150;assert.match(nav(G).navLabel,/guards/);assert.match(K.quest(G.storyState,K.status(G)),/2 guards/);
+assert.match(nav(G).navLabel,/Stairs/);
+Object.assign(G.p,{x:850,z:-350,y:48});assert.ok(nav(G).z < -570);
+Object.assign(G.p,{x:705,z:-1260,y:0});assert.equal(nav(G).x,267);
+Object.assign(G.p,{x:267,z:-970,y:0});assert.equal(nav(G).z,-730);
+G.p.y=150;assert.match(nav(G).navLabel,/guards/);assert.match(K.quest(G.storyState,K.status(G)),/2 guards/);
 for(const e of G.enemies)if(e.keepGuard==='arrow')e.dead=true;assert.equal(nav(G).key,'rk.arrow');
 Object.assign(f,{'rk.arrow':true,'rk.gate':true,'rk.breach.start':true,'rk.breach.done':true});Object.assign(G.p,{x:-300,z:-3400,y:0});assert.match(nav(G).navLabel,/jail key/);
 Object.assign(G.p,{x:650,z:-3600,y:200});assert.equal(nav(G).key,'rk.wheel');Object.assign(G.p,{x:740,z:-2550,y:60});assert.match(nav(G).navLabel,/Battlement/);
+Object.assign(G.p,{x:760,z:-2700,y:72});assert.ok(nav(G).z < G.p.z);
+Object.assign(G.p,{x:786,z:-2780,y:72});assert.ok(nav(G).x>965);
+Object.assign(G.p,{x:1030,z:-2910,y:110});assert.equal(nav(G).z,-3180);
+Object.assign(G.p,{x:1120,z:-3180,y:144});assert.equal(nav(G).key,'rk.wheel');
 for(const t of [-5,-.01,0,.15,2.25,4.999])assert.equal(K.latchReady(t),false,'closed timing boundary '+t);
 for(const t of [.151,1,2.249,5.5])assert(K.latchReady(t));
 for(const wave of [1,2,3]){const time=[0,1.5,11,21][wave],warn=K.warning({elapsed:time-.5,waves:wave-1,retryT:0,away:0});assert.deepEqual(warn,{wave,...K.waveEntry(wave)});assert.equal(K.warning({elapsed:time,waves:wave,retryT:1}),null);}

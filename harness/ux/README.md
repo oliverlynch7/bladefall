@@ -34,3 +34,20 @@ The timeline starts up to 15 seconds before the flag. It includes camera and cha
 - Scene checks sample overhead, shoulder and first person at entry. Projection is a framing check. A monitor for reversing brightness changes identifies surfaces worth inspecting. Moving water, lighting and effects can trigger it. Check the evidence before diagnosing depth fighting or clipping.
 - The Mage driver uses simulation ticks, quest targets, authored jumps, skill choices and checkpoint retries. Its route plots measure repeated positions and time spent stopped. The driver follows the challenge bell at Castle Gates. All eight saved region clears are required for a completion. A stopped run preserves progress and identifies a location to investigate. Player judgment is still needed for difficulty, signposting, animation quality and fun.
 - The offline viewer shows observed samples and screenshots. It cannot reconstruct the whole game state, recreate a deterministic save, or judge multiplayer, audio or every optional quest.
+
+## Comparing campaign runs
+
+Run from the harness directory with local Chrome. These commands create disposable profiles on localhost. All game audio stays muted.
+
+```
+npm run ux:classes -- --workers=2 --out=out/study
+npm run ux:classes -- --only=warrior,mage --resume=out/study --out=out/retry
+npm run ux:report -- out/study out/retry --out=out/review
+npm run ux:party
+```
+
+The class runner starts each of the 17 classes from the Waystation with a fresh character and a repeatable random seed. It skips character creation, isolates saves, drives simulated controller input, spends earned points and uses the field smith. The driver reads navigation targets, uses authored routes and may toggle auto-attack during close combat. It holds the presentation loop while stepping gameplay at 60 Hz. Use the regular UX and motion suites for rendering or browser timing.
+
+A blocked run returns a nonzero exit code and writes a partial route and the last earned checkpoint. Use the same seed and a new output directory for continuations. The report shows the last supplied route per class and saves earlier attempts in the JSON history. A checkpoint reload can repeat earlier rooms. Scripted route success cannot establish human difficulty or time to learn a puzzle.
+
+The party check connects two isolated browsers over a real local RTCDataChannel. It replaces PeerJS signaling, advances some scenes directly and sets up a controlled boss opening. It tests the game protocol and immediate reconnect. External matchmaking, relays and network impairment require separate testing.

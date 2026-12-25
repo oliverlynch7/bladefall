@@ -6,7 +6,7 @@ const paths={
   west:[[0,-1450,0],[-415,-1790,0],[-540,-2010,0],[0,-2130,0],[0,-2540,0],[-620,-2660,0],[0,-3000,0]],
   east:[[0,-1450,0],[650,-1800,0],[640,-2140,0],[732,-2490,0],[370,-2880,0],[0,-3000,0]],
   exit:[[0,-3000,0],[-390,-3210,0],[-320,-3650,0],[0,-3920,0],[0,-4530,0]],
-  wall:[[650,-2480,0],[980,-2730,86],[1120,-3180,144],[650,-3650,200],[300,-3660,200],[0,-3650,200]],
+  wall:[[650,-2480,0],[786,-2780,72],[1030,-2910,110],[1120,-3180,144],[650,-3650,200],[300,-3660,200],[0,-3650,200]],
   workshop:[[650,-1800,0],[1190,-1550,0],[1610,-2070,0],[1450,-2680,0],[1450,-3000,0],[1190,-3300,60],[1120,-3180,144]],
   bell:[[-650,-1800,0],[-1300,-1900,0],[-1850,-1850,110],[-1850,-1400,220],[-1550,-1400,320],[-1700,-1600,320]],
   oldwall:[[-1850,-1850,110],[-2180,-2300,170],[-2100,-2920,170],[-1750,-3240,80],[-1480,-3500,80]],
@@ -24,12 +24,23 @@ function destination(G){
  const f=G.storyState?.flags||{},k=G.keep?.remote||status(G),p=G.p,ob=key=>G.storyObjects.find(o=>o.key===key),near=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
  const guards=group=>near(G.enemies.filter(e=>e.keepGuard===group&&!e.dead&&e.hp>0));
  if(!f['rk.help'])return G.storyNpcs.find(n=>n.id==='grant');
- if(!f['rk.arrow']){if(p.y<100&&p.z>-1200)return {x:850,z:-350,y:28,navLabel:'Stairs to the arrow post'};const e=guards('arrow');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Clear the arrow-post guards'}:ob('rk.arrow');}
+ if(!f['rk.arrow']){if(p.y<100&&p.z<=-870)return {x:267,z:p.z< -1030?-970:-730,y:0,navLabel:'Return around the arrow post'};
+ if(p.y<100&&p.x>=695&&p.z<=-235)return {x:852,z:-640,y:118,navLabel:'Climb to the arrow post'};
+ if(p.y<100)return {x:850,z:-350,y:28,navLabel:'Stairs to the arrow post'};const e=guards('arrow');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Clear the arrow-post guards'}:ob('rk.arrow');}
  if(!f['rk.gate'])return ob('rk.gate');
  if(!f['rk.breach.start'])return ob('rk.breach');
  if(!f['rk.breach.done']){if(k.retryT>0||k.away>0)return {x:0,z:-1900,y:0,navLabel:'Return to protect the prisoners'};if(k.elapsed>=30){const e=guards('breach');if(e)return {x:e.x,z:e.z,y:e.y,navLabel:'Clear the remaining attackers'};}const z=-1650-Math.min(1,(k.elapsed||0)/30)*1250;return Math.hypot(p.x,p.z-z)>360?{x:0,z,y:0,navLabel:'Protect the escaping group'}:null;}
  if(!f['rk.cells']){
-  const wheel=ob('rk.wheel');if(p.y>120&&p.x>350)return wheel;
+  const wheel=ob('rk.wheel');
+  // Lead the player around the east tower and up the stairs. The old
+  // approach marker stayed underfoot until the player climbed another 60.
+  if(p.x>600&&p.z<=-2590&&p.y>=32){
+   const stair=(x,z,y)=>({x,z,y,navLabel:'Battlement stairs to the gate wheel'});
+   if(p.z> -2740)return stair(786,-2780,72);
+   if(p.z> -2850||p.x<965&&p.y<120)return stair(1030,-2910,110);
+   if(p.z> -3140&&p.y<155)return stair(1120,-3180,144);
+  }
+  if(p.y>120&&p.x>350)return wheel;
   const key=ob('rk.key'),approach={x:760,z:-2700,y:60,navLabel:'Battlement stairs · gate wheel'};
   if(near([key,approach])===approach)return approach;
   const e=guards('post');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Guard post · jail key'}:key;

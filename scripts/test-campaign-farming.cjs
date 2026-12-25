@@ -3,7 +3,8 @@ const H=require('../public/3d/campaign-hunts.js'),S=require('../public/3d/story-
 const source=fs.readFileSync('public/3d/index.html','utf8');
 const slice=name=>{const start=source.indexOf('function '+name+'(');assert(start>=0,name);return source.slice(start,source.indexOf('\n}',start)+2);};
 let checks=0;const ok=(value,message)=>{assert(value,message);checks++;};
-const c={console,Math,JSON,Number,window:{},mode:'play',MP:{active:true},G:{zone:2,area:0,runSeed:1,_storyEpoch:'farm',storyNpcs:[],storyClaims:{},storyState:S.create(),p:{level:6,xp:0,xpNext:10000,hp:100},patrolWork:{contract:H.definitions.find(d=>d.id==='hunt.2.0')}},meta:{gold:100},BFCampaignHunts:H,briarPending:null,briarBook:null,writes:[],classXp:0};
+require('../public/3d/road-stories.js');
+const c={console,Math,JSON,Number,window:{},mode:'play',MP:{active:true,guest:()=>true},BFRoadStories:globalThis.BFRoadStories,G:{zone:2,area:0,runSeed:1,_storyEpoch:'farm',storyNpcs:[],storyClaims:{},storyState:S.create(),p:{level:6,xp:0,xpNext:10000,hp:100},patrolWork:{contract:H.definitions.find(d=>d.id==='hunt.2.0')}},meta:{gold:100},BFCampaignHunts:H,briarPending:null,briarBook:null,writes:[],classXp:0};
 c.isCampaignAdventure=()=>true;c.briarId=()=> 'guest';c.checkpointClone=x=>JSON.parse(JSON.stringify(x));c.adventureStoryState=()=>c.G.storyState;
 for(const name of new Set((slice('briarApply')+slice('briarSync')).match(/\bin[A-Z]\w*(?=\()/g)))c[name]=()=>false;
 for(const name of ['journalNoticeSync','presentStoryNotice','toast','syncReturnField','syncReturnHubNpcs','questUpdate','hudUpdate','checkAchievements'])c[name]=()=>{};

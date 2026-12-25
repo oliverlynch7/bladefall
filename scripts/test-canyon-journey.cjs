@@ -13,6 +13,15 @@ assert(G.enemies.filter(e=>e.canyonGuard==='gate').every(e=>e.z>-900&&e.y>70));
 assert.equal(nav(G).navLabel,'Clear the gate guards');
 for(const e of G.enemies)if(e.canyonGuard==='gate')e.dead=true;
 assert.equal(nav(G).key,'lc.gate');assert.equal(C.quest(G.storyState,G),'Open the front gate');
+// A swing can carry a fighter past the closed gate. Its own control must
+// work from the rear once cleared, without allowing other interactions through.
+const {reachable}=require('../public/3d/campaign-interaction.js');
+const behind={x:71,y:94,z:-967},gate=nav(G);
+assert(C.available(gate.key,G,G.storyState));
+assert(!C.available(gate.key,G,G.storyState,{gate:1}));
+assert(reachable(G,behind,gate),'holding gate lever from the yard');
+assert(!reachable(G,behind,{...gate,key:'lc.force'}));
+assert(!reachable({...G,walls:[{x:72,z:-960,w:70,d:4,h:255}]},behind,gate));
 const restored=fixture({'lc.gate.fight':true,'lc.entry':true});assert.equal(restored.G.enemies.filter(e=>e.canyonGuard==='gate').length,0);
 assert(!restored.G.obstacles.some(o=>o.lcBlock==='gate'));
 Object.assign(G.storyState.flags,{'lc.entry':true,'lc.rescue':true,'lc.north.open':true});C.sync(a);

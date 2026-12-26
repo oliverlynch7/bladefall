@@ -88,3 +88,24 @@
 #chest-reveal.settled.cr-equipped .cr-equip img{opacity:1}
 #chest-reveal.settled.cr-equipped .cr-result{color:#b9efbb}
 @media(max-width:480px){#chest-reveal.settled .cr-actions{gap:6px}#chest-reveal.settled .cr-actions button{font-size:11px;gap:5px;padding:7px 5px}.cr-actions img{width:19px;height:19px}.cr-actions kbd{padding:2px 5px}}
+
+/* The motion follows the actual winning item, never the grade of the box. */
+.find-history{font:italic 13px/1.28 Georgia,serif;color:#f1d699;margin:6px 0 3px}
+#chest-reveal .find-model{background:radial-gradient(ellipse at center,#32485a,#101727);box-shadow:0 0 0 1px var(--loot-color)}
+#chest-reveal.landed .cr-winner{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--loot-color) 45%,#101824),#182330);border-color:var(--loot-color)}
+#chest-reveal.settled .cr-head{color:var(--loot-color)}
+#chest-reveal[data-grade=legendary].landed{border-color:#f5cc78;background:linear-gradient(110deg,#342432,#131c32 67%,#362337);box-shadow:0 2px 20px #0009,0 0 0 2px #594334,inset 0 0 0 3px #241c25}
+@media(prefers-reduced-motion:no-preference){
+ #chest-reveal.cr-motion[data-grade=uncommon] .cr-winner{animation:treasureSettle .42s ease-out}
+ #chest-reveal.cr-motion[data-grade=rare] .cr-winner{animation:treasureShine .72s ease-out}
+ #chest-reveal.cr-motion[data-grade=epic] .cr-winner{animation:treasureSettle .72s ease-out,treasureShine .91s ease-out}
+ #chest-reveal.cr-motion[data-grade=legendary] .cr-winner,#chest-reveal.cr-motion[data-grade=legendary].settled .find-model{animation:treasureSun 1.45s ease-out}
+}
+@keyframes treasureSettle{0%{transform:translateY(-5px) scale(.89)}60%{transform:translateY(1px) scale(1.045)}}
+@keyframes treasureShine{0%{filter:brightness(1.8) drop-shadow(0 0 9px var(--loot-color))}100%{filter:brightness(1)}}
+@keyframes treasureSun{0%{filter:brightness(1.95);box-shadow:0 0 39px 12px #ffce75}60%{filter:brightness(1.35);box-shadow:0 0 17px 4px #ffac3f82}}
+@media(min-width:1200px) and (min-height:650px){
+ #chest-reveal.settled:has(.find-model){grid-template-columns:82px minmax(0,1fr)}
+ #chest-reveal.settled .cr-summary>.find-model{width:82px;height:82px}
+}
+@media(max-height:550px){.cr-stats .find-history{display:none}}

@@ -52,7 +52,10 @@
  function comparison(d){const o=d.item,old=d.equipped;
   const row=(label,before,after,lower=false)=>{before=Number(before)||0;after=Number(after)||0;const delta=after-before,good=lower?delta<0:delta>0;return '<div class="loot-stat"><span>'+esc(label)+'</span><span>'+before+' → <b class="'+(delta===0?'equal':good?'gain':'loss')+'">'+after+' '+(delta===0?'=':delta>0?'▲':'▼')+'</b></span></div>';};
   let rows='';
-  if(d.kind==='weapon')rows=row('Damage',old?.dmg,o.dmg)+row('Delay · lower is faster',old?.cd,o.cd,true);
+  if(d.kind==='weapon'){
+   const rate=w=>w?.cd>0?Math.round(w.dmg/w.cd*10)/10:0;
+   rows=row('Base DPS',rate(old),rate(o))+row('Damage',old?.dmg,o.dmg)+row('Delay · lower is faster',old?.cd,o.cd,true);
+  }
   else if(d.kind==='armor')rows=row('Defense',old?.defense,o.defense);
   if(d.field)rows+=row('Campaign tier',old?.fieldGrade||1,o.fieldGrade||1);
   const names={hp:'Max HP',def:'Bonus defense',powerMul:'Damage %',magPowerMul:'Magic damage %',speedMul:'Move speed %',atkSpeedMul:'Attack speed %',crit:'Crit chance %',lifesteal:'Lifesteal %',dodgeMul:'Dodge recovery %',cdr:'Skill recovery %',goldFind:'Gold found %'};
@@ -60,7 +63,9 @@
   for(const stat of new Set([...Object.keys(before),...Object.keys(after)])){const n=['hp','def'].includes(stat)?1:100;rows+=row(names[stat]||stat,Math.round((before[stat]||0)*n*10)/10,Math.round((after[stat]||0)*n*10)/10);}
   const effects=it=>[...(it?.affixes||[]).map(x=>x.label),it?.el?it.el+' element':'',it?.lifesteal?Math.round(it.lifesteal*100)+'% lifesteal':''].filter(Boolean).join(' · ')||'None';
   rows+='<div class="loot-effects"><span>Found: '+esc(effects(o))+'</span><span>Equipped: '+esc(effects(old))+'</span></div>';
-return rows;
+  const history=window.BFTreasures?.record(o);
+  if(history)rows+='<div class="find-history">'+esc(history.text)+'</div>';
+  return rows;
  }
  function tick(dt,visible,g){
   if(!visible&&$('riftShardHud'))$('riftShardHud').hidden=true;

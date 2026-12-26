@@ -1,0 +1,89 @@
+// First clears are banked by the campaign. These are transient performances, never reward writers.
+window.BFHomecoming=(()=>{
+ const scenes=[
+  ['Bellbridge is free','Thomas and your neighbors made it inside.',[-94,177,661,0,68,-103]],
+  ['The forge is burning','The Smith has come home from Hollow Pass.',[-390,113,111,-601,56,208]],
+  ['The high road reopens','The masons have rebuilt the stairs. The Stylist is back.',[92,152,-343,0,112,-1015]],
+  ['A fire on the pass','The mountain patrol has signaled the way to Emberdeep.',[115,198,-1499,0,168,-1795]],
+  ['Tidewatch lowers the bridge','Emberdeep iron holds the winch. The harbor is open.',[698,171,-16,1140,54,-88]],
+  ['Sails on the horizon','The Sunspire ferry has returned to Tidewatch.',[1822,150,-181,1920,86,-841]],
+  ['The last signal','The sentries have marked the road to Duskmoor.',[305,168,-1459,463,158,-1765]],
+  ['The long watch is over','Every bell in the valley is ringing for you.',[108,274,610,0,122,-375]]
+ ];
+ const thanks=['You got us through the gate!','I can hear the forge again.','My brother came home from the Keep.','You opened the mountain pass!','First ship in months. Thank you!','The coast is safe again!','Come home safe from Duskmoor.','You brought them all home.'];
+ let clock=0,night=0,panel;
+ const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ function hammer(t){
+  const u=t%1.48;
+  return .001+.999*ease((u-.24)/.78)*(1-ease((u-1.02)/.24));
+ }
+ function chime(tone){
+  for(const [f0,dur,vol] of [[158,3.1,.042],[317,2.45,.038],[379,1.9,.025],[623,1.2,.018],[855,.8,.012],[1340,.25,.013]])tone({f0,dur,vol});
+ }
+ function arrive(g,zone,bonus,found){
+  if(!g?.hubArt?.city)return;
+  g.homecoming={zone,bonus,found,elapsed:0,x:g.p.x,z:g.p.z};
+ }
+ function hide(){panel?.remove();panel=null}
+ function show(s){
+  hide();
+  const [title,line]=scenes[s.zone];
+  panel=document.createElement('aside');
+  panel.id='homecoming';panel.role='status';
+  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
+   const el=document.createElement(tag);el.textContent=text;panel.append(el);
+  }
+  document.body.append(panel);
+ }
+ function step(g,dt,meta,tone,noise){
+  clock=(clock+dt)%360;
+  night=ease((-Math.cos(clock*Math.PI/180)+.19)/.87);
+  const city=g?.hubArt?.city;
+  if(!city){
+   if(panel)hide();
+   if(g?.bruteArena&&g.portal&&!g.hub&&!g.bossRush&&g.area<0&&meta.bellbridge&&!meta.zoneDone?.outskirts){
+    const s=g.gateWelcome??={elapsed:0,x:g.p.x,z:g.p.z};
+    if(!window.__BF3?.MP?.active)g.portal.z=-1062;
+    if(!s.elapsed)chime(tone);
+    s.elapsed+=dt;
+   }
+   return;
+  }
+  const t=g.time||0;
+  if(city.smith&&!window.BFHubDialogue?.active&&!meta.reduceMotion){
+   const d=Math.hypot(g.p.x+610,g.p.z-205);
+   if(d<355&&d>57&&t%1.48>=1.26&&(t-dt)%1.48<1.26){
+    const v=(355-d)*.00009;
+    noise({f0:1100,f1:270,dur:.09,vol:v});
+    tone({f0:965,vol:v,dur:.39});tone({f0:2080,vol:v*.34,dur:.17});
+   }
+  }
+  const s=g.homecoming;
+  if(!s||s.elapsed>=9){if(panel)hide();return}
+  if(window.BF_LOADING?.active||window.BFPortalTravel?.blocking)return;
+  if(!s.elapsed){show(s);if(s.zone!==1)chime(tone)}
+  s.elapsed+=dt;
+  if(s.elapsed>=9)hide();
+ }
+ function camera(g,mode,meta){
+  if(g?.gateWelcome&&!g.hub&&mode==='play'&&!meta.reduceMotion&&meta.camMode!=='fps'&&!window.__BF3?.MP?.active){
+   const gate=g.gateWelcome;
+   if(Math.hypot(g.p.x-gate.x,g.p.z-gate.z)>6)gate.cut=true;
+   if(!gate.cut&&gate.elapsed<2.7){
+    const f=ease(gate.elapsed/2.7);
+    return {from:[-120+f*69,154-51*f,-135-216*f],look:[0,88+f*23,-936],fov:51};
+   }
+  }
+  const s=g?.hub&&g.homecoming;
+  if(!s||s.elapsed>=3.7||!s.elapsed||s.cut||mode!=='play'||meta.reduceMotion||meta.camMode==='fps')return;
+  if(Math.hypot(g.p.x-s.x,g.p.z-s.z)>6){s.cut=true;return}
+  const [x,y,z,tx,ty,tz]=scenes[s.zone][2],u=ease(s.elapsed/3.7);
+  return {from:[x+(tx-x)*u*.12,y-35*u,z+(tz-z)*u*.12],look:[tx,ty,tz],fov:54};
+ }
+ function dismiss(){
+  const g=window.__BF3?.G,s=g?.homecoming||g?.gateWelcome;if(s)s.cut=true;
+ }
+ for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
+ window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});
+ return {arrive,step,camera,hide,thanks,hammer,get night(){return night}};
+})();

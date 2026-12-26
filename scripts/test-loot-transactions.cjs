@@ -13,6 +13,9 @@ function context(){
  BFAdventureHud:{show:d=>events.push({notice:d})},weapFamily:()=> 'Sword',slotLabel:s=>s,sellItem:o=>{ctx.meta.gold+=25;return 25;},BFPrisonRun:{overflow:()=>25,checkpoint(){}},console,
  prepareChest:ch=>ch.record,burst(){},addText(){},awardGold:g=>{ctx.meta.gold+=g;return g;},checkpointClone:clone,campaignCheckpoint:()=>null,revealChestReward:()=>events.push('reveal'),dXZ:(a,b,c,d)=>Math.hypot(a-c,b-d),questBump:(id,n)=>events.push({quest:id,n}),optionalBump(){},localBump(){}};
  ctx.SFX.achieve=()=>{};ctx.G.pickups=[];ctx.G.chests=[];Object.assign(ctx.G.p,{x:0,y:0,z:0});
+ ctx.window=ctx;
+ ctx.BFFieldGear=require('../public/3d/field-gear.js');
+ ctx.isCampaignAdventure=()=>false;
  vm.createContext(ctx);for(const name of ['keepsReplacedWeapon','bagReplaced','stashItem','purchaseShopWeapon','shopCompare','fullBagNotice','equipmentNotice','bagGroundEquipment','openChest'])if(source.includes('function '+name+'('))vm.runInContext(fn(name),ctx);
  return {ctx,nodes,events,old};
 }

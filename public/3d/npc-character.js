@@ -1,4 +1,4 @@
-import {persona} from './npc-personas.js?v=2418f';
+import {persona} from './npc-personas.js?v=2438';
 import {sketch} from './npc-ink.js?v=2412a';
 import {portrait} from './npc-portrait.js?v=2412a';
 import {tailor} from './npc-tailor.js?v=2412a';
@@ -63,7 +63,7 @@ export function makeCharacter(id){
   const rest=name=>j[name+k].position.clone();
   return {s,k,brow:rest('Brow'),iris:rest('Iris')};
  });
- actor.tick=(dt,{moving=false,seated=0,alarm=0,chat=0,mend=0,sceneBeat=0,action='',meal=false,send=0,throwing=0,voice=null,focus=false,expression=null,reduce=false}={})=>{
+ actor.tick=(dt,{moving=false,seated=0,alarm=0,chat=0,work=0,mend=0,sceneBeat=0,action='',meal=false,send=0,throwing=0,voice=null,focus=false,expression=null,reduce=false}={})=>{
   if(!dt)return;
   dt=Math.min(.1,dt);t+=dt*p.pace;
   const mood=voice?.mood||expression||p.rest,goal=intent[mood]||intent.d,fade=1-exp(-dt*9),fast=1-exp(-dt*29);
@@ -136,7 +136,9 @@ export function makeCharacter(id){
    }else{
     up=staff?.07:tray?.29:.14+.19*lift;out=staff?.23:.14;
     bend=staff?.03:tray?1.25:.31+.31*lift+.11*accent;
-    if(p.gesture==='forge'){out+=.19*lift;up+=.46*lift;bend+=.36*lift;}
+    if(p.gesture==='forge'){out+=.19*lift;up+=.46*lift;bend+=.36*lift;
+     if(work){up=.37+.96*work;bend=.27+.86*work;out=.16;inward=.16;}
+    }
     if(p.prop==='book'){inward=.41;up+=.18+.3*lift;bend+=.42;}
    }
    if(!tool){up+=alarm*.8+chat*.22;bend+=alarm*.85+chat*(.38+.28*sin(t*4));}
@@ -145,6 +147,7 @@ export function makeCharacter(id){
     bend+=(.43+.17*sin(t*8+s)-bend)*mend;inward+=(.21-inward)*mend;
    }
    if(throwing&&right){up=2.25*throwing;out=.32;bend=.34;inward=.18;}
+   if(work&&p.id==='quartermaster'&&!right){up=.28+.57*work;bend=.6+.72*work;inward=.38;}
    if(meal&&right){const lift=.5+.5*sin(t*1.6);up=.52+.75*lift;inward=.52;bend=.64+.65*lift}
    if(sceneBeat&&(right||action==='command'||action==='blade')){
     const v={heart:[.63,1.33,.8,.15],fear:[.55,1.17,.18,.32],command:[2.1,.3,.13,.65],blade:[1.04,.43,.35,.15],guide:[1.26,.24,.13,.53],offer:[.73,.66,.12,.36]}[action];

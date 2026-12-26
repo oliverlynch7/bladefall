@@ -4405,3 +4405,11 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Teach movement and attacking only when needed in the rescue. The beam uses the ordinary interact prompt. Keep the practice rooms available for deeper controls.
 - Give Bellbridge a painted river valley, inlaid stone, a faceted Waystone, market gardens and lanterns, a dressed Watchtower and a timber quay with rigging and a lighthouse. Keep story gates and shop progression intact. Cut foreground leaves away from the player in close views.
 - Checked in a browser with new characters, a legacy save, muted play, portrait and landscape framing, a rescue checkpoint, seven staged campaign states and camera views across the districts.
+
+### 2026-12-26 / 2.438.0-homecoming / A city that remembers
+
+- Fill Bellbridge with neighbors, children playing, animals, market work and a working forge. District repairs, short street conversations and greetings reflect campaign progress. The river valley shifts from daylight to lantern light.
+- Walk through the Brute's gate and see Thomas inside the city. First solo victories show the district or route they changed. Moving or looking around ends the shot. Rewards are banked before arrival and can be reviewed at the Waystone. Keep the co-op results and story finale.
+- Break barrels, jars and crates with attacks. Disturb flocks, brush through plants, leave prints in snow and sand and send ripples across shallows. Fire and frost leave temporary marks.
+- Show actual weapon models, rarity reveals, comparisons and legendary histories. Dress expedition caches and the Treasure Sprint vault. Favor a weapon the class can use in the prize vault, keeping the chest's rarity and an armor fallback.
+- Checked in muted Chrome with isolated saves, a rescue retry, an older Mage, staged victories and district access, breakable scenery and chest rewards. Campaign playtesting and balance review remain separate.

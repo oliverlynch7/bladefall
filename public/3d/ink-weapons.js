@@ -4,7 +4,8 @@ import {weaponTint} from './weapon-style.js?v=2030';
 export function forgeWeapon(actor,rig,palm,name,source,w={}){
  const art=w?.art||'sword',id=({sword:'warrior',staff:'mage',wand:'mage',bow:'ranger',scythe:'reaper'})[art];
  const tier=({uncommon:1,rare:1,epic:2,legendary:3,mythic:3})[w?.rarity]||0;
- const tint=weaponTint(w)||({bow:'#75ffb4',staff:'#b48bff',scythe:'#db85ff',axe:'#ff6534',hammer:'#ffaf3f',dagger:'#fc618b'})[art]||'#68dfff';
+ const history=window.BFTreasures?.record(w);
+ const tint=history?.tint||weaponTint(w)||({bow:'#75ffb4',staff:'#b48bff',scythe:'#db85ff',axe:'#ff6534',hammer:'#ffaf3f',dagger:'#fc618b'})[art]||'#68dfff';
  const grip=new T.Group(),profile={name,...source,supportX:0};
  grip.name='WeaponPalmGrip';grip.position.fromArray(palm.right);grip.rotation.z=Math.PI/2;
  grip.userData={_weap:true,inkWeapon:true,gripProfile:profile};
@@ -95,6 +96,35 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  if(art==='bow'&&tier>0)for(const s of sides)shard(tier>1?gem:gold,.075,s*.48,.033,.16,s*.48);
  if(art==='hammer'&&tier>0)for(const s of sides)shard(gold,.27*s,.92,.058,.14,-s*.35);
  if(art==='axe'&&tier===0)root.scale.set(.84,.87,.87);
+ // Small, recognizable motifs live above the hand and inside the weapon's
+ // existing reach. The pose, bow string and second hand remain on the same rig.
+ if(history){
+  const h=art==='great'?.67:art==='staff'||art==='wand'?1.25:art==='hammer'?.75:art==='bow'?.4:art==='javelin'?1.06:.52;
+  const z=art==='hammer'?.18:.105,mark=history.mark;
+  if(art==='bow'){
+   for(const s of sides)for(let j=0;j<3;j++)shard(j===0?gold:gem,.12+j*.022,s*(.24+j*.109),.03,.103,-s*.64,.07);
+  }else for(const face of sides){
+   const d=face*z;
+   if(mark==='leaves'||mark==='plumes'){
+    for(const s of sides)for(let j=0;j<3;j++)shard(j===0?gold:gem,s*(.101-j*.017),h+j*.117,.033,.082,-s*.63,d);
+   }else if(mark==='bars'){
+    for(const s of sides)add(new T.BoxGeometry(.034,.37,.022),gold,s*.095,h,d);
+    for(let j=-1;j<=1;j++)add(new T.BoxGeometry(.208,.027,.02),gem,0,h+j*.11,d+face*.016);
+   }else if(mark==='crystal'||mark==='rays'){
+    for(let j=0;j<8;j++){const a=j*Math.PI/4;
+     shard(mark==='crystal'?edge:gold,.156*Math.sin(a),h+.156*Math.cos(a),.021,j%2?.041:.084,-a,d);
+    }
+   }else if(mark==='coals'){
+    for(let j=-2;j<3;j++)shard(j%2?gold:gem,j*.065,h+.034*Math.abs(j),.032,.125-.018*Math.abs(j),-j*.16,d);
+   }else if(mark==='tides'){
+    for(let j=0;j<6;j++)shard(j%2?gem:edge,.085*Math.sin(j*1.13),h-.22+j*.079,.023,.075,-Math.cos(j*1.13)*.62,d);
+   }else{
+    add(new T.TorusGeometry(.119,.014,5,22),gem,0,h,d);
+    shard(iron,0,h,.089,.123,0,d+face*.018);
+   }
+   if(mark!=='eclipse')shard(gem,0,h,.042,.09,0,d+face*.02);
+  }
+ }
  root.name='Ink '+art;
  rig.bone.add(grip);if(rig.stock)rig.stock.visible=false;
  actor._weap=grip;actor._weapGrip=null;actor.fit={name,anatomical:true};

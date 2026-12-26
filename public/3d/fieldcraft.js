@@ -222,7 +222,9 @@ function scatter(g,floor){
   const side=(list.length+g.zone)%2?-1:1,x=e.x+66*side,z=e.z+27,y=floor(x,z,0,(e.y||0)+5);
   if(!Number.isFinite(y)||y< -250||abs(y-(e.y||0))>15||list.some(q=>hypot(q.x-x,q.z-z)<265))continue;
   if(g.obstacles.some(q=>abs(x-q.x)<q.w/2+28&&abs(z-q.z)<q.d/2+28&&q.h>y+6))continue;
-  list.push({x,y,z,kind:[0,1,2,3,4,5,2,1][g.zone]||0});
+  // Preserve the material class and network order used by shatter and co-op.
+  const kind=[0,1,2,3,4,5,2,1][g.zone]||0;
+  list.push({x,y,z,kind,shape:kind===3?'crystal':['barrel','pot','crate'][list.length%3]});
   if(list.length>=20)break;
  }
 }

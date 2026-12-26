@@ -115,13 +115,13 @@ function court(root,owned,limestone,w,watch){
 }
 const cream='#ffe6b1';
 
-function backdrop(root,owned,map){
+function backdrop(root,owned,map,night){
  map.wrapS=T.MirroredRepeatWrapping;
  const sky=new T.Mesh(new T.SphereGeometry(1,40,24),new T.ShaderMaterial({
-  uniforms:{pan:{value:map}},side:T.BackSide,depthWrite:false,
+  uniforms:{pan:{value:map},night},side:T.BackSide,depthWrite:false,
   vertexShader:`varying vec3 dir;
     void main(){dir=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}`,
-  fragmentShader:`varying vec3 dir;uniform sampler2D pan;
+  fragmentShader:`varying vec3 dir;uniform sampler2D pan;uniform float night;
    void main(){
     vec3 n=normalize(dir);
     float u=atan(n.x,-n.z)/3.141593+.48;
@@ -129,19 +129,25 @@ function backdrop(root,owned,map){
     vec3 c=texture2D(pan,vec2(u,v)).rgb;
     c=mix(c,vec3(.46,.72,.87),.38*(1.-smoothstep(.3,.65,v)));
     c=mix(c,vec3(.016,.23,.73),smoothstep(.84,1.02,v));
-    gl_FragColor=vec4(c,1.);
+    vec2 cell=vec2(u*225.,v*135.);
+    float seed=fract(sin(dot(floor(cell),vec2(82.78,14.9)))*4537.32);
+    float stars=step(.958,seed)*smoothstep(.48,.68,v)*(1.-smoothstep(.01,.155,length(fract(cell)-.5)));
+    float moon=length(n-normalize(vec3(-.46,.29,-1.)));
+    c+=night*vec3(9.,6.,3.)*(stars+1.-smoothstep(.064,.068,moon)+.18*exp(-8.*moon));
+    c=mix(c,c*vec3(.052,.105,.245),night);
+   gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`
  }));
  sky.frustumCulled=false;sky.renderOrder=-100;root.add(sky);owned.push(sky.geometry,sky.material);
 }
-function river(root,owned){
+function river(root,owned,night){
  const time={value:0};
- const mat=new T.ShaderMaterial({uniforms:{time},vertexShader:`
+ const mat=new T.ShaderMaterial({uniforms:{time,night},vertexShader:`
  varying vec3 p;
  void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`
- varying vec3 p;uniform float time;
+ varying vec3 p;uniform float time,night;
  float quay(vec2 at,vec2 halfSize){vec2 d=abs(p.xz-at)-halfSize;return length(max(d,0.));}
  void main(){
   vec2 q=p.xz*.03;
@@ -153,7 +159,8 @@ function river(root,owned){
   c+=vec3(.27,.42,.48)*smoothstep(1.72,1.99,b)*smoothstep(.28,1.56,a);
   c=mix(c,vec3(.78,.97,.94),.85*(1.-smoothstep(0.,8.,abs(bank-7.-a*4.))));
   c=mix(c,vec3(.11,.67,.82),smoothstep(880.,2200.,length(cameraPosition-p)));
-  gl_FragColor=vec4(c,1.);
+  c=mix(c,c*vec3(.052,.105,.245),night);
+   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`});
  const water=new T.Mesh(new T.PlaneGeometry(13000,13000),mat);
@@ -163,10 +170,11 @@ function river(root,owned){
 export function buildRiverTown(root,owned,w,texture){
  const tile=texture('./assets/bellbridge/limestone.webp');
  court(root,owned,tile,w,false);court(root,owned,tile,w,true);
- backdrop(root,owned,texture('./assets/bellbridge/valley.webp'));
+ const night={value:0};
+ backdrop(root,owned,texture('./assets/bellbridge/valley.webp'),night);
  quay(root,owned,false);
- if(w.hubArt.city.port)quay(root,owned,true);
- return river(root,owned);
+ const bridge=w.hubArt.city.port?quay(root,owned,true):null;
+ const tide=river(root,owned,night);tide.night=night;tide.bridge=bridge;return tide;
 }
 
 // A planked quay in long staggered courses. The compass and road marks are cut
@@ -211,5 +219,10 @@ export function quay(root,owned,bridge){
  const geo=new T.PlaneGeometry(w,d),mat=new T.MeshLambertMaterial({map});
  const deck=new T.Mesh(geo,mat);deck.rotation.x=-Math.PI/2;deck.receiveShadow=true;
  if(bridge)deck.position.set(1100,1.5,-88);else deck.position.set(1845,1,-80);
- root.add(deck);owned.push(geo,mat,map);
+ if(bridge){
+   // Rotate about the bank, using the same deck and floor that remain after arrival.
+   geo.translate(w/2,0,0);deck.position.x-=w/2;
+   mat.side=T.DoubleSide;
+  }
+  root.add(deck);owned.push(geo,mat,map);return deck;
 }

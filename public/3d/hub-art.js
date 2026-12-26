@@ -1,5 +1,5 @@
-import {buildCity} from './bellbridge-art.js?v=2437';
-import {buildRiverTown} from './bellbridge-river.js?v=2437';
+import {buildCity} from './bellbridge-art.js?v=2438';
+import {buildRiverTown} from './bellbridge-river.js?v=2438';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {makeHubMirror} from './hub-mirror3d.js?v=2342';
@@ -273,15 +273,29 @@ export function buildHubArt(scene,w){
   let plantedTriangles=0,plantedDraws=0;for(const group of [grove])group?.traverse(o=>{if(o.isInstancedMesh){plantedTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*o.count;plantedDraws++;}});
   triangles+=plantedTriangles;
   const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:w.gates.length,hubAnvil:Number(w.hubArt.city.smith),drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
-  active={animateCity,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
+  active={scene,key,fill,adjustedLights,animateCity,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
   root.userData.dispose=()=>{disposed=true;pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
   return {group:root,counts};
 }
+const moon=new THREE.Color('#7ea7ff'),haze=new THREE.Color('#26375b');
 export function updateHubArt(w,t){
   if(w.hubArt?.riftHall){updateRiftHallArt(w,t);return;}
   if(!active)return;const p=w.p;if(!p)return;
   const low=window.__BF_META?.().quality==='low';if(active.quality!==low){active.quality=low;window.__HUB_SHADOW_DIRTY=true;}
-  updateLocalLights(active,active.lamps,p,360,700,low,true);
+  const night=window.BFHomecoming.night;
+  const story=window.__BF3?.G?.homecoming;
+  if(active.tide.bridge){
+    const f=story?.zone===4&&!story.cut&&!window.__BF3?.meta.reduceMotion?Math.max(0,1-story.elapsed/2.8):0;
+    active.tide.bridge.rotation.order='ZXY';
+    active.tide.bridge.rotation.z=1.12*f*f*(3-2*f);
+  }
+  active.tide.night.value=night;
+  active.key.intensity=2.8-2.04*night;
+  active.key.color.set('#ffebc9').lerp(moon,night);
+  active.fill.intensity=.44+.23*night;
+  for(const l of active.adjustedLights)l.intensity=l.userData._w3dOrig*(l.isAmbientLight?.82:.25)*(1-.61*night);
+  active.scene.fog?.color.set('#bbe1f5').lerp(haze,night);
+  updateLocalLights(active,active.lamps,p,360,700+3200*night,low,true);
   active.upgrades.userData.tick(t,window.__BF_META?.()||{});
   active.animateCity(t,p);
   if(!window.__BF_META?.().reduceMotion)active.tide.value=t;

@@ -1,6 +1,8 @@
 import {NPC_LOOKS,NPC_ALIASES} from './npc-looks.js?v=2344';
 
 export const CAST={...NPC_LOOKS,
+ townkite:{...NPC_LOOKS.lewis,name:'Robin',cloth:'#2699ae',accent:'#f1c854'},
+ townskip:{...NPC_LOOKS.beth,name:'Nia',cloth:'#b93e48',accent:'#ffe3a3'},
  roadtrader:{...NPC_LOOKS.quartermaster,name:'Nell',cloth:'#267872',metal:'#e8ba79',leather:'#513735',accent:'#ffcf76'},
  roadmason:{...NPC_LOOKS.gus,name:'Perrin',cloth:'#854633',metal:'#bfada2',leather:'#543934',accent:'#d79665'},
  roadbaker:{...NPC_LOOKS.mara,name:'May',cloth:'#4d7294',metal:'#bbada0',leather:'#674137',accent:'#f9d08e'},
@@ -13,6 +15,8 @@ export const canonical=id=>NPC_ALIASES[id]||id;
 // Complexion, hair, cut, facial hair, headpiece, tailoring, keepsake or
 // trade tool, build, relative height, resting intent, gesture, cadence.
 const designs={
+ townkite:'be7e4d 482615 curl none band vest none 92 97 j open 118',
+ townskip:'efbb88 9f401d braid none flowers wool none 90 94 h care 116',
  roadtrader:'c27852 59233a braid none scarf coat purse 98 99 h open 103',
  roadbaker:'e79f78 7b3621 bun none pins apron tray 96 97 j care 86',
  roadmason:'905733 371e21 shag short band apron mallet 111 102 d forge 87',

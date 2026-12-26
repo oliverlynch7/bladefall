@@ -60,3 +60,10 @@ body.ae-combat #progressStatGuide{display:none!important}
  #hearthRoom{height:min(95dvh,calc(84vw + 278px))}
  #hearthRoom footer{gap:12px}
 }
+
+#homecoming{position:fixed;z-index:23;top:max(11vh,68px);left:50%;transform:translateX(-50%);pointer-events:none;color:#fbf1db;text-align:center;background:linear-gradient(90deg,transparent,#08131de8 15% 85%,transparent);width:min(550px,64vw);padding:11px 5%;font:500 clamp(12px,1.1vw,15px)/1.32 system-ui}
+#homecoming strong,#homecoming small{display:block;color:#ffda92}
+#homecoming strong{font:normal clamp(19px,2vw,30px)/1.2 Georgia,serif;margin-bottom:4px}
+#homecoming small{font-size:.88em;margin-top:5px}
+@media(max-width:700px){#homecoming{width:96vw;top:18vh}}
+@media(max-height:480px){#homecoming{top:2vh;width:57vw;padding:6px 4%}}

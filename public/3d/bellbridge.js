@@ -15,7 +15,7 @@ window.BFBellbridge=(()=>{
  const height=z=>Math.min(72,Math.max(0,(-z-650)/5));
  function build(g,m){
   const cleared=(n,id)=>!m.bellbridge||m.zoneMax>=n||!!m.zoneDone?.[id];
-  const city=g.hubArt.city={watch:cleared(3,'keep'),port:cleared(5,'ember'),smith:cleared(2,'hollow'),rails:[],fixtures:[],plots:[]};
+  const city=g.hubArt.city={beacons:m.zoneMax||0,watch:cleared(3,'keep'),port:cleared(5,'ember'),smith:cleared(2,'hollow'),rails:[],fixtures:[],plots:[]};
   g.hubLayout='bellbridge-'+[city.smith,city.watch,city.port].map(Number).join('');
   g.hubNpcs=g.hubNpcs.filter(n=>(n.id!=='anvil'||city.smith)&&(n.id!=='keeper'||city.watch));
   // The drill yard faces the north road. Keep the full width of the east street clear.

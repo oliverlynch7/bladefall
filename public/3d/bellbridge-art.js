@@ -206,12 +206,35 @@ export function installCityRoad(root,g){
   }
   box(0,287,-1110,393,78,99,stone);box(0,253,-1110,423,15,114,gold);
   bell(0,323,-1110,1.14);
+  // A short, lit street fills the view beyond the raised portcullis.
+  box(0,-1,-1192,238,4,232,'#c5b089');
+  for(const s of [-1,1]){
+   box(s*61,1.7,-1195,3,.6,230,gold);
+   for(let i=0;i<3;i++){
+    const z=-1146-i*61,x=s*(109-i*14);
+    box(x,64,z,52,138,58,i%2?'#c59263':'#e5c691');
+    box(x,133,z,69,17,61,slate);
+    for(const off of [-21,0,21])box(x-s*27,60,z+off,3,121,4,wood);
+    for(const h of [21,64,113])box(x-s*28,h,z,4,6,58,wood);
+    for(const h of [39,88])box(x-s*27,h,z+11,2,22,12,'#ffe8a6',0,0,0,true);
+   }
+   lamp(s*74,0,-1150,1.92);
+  }
+  box(0,107,-1302,248,233,5,'#9bdcf3',0,0,0,true);
+  tower(0,0,-1290,27,105);
+  part('stone',0,45,-1233,23,53,23,'#58cdff',0,0,0,true);
+  for(let i=-4;i<=4;i++)part('flag',i*19,147+i*i*.92,-1142,16,27,4,i%2?gold:'#196893',Math.PI);
   const gate=new T.Group();art.add(gate);
   const k=workshop(gate,owned);
   for(let i=-6;i<=6;i++)k.box(i*18,129,-1096,10,254,17,'#3e3435');
   for(const y of [22,130,239])k.box(0,y,-1096,236,12,23,wood);
   k.finish();
-  tick=()=>{if(g.portal)gate.position.y=Math.min(242,gate.position.y+(245-gate.position.y)*.10)};
+  tick=()=>{
+   if(!g.portal)return;
+   const t=g.gateWelcome?.elapsed;
+   if(t==null)gate.position.y=Math.min(242,gate.position.y+(245-gate.position.y)*.1);
+   else gate.position.y=242*(window.__BF3?.meta.reduceMotion?1:Math.min(1,t/1.9));
+  };
  }
  kit.finish();tick();root.userData.cityTick=tick;
  const dispose=root.userData.dispose;
@@ -347,7 +370,13 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Tidewatch. Wide drag chain and raised drawbridge become a continuous walkable pier.
  rigHarbor({box,post,part,lamp});
  finishMasonry({box,post,pennant,lamp},city);
- if(!city.port)for(let j=0;j<10;j++){
+ if(city.watch)for(const x of [0,463])for(const side of [-1,1]){
+   const px=x+side*66;
+   post(px,117,-1798,14,90,14,wood);
+   post(px,153,-1798,22,7,22,gold);
+   part('flare',px,169,-1798,40,20,40,char,Math.PI);
+  }
+  if(!city.port)for(let j=0;j<10;j++){
   box(939+j*4,7+j*17.5,-88,12,18,215,wood,0,0,-.22);
   box(1109+j*18,0,-88,17.6,3,218,j%2?'#ad7040':'#965737');
  }

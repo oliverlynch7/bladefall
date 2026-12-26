@@ -79,7 +79,8 @@ function apply(G,zone){
    // Enclose the existing dog-rescue clearing instead of walling off its trail.
    wooded('woods-edge',[[-2640,700],[1550,700],[1550,-250],[3230,-250],[3230,-2850],[1260,-2850],[1260,-4980],[-2640,-4980],[-2640,-2430],[-3770,-2430],[-3770,-1190],[-2640,-1190]]);
    route('Clearing trail',[[0,300],[0,-650],[-650,-1850],[0,-3100],[0,-4680]]);
-  }else{floor('orchard-soil',0,-80,0,2550,2200);wooded('orchard-edge',[[-1310,1060],[1310,1060],[1310,-1210],[-1310,-1210]]);}
+  }else{floor('orchard-soil',0,-80,0,2550,2200);// Recess the treeline behind the gate. The threshold and walkable floor stay put.
+   wooded('orchard-edge',[[-1310,1060],[1310,1060],[1310,-1210],[355,-1210],[355,-1610],[-355,-1610],[-355,-1210],[-1310,-1210]]);}
  }
  if(zone==='keep'){
   if(a===0){

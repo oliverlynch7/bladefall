@@ -1,6 +1,8 @@
 import {displayPattern} from './finery.js?v=2418f';
 import * as T from './three.module.js';
-import {forgeWeapon} from './ink-weapons.js?v=2435';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2438';
+import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
+import {treasureStage} from './treasure-stage.js?v=2438';
 import {WEAPON_GRIPS} from './weapon-grips.js?v=2435';
 // One small secondary view, shared by the portrait and item inspection. Only the forged display copy is owned here.
 let parts=[];
@@ -55,8 +57,13 @@ export function portraitFrame(hero,g){
 const loose=new Map();
 function displayCopy(w,name){
  const bone=new T.Group();
- forgeWeapon({model:'Display'},{bone},{right:[0,0,0]},name,WEAPON_GRIPS[name],w);
- bone.rotation.z=-Math.PI/2;
+ if(w.art==='cross'){
+  bone.add(makeCrossbow());trimWeapon(bone,w,'cross');paintCrossbow(bone,w);
+  bone.rotation.x=-1.05;
+ }else{
+  forgeWeapon({model:'Display'},{bone},{right:[0,0,0]},name,WEAPON_GRIPS[name],w);
+  bone.rotation.z=-Math.PI/2;
+ }
  const bounds=new T.Box3().setFromObject(bone,true),size=bounds.getSize(new T.Vector3());
  bone.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-1);
  const copy=new T.Group();copy.add(bone);copy.userData.extent=Math.max(size.x,size.y,size.z);return copy;
@@ -65,11 +72,35 @@ function free(copy){
  copy.removeFromParent();copy.traverse(m=>{m.geometry?.dispose();if(m.material)for(const mat of [m.material].flat())mat.dispose()});
 }
 window.__aerthHasDrop=pk=>loose.has(pk);
+const icons=new WeakMap();
+function canShow(w,name){return !!w&&!w.intrinsic&&(w.art==='cross'||!!WEAPON_GRIPS[name])}
+// Take one square still from the portrait renderer. Never create another GL context.
+function treasureIcon(gear,img,lookup){
+ if(!gear?.arche||!img||view||disabled)return;
+ const name=lookup(gear);
+ if(!canShow(gear,name))return;
+ let copy;
+ try{
+  if(!icons.has(gear)){
+   setup();copy=displayCopy(gear,name);scene.add(copy);if(model)model.visible=false;
+   copy.rotation.z=gear.art==='bow'?-.35:-.59;
+   draw(copy.userData.extent*.59,0,.34,.18);
+   icons.set(gear,renderer.domElement.toDataURL());
+  }
+  img.src=icons.get(gear);img.alt=gear.name;img.classList.add('find-model');
+ }catch(e){console.warn('Using painted equipment icon',e)}
+ finally{if(copy){free(copy);if(model)model.visible=true;stamp=0}}
+}
 export function syncDrops(scene,g,lookup){
+ window.__bfTreasureIcon??=((gear,img)=>treasureIcon(gear,img,lookup));
+ treasureStage(scene,g,(w)=>{
+  const name=lookup(w);return canShow(w,name)?displayCopy(w,name):null;
+ });
  const active=new Set(),limit=window.__BF3?.meta?.quality==='low'?2:5;
- if(g?.p)for(const pk of g.pickups||[]){
+ const distance=pk=>(pk.x-g.p.x)**2+(pk.z-g.p.z)**2;
+ if(g?.p)for(const pk of (g.pickups?.length>limit?g.pickups.slice().sort((a,b)=>distance(a)-distance(b)):g.pickups||[])){
   if(!pk.weapon||pk.weapon.intrinsic||Math.hypot(g.p.x-pk.x,g.p.z-pk.z)>600)continue;
-  const name=lookup(pk.weapon);if(!WEAPON_GRIPS[name])continue;
+  const name=lookup(pk.weapon);if(!WEAPON_GRIPS[name]&&pk.weapon.art!=='cross')continue;
   active.add(pk);if(active.size>=limit)break;
  }
  for(const [pk,m]of loose)if(!active.has(pk)){free(m);loose.delete(pk)}
@@ -77,10 +108,12 @@ export function syncDrops(scene,g,lookup){
  for(const pk of active){
   let m=loose.get(pk);
   if(!m){
-   m=displayCopy(pk.weapon,lookup(pk.weapon));m.scale.setScalar(44/Math.max(.001,m.userData.extent));
+   m=displayCopy(pk.weapon,lookup(pk.weapon));m.scale.setScalar(56/Math.max(.001,m.userData.extent));
    scene.add(m);loose.set(pk,m);
   }
-  m.position.set(pk.x,(pk.y0||0)+30+Math.sin(t*2)*3,pk.z);m.rotation.set(.08,t*1.17,-.43,'YXZ');
+  const rare=['epic','legendary'].includes(pk.weapon.rarity),s=rare?1:0;
+  m.position.set(pk.x,(pk.y0||0)+14+s*10+Math.sin(t*2)*1.6,pk.z);
+  m.rotation.set(-1.17+s*.45,pk.x*.065+Math.sin(t*.77)*.17,.83,'YXZ');
  }
 }
 function close(){
@@ -97,7 +130,7 @@ function create(){
 }
 export function inspectWeapon(w,name,tint,lookup){
  const kit=window.BFAttire,armor=kit?.slots.includes(w.slot);
- if(!armor&&!WEAPON_GRIPS[name])return false;
+ if(!armor&&!WEAPON_GRIPS[name]&&w.art!=='cross')return false;
  setup();if(!dialog)create();if(view)close();
  const box=dialog.querySelector('div'),info=dialog.querySelector('section');
  const hero=window.__BF3?.G?.p||window.__BF3?.meta?.hero,held=armor?hero?.gear?.[w.slot]:hero?.weapon;
@@ -108,7 +141,7 @@ export function inspectWeapon(w,name,tint,lookup){
  for(const [i,it] of items.entries()){
   const arch=armor?null:it===w?name:lookup?.(it);
   const q=armor?kit.cloth(kit.code(it),kit.polish(window.__BF3?.meta)):null;
-  const item=q?displayPattern(q,w.slot):WEAPON_GRIPS[arch]?displayCopy(it,arch):null;
+  const item=q?displayPattern(q,w.slot):WEAPON_GRIPS[arch]||it.art==='cross'?displayCopy(it,arch):null;
   if(item){
    item.scale.setScalar((versus?1.54:1.84)/Math.max(.001,item.userData.extent));
    item.position.x=versus?i?1.02:-1.02:0;
@@ -134,6 +167,8 @@ export function inspectWeapon(w,name,tint,lookup){
    stat('Base DPS',it.dmg/it.cd,held?.dmg/held?.cd,1);
    if(it.el)row('p',it.el.toUpperCase());
    const note=window.BFArts?.detail(it,hero);if(note)row('p',note);
+   const history=window.BFTreasures?.record(it);
+   if(history)row('p',history.text,'find-history');
   }
   info.append(part);
  }

@@ -1,7 +1,7 @@
 import {npcEntries,npcSceneKey,waystationScene} from './npc-roster.js?v=2309';
 import * as T from './three.module.js';
-import {makeCharacter} from './npc-character.js?v=2418f';
-import {CAST,canonical} from './npc-personas.js?v=2418f';
+import {makeCharacter} from './npc-character.js?v=2438';
+import {CAST,canonical} from './npc-personas.js?v=2438';
 const records=new Map(),visible=new Set();
 let group,currentWorld=null,currentScene='';
 
@@ -86,7 +86,10 @@ export function syncNpcs(scene,dt){
    r.root.rotation.y=scenePartner.nYaw;
   }
   const voice=window.BFPerformance?.sample(n.id);
-  r.tick(delta,{sceneBeat:scenePartner?.beat||0,action:scenePartner?.gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
+  const working=g.hubArt?.city&&perform&&!danger&&dist>57;
+  const work=!working?0:n.id==='anvil'?window.BFHomecoming.hammer(g.time):n.id==='quartermaster'? .5+.5*Math.sin(g.time*3):0;
+  if(working&&n.id==='anvil')r.root.rotation.y=2.36;
+  r.tick(delta,{work,sceneBeat:scenePartner?.beat||0,action:scenePartner?.gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
   if(chess){r.root.updateMatrixWorld(true);window.__poseChessNpc?.(chess,r.root,r.chessAnim);}
   r.labelWorld=g;r.labelAnchor={x:r.root.position.x,y:r.root.position.y+h*(r.profile.hat==='crown'?1.16:1.04),z:r.root.position.z};
   r.height=h;visible.add(key);

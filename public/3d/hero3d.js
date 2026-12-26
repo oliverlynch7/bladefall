@@ -1,7 +1,8 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
+import {syncTown} from './town-life.js?v=2438';
 import {syncLife} from './aerth-world.js?v=2432';
-import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2435';
-import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2435';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2438';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2438';
 import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2435';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
 import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2435';
@@ -22,7 +23,7 @@ import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
 import {syncCosmetics,disposeCosmetics,cosmeticStats} from './cosmetic3d.js?v=2227a';
 import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2435';
 import {syncRiftShards} from './rift-shard3d.js?v=1997';
-import {syncNpcs} from './npc3d.js?v=2422c';
+import {syncNpcs} from './npc3d.js?v=2438';
 import {syncProjectiles} from './projectile3d.js?v=2408c';
 import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.js?v=2259';
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -2052,7 +2053,7 @@ function peerRig(p, key){
    which is the same guard the local hero has always used. */
 function armPeer(rec, p){
   const w = p && p.weapon, a = w ? w.art : null, r = w ? w.rarity : null;
-  const key=[a,r,w?.intrinsic,w?.arche].join('|');
+  const key=[a,r,w?.intrinsic,w?.arche,w?.lineage].join('|');
   if(rec.arming || key===rec.weaponKey) return;
   rec.art = a; rec.rar = r; rec.weaponKey=key; rec.arming = true;
   queueEquip(() => equipWeapon(rec.holder, { model: rec.model, weapon: w || null }))
@@ -2074,7 +2075,7 @@ function showOnly(node){
 let _lastArt = null, _lastRar = null, _reArming = false, _frameDt = 1 / 60, _syncedFrame = -1;
 let _lastWeaponKey=null;
 function syncLocalEquipment(){
-  const w=window.__BF3?.G?.p?.weapon,key=[HERO3D.model,w?.art,w?.rarity,w?.intrinsic,w?.arche].join('|');
+  const w=window.__BF3?.G?.p?.weapon,key=[HERO3D.model,w?.art,w?.rarity,w?.intrinsic,w?.arche,w?.lineage].join('|');
   if(!actor||!HERO3D.ready||_reArming||key===_lastWeaponKey)return;
   _lastWeaponKey=key;_lastArt=w?.art;_lastRar=w?.rarity;_reArming=true;
   equipForClass().finally(()=>{_reArming=false;});
@@ -2133,6 +2134,7 @@ export function drawHero3D(p, t, firstPass=true){
       if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
+      if(!p._portrait)syncTown(scene,window.__BF3?.G);
       syncRiftShards(scene);
       if(!p._portrait){syncCampaignRest(scene);syncCampaignObjects(scene,dt);}
   syncProjectiles(scene);

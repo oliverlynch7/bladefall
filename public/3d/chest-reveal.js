@@ -29,6 +29,7 @@ function quickEquip(){
 function land(a){
  a.phase='winner';a.elapsed=0;a.root.classList.add('landed');
  a.reel.style.transform='translateX('+center(a)+'px)';a.reel.children[a.winner].classList.add('cr-winner');
+ if(a.gear)window.__bfTreasureIcon?.(a.gear,a.reel.children[a.winner].querySelector('img'));
  a.title.textContent='You found '+a.name;a.status.textContent=(a.rarity||'')+' · '+a.result;notify(a);
 }
 function finish(){
@@ -36,6 +37,7 @@ function finish(){
  a.reel.style.transform='translateX('+center(a)+'px)';a.root.classList.add('settled');a.title.textContent=a.name;a.title.title=a.name;a.status.textContent=a.result;
  const card=document.createElement('div');card.className='cr-summary';
  const img=document.createElement('img');img.src=a.icon||'';img.alt='';
+ if(a.gear)window.__bfTreasureIcon?.(a.gear,img);
  const body=document.createElement('div'),rarity=document.createElement('b');rarity.textContent=a.rarity;rarity.style.color=a.color||'#e2cea0';
  const stats=document.createElement('div');stats.className='cr-stats';stats.innerHTML=(typeof a.summary==='function'?a.summary():a.summary)||'';
  const usage=a.usage=document.createElement('small');usage.textContent=a.usability||'';
@@ -66,9 +68,13 @@ function ticks(a){
 function show(data){
  if(!data?.cards?.length)return;if(active){queue.push(data);return;}
  const root=document.createElement('section');root.id='chest-reveal';root.style.setProperty('--loot-color',data.color||'#bea064');root.setAttribute('aria-label','Chest reward');root.innerHTML='<div class="cr-head"><span class="cr-title"></span><span class="cr-auto">One item</span></div><div class="cr-window"><div class="cr-marker"></div><div class="cr-reel"></div></div><div class="cr-result" role="status" aria-live="polite">One equipment reward</div>';
+ if(data.gear){
+  root.setAttribute('data-grade',data.gear.rarity);
+  if(!data.reduceMotion)root.classList.add('cr-motion');
+ }
  const reel=root.querySelector('.cr-reel');root.querySelector('.cr-title').textContent='Opening '+data.grade+' chest';
  for(const d of data.cards){const card=document.createElement('div');card.className='cr-card';card.style.setProperty('--rarity',d.color);const img=document.createElement('img');img.src=d.icon||'';img.alt='';const label=document.createElement('span');label.textContent=d.name;const rarity=document.createElement('small');rarity.textContent=d.rarity;card.append(img,label,rarity);reel.append(card);}
- document.body.append(root);const now=performance.now(),a=active={root,reel,title:root.querySelector('.cr-title'),status:root.querySelector('.cr-result'),name:data.name,result:data.result,summary:data.summary,icon:data.icon,rarity:data.rarity,color:data.color,usability:data.usability,bagged:data.bagged===true,onOpenBag:data.onOpenBag,equipState:data.equipState,onEquip:data.onEquip,winner:Number.isInteger(data.winner)?Math.max(0,Math.min(data.cards.length-1,data.winner)):0,onTick:data.onTick,onReveal:data.onReveal,lastCard:0,lastTick:0,openedAt:now,lastFrame:now,elapsed:0,wasHidden:document.hidden,phase:'rolling',done:false};
+ document.body.append(root);const now=performance.now(),a=active={root,reel,gear:data.gear,title:root.querySelector('.cr-title'),status:root.querySelector('.cr-result'),name:data.name,result:data.result,summary:data.summary,icon:data.icon,rarity:data.rarity,color:data.color,usability:data.usability,bagged:data.bagged===true,onOpenBag:data.onOpenBag,equipState:data.equipState,onEquip:data.onEquip,winner:Number.isInteger(data.winner)?Math.max(0,Math.min(data.cards.length-1,data.winner)):0,onTick:data.onTick,onReveal:data.onReveal,lastCard:0,lastTick:0,openedAt:now,lastFrame:now,elapsed:0,wasHidden:document.hidden,phase:'rolling',done:false};
  a.step=reel.children[0].getBoundingClientRect().width+10;a.distance=center(a);a.reel.style.transform='translateX(0px)';
 
  if(data.reduceMotion)finish();else a.tickFrame=requestAnimationFrame(()=>ticks(a));

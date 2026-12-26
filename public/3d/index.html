@@ -1071,13 +1071,14 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 </style>
 <link rel="stylesheet" href="./bag-menu.css?v=2352">
 <link rel="stylesheet" href="./adventure-hud.css?v=2340">
-<script src="./adventure-hud.js?v=2422c"></script>
+<script src="./treasure.js?v=2438"></script>
+<script src="./adventure-hud.js?v=2438"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
 <script src="./excursions.js?v=2436"></script>
 <script src="./teamwork.js?v=2418f"></script>
 <script src="./soundscape.js?v=2418f"></script>
-<link rel="stylesheet" href="./homecoming.css?v=2418f">
+<link rel="stylesheet" href="./homecoming.css?v=2438">
 <link rel="stylesheet" href="./road-legacy.css?v=2419h">
 <script src="./race-echo.js?v=2419h"></script>
 <link rel="stylesheet" href="./tides.css?v=2420u">
@@ -1096,7 +1097,8 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./legend-menu.js?v=2423b"></script>
 <script src="./deeds.js?v=2423"></script>
 <script src="./company-tactics.js?v=2423f"></script>
-<script src="./fieldcraft.js?v=2433"></script>
+<script src="./field-life.js?v=2438"></script>
+<script src="./fieldcraft.js?v=2438"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
@@ -1205,7 +1207,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./marksman-encounter.js?v=2421k"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./campaign-geography.js?v=2420u"></script>
+<script src="./campaign-geography.js?v=2438"></script>
 <script src="./campaign-district-data.js?v=2357"></script>
 <script src="./campaign-districts.js?v=2357"></script>
 <script src="./campaign-patrols.js?v=2360"></script>
@@ -1262,15 +1264,16 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2404b"></script>
 <script src="./hostile-art.js?v=2415c"></script>
-<link rel="stylesheet" href="./chest-reveal.css?v=2366">
+<link rel="stylesheet" href="./chest-reveal.css?v=2438">
 <script src="./chest-rules.js?v=2311"></script>
-<script src="./chest-reveal.js?v=2366"></script>
+<script src="./chest-reveal.js?v=2438"></script>
 <script src="./hub-upgrade-layout.js?v=2121"></script>
 <script src="./field-art.js?v=2415c"></script>
 <link rel="stylesheet" href="./guided-tutorial.css?v=2437">
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
-<script src="./bellbridge.js?v=2437"></script>
+<script src="./bellbridge.js?v=2438"></script>
+<script src="./homecoming.js?v=2438"></script>
 <script src="./guided-tutorial.js?v=2437"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
@@ -1292,7 +1295,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.437.0-bellbridge-in-bloom';
+const VERSION3D='2.438.0-homecoming';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3063,7 +3066,10 @@ function makeWeapon(aid,rid,nameOverride){
   if(a.cls==='melee'){ w.range=a.range; } else { w.proj=Object.assign({},a.proj); }
   /* Ian's Blade is authored, not rolled - it is the one weapon in the game whose identity is the
      story rather than the dice. */
-  if(!a.ians && !nameOverride) rollAffixes(w, rid);
+  if(!a.ians && !nameOverride){
+   rollAffixes(w,rid);
+   if(rid==='legendary')window.BFTreasures?.decorate(w);
+  }
   return w;
 }
 /* THE FIRST TWENTY MINUTES. Oliver, playtesting a level-2 Warrior: "it's taken a lot of hits to
@@ -6062,7 +6068,7 @@ function loadArea(){
   if(isCampaignAdventure()){BFCampaignGeography.apply(G,Z.id);BFCampaignDistricts.install(G);BFCampaignJourney.install(G);BFBriarDistrict.install(G,{chestKey:chestRewardKey});if(G.area>=0){BFExpedition.install(G);BFRooms.install(G,vseg,vplat);}}
   G.patrolWork=null;if(isCampaignAdventure()&&G.area>=0){const setup=BFCampaignPatrols.setup(G,{spawn:spawnEnemy,support:enemySupport});BFCampaignHunts.setup(G,{host:!MP.guest(),book:briarBook,xp:characterXpAward,spawn:spawnEnemy,support:enemySupport,label:e=>e?foeName(e):null,clear:p=>{const q={...p};resolveObstacles(q,q.r,null,0);return Math.hypot(q.x-p.x,q.z-p.z)<2;}});if(setup?.elite){const e=makeElite(setup.elite);e.hp=Math.round(e.hp*1.5);e.maxHp=e.hp;e.label=setup.work.elite;e.campaignElite=true;BFCampaignElites.setup(e,G.zone);const support=enemySupport(e);if(Number.isFinite(support))e.y=support;}}
   if(isCampaignAdventure()&&G.area>=0)BFBriarCombat.build(G,{spawn:spawnEnemy,support:enemySupport});
-  if(isCampaignAdventure()&&G.area>=0){BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);}
+  if(isCampaignAdventure()&&G.area>=0){BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);window.BFFieldLife?.install(G,floorAt);}
   if(inBriar()&&beforeBellbridge()&&!MP.active){
     BFHomeRescue.install(G,spawnEnemy);
     if(!G.rescue.escaped)BFGuidedTutorial.start(G);
@@ -6499,7 +6505,7 @@ function nextArea(partyActor=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!pa
   if(MP.active) MP.onEnter(G.zone);                           // co-op: synchronize the exact district, including area -1 (boss room)
 }
 function zoneClear(){
-  if(G._checkpointCleared)return;G._checkpointCleared=true;if(MP.active)MP.completeSurvival();
+  if(G.hub||G._checkpointCleared)return;G._checkpointCleared=true;if(MP.active)MP.completeSurvival();
   if(MP.active&&MP.isHost)for(const c of MP.conns)try{c.send({t:'campaignClear',zone:G.zone,rseed:G.runSeed});}catch(e){}
   const Z=curZone();
   meta.hero=snapOf(G.p); meta.bank=null; meta.run=null;        // everything banks — new save point
@@ -6513,22 +6519,34 @@ function zoneClear(){
   const found=isCampaignAdventure()?BFLegends.clear(meta,G.zone):null;
   const bonus=awardGold(150+Z.tier*80); persist(); checkAchievements(); checkCosmetics(); musicSting('fanfare');
   if(G.zone>=ZONES.length-1){ winGame();if(found)toast("Legendary relic · "+found.name);return; }
+  if(G._cityNews&&HUB_CITADEL&&!MP.active&&new URLSearchParams(location.search).get('hubart')!=='0'){
+    const zone=G.zone;
+    openHub();
+    if(G?.hubArt?.city){
+      BFGuidedTutorial.stop();
+      BFHomecoming.arrive(G,zone,bonus,found);
+      G._cityNews=BFBellbridge.news[zone];
+      return;
+    }
+  }
   showClearReward(Z,bonus,found);
 }
 function showClearReward(Z,bonus,found){
   mode='menu'; SFX.win(); showGameUI(false);
-  const NZ=zoneOf(G.zone+1);
+  const NZ=zoneOf((G.homecoming?.zone??G.zone)+1);
   showOverlayHTML(`<div class="card"><p class="ovsub" style="color:var(--good);letter-spacing:.2em">ZONE CLEARED</p>
     <h2 class="ovh">${Z.icon} ${Z.name}</h2>
-    <div class="statgrid"><div class="vsrow"><span>${Z.boss.name}</span><b style="color:var(--good)">${G.hydraArena?'freed':G.marbleArena?'defeated':'slain'}</b></div>
+    <div class="statgrid"><div class="vsrow"><span>${Z.boss.name}</span><b style="color:var(--good)">${Z.id==='abyss'?'freed':Z.id==='palace'?'defeated':'slain'}</b></div>
       <div class="vsrow"><span>Clear reward</span><b style="color:#ffd24a">+${bonus}g</b></div>
       <div class="vsrow"><span>Progress banked</span><b>Level ${G.p.level}</b></div>
       <div class="vsrow"><span>Now open</span><b>${NZ.icon} ${NZ.name}</b></div></div>
     ${G._cityNews?'<p class="ovsub" style="max-width:510px;margin:14px auto;color:#ffe1a0">'+G._cityNews+'</p>':''}
-    ${found?BFLegendMenu.button(meta,found):""}${fieldOffer(G.zone+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
-  bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer(G.zone+2);document.getElementById('hubBtn').onclick=openHub;
+    ${found?BFLegendMenu.button(meta,found):""}${fieldOffer((G.homecoming?.zone??G.zone)+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
+  bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer((G.homecoming?.zone??G.zone)+2);document.getElementById('hubBtn').onclick=G.hub?wsResume:openHub;
+  if(G.hub)document.getElementById('hubBtn').textContent='Back to Bellbridge';
 }
 function showGameUI(v){
+  if(!v)window.BFHomecoming?.hide();
   if(!v){resetMouseLook();BFAdventureHud.shards(null,false);window.BFNpcNames?.clear();document.getElementById('interactprompt')?.classList.add('hide');}
   if(v) document.body.classList.remove('t-title');
   ['hud','hudprogress','controls','pausebtn','inventoryDock','mapCaption'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hide',!v);});
@@ -9953,7 +9971,7 @@ function loadStageRaw(i){
   G.rooms421=null;G.expedition=null;G.crossroads=null;G.storyNpcs=[];G.storyObjects=[];G.riftSpirit=null;
   G.trialLook=BFTrialThemes.get(G.trial);
   const s=G.trial?{...STAGES[i],type:'normal',boss:null}:STAGES[i]; G.stageIndex=i;
-  G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
+  G.gateWelcome=null; G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
   G.kills=0; G.killGoal=0; G.tookDamage=false; G.combo=0; G.comboT=0;
   G.segments=[]; G.obstacles=[]; G.movers=[]; G.pads=[]; G.healpads=[]; G.chests=[]; G.deco=[];
   G.crumbles=[]; G.geysers=[]; G.springs=[]; G.bonusPortal=null; G.bonusActive=false; G.shockwaves=[]; G.trails=[]; G.spikefields=[]; G.beam=null; G.collapse=[];
@@ -10323,7 +10341,7 @@ function loadBonus(returnIdx,forcedSeed){
   delete G._cameraBoom;G._occN=0;G._freezeT=0;
   document.getElementById('bosshpwrap').classList.remove('on');document.getElementById('bosscue').hidden=true;
   document.body.classList.remove('npc-conversation','briefing');
-  G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
+  G.gateWelcome=null; G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
   G.segments=[]; G.obstacles=[]; G.movers=[]; G.pads=[]; G.healpads=[]; G.chests=[]; G.deco=[]; G.crumbles=[]; G.geysers=[]; G.springs=[]; G.bonusPortal=null;
   G.canyonWind=null; G.rooms=[]; G.walls=[]; G.doors=[]; G.plates=[]; G.keys=[]; G.torches=[]; G.hasKey=false; G.waystone=null; G.qmarks=[]; G.dens=[]; G.npc=null;
   G.bonusActive=true; G.bonusReturn=returnIdx; G.bonusSecured=false; G.combo=0; G.comboT=0; G.bonusPhasers=[];
@@ -14163,6 +14181,7 @@ function namedFind(e,key,rid){
  const w=makeWeapon(arch,rid,name);w.lineage=G.zone+1;w.relic=window.BFArts.kind(w);return {weapon:w};
 }
 function hitEnemy(e,dmg,src,kb,lifesteal,el){
+  if(el&&e&&!src?.pet)window.BFFieldLife?.spell(G,e.x,e.y||0,e.z,el);
  const artShot=src?.artShot;
  const impactContext=arguments[6]||window.BFCombatDetailSfx?.current;
  const guardSide=src?.guardSide;
@@ -14661,7 +14680,7 @@ function prepareChest(ch){
  const owner=G.devBriar||G.devKeep?G:G.escape?BFPrisonRun.profile():meta;
  const records=owner.chestRecords||(owner.chestRecords={});
  let rec=records[key];
- if(!rec){const rid=BFChestRules.reward(ch.rarity,ch.challenge,BFChestRules.hash(key+':reward'),isCampaignAdventure()?G.zone:null);rec=records[key]={rarity:ch.rarity,challenge:ch.challenge,item:key===enemyChestScene()+':excursion:'+G.zone&&isCampaignAdventure()?namedFind({_gilded:true},key,rid):ch.fixedReward==='abyssblade'?{weapon:makeWeapon('voidscythe','legendary','Abyss Blade')}:ch.fixedReward==='kingarmor'?{armor:makeArmor('legendary','chest')}:campaignChestLoot(rid,owner),fixedReward:ch.fixedReward||null,claimed:!!ch.opened};
+ if(!rec){const rid=BFChestRules.reward(ch.rarity,ch.challenge,BFChestRules.hash(key+':reward'),isCampaignAdventure()?G.zone:null);rec=records[key]={rarity:ch.rarity,challenge:ch.challenge,item:key===enemyChestScene()+':excursion:'+G.zone&&isCampaignAdventure()?namedFind({_gilded:true},key,rid):ch.fixedReward==='abyssblade'?{weapon:makeWeapon('voidscythe','legendary','Abyss Blade')}:ch.fixedReward==='kingarmor'?{armor:makeArmor('legendary','chest')}:ch.bonus&&G.bonusActive&&!G.sprintFun&&window.BFTreasures?BFTreasures.prize(rid,DROP_ARCHES,a=>classFamilyOk({art:ARCHES[a].art}),makeWeapon,makeArmor,BFChestRules.hash(key+':vault')):campaignChestLoot(rid,owner),fixedReward:ch.fixedReward||null,claimed:!!ch.opened};
   // Keep recent expeditions bounded; an old discarded run is not resumable through normal saves.
   const keys=Object.keys(records);if(keys.length>2048)for(const k of keys.slice(0,keys.length-2048))delete records[k];
   persist();
@@ -14696,7 +14715,10 @@ function revealChestReward(ch,item,result,gold=0,soldGold=0){
  const rewardWorld=G,kind=item.weapon?'weapon':item.armor?'armor':'trinket',gear=item[kind],equipped=checkpointClone((kind==='weapon'?G.p.weapon:G.p.gear?.[gear.slot])||null);
   const summary=()=>BFAdventureHud.comparison({kind,item:gear,field:BFFieldGear.eligible(gear),equipped:G===rewardWorld?(kind==='weapon'?G.p.weapon:G.p.gear?.[gear.slot]):equipped});
   const cards=[];for(let i=0;i<24;i++)cards.push(describe(i===20?item:randomLoot(BFChestRules.reward(ch.rarity,ch.challenge,Math.random()))));
- BFChestReveal.show({grade:RARITY[ch.rarity].name,name:describe(item).name+fieldLabel(gear),summary,rarity:RARITY[gear.rarity].name,color:RARITY[gear.rarity].color,icon:itemStaticAv(gear),usability:!canWield(gear)?'Requires character level '+rarityReq(gear.rarity):kind==='weapon'&&!classFamilyOk(gear)?'For another class':'Ready to equip',result:result+(gold>0?' · Chest +'+gold+'g':''),bagged:result==='Added to bag',equipState:()=>chestEquipState(item,rewardWorld),onEquip:()=>quickEquipChestItem(item,rewardWorld),onOpenBag:()=>{if(G!==rewardWorld||!['play','pause','menu'].includes(mode))return;BFChestReveal.clear();releaseKeyboard();openBag(resumePlay);},cards,winner:20,onTick:()=>SFX.lootTick(),onReveal:()=>{SFX.achieve();if(G===rewardWorld)equipmentNotice(kind,gear,result.startsWith('Auto-sold'),soldGold,false,true);},reduceMotion:BFChestReveal.motionReduced(meta.reduceMotion,matchMedia('(prefers-reduced-motion: reduce)').matches)});
+ if(Number.isFinite(ch.x)&&Number.isFinite(ch.z)&&!ch.mimic){
+    window.__bfFoundTreasure?.(G,ch,item,gear.rarity);
+  }
+ BFChestReveal.show({gear,grade:RARITY[ch.rarity].name,name:describe(item).name+fieldLabel(gear),summary,rarity:RARITY[gear.rarity].name,color:RARITY[gear.rarity].color,icon:itemStaticAv(gear),usability:!canWield(gear)?'Requires character level '+rarityReq(gear.rarity):kind==='weapon'&&!classFamilyOk(gear)?'For another class':'Ready to equip',result:result+(gold>0?' · Chest +'+gold+'g':''),bagged:result==='Added to bag',equipState:()=>chestEquipState(item,rewardWorld),onEquip:()=>quickEquipChestItem(item,rewardWorld),onOpenBag:()=>{if(G!==rewardWorld||!['play','pause','menu'].includes(mode))return;BFChestReveal.clear();releaseKeyboard();openBag(resumePlay);},cards,winner:20,onTick:()=>SFX.lootTick(),onReveal:()=>{SFX.achieve();if(G===rewardWorld)equipmentNotice(kind,gear,result.startsWith('Auto-sold'),soldGold,false,true);},reduceMotion:BFChestReveal.motionReduced(meta.reduceMotion,matchMedia('(prefers-reduced-motion: reduce)').matches)});
 }
 function descentRewardChest(){
  if(!G.endless||G.chests.some(c=>c.descentReward))return;
@@ -17162,6 +17184,7 @@ function updateWorld(dt){
   if(mode!=='play') return;
   if(BFRiftWelcome.tick(G,mode,{meta,current:()=>G,hint:controlHint,spot:riftSpiritSpot,enter:()=>{mode='npc';releaseKeyboard();stopAllLoops();showOverlay(false);showGameUI(false);if(document.pointerLockElement)document.exitPointerLock();},resume:resumePlay,save:persist}))return;
   if(G?.rescue)BFHomeRescue.tick(G,dt,questUpdate,captureCampaignCheckpoint);
+  if(!backgroundMenuMode)BFHomecoming.step(G,dt,meta,tone,noise);
   if(G?.bellbridgeVisit||G?.hubArt?.city)BFBellbridge.tick(G,dt,toast);
   if(G?.kingFinal&&finalKingTick(dt))return;
   if(G?.p?.saberSwingT>0)G.p.saberSwingT=Math.max(0,G.p.saberSwingT-dt);
@@ -17603,7 +17626,10 @@ function updateWorld(dt){
   recoverMana(p,dt); // Skills briefly slow recovery; basic attacks can be used while saving mana.
   if(!G.bonusActive)updateAmbient(dt,s);
   reconcileWorldHeights();   // keep drops/chests/exit portals sitting on the highest surface, never under a plateau
-  if(isCampaignAdventure()&&G.area>=0)window.BFField?.fieldStep(G,!MP.active,(n,e)=>!losBlocked(n.x,n.z,e.x,e.z));
+  if(isCampaignAdventure()&&G.area>=0){
+    window.BFField?.fieldStep(G,!MP.active,(n,e)=>!losBlocked(n.x,n.z,e.x,e.z));
+    window.BFFieldLife?.step(G);
+  }
   const encounterPlayers=[p,...(MP.active?Object.values(MP.peers).filter(q=>q.zone===MP.zone&&q.area===G.area):[])].filter(q=>q.hp>0&&!q.downed&&!q.dead);
   // Brief starter grace ends on attack, leaving spawn or the nine-second timeout.
   for(const e of G.enemies){
@@ -17911,7 +17937,7 @@ function updateWorld(dt){
   if(G.trial){ const T=TRIALS[G.trial];
     if(!meta.tutOff&&!G._guidedUsed&&T.earned&&T.tips && G.tip<T.tips.length-1){ G.tipT-=dt; if(G.tipT<=0){ G.tip++; toast(T.tips[G.tip]); G.tipT=5.5; } } }
   // portal
-  if(G.portal){ G.portal.t+=dt; if(dXZ(p.x,p.z,G.portal.x,G.portal.z)<52 && Math.abs(p.y-(G.portal.y||0))<72){ if(G.portal.win)portalTraverse(winFinale,{name:'The Waystation'});else nextStage(); } }
+  if(G.portal){ G.portal.t+=dt; if((G.gateWelcome&&!MP.active?Math.abs(p.x)<96&&p.z<-1034&&G.gateWelcome.elapsed>=1.32:dXZ(p.x,p.z,G.portal.x,G.portal.z)<52) && Math.abs(p.y-(G.portal.y||0))<72){ if(G.portal.win)portalTraverse(winFinale,{name:'The Waystation'});else nextStage(); } }
   // particles
   if(meta.particles===false){ if(G.particles.length) G.particles.length=0; }   // particles-off: drop any spawned by other systems so nothing accumulates
   else { for(const pt of G.particles){ pt.vy-=600*dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.z+=pt.vz*dt; if(pt.y<0){pt.y=0;pt.vy=0;} pt.life-=dt; }
@@ -18668,7 +18694,7 @@ function startBossRush(tier,opts){
 function loadBossRushArena(idx){
   const spec=BOSS_RUSH_SEQ[idx], s=STAGES[spec.stage], brutal=G.brTier==='brutal';
   G.brIdx=idx; G.stageIndex=spec.stage; G.haz=null; G.boss=null; G.brAdvancing=false; G.brAdvanceT=0; G.ngHp=1; G.ngDmg=brutal?1.35:1;
-  G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null;
+  G.gateWelcome=null; G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null;
   G.kills=0; G.killGoal=0; G.tookDamage=false; G.combo=0; G.comboT=0;
   G.segments=[]; G.obstacles=[]; G.movers=[]; G.pads=[]; G.healpads=[]; G.chests=[]; G.deco=[];
   G.crumbles=[]; G.geysers=[]; G.springs=[]; G.bonusPortal=null; G.bonusActive=false; G.shockwaves=[]; G.trails=[]; G.spikefields=[]; G.beam=null; G.collapse=[];
@@ -19013,7 +19039,7 @@ function loadEndlessArena(n){
   G.endWave=1;G.endWaveSize=Math.ceil(G.endTarget/3);G.endWavePause=0;
   meta.endlessBest=Math.max(meta.endlessBest||0,n); persistGlobal();   // deepest floor REACHED is the personal best
   // ---- reset scene arrays (mirrors loadStage) ----
-  G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
+  G.gateWelcome=null; G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
   G.kills=0; G.killGoal=0; G.tookDamage=false; G.combo=0; G.comboT=0;
   G.segments=[]; G.obstacles=[]; G.movers=[]; G.pads=[]; G.healpads=[]; G.chests=[]; G.deco=[];
   G.crumbles=[]; G.geysers=[]; G.springs=[]; G.bonusPortal=null; G.bonusActive=false; G.shockwaves=[]; G.trails=[]; G.spikefields=[]; G.beam=null; G.collapse=[];
@@ -19179,7 +19205,7 @@ function winScreen(bonus,D){
       <div class="vsrow"><span>Weapon</span><b>${G.p.weapon.name}</b></div>
       <div class="vsrow"><span>Clear reward</span><b style="color:#ffd24a">+${bonus}g</b></div></div>
     <button class="bigbtn" id="hubBtn">Return to Hub</button></div>`);
-  document.getElementById('hubBtn').onclick=openHub;
+  document.getElementById('hubBtn').onclick=()=>{openHub();if(!MP.active)BFHomecoming.arrive(G,7,bonus,null)};
 }
 const overlay=document.getElementById('overlay'), ovcard=document.getElementById('ovcard');
 function showOverlay(v){if(v)resetMouseLook();if(!v&&overlay.contains(document.activeElement)){document.activeElement.blur();canvas.tabIndex=0;canvas.focus({preventScroll:true});}overlay.classList.toggle('hide',!v); if(v && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); // free the mouse to click menus
@@ -20710,6 +20736,7 @@ function openHubMenu(){
   const chamberRows=navCard('',BFUIIcons.url('destination-rift-hall'),'Rift Hall','View saved shards, restore rifts and enter class trials.','destcard side','id="riftHallTravel"');  showOverlayHTML(`<div class="card"><p class="ovkicker">The Waystone</p><h2 class="ovh">${uiIcon('destination-waystation')} The Waystation</h2>
     <p class="ovsub">${curDiff().icon} ${curDiff().name} · ${C.icon} ${C.disp} rank ${cs.rank}${cs.sub?' · '+cs.sub:''} · Level ${hero?hero.level:1} · <b style="color:#ffd24a">${meta.gold}g</b></p>
     <p class="hint" style="margin:0 0 8px">${isPermadeath()?'<b style="color:var(--danger)">⚠ '+curDiff().name+': death erases this save entirely.</b>':'Your progress is safe here. XP, class upgrades, gold and completed hub requests stay saved. Clear the part to secure new gear and Rift Shards.'}</p>
+    ${G?.homecoming&&G.homecoming.zone<7?'<button class="bigbtn ghost" id="clearDetails">Victory rewards &amp; equipment</button>':''}
     <div class="sect">Main Levels</div><div class="destgrid">${mainRows}</div>
     <div class="sect">Trial Chambers</div><div class="destgrid trialgrid">${chamberRows||'<p class="hint">Discover Trial Chambers while exploring the Main Levels.</p>'}</div>
     <p class="hint" style="margin:8px 0 2px;opacity:.7">Walk up to a keeper in the Waystation to shop, forge, train, and more.</p>
@@ -20718,6 +20745,10 @@ function openHubMenu(){
     <button class="bigbtn ghost" id="titleBtn">Title Screen</button></div>`);
   document.getElementById('riseBtn').onclick=wsResume;
   document.querySelectorAll('.destcard[data-z]').forEach(r=>r.onclick=()=>{ initAudio(); openCampaignEntry(+r.dataset.z,openHubMenu); });
+  if(document.getElementById('clearDetails'))document.getElementById('clearDetails').onclick=()=>{
+    const s=G.homecoming;
+    showClearReward(ZONES[s.zone],s.bonus,s.found);
+  };
   document.getElementById('riftHallTravel').onclick=()=>travelRiftHall(true);
   document.getElementById('credBtn2').onclick=()=>openCredits(openHubMenu);
   document.getElementById('titleBtn').onclick=()=>{ persist(); titleScreen(); };
@@ -24481,7 +24512,7 @@ function render(t){
       G.eye=eye;VIEW=mLookAt([eye.x,eye.y,eye.z],[target.x,target.y,target.z],[0,1,0]);PROJ=mPersp(62*Math.PI/180,VW/VH,3,4600);
     }
   }
-  const cinema=window.BFAerth?.camera(G,G?.eye);
+  const cinema=BFHomecoming.camera(G,mode,meta)||window.BFAerth?.camera(G,G?.eye);
   if(G&&(cinema||talkFocus))G._trialCutaway=false;
   if(cinema&&!talkFocus){const {from,look,fov}=cinema;VIEW=mLookAt(from,look,[0,1,0]);PROJ=mPersp(fov*Math.PI/180,VW/VH,3,7000);G.eye={x:from[0],y:from[1],z:from[2]};}
   if(G?.eye&&meta.camMode!=='fps'&&!talkFocus&&!tourCamera&&!chessCamera&&!shoreSight&&!cinema&&!p.spectating&&!_ed?.on)
@@ -24935,6 +24966,7 @@ function drawChest(ch,t){
   popM();
 }
 function drawPortal3(po,t){
+  if(G.gateWelcome&&po===G.portal&&!G.bossRush&&window.__world3d?.()?.built)return;
   const py=po.y||0;   // sit on the surface it was snapped to (plateau top, platform, etc.) — never buried at ground
   voxDraw('portal.arch',{x:po.x,y:py,z:po.z,seed:Math.round(po.x+po.z)});
   for(let i=0;i<10;i++){ const a=t*1.4+i*0.628;
@@ -25995,7 +26027,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2436","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2437","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2437","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2438","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2438","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2438","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -26011,7 +26043,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2435"></script>
+<script type="module" src="./hero3d.js?v=2438"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

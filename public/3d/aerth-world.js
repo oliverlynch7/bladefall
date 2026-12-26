@@ -4,14 +4,19 @@ import {enemyActionState} from './enemy-action-state.js?v=2339';
 // Reuse a bounded set of batches. These objects never enter the physics, targeting or save lists.
 const {sin,cos,PI,max,min,abs}=Math,clamp=x=>max(0,min(1,x));
 const o=new T.Object3D(),color=new T.Color(),up=new T.Vector3(0,1,0),dir=new T.Vector3();
-let group,stone,wood,glint,haze,time,still,budget;
+let group,stone,wood,glint,haze,time,still,budget,pottery,round,water;
 function batch(geo,mat,cap){
  const mesh=new T.InstancedMesh(geo,mat,cap);
  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;mesh.count=0;group.add(mesh);return mesh;
 }
+import {welcomeEffects} from './welcome-effects.js?v=2438';
 function prepare(scene){
  if(!group){
   group=new T.Group();group.name='Aerth • weather, wildlife and impacts';
+  const lathe=new T.LatheGeometry([[8,0],[15,8],[17,17],[16,23],[9,27],[8,31],[10,32],[10,34],[7,34],[6,26],[0,19]].map(p=>new T.Vector2(...p)),14);
+  pottery=batch(lathe,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.57}),24);
+  round=batch(new T.CylinderGeometry(1,1,2,14),new T.MeshLambertMaterial(),110);
+  water=batch(new T.CylinderGeometry(1,1,1,27),new T.MeshStandardMaterial({roughness:.19,metalness:.22}),36);
   stone=batch(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true,roughness:.82}),720);
   wood=batch(new T.BoxGeometry(2,2,2),new T.MeshLambertMaterial(),260);
   glint=batch(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({toneMapped:false}),680);
@@ -915,12 +920,26 @@ function aftermath(g,api){
     const u=still?1:clamp((t-q.at)*1.75),a=2.4*j;
     dab(stone,c,x+sin(a)*u*(19+j*4),y+2+sin(u*PI)*(19+5*j),z+cos(a)*u*(19+j*4),3,2,7,u*j,a);
    }
-  }else if(k===3||k===2){
+  }else if(q.shape==='barrel'){
+   for(let i=0;i<10;i++){
+    const a=i*.628319;
+    dab(wood,i%2?'#a06436':'#98542c',x+sin(a)*13,y+17,z+cos(a)*13,4.45,16,2,0,a);
+    for(const h of [6,28])dab(wood,'#424351',x+sin(a)*14,y+h,z+cos(a)*14,4.94,2,1.7,0,a);
+   }
+   dab(round,'#694129',x,y+31,z,12.6,1,12.6);
+   for(const h of [-4,0,4])dab(wood,'#a5663c',x,y+32,z+h,11,1,1.7);
+  }else if(q.shape==='pot'){
+   dab(pottery,'#ae4c27',x,y,z,1,1,1);
+   dab(round,'#edb762',x,y+21,z,17,.88,17);
+   dab(round,'#36576f',x,y+17,z,17.25,2.1,17.25);
+   dab(round,'#edb762',x,y+13,z,16.9,.8,16.9);
+   dab(round,'#341923',x,y+31,z,7,.5,7);
+  }else if(k===3||k===2&&!q.shape){
    for(let j=-1;j<=1;j++){
     dab(stone,c,x+j*9,y+12,z,8,j?13:24,8,-j*.41);
     if(k===3)dab(glint,'#dbf4ff',x+j*10,y+20,z+4,2,7,2,-j*.4);
    }
-  }else if(k===1||k===4){
+  }else if(!q.shape&&(k===1||k===4)){
    dab(stone,c,x,y+15,z,16,22,16);dab(wood,'#683a2f',x,y+31,z,8,3,8);
    dab(wood,'#b58b62',x,y+19,z,12,2,12);
   }else{
@@ -1005,7 +1024,7 @@ function traces(g,zone){
  for(const q of tr.list){
   const d=time-q.t;
   if(d<0||d>3.8)continue;
-  if(snow){
+  if(snow&&!window.BFFieldLife?.get(g)){
    const u=clamp(4-d);
    dab(wood,'#8caabb',q.x,q.y,q.z,2.8*u,.36,5.5*u,0,q.a);
    dab(haze,'#d4f3ff',q.x-2,q.y+.25,q.z,5*u,.58,7*u,0,q.a);
@@ -1047,6 +1066,6 @@ export function syncLife(scene){
  const now=performance.now()*.001;time=still?0:g.time||0;
  lamps(scene,g);actors(g,api);paintJourney(scene,g,time);
  if(!still&&!budget)for(let i=api.events.length-1;i>=max(0,api.events.length-16);i--){const f=api.events[i];if(f.g===g)impact(f,now-f.at)}
- if(g._wild&&g._wild.scene===g.enemies&&!g.hub)seasons(g,g._wild);bladeScene(g);homeEffects(g,time);teamwork(g,time);signatureArt(g);traces(g,api.zone);aftermath(g,api);arena(g);drops(g,time);life(g,api.zone);
+ if(g._wild&&g._wild.scene===g.enemies&&!g.hub)seasons(g,g._wild);bladeScene(g);homeEffects(g,time);teamwork(g,time);signatureArt(g);traces(g,api.zone);welcomeEffects(g,{glint,stone,dab,line},still,budget);aftermath(g,api);window.BFFieldLife?.draw(g,{dab,line,stone,wood,haze,glint,water},still,budget);arena(g);drops(g,time);life(g,api.zone);
  for(const m of group.children){m.visible=!!m.count;if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
 }

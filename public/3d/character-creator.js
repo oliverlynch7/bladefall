@@ -1,6 +1,6 @@
 /* Three steps; one preview canvas/context for the entire creation session. */
 (()=>{'use strict';let active=null;
-function open(api){active?.();let appearanceView=null,step=0,uncovered=false,yaw=.45,pitch=0,drag=null,raf=0,ended=false;
+function open(api){active?.();let appearanceView=null,step=0,uncovered=false,yaw=-.24,pitch=0,drag=null,raf=0,ended=false;
  const st={...BFFaceOptions.traits(api),cls:api.classes[0].id,eye:api.eye||'#8fd0ff',mouth:api.mouth||'line',brow:api.brow||'natural',faceAdjust:BFFaceOptions.normalize(api.faceAdjust),name:api.name||'',face:false};
  const titles=['Choose your class','Make it yours','Name your hero'];
  const eyes=[['Sky blue','#8fd0ff'],['Turquoise','#5affc8'],['Gold','#ffd24a'],['Amber','#ff7a3a'],['Violet','#c47bff'],['Silver','#e8e8e8'],['Rose','#ff4a8a'],['Green','#4be08a']];
@@ -41,7 +41,7 @@ function open(api){active?.();let appearanceView=null,step=0,uncovered=false,yaw
  }
  function syncViews(){el('ccFull').setAttribute('aria-pressed',String(!st.face));el('ccFace').setAttribute('aria-pressed',String(st.face));}
  el('ccReveal').onclick=()=>{uncovered=!uncovered;el('ccReveal').setAttribute('aria-pressed',String(uncovered));el('ccReveal').textContent=uncovered?'Restore headgear':'Uncover face';el('ccFace').onclick();};
- el('ccFull').onclick=()=>{st.face=false;yaw=.45;pitch=0;syncViews();};el('ccFace').onclick=()=>{st.face=true;yaw=0;pitch=0;syncViews();};
+ el('ccFull').onclick=()=>{st.face=false;yaw=-.24;pitch=0;syncViews();};el('ccFace').onclick=()=>{st.face=true;yaw=0;pitch=0;syncViews();};
  el('ccBack').onclick=()=>{if(step){
   step--;
   if(step===1&&appearanceView){

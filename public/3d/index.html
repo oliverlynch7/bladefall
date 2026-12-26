@@ -1184,10 +1184,10 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./controller.js?v=2323"></script>
 <script src="./ui-icons.js?v=2087"></script>
 <script src="./face-options.js?v=2411d"></script>
-<script src="./stylist.js?v=2408c"></script>
+<script src="./stylist.js?v=2435"></script>
 <script src="./character-stats.js?v=2434"></script>
 <script src="./class-looks.js?v=2408c"></script>
-<link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2434"></script>
+<link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2435"></script>
 <script src="./emotes.js?v=2225"></script>
 <script src="./camera-occlusion.js?v=2427"></script>
 <script src="./field-gear.js?v=2423"></script>
@@ -1290,7 +1290,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.434.0-first-steps';
+const VERSION3D='2.435.0-weapon-clearance';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -5608,7 +5608,7 @@ function setupBagDoll(HR,centered){
   recomputeArmor(p); p.hp=effMaxHp(p);
   const pet=(meta.petActive&&PETS[meta.petActive])?{id:meta.petActive,x:0,y:0,z:0,bob:0,t:0,yaw:0,hp:1,maxHp:1}:null;
   p._portrait=true;p._previewPet=pet;
-  bagDoll={p,pet,yaw:0.6,t:1.2,centered:!!centered};
+  bagDoll={p,pet,yaw:-.24,t:1.2,centered:!!centered};
   bagDollRender();
   let dragX=null,frame=0;
   cnv.addEventListener('pointerdown',e=>{dragX=e.clientX;cnv.setPointerCapture(e.pointerId);e.preventDefault();});
@@ -20995,7 +20995,7 @@ function openWardrobe(back){
     <div class="wardrobe-actions"><button class="bigbtn ghost" id="skinBtn2">${uiIcon('action-class-appearance')} Class appearances</button><button class="bigbtn ghost" id="backBtn">Back</button></div></div>`);
   const canvas=document.getElementById('wardrobeModel'),cid=meta.classId;
   const opts={model:window.__hero3dClassModel?.(cid),classId:cid,lookTier:BFClassLooks.tier(meta,cid),
-    ...BFFaceOptions.appearance(meta),weapon:G.p.weapon,cosmetics:cosmeticAppearance(),yaw:openWardrobe.yaw??.35};
+    ...BFFaceOptions.appearance(meta),weapon:G.p.weapon,cosmetics:cosmeticAppearance(),yaw:openWardrobe.yaw??-.24};
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))openWardrobe.yaw=opts.yaw+=e.movementX*.014};
   document.getElementById('wardTurn').onclick=()=>{openWardrobe.yaw=opts.yaw=(opts.yaw+Math.PI)%(2*Math.PI)};
@@ -21346,7 +21346,7 @@ function registerCheatTap(id){
 function openSkins(back){
  if(!G?.hub){toast('Visit the Stylist in the Waystation to change class appearances.');return;}
  mode='menu';const cid=meta.classId,rank=classState(cid).rank,looks=BFClassLooks.catalog[cid];if(!looks)return;
- let viewed=BFClassLooks.tier(meta,cid),raf=0,closed=false,yaw=.35,drag=null;
+ let viewed=BFClassLooks.tier(meta,cid),raf=0,closed=false,yaw=-.24,drag=null;
  showOverlayHTML(`<div class="card class-look-card" style="max-width:1050px"><p class="ovkicker">Stylist · ${CLASSES[cid].disp} · Rank ${rank}</p><h2 class="ovh">${uiIcon('action-class-appearance')} Class appearances</h2><p class="ovsub">Preview any look. Rank 5 and 10 unlock new designs. Cosmetic only. <a href="/3d/class-skins.html?class=${cid}&amp;v=2414b" target="_blank" rel="noopener" style="color:#ffd590">Explore the full wardrobe ↗</a></p><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div style="flex:1;min-width:230px"><canvas id="lookPreview" style="width:100%;height:340px;display:block"></canvas></div><div id="lookChoices" style="flex:1;min-width:230px"></div></div><button class="bigbtn" id="wearLook" style="background:#e9a13f;color:#231708"></button><button class="bigbtn ghost" id="lookBack">Back to Stylist</button></div>`);
  const canvas=document.getElementById('lookPreview');canvas.style.touchAction='none';canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX;}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
  const draw=()=>{document.getElementById('lookChoices').innerHTML=looks.map((l,i)=>`<button class="bigbtn ghost" data-look="${i}" aria-pressed="${i===viewed}" style="text-align:left;border-color:${i===viewed?'#ffbd65':'#54483b'};width:100%"><b>${l.name}</b> · ${i?'Rank '+l.rank:'Default'}${BFClassLooks.tier(meta,cid)===i?' · Equipped':''}<small style="display:block;font-weight:normal">${l.detail}</small></button>`).join('');document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{viewed=Number(b.dataset.look);draw();});const btn=document.getElementById('wearLook');btn.disabled=rank<looks[viewed].rank;btn.textContent=btn.disabled?'Unlocks at rank '+looks[viewed].rank:BFClassLooks.tier(meta,cid)===viewed?'Equipped':'Wear '+looks[viewed].name;};
@@ -25956,8 +25956,8 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2433"></script>
-<script type="module" src="./progression-model-preview.js?v=2414b"></script>
+<script type="module" src="./hero3d.js?v=2435"></script>
+<script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data
      layer the game depends on at load to replay saved edits, and a fault in the UI must never be

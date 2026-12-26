@@ -7,12 +7,12 @@ export function makeCrossbow(){
  const part=(name,size,pos,color)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshLambertMaterial({color}));m.name=name;m.position.set(...pos);m.castShadow=true;m.userData={_weap:true,signaturePart:true};m.material.userData._weaponPaint=true;root.add(m);return m;};
  const wood='#79502d',dark='#493021',iron='#727d84',edge='#bcc5ca';
  part('TriggerGrip',[.115,.23,.105],[0,0,0],dark);
- part('Stock',[.76,.105,.14],[.25,.17,0],wood);
- part('ShoulderStock',[.15,.16,.18],[-.075,.145,0],wood);
- part('ButtPlate',[.025,.17,.19],[-.16,.145,0],iron);
- part('ForeGrip',[.24,.10,.12],[.32,.035,0],dark);
- for(const z of [-.06,.06])part('BoltRail',[.65,.026,.026],[.255,.235,z],iron);
- for(const x of [-.09,.12,.48])part('StockBand',[.034,.12,.15],[x,.17,0],iron);
+ part('Stock',[.68,.105,.14],[.29,.17,0],wood);
+ part('ShoulderStock',[.15,.16,.18],[.035,.145,0],wood);
+ part('ButtPlate',[.025,.17,.19],[-.042,.145,0],iron);
+ part('ForeGrip',[.21,.19,.12],[.265,.012,0],dark);
+ for(const z of [-.06,.06])part('BoltRail',[.59,.026,.026],[.285,.235,z],iron);
+ for(const x of [0,.12,.48])part('StockBand',[.034,.12,.15],[x,.17,0],iron);
  part('TriggerGuardBase',[.15,.022,.065],[.035,-.12,0],iron);
  part('TriggerGuardFront',[.02,.12,.065],[.10,-.055,0],iron);
  part('Trigger',[.016,.085,.025],[.055,-.015,0],edge);

@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {armTo,PALMS,aimBow,reapHold,safeSwing,setHold} from './weapon-grips.js?v=2408c';
+import {armTo,PALMS,aimBow,reapHold,safeSwing,setHold,holdSaber} from './weapon-grips.js?v=2435';
 const v=(a=[0,0,0])=>new T.Vector3(...a),q=()=>new T.Quaternion();
 export function restoreWeaponAction(a){for(const [b,rot,pos]of a.weaponBones||[]){b.quaternion.copy(rot);b.position.copy(pos);}a.weaponBones=[];}
 export function applyWeaponAction(p,root,a,body,dt,preview){
@@ -39,6 +39,8 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
   const forward=q().setFromEuler(new T.Euler(.16-.19*weight,-Math.PI/2,0,'YXZ'));
   const aim=v([-.43,1.23,.47]).lerp(v(s.right),weight);aim.z=Math.max(.46,aim.z);
   setHold(root,grip,body,aim,forward,null)
+ }else if(saber){
+  holdSaber(root,grip,weight,v(s.axis),v(s.right))
  }else if(grip?.userData.inkWeapon&&!saber&&primary==='R'){
   const point=v(s.right);point.z=Math.max(.38,point.z);
   safeSwing(root,grip,body,point,v(s.axis),weight,profile.support>0);

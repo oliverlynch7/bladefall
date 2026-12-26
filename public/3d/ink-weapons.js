@@ -25,14 +25,19 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  }
  const sides=[-1,1];
  if(id==='warrior'||art==='great'||art==='dagger'||art==='spellblade'){
- shaft(-.24,.17);shard(gold,0,-.24,.065,.1);shard(edge,0,.69,.145,.64);shard(iron,0,.61,.085,.5,0,.068);
- for(const s of sides)shard(gold,s*.14,.2,.053,.22,-s*1.1);
- shard(gem,0,.19,.089,.16,0,.069)
+ // The second glove belongs below the guard. Give a greatsword room
+ // for both hands without extending the pommel into the primary wrist.
+ const great=art==='great',butt=great?-.126:-.154,rise=great?.27:0;
+ if(great)profile.support=.29;
+ shaft(butt,.17+rise);shard(gold,0,butt,.049,.046);
+ shard(edge,0,.69+rise,.145,.64);shard(iron,0,.61+rise,.085,.5,0,.068);
+ for(const s of sides)shard(gold,s*.14,.2+rise,.053,.22,-s*1.1);
+ shard(gem,0,.19+rise,.089,.16,0,.069)
   if(art==='dagger')root.scale.set(.62,.52,.72);
-  if(art==='great'){root.scale.set(1.35,1.14,1.1);shaft(-.42,-.22);for(const s of sides)shard(gold,.105*s,.42,.035,.25,-s*.28)}
+  if(art==='great'){root.scale.set(1.35,1.14,1.1);for(const s of sides)shard(gold,.105*s,.42+rise,.035,.25,-s*.28)}
   if(art==='spellblade')for(const s of sides)shard(gem,s*.13,.62,.036,.35,-s*.2);
  }else if(art==='hammer'){
-  shaft(-.37,.83,.044);
+  shaft(-.19,.83,.044);
   add(new T.BoxGeometry(.58,.31,.29),iron,0,.74);
   for(const s of sides){
    add(new T.BoxGeometry(.073,.37,.33),gold,s*.265,.74);
@@ -41,9 +46,9 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
   }
   shard(gold,0,.95,.12,.15)
  }else if(art==='javelin'||art==='spear'){
-  shaft(-.73,.97);shard(edge,0,1.17,.105,.33);shard(gem,0,1.11,.05,.22,0,.07);
+  shaft(-.49,.97);shard(edge,0,1.17,.105,.33);shard(gem,0,1.11,.05,.22,0,.07);
   for(const s of sides)shard(gold,s*.08,.93,.036,.16,-s*.55);
-  shard(gold,0,-.75,.055,.14)
+  shard(gold,0,-.51,.055,.14)
  }else if(art==='tome'||art==='orb'){
   shaft(-.15,.22);
   if(art==='tome'){
@@ -71,12 +76,12 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
   for(const sign of sides)attach(new T.OctahedronGeometry(1).scale(.084,.036,.012),edge,.08,sign*.024,0);
   arrow.visible=false;
  }else if(id==='reaper'){
- shaft(-.63,1.11);shard(gem,0,-.63,.06,.17);
+ shaft(-.49,1.11);shard(gem,0,-.49,.06,.17);
  blade([[-.16,.96],[.07,1.21],[.51,1.11],[.87,.81],[1.05,.39],[.71,.73],[.38,.86],[.04,.85]],iron);
  blade([[.04,.85],[.38,.86],[.71,.73],[1.05,.39],[.65,.81],[.35,.95]],edge,.026,.012);
  shard(gold,0,1,.12,.23);shard(gem,0,1,.085,.15,0,.084)
  }else{
- shaft(-.34,.83,.045);for(const s of sides){
+ shaft(-.19,.83,.045);for(const s of sides){
  blade([[0,.79],[.32,1],[.43,.76],[.43,.51],[.31,.38],[.25,.57],[0,.62]].map(([x,y])=>[s*x,y]),iron);
  shard(gold,s*.24,.71,.066,.21,-s*1.18,.04);shard(edge,s*.39,.69,.055,.31,0,.028)
  }shard(gem,0,.74,.11,.21)
@@ -113,7 +118,7 @@ export function trimWeapon(group,w,kind){
  }
  const iron='#242853',silver='#c5e6ff';
  if(kind==='cross'){
-  plate(.206,.17,0,.82,.133,.17,0,iron);
+  plate(.29,.17,0,.654,.133,.17,0,iron);
   for(const s of [-1,1]){
    plate(.52,.17,s*.25,.12,.083,.4,-s*.21,iron);
    plate(.467,.169,s*.535,.074,.08,.275,-s*.62,silver);

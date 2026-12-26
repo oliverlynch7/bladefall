@@ -1,5 +1,5 @@
 import {pattern} from './finery.js?v=2418f';
-import {PALMS} from './weapon-grips.js?v=2408c';
+import {PALMS} from './weapon-grips.js?v=2435';
 import {shapeInk,inkDetails} from './ink-base.js?v=2414b';
 import {regalia} from './ink-regalia.js?v=2408c';
 import {artDirection} from './mage-art.js?v=4';
@@ -147,11 +147,18 @@ function build(node,cls,tier,style,uncovered,female,worn,etch){
  }
  upgrade?.shoulders(s);
  bind('LowerArm'+side);
- oval(leather,s*16,44,2,5.6,10,5.6,0,-.32);
- oval(mage?silk:armor,s*16,45,3,6.2,7.6,6,0,-.25);
- for(let y of [40,49])loop(gold,s*16,y,y===40?4:2,5.5,5.5,.84);
+ // The sleeve stops above the wrist. Its narrow leather joint nests inside
+ // the glove so the cuff cannot swallow a pommel during a wrist turn.
+ oval(leather,s*16,39,4.3,1.94,2.5,1.94,0,-.32);
+ oval(leather,s*16,46.6,2,5.3,6.7,5.3,0,-.32);
+ oval(mage?silk:armor,s*16,46,3,5.95,6.45,5.7,0,-.25);
+ for(let y of [42,49])loop(gold,s*16,y,y===42?4:2,5.32,5.32,.74);
  if(tier)crest(s*16,45,8.7,1.82);
- bind('Fist'+side);oval(leather,s*16,35,5,5.3,5.5,5.1);for(let k=0;k<4;k++)oval(tier?armor:leather,s*16+(k-1.5)*2.1,34,8,1.39,2.85,1.8);
+ bind('Fist'+side);
+ // Seat the glove over the Fist pivot even with a bent wrist. The palm
+ // itself stays centered on the weapon socket for every hand rotation.
+ oval(leather,s*20.75,33.1,6.7,2.8,2.8,2.8);
+ oval(leather,s*16,35,5,5.3,5.5,5.1);for(let k=0;k<4;k++)oval(tier?armor:leather,s*16+(k-1.5)*2.1,34,8,1.39,2.85,1.8);
  }
  if(!robed){
  bind('Hips');

@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {armTo,aimBow,reapHold,safeSwing,setHold} from './weapon-grips.js?v=2408c';
+import {armTo,aimBow,reapHold,safeSwing,setHold,holdSaber} from './weapon-grips.js?v=2435';
 // Undo before AnimationMixer samples the next frame, even after cancellation/class changes.
 export function restoreSkillPose(a){
  if(a.inkTrail)a.inkTrail.mesh.visible=false;
@@ -47,6 +47,9 @@ export function applySkillPose(p,root,a){
   f.error=pos(lower).add(new T.Vector3(0,l2,0).applyQuaternion(lower.getWorldQuaternion(new T.Quaternion()))).distanceTo(f.position);
  }
  s.footError=feet.filter(f=>!f.kick).reduce((m,f)=>Math.max(m,f.error||0),0);
+ // Solve in the turning character's frame. The grip and elbows must
+ // travel around with the hips even at the back of a full revolution.
+ if(body&&s.turn){body.rotateY(-s.turn);root.updateMatrixWorld(true)}
  const saber=s.action==='boarding'?root.getObjectByName('PirateSaber'):null,primary=saber?'L':'R';
  const grip=saber||root.getObjectByName('WeaponPalmGrip'),profile=grip?.userData.gripProfile;
  if(saber){s.right[0]*=-1;s.axis[0]*=-1;}
@@ -91,6 +94,13 @@ export function applySkillPose(p,root,a){
   }else if(saber)arm('R',[-.46,1.10,.24],[-.78,1.3,.12]);else arm('L',s.left,[.78,1.34,.16]);
  }
  root.updateMatrixWorld(true);
+ if(!s.stow){
+  const blade=root.getObjectByName('PirateSaber');
+  if(blade)holdSaber(root,blade,saber?weight:0,new T.Vector3(...s.axis),new T.Vector3(...s.right));
+  const gun=root.getObjectByName('PirateFlintlock');
+  if(gun)setHold(root,gun,a.inkBody,new T.Vector3(-.54,1.31+(s.pistol?.27*weight:0),.57+(s.pistol?.19*weight:0)),new T.Quaternion().setFromEuler(new T.Euler(.16-(s.pistol?.16*weight:0),-Math.PI/2,0,'YXZ')),null)
+ }
+ if(body&&s.turn){body.rotateY(s.turn);root.updateMatrixWorld(true)}
  followThrough(a,root,d,s,pose,grip,profile);
  if(a.local)window.HERO3D.skillAction={id:d.id,action:s.action,phase:1-pose.remaining/d.duration,weight,stowed:s.stow,footError:s.footError};
  return s;

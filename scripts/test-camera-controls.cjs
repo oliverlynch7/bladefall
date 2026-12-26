@@ -15,6 +15,16 @@ const x={camMode:'fps'},y={camMode:'fps'};C.wheel(x,16);C.wheel(y,1,1);ok(x.fpsF
  const body=node(root,{isMesh:true}),hidden=node(root,{isMesh:true,visible:false}),bone=node(root,{isBone:true,name:'WeaponR'}),stock=node(bone,{isMesh:true}),attachment=node(root,{userData:{_weap:true}}),weapon=node(attachment,{isMesh:true}),aura=node(root,{isPoints:true}),peer={visible:true};
  root.traverse=fn=>{const walk=n=>{fn(n);n.children.forEach(walk);};walk(root);};
  const restore=weaponOnly(root);ok(!body.visible&&!aura.visible,'body and cosmetic renderables hidden');ok(stock.visible&&weapon.visible&&bone.visible,'stock and equipped weapons preserve bone transforms');ok(peer.visible,'other actor untouched');restore();ok(body.visible&&aura.visible&&!hidden.visible,'authored visibility restored exactly');
+ const Three=await import('../public/3d/three.module.js');
+ const rig=new Three.Group(),palm=new Three.Group(),staff=new Three.Group();
+ palm.name='WeaponPalmGrip';staff.name='Ink staff';palm.userData._weap=true;rig.add(palm);palm.add(staff);
+ palm.rotation.set(.03,.16,1.54);const carry=palm.quaternion.clone();
+ for(let i=0;i<3;i++){
+  const restoreStaff=weaponOnly(rig);ok(!palm.quaternion.equals(carry),'the first-person staff is angled into view');
+  restoreStaff();ok(palm.quaternion.equals(carry),'staff returns to the exact carry pose after each pass');
+ }
+ staff.name='Ink sword';const restoreOther=weaponOnly(rig);
+ ok(palm.quaternion.equals(carry),'first-person framing stays local to the staff');restoreOther();
  const game=fs.readFileSync('public/3d/index.html','utf8');for(const m of game.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!/\bsrc\s*=|type=["'](?:module|importmap)/.test(m[1])&&m[2].trim())new vm.Script(m[2]);
  ok(game.includes("'shoulderZoom','overheadZoom'"),'zoom saved in global preferences');ok(game.includes("e.target!==canvas&&document.pointerLockElement!==canvas"),'wheel leaves menu scrolling alone');
  console.log(`${checks} camera and local appearance regression checks passed.`);

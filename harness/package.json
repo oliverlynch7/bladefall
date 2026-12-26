@@ -7,6 +7,7 @@
     "quick": "node runner.js --quick",
     "ux": "node ux/run.js",
     "ux:full": "node ux/run.js --full",
+    "ux:weapons": "node ux/weapon-clearance.js",
     "ux:classes": "node ux/classes.js",
     "ux:report": "node ux/class-report.js",
     "ux:party": "node ux/party.js",
@@ -14,5 +15,11 @@
     "ux:watch": "node ux/run.js --watch",
     "regression": "node runner.js --baseline latest"
   },
-  "dependencies": { "playwright": "^1.55.0" }
+  "dependencies": {
+    "playwright": "^1.55.0"
+  },
+  "devDependencies": {
+    "three": "0.160.0",
+    "three-mesh-bvh": "0.7.6"
+  }
 }

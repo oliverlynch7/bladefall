@@ -1,6 +1,6 @@
 import * as T from './three.module.js';
-import {createClassDisplay} from './hero3d.js?v=2414b';
-import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2408c';
+import {createClassDisplay} from './hero3d.js?v=2435';
+import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2435';
 import {syncCombatArt} from './combat-art-three.js?v=2330f';
 const $=id=>document.getElementById(id),api=window.BFWeaponActions,canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=T.SRGBColorSpace;
 const classes=['warrior','ranger','mage','berserker','reaper','paladin','ninja','pyromancer','beastmaster','skylancer','pirate','bladedancer','monk','warlock','necromancer','stormcaller','chronomancer'];for(const cls of classes){const o=document.createElement('option');o.value=cls;o.textContent=cls[0].toUpperCase()+cls.slice(1);$('class').append(o);}

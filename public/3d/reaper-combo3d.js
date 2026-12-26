@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {armTo,PALMS,setHold,scytheFrame} from './weapon-grips.js?v=2408c';
+import {armTo,PALMS,setHold,scytheFrame} from './weapon-grips.js?v=2435';
 export function restoreReaperPose(a){for(const [b,q,p]of a.reaperBones||[]){b.quaternion.copy(q);b.position.copy(p);}a.reaperBones=[];}
 export function applyReaperPose(p,root,a,body,dt,override){
  if(a.local)window.HERO3D.reaperCombo=null;

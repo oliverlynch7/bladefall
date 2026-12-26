@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {createClassDisplay} from './hero3d.js?v=2414b';
+import {createClassDisplay} from './hero3d.js?v=2435';
 const $=s=>document.querySelector(s),canvas=$('#wardrobe'),scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,2,-2,.05,120),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
 const hemi=new T.HemisphereLight(0xd7ecff,0x86725a,2.15),key=new T.DirectionalLight(0xffefce,2.6),rim=new T.DirectionalLight(0x8bbdde,1.6);key.position.set(-3,6,6);rim.position.set(4,4,-3);scene.add(hemi,key,rim);
@@ -16,7 +16,7 @@ $('#gender').onchange=e=>{
  appearance.gender=e.target.value;
  const u=new URL(location.href);u.searchParams.set('gender',appearance.gender);history.replaceState(null,'',u);
 };
-let cls=ids.includes(params.get('class'))?params.get('class'):'mage',rigs=[],yaw=.15+(params.get("back")==="1"?Math.PI:0),pitch=.07,zoom=1,paused=false,sequence=0,disposed=false;
+let cls=ids.includes(params.get('class'))?params.get('class'):'mage',rigs=[],yaw=-.18+(params.get("back")==="1"?Math.PI:0),pitch=.07,zoom=1,paused=false,sequence=0,disposed=false;
 window.__classWardrobe={get rigs(){return rigs},camera,renderer,scene};
 $('#classes').innerHTML=ids.map(c=>`<button data-class="${c}" aria-pressed="false"><img src="./icons/class-${c}.png" alt="">${label(c)}</button>`).join('');
 $('#classes').addEventListener('click',e=>{const b=e.target.closest('[data-class]');if(b)show(b.dataset.class);});
@@ -40,7 +40,7 @@ function rearView(back){
  history.replaceState(null,'',u);
 }
 $('#turn').onclick=()=>{yaw+=Math.PI;rearView(Math.cos(yaw)<0)};
-$('#reset').onclick=()=>{rearView(false);yaw=.15;pitch=.07;zoom=1;};$('#zoomIn').onclick=()=>zoom=Math.max(.60,zoom-.12);$('#zoomOut').onclick=()=>zoom=Math.min(1.7,zoom+.12);
+$('#reset').onclick=()=>{rearView(false);yaw=-.18;pitch=.07;zoom=1;};$('#zoomIn').onclick=()=>zoom=Math.max(.60,zoom-.12);$('#zoomOut').onclick=()=>zoom=Math.min(1.7,zoom+.12);
 const pointers=new Map();let pinch=0;canvas.onpointerdown=e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{const p=pointers.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw+=dx*.009;pitch=T.MathUtils.clamp(pitch+dy*.006,-.15,.75);}else{const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=T.MathUtils.clamp(zoom*pinch/d,.60,1.7);pinch=d;}};canvas.onpointerup=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);pinch=0;};canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.001,.60,1.7);},{passive:false});
 canvas.onkeydown=e=>{if(e.key==='ArrowLeft')yaw-=.18;if(e.key==='ArrowRight')yaw+=.18;if(e.key==='ArrowUp')pitch=Math.min(.75,pitch+.08);if(e.key==='ArrowDown')pitch=Math.max(-.15,pitch-.08);if(e.key==='+'||e.key==='=')zoom=Math.max(.60,zoom-.12);if(e.key==='-')zoom=Math.min(1.7,zoom+.12);if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))e.preventDefault();};
 const clock=new T.Clock();let lastSize='',statsTime=0;
@@ -48,7 +48,7 @@ function frame(){if(disposed)return;requestAnimationFrame(frame);const raw=Math.
  if(lastSize!==size){lastSize=size;renderer.setSize(r.width,r.height,false);}
  const focus=view(),single=focus!==null;if($('#rotate').checked&&!paused)yaw+=dt*.24;
  const night=$('#lighting').value==='night';hemi.intensity=night?.65:2.15;key.intensity=night?1.1:2.6;rim.intensity=night?1.9:1.6;
- for(let i=0;i<rigs.length;i++){const rig=rigs[i];rig.wrap.visible=!single||focus===i;if(!rig.wrap.visible)continue;rig.update(dt,{appearance,animation:$('#animation').value,cape:$('#cape').value,motion:!$('#still').checked});rig.wrap.position.x=single?0:(i-1)*2.50;rig.wrap.rotation.y=yaw;}
+ for(let i=0;i<rigs.length;i++){const rig=rigs[i];rig.wrap.visible=!single||focus===i;if(!rig.wrap.visible)continue;rig.update(dt,{appearance,animation:$('#animation').value,cape:$('#cape').value,motion:!$('#still').checked});rig.wrap.position.x=single?0:(i-1)*2.50;rig.wrap.rotation.y=yaw+(rig.weapon?.art==='scythe'?.84:0);}
  platform.children.forEach((m,i)=>{m.visible=!single||i<2;if(single)m.position.x=0;else m.position.x=(Math.floor(i/2)-1)*2.50;});
  // Equal projection for all three ranks: perspective parallax hid the far side of
  // the rightmost aura and made its costume appear to turn away from the other ranks.

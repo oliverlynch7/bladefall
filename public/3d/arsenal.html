@@ -10,7 +10,7 @@
 <footer><select aria-label="Animation"><option>Idle</option><option>Run</option><option>Attack</option><option>RunAttack</option><option>Charge</option></select><button id="pause">Pause</button><label>Zoom <input type="range" min=".8" max="1.65" step=".01" value="1"></label>Drag to rotate both models. Custom weapons are equipped in game.</footer>
 <script src="./weapon-actions.js?v=2333d"></script><script src="./reaper-combo.js?v=2355"></script><script type="module">
 import * as T from './three.module.js';
-import {createClassDisplay} from './hero3d.js?v=2414b';
+import {createClassDisplay} from './hero3d.js?v=2435';
 import {artDirection} from './mage-art.js?v=4';
 const $=s=>document.querySelector(s),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),camera=new T.OrthographicCamera(-2,2,2,-2,.01,50);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));camera.position.set(0,1.95,9);camera.lookAt(0,1.55,0);

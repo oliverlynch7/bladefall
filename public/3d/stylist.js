@@ -17,7 +17,7 @@ function open(api){let draft=read(api.meta),ended=false,raf=0,yaw=.08,drag=null,
  function adjustments(){el('styAdjust').innerHTML=BFFaceOptions.markup(draft.faceAdjust);BFFaceOptions.wire(el('styAdjust'),draft.faceAdjust,sync);}adjustments();el('styRandomFace').onclick=()=>{Object.assign(draft,BFFaceOptions.random());choices();adjustments();sync();};
  el('styName').oninput=e=>{draft.heroName=e.target.value;sync();};el('styCancel').onclick=()=>{clean();api.back();};el('stySave').onclick=()=>{if(ended)return;if(api.commit({...draft})){clean();api.back();}else sync();};
  el('styReveal').onclick=()=>{uncovered=!uncovered;el('styReveal').setAttribute('aria-pressed',String(uncovered));el('styReveal').textContent=uncovered?'Restore headgear':'Uncover face';face=true;yaw=0;};
- el('styFace').onclick=()=>{face=true;yaw=.08;};el('styFull').onclick=()=>{face=false;yaw=.45;};const turn=el('styTurn');turn.style.touchAction='none';turn.onpointerdown=e=>{drag=e.clientX;turn.setPointerCapture(e.pointerId);};turn.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX;}};turn.onpointerup=turn.onpointercancel=()=>drag=null;
+ el('styFace').onclick=()=>{face=true;yaw=.08;};el('styFull').onclick=()=>{face=false;yaw=-.24;};const turn=el('styTurn');turn.style.touchAction='none';turn.onpointerdown=e=>{drag=e.clientX;turn.setPointerCapture(e.pointerId);};turn.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX;}};turn.onpointerup=turn.onpointercancel=()=>drag=null;
  function frame(){if(ended)return;if(!root.isConnected){clean();return;}window.__hero3dPreview?.(canvas,{...api.preview(),...draft,yaw,face,uncovered});raf=requestAnimationFrame(frame);}choices();sync();frame();
 }
 return {open,purchase,read,normalize,cost};

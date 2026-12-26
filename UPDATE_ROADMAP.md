@@ -4384,3 +4384,9 @@ A four-scene narrated opening explains the Abyss King's promise, its cost and wh
 Character creation goes from class to appearance to name. Attributes grow automatically with character level. Existing investments carry over. You still choose your skills, passives and equipment. Assisted projectiles can leave at an angle while you run.
 
 The Trial of the Staff introduces shields and flankers, then charging and casting enemies. Many ordinary foes across the trials and campaign have new proportions, movement and attack rhythms. Taller chamber walls and gates block jump shortcuts, with an overhead cutaway for combat visibility. The Ancient Key marks the lock for an optional treasure room on your map. Walk up to the lock to open it.
+
+### 2026-12-25 / 2.435.0-weapon-clearance / Weapon handling and portraits
+
+The Mage holds the staff clear of the hat. Weapon poses respond to headgear, handle length and the character's movement across all 17 classes. Updated cuffs, two-handed grips, arrow rests, crossbow stocks and the Pirate's saber. First-person staff framing stays local to that camera. All 51 rank portraits now show the current characters and weapons.
+
+Run `npm run ux:weapons` in harness for the preview sweep and add `-- --full` for movement and attacks. Add `--female` to the script arguments for the other body. Both bodies passed 36,720 sampled poses combined. The check compares weapon and outfit surfaces outside the gripping hands. It samples animation phases and skips effects and outline shells.

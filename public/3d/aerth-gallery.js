@@ -1,7 +1,7 @@
 import {displayPattern} from './finery.js?v=2418f';
 import * as T from './three.module.js';
-import {forgeWeapon} from './ink-weapons.js?v=2408c';
-import {WEAPON_GRIPS} from './weapon-grips.js?v=2408c';
+import {forgeWeapon} from './ink-weapons.js?v=2435';
+import {WEAPON_GRIPS} from './weapon-grips.js?v=2435';
 // One small secondary view, shared by the portrait and item inspection. Only the forged display copy is owned here.
 let parts=[];
 let renderer,scene,cam,portrait,head,model,stamp=0,dialog,view,raf=0,disabled=false;

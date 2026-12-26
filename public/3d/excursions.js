@@ -12,9 +12,9 @@ function make(g,m){
  w.place={x,y,z,title,kind,story,color:palette[g.zone]};
  w.key='legacy:'+g.zone;
  w.found=!!m.fieldBook?.secrets?.includes(g.zone);
- w.stage=0;w.home={x:p.x+106,y:p.y,z:p.z};
+ w.stage=0;w.home=g.rescue?{x:-171,y:0,z:644}:{x:p.x+106,y:p.y,z:p.z};
  w.animal={x:x+78,y,z:z+42};
- w.trader={id:'roadtrader',x:p.x-94,y:p.y,z:p.z-126};
+ w.trader=g.rescue?{id:'roadtrader',x:-198,y:0,z:553}:{id:'roadtrader',x:p.x-94,y:p.y,z:p.z-126};
  w.tradeX=w.trader.x;
  return w;
 }

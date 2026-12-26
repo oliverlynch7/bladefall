@@ -217,8 +217,8 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
   }
   for(const gate of g.gates||[])if(!gate.side){
    const x=gate.x,z=gate.z;
-   pennant(x-76,1,z-12,flags[gate.zi]||cloth,152);
-   for(const s of [-1,1])cluster(x+s*69,2,z-16,.85)
+   pennant(x-76,1+(gate.y||0),z-12,flags[gate.zi]||cloth,152);
+   for(const s of [-1,1])cluster(x+s*69,2+(gate.y||0),z-16,.85)
   }
   if(g.riftHall){
    for(const n of g.hubNpcs.filter(n=>Math.abs(n.x)>200)){
@@ -273,7 +273,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
   for(const s of [-1,1])pennant(r.x+105*s,(r.y??r.h??0)-40,r.z,i%12?cloth:trim,136)
  }
  // Horizon architecture beyond the bounds. Only the skyline varies with the biome.
- if(bounds&&!g.voyage){
+ if(bounds&&!g.voyage&&!g.hubArt?.city){
   const {minX,maxX,minZ,maxZ}=bounds;
   const castle=['haven','castle','sun','ruins','crypt'].includes(key);
   for(let i=0;i<64;i++){

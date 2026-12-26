@@ -768,7 +768,7 @@ function life(g,zone){
    for(const s of [-1,1])dab(glint,i%3?'#ffcf62':'#89eae2',X+s*1.7,Y,Z,2.6,2.55,.72,s*(.3+sin(time*18+i)*.83),a);
   }
  }
- if(green&&!budget){
+ if(green&&!budget&&!g.hubArt?.city){
   // A passing gust bends neighbouring stalks in sequence rather than moving the entire meadow at once.
   for(let i=0;i<68;i++){
    const x=(i%2?1:-1)*(84+48*cos(i*5.47)+30*abs(sin(i))),z=340-13*i;

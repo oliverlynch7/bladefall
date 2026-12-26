@@ -4390,3 +4390,11 @@ The Trial of the Staff introduces shields and flankers, then charging and castin
 The Mage holds the staff clear of the hat. Weapon poses respond to headgear, handle length and the character's movement across all 17 classes. Updated cuffs, two-handed grips, arrow rests, crossbow stocks and the Pirate's saber. First-person staff framing stays local to that camera. All 51 rank portraits now show the current characters and weapons.
 
 Run `npm run ux:weapons` in harness for the preview sweep and add `-- --full` for movement and attacks. Add `--female` to the script arguments for the other body. Both bodies passed 36,720 sampled poses combined. The check compares weapon and outfit surfaces outside the gripping hands. It samples animation phases and skips effects and outline shells.
+
+### 2026-12-26 / 2.436.0-bellbridge / The road to Bellbridge
+
+New heroes start with their chosen class and weapon in a burning home in Briar Town. Lift the beam, lead Thomas to safety, defend the neighbors and help Mara treat the wounded. Follow the road through the Black Woods to face the Brute at the city gate. Defeating him opens Bellbridge, the new Waystation, and access to parties. Starter trials are available for practice at the Drillmaster.
+
+The Quartermaster and Beastkeeper are in the market when you arrive. Free the Smith in Hollow Pass and the Stylist in the Ruined Keep. The freed masons repair the watchtower stairs and iron from Emberdeep gets the Tidewatch drawbridge working. Each change follows the campaign without extra errands. Existing heroes keep their services and can continue their current journey.
+
+Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossings and services in isolated browser sessions. Add `--live` to check the deployed build.

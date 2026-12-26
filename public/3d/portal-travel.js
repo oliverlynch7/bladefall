@@ -4,6 +4,9 @@ let cfg={},state=null,node=null,timer=null,committing=false,serial=0,cancelUntil
 const now=()=>performance.now(),clamp=n=>Math.max(0,Math.min(1,n));
 function reduced(){return !!cfg.reduced?.()||!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
 function stamp(g){return g?[g.stageIndex,g.zone,g.area,!!g.hub,!!g.riftHall,!!g.sparringRoom,g.floor,g.runSeed,!!g.bonusActive,g.bonusCourse?.seed,g.sprintAttempt,g.brIdx,g.arenaMap,g.trial,g.trialSession].join('|'):'';}
+function onRoad(g){
+ return g&&g.zone===0&&!g.trial&&!g.hub&&!g.side&&!g.delve&&!g.bossRush&&!g.endless&&!g.arena&&!g.escape&&!g.bonusActive&&(g.rescue||g.blackWoods||g.bruteArena);
+}
 function profile(g){
  const zones=[['Briar Town','#8ee0a1'],['Hollow Pass','#efbe74'],['Ruined Keep','#91baff'],['Frostfell','#9ae5ff'],['Emberdeep','#ffac72'],['Storm Coast','#88def1'],['Sunspire','#ffe7a2'],['Castle Duskmore','#c6a3ff']];
  if(g?.hub)return g.riftHall?{name:'Rift Hall',color:'#bc9aff'}:g.sparringRoom?{name:'Sparring Room',color:'#edbe76'}:{name:'The Waystation',color:'#8ee3e0'};
@@ -16,6 +19,7 @@ function profile(g){
  const z=zones[g?.zone]||['Beyond the Rift','#a7dfff'];return {name:g?.areaName||z[0],color:z[1]};
 }
 function destination(g){
+ if(onRoad(g))return {name:g.area===0?'Black Woods':g.area===1?'Bellbridge Gate':'Bellbridge · The Waystation',color:'#ffd794'};
  if(g?.escape||g?.delve||g?.endless)return profile({...g,floor:(g.floor||1)+1});
  if(g?.trial||g?.side||g?.area<0)return profile({hub:true});
  const z=cfg.zones?.()?.[g?.zone];return {...profile(g),name:z?.areas?.[(g?.area||0)+1]?.name||z?.boss?.name||profile(g).name};
@@ -26,7 +30,11 @@ function element(){
 }
 function paint(){
  const el=element();el.hidden=!state;document.body.classList.toggle('portal-travelling',!!state);document.body.classList.toggle('portal-leaving',state?.phase==='out');document.body.classList.toggle('portal-loading',state?.phase==='hold');
- if(!state)return;el.dataset.phase=state.phase;el.dataset.reduced=String(reduced());el.style.setProperty('--portal-accent',state.profile.color);el.querySelector('strong').textContent=state.profile.name;
+ if(!state)return;
+ const road=!!onRoad(state.world);
+ el.querySelector('.portal-transit-vortex').hidden=road;
+ el.querySelector('small').textContent=road?(state.world.rescue?'BRIAR TOWN':'THE ROAD TO BELLBRIDGE'):'PASSING THROUGH THE RIFT';
+ el.dataset.phase=state.phase;el.dataset.reduced=String(reduced());el.style.setProperty('--portal-accent',state.profile.color);el.querySelector('strong').textContent=state.profile.name;
 }
 function clear(){if(timer!=null)clearTimeout(timer);timer=null;state=null;paint();}
 function cue(s){if(s.sounded)return;s.sounded=true;try{cfg.cue?.();}catch(_){}}
@@ -55,7 +63,7 @@ function reveal(g){
  if(now()-state.at<(reduced()?100:280))return false;clear();return true;
 }
 function pose(p){
- if(!state||state.world?.p!==p||reduced())return null;
+ if(!state||state.world?.p!==p||reduced()||onRoad(state.world))return null;
  const t=clamp((now()-state.at)/(state.phase==='out'?190:280));
  if(state.phase==='out'){const k=t*t;return {scale:1-k*.9,lift:18*k,turn:k*.45};}
  if(state.phase==='in'){const k=1-Math.pow(1-t,3);return {scale:.12+.88*k,lift:14*(1-k),turn:-.3*(1-k)};}

@@ -25,7 +25,7 @@ function start(g,lessonId){
  const done=new Set(basics.slice(0,Math.max(0,basics.indexOf(lessonId))));
  if(g.trialKills>0)['move','attack'].forEach(k=>done.add(k));
  guide={g,done,x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:g.hub?'way':null};
- g._tutorialSafe=!g.hub&&!g.trialKills;
+ g._tutorialSafe=!!g.trial&&!g.trialKills;
 }
 function skill(g){
  if(!g||window.__BF3?.meta.tutOff)return;
@@ -63,6 +63,8 @@ function select(u){
  if(u.skill&&!done.has('skill'))return 'skill';
  if(u.only)return null;
  if(!done.has('move'))return 'move';
+ if(g.rescue&&!g.rescue.freed)return 'free';
+ if(g.rescue&&g.rescue.step<3)return 'escape';
  const nearby=g.enemies?.some(e=>!e.dead&&e.active&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<390);
  if(nearby&&!done.has('attack'))return 'attack';
  if(nearby&&!done.has('dodge'))return 'dodge';
@@ -72,9 +74,9 @@ function keys(id,hint){
  if(id==='dash')return window.matchMedia?.('(pointer:coarse)').matches?[]:[hint('jump'),hint('dodge')].map(x=>x.split(' / ')[0]);
  if(window.matchMedia?.('(pointer:coarse)').matches)
   return {move:['Stick'],skill:['1'],attack:['Attack'],dodge:['Dodge'],jump:['Jump'],charge:['Attack']}[id]||[];
- if(id==='move')return [...new Set(['up','left','down','right'].map(k=>hint(k).split(' / ')[0]))];
+ if(id==='move'||id==='escape')return [...new Set(['up','left','down','right'].map(k=>hint(k).split(' / ')[0]))];
  if(id==='exit'||id==='key')return [];
- return [hint(({charge:'attack',way:'interact',skill:'skill1'})[id]||id).split(' / ')[0]];
+ return [hint(({charge:'attack',free:'interact',way:'interact',skill:'skill1'})[id]||id).split(' / ')[0]];
 }
 function draw(u,hint){
  const id=u.active;
@@ -84,14 +86,15 @@ function draw(u,hint){
   document.body.append(panel);
   panel.querySelector('.hintClose').onclick=stop;
  }
- const line=window.BFNarration?.resolve('steps.'+id);
+ const custom=u.g.rescue?{move:'Move toward Thomas',free:'Get close and lift the beam',escape:'Follow Thomas down the lane',attack:'Drive the raiders out of the village'}[id]:u.g.hubArt?.city&&id==='way'?'The Waystone opens your travel map':null;
+ const line=custom?null:window.BFNarration?.resolve('steps.'+id);
  panel.hidden=false;
  if(panel.dataset.lesson!==id){
   panel.dataset.lesson=id;
   const cls=window.__BF3?.meta.classId;
   const technique=({mage:'Tap for fire. Hold and release for frost.',ranger:'Release at the gold glint for a perfect shot.'})[cls];
-  panel.querySelector('.hintWords').textContent=id==='charge'&&technique?technique:
-   id==='dodge'&&cls==='warrior'?'Dodge through the swing, then strike.':captions[id];
+  panel.querySelector('.hintWords').textContent=custom||(id==='charge'&&technique?technique:
+   id==='dodge'&&cls==='warrior'?'Dodge through the swing, then strike.':captions[id]);
   if(!window.__BF3?.meta.reduceMotion)panel.querySelector('.hintTop').animate?.([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
  }
  const group=panel.querySelector('.hintKeys'),labels=keys(id,hint);
@@ -166,7 +169,8 @@ function map(g,mode){
  const marker=(o,color,r,edge=false)=>{if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.z))return;let [x,y]=xy(o);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>138){if(!edge)return;x*=138/d;y*=138/d;}c.fillStyle=color;c.strokeStyle='#101923';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();};
  if(g.hub&&!g.hubArt?.riftHall){
    const landmark=(o,color,glyph)=>{if(!o)return;let [x,y]=xy(o);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>136){x*=136/d;y*=136/d;}c.fillStyle='#111c24';c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fill();c.fillStyle=color;c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();c.fillStyle='#182126';c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(glyph,x,y+.5);};
-   landmark(g.gates?.find(q=>q.zi===0&&!q.side),'#e9c77c','1');
+   const route=g.gates?.find(q=>q.open&&!q.done&&!q.side);
+   if(route)landmark(route,'#ffda76',String(route.zi+1));
    landmark({x:-610,z:145},'#e7af76','$');
    landmark({x:610,z:145},'#91c5da','★');
    landmark({x:0,z:710},'#ba9bcf','C');

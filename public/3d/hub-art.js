@@ -1,3 +1,4 @@
+import {buildCity} from './bellbridge-art.js?v=2436';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {makeHubMirror} from './hub-mirror3d.js?v=2342';
@@ -38,13 +39,13 @@ function texture(url){if(!textures.has(url)){const t=new THREE.TextureLoader().l
 
 export function buildHubArt(scene,w){
   if(w.hubArt?.riftHall)return buildRiftHallArt(scene,w);
-  const root=new THREE.Group();root.name='The Waystation · Lantern Court';
+  const root=new THREE.Group();root.name='The Waystation · Bellbridge';
   const batches=new Map(),owned=[],lamps=[],animated=[],pets=[];let disposed=false;const HU=w.hubArt.upgrades||{};
   let origin={x:0,z:0,ry:0,beams:[]};
   const point=(x,z)=>({x:origin.x+Math.cos(origin.ry)*x+Math.sin(origin.ry)*z,z:origin.z-Math.sin(origin.ry)*x+Math.cos(origin.ry)*z});
   function add(name,x,y,z,sx=1,sy=sx,sz=sx,color=null,ry=0){
     const p=point(x,z);if(!batches.has(name))batches.set(name,[]);
-    batches.get(name).push({x:p.x,y,z:p.z,sx,sy,sz,color,ry:ry+origin.ry});
+    batches.get(name).push({x:p.x,y:y+(origin.lift||0),z:p.z,sx,sy,sz,color,ry:ry+origin.ry});
   }
   function at(x,z,ry,fn){const prev=origin;origin={x,z,ry,beams:[]};fn();origin=prev}
   const block=(x,y,z,w,h,d,c,ry=0)=>add('block',x,y,z,w,h,d,c,ry);
@@ -52,7 +53,7 @@ export function buildHubArt(scene,w){
   function panel(map,x,y,z,width,height,opacity=1){
     const p=point(x,z),geo=new THREE.PlaneGeometry(width,height);
     const mat=new THREE.MeshBasicMaterial({map,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false});
-    const m=new THREE.Mesh(geo,mat);m.position.set(p.x,y,p.z);m.rotation.y=origin.ry;root.add(m);owned.push(geo,mat);return m;
+    const m=new THREE.Mesh(geo,mat);m.position.set(p.x,y+(origin.lift||0),p.z);m.rotation.y=origin.ry;root.add(m);owned.push(geo,mat);return m;
   }
   function label(text,x,y,z,width,color='#dbc18a'){
     const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');
@@ -101,15 +102,15 @@ export function buildHubArt(scene,w){
   }
   const waystone=buildWaystone(THREE,owned,!!HU.gild);root.add(waystone);
 
-  // Low side walls and a northern cloister. Every arch opens toward its existing interaction point.
-  wall(0,-635,1840,112);wall(-910,110,1460,68,Math.PI/2);wall(910,110,1460,68,Math.PI/2);
-  wall(-560,880,700,72);wall(560,880,700,72);
+  const planted=[],flowers=[];
+  const animateCity=buildCity(root,owned,w.hubArt.city,label,at,planted,flowers,w.gates);
   const palette=['#b99d60','#7997a2','#87927a','#9eb8bf','#be8357','#9f83b0','#c6ad75','#907daa'];
   const icons=['outskirts','hollow','keep','frost','ember','abyss','palace','castle'];
   for(const g of w.gates||[]){
     if(g.side){at(g.x,g.z,0,()=>{add('arch',0,1,-12,10);panel(texture('./icons/destinations/'+(w.hubArt.sideIcons[g.zi]||'thornwood')+'.png'),0,31,0,28,34,.9)});continue;}
     const col=palette[g.zi%8];
     at(g.x,g.z,0,()=>{
+      origin.lift=g.y||0;
       add('arch',0,1,-34,34);block(0,2,14,106,3,55,'#80775e');
       block(0,1.16,77,93,.2,11,g.open?col:'#828481');
       for(const s of [-1,1]){block(s*48,1.17,80,5,.2,70,'#e5d1a1');block(s*52,124,-31,7,112,8,g.open?col:'#747b79');}
@@ -122,12 +123,7 @@ export function buildHubArt(scene,w){
       for(const s of [-1,1]){block(s*51,52,-14,4,76,2,g.open?col:'#575b54');}
     });
   }
-  label('Main Adventure',0,256,-615,296,'#f5dfac');
-  label('Start Here',-700,233,-585,120,'#ffe2a0');
-  // Small matching buttresses create a rhythm; there is no imported gatehouse mass.
-  for(const x of [-900,-800,-600,-400,-200,0,200,400,600,800,900]){
-    add('pillar',x,0,-622,22);
-  }
+
   // One lintel ties the optional challenge doors together; it sits above all route and
   // portal clearances. The activity lane remains open to the Rift Hall and arcade.
   at(0,775,Math.PI,()=>{
@@ -240,7 +236,6 @@ export function buildHubArt(scene,w){
     });
   }
   // Reuse the detailed campaign trees rather than constructing crude clumps of blocks.
-  const planted=[],flowers=[];
   for(const x of [-445,445]){
     block(x,6,-325,132,12,95,'#9d977e');block(x,13,-325,117,3,80,'#4b674d');
     for(const edge of [-1,1]){block(x+edge*63,17,-325,7,9,94,'#cfbea0');block(x,17,-325+edge*44,131,9,7,'#cfbea0');}
@@ -253,17 +248,13 @@ export function buildHubArt(scene,w){
     for(let i=0;i<16;i++){const x=s*800+(hash(i+3,z)-.5)*94,zz=z+(hash(z,i+9)-.5)*86;
       flowers.push({name:i%3?'flower_yellowA':'flower_redA',x,y:18,z:zz,h:18+i%4*3});}
   }
-  for(const [x,z,h,v] of [[-1080,-180,240,0],[1080,-180,240,1],[-1080,520,230,0],[1080,520,230,1]])planted.push({x,y:0,z,h,variant:v});
+  for(const [x,z,h,v] of [[-1080,-180,240,0],[-1080,520,230,0]])planted.push({x,y:0,z,h,variant:v});
   const grove=buildBriarTrees(planted),blooms=buildBriarDressing(flowers);
   if(grove)root.add(grove);if(blooms)root.add(blooms);
   if(HU.sunspireGarden)for(const side of [-1,1])for(let i=0;i<12;i++){const x=side*800+(i%4-1.5)*23,z=590+(Math.floor(i/4)-1)*25;block(x,35,z,5,34,5,'#729267');block(x,53,z,17,8,17,i%3?'#f0ddae':'#b5bfd9');}
   for(const p of w.hubArt.lamps)lamp(p.x,p.z);
   add('chest',-806,1,670,24);
-  // Outlying silhouettes sit beyond the courtyard, never between a station and the player.
-  for(const [x,z,h] of [[-1080,-850,245],[1080,-850,245],[-1040,760,210],[1040,760,210]]){
-    for(let y=0;y<h;y+=28)block(x,y+14,z,106,27,106,'#5f685c');
-    block(x,h+4,z,126,12,126,'#8b8a70');add('canopy',x,h+12,z,37,70,37);
-  }
+
   // Owned upgrades and victories remain visible and rebuild only when those values change.
   const upgrades=buildHubUpgrades(root,owned,HU,lamps);
   for(const [i,id] of icons.entries())if(w.hubArt.zoneDone[id]){block(-847,64,-150+i*65,19,40,23,palette[i]);block(-847,39,-150+i*65,25,8,27,'#9b8966');}
@@ -285,16 +276,16 @@ export function buildHubArt(scene,w){
   }
   const adjustedLights=[];
   scene.traverse(o=>{if(o.isLight){if(o.userData._w3dOrig==null)o.userData._w3dOrig=o.intensity;adjustedLights.push(o);o.intensity=o.userData._w3dOrig*(o.isAmbientLight?1.12:.4)}});
-  const oldFog=scene.fog;scene.fog=new THREE.Fog('#c6d6d2',3100,7000);
-  const key=new THREE.DirectionalLight('#ffddaa',2.15);key.position.set(-700,1300,500);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-1150,right:1150,top:1150,bottom:-1150,near:1,far:2900});key.shadow.normalBias=1.4;key.shadow.bias=-.0001;root.add(key,key.target);
+  const oldFog=scene.fog;scene.fog=new THREE.Fog('#f1d8bf',1210,4200);
+  const key=new THREE.DirectionalLight('#ffddaa',2.15);key.position.set(-700,1300,500);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2500,right:2500,top:2390,bottom:-2390,near:1,far:4900});key.shadow.normalBias=1.4;key.shadow.bias=-.0001;root.add(key,key.target);
   key.shadow.camera.updateProjectionMatrix();
   const lights=[0,1,2].map(()=>{const l=new THREE.PointLight('#ffc478',700,190,1.6);root.add(l);return l});
   let waystoneTriangles=0;waystone.traverse(o=>{if(o.isMesh)waystoneTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});triangles+=waystoneTriangles;
   let upgradeTriangles=0;upgrades.traverse(o=>{if(o.isMesh)upgradeTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});triangles+=upgradeTriangles;
   let plantedTriangles=0,plantedDraws=0;for(const group of [grove,blooms])group?.traverse(o=>{if(o.isInstancedMesh){plantedTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*o.count;plantedDraws++;}});
   triangles+=plantedTriangles;
-  const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:8,hubAnvil:1,drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
-  active={root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
+  const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:w.gates.length,hubAnvil:Number(w.hubArt.city.smith),drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
+  active={animateCity,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
   root.userData.dispose=()=>{disposed=true;pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
   return {group:root,counts};
 }
@@ -304,6 +295,7 @@ export function updateHubArt(w,t){
   const low=window.__BF_META?.().quality==='low';if(active.quality!==low){active.quality=low;window.__HUB_SHADOW_DIRTY=true;}
   updateLocalLights(active,active.lamps,p,360,700,low,true);
   active.upgrades.userData.tick(t,window.__BF_META?.()||{});
+  active.animateCity();
   animateWaystone(active.waystone,t,window.__BF_META?.()||{});
   for(const m of active.animated){if(m.userData.portal)m.material.uniforms.time.value=t*.6;else{m.rotation.y=t*.25;m.position.y=66+Math.sin(t*1.1)*2;}}
 }

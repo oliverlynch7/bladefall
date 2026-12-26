@@ -194,7 +194,7 @@
   if(f['lc.rail.open']&&!c.cartOpen){c.cartOpen=true;c.cartT=c.initialSync?0:1;}
   c.initialSync=true;
   for(const [id,cell]of Object.entries(cages)){
-   if(!c.prisoners[id]){const n={id:'canyon_'+id,name:id==='extra'?'Freed worker':'Prisoner',x:cell.x-25,z:cell.z,y:cell.y,group:id};c.prisoners[id]=n;G.canyonPrisoners.push(n,{id:n.id+'_b',name:'Prisoner',x:n.x+45,z:n.z+25,y:n.y,follow:id});if(id==='north')for(const [i,p]of [n,G.canyonPrisoners.at(-1)].entries())Object.assign(p,{escortIndex:i,r:18,h:105,hp:NORTH_HP,maxHp:NORTH_HP});}
+   if(!c.prisoners[id]){const n={id:'canyon_'+id,name:id==='extra'?'Freed worker':'Prisoner',x:cell.x-25,z:cell.z,y:cell.y,group:id};c.prisoners[id]=n;G.canyonPrisoners.push(n,{...(id==='north'&&G.bellbridgeVisit?{id:'anvil',name:'The Smith'}:{id:n.id+'_b',name:'Prisoner'}),x:n.x+45,z:n.z+25,y:n.y,follow:id});if(id==='north')for(const [i,p]of [n,G.canyonPrisoners.at(-1)].entries())Object.assign(p,{escortIndex:i,r:18,h:105,hp:NORTH_HP,maxHp:NORTH_HP});}
    const n=c.prisoners[id];if(id!=='north'&&f['lc.'+id]&&!n.route){n.route=id==='south'?[[cell.x,cell.z,cell.y],[-950,-2500,0],[-1000,-2800,0],[-650,-3400,0],[-140,-4060,0]]:[[cell.x,cell.z,cell.y],[-2000,-2600,90],[-1500,-2780,40],[-1000,-2800,0],[-650,-3400,0],[170,-4050,0]];n.route.splice(1,0,[cell.x,cell.z+175,cell.y],[cell.x+170,cell.z+175,cell.y],[cell.x+170,cell.z-170,cell.y]);n.step=1;n.walking=true;}
   }
   actors(G,s,host?null:c.remote);

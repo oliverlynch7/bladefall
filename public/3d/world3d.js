@@ -18,7 +18,8 @@ import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './porta
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
 import {buildWoodsSignalArt} from './woods-signal-art.js?v=2181b';
-import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2428';
+import {installCityRoad} from './bellbridge-art.js?v=2436';
+import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2436';
 import {wantsDeep,deepReady,loadDeep,buildDeep,updateDeep} from './deep-art.js?v=2342';
 import {wantsFrost,frostReady,loadFrost,buildFrost,updateFrost} from './frost-art.js?v=2342';
 import {wantsKeep,keepReady,loadKeep,buildKeep,updateKeep} from './keep-art.js?v=2342';
@@ -2088,7 +2089,7 @@ export function syncWorld(scene){
   // Re-entering an identical layout replaces route ownership. Rebind the scenery
   // so the fallback renderer never draws a second copy of the same district.
   const liveScene=window.__BF3?.G;
-  if(sig === WORLD3D.built && liveScene===activeScene && liveScene?.crossroads===activeRoute){ if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
+  if(sig === WORLD3D.built && liveScene===activeScene && liveScene?.crossroads===activeRoute){ group?.userData.cityTick?.();if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
   WORLD3D.ready = false; // Loading must wait for this scene, not the previous scene.
   const customPortal=wantsPortal(world);
   if(customPortal&&!portalReady(world)){loadPortal(world);return false;}
@@ -2113,6 +2114,7 @@ export function syncWorld(scene){
   }
   try {
     buildWorld(scene, world);
+    installCityRoad(group,liveScene);
     clearMobs();          // a new level must not inherit the previous zone's pooled creatures
     clearProps();         // ...nor its chests
     WORLD3D.built = sig;updateCampaignCraft(world);updateGeographyArt(world);

@@ -7,6 +7,7 @@ function trialMentor(g){
  return n?{...n,navLabel:'Speak to your mentor'}:null;
 }
 function target(g){
+ if(g?.rescue&&!g.rescue.escaped)return window.BFHomeRescue.target(g.rescue);
  if(g?.trial)return trialMentor(g);
  if(g?.devBriar)return window.BFBriarBeta?.navigation()||null;
  if(!g||g.hub||g.trial||g.side||g.voyage)return null;

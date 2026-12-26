@@ -168,12 +168,36 @@ def canyon_paths():
         paths[key]=[p+[0] if len(p)==2 else p for p in points]
     return paths
 
+def bellbridge_opening(m):
+    # The elevated croft is fitted after base terrain capture. Its departure beam is
+    # interactable once. The same level checkpoint returns below the croft after combat.
+    if m['id']=='0-0':
+        m['idea']='Free Thomas in the burning croft. Protect the neighbors on the descent, bring Mara roots and dressings, repair the mill and lead the wagons north.'
+        m['paths']=[p for p in m['paths'] if p['id']!='croftRescue']
+        m['paths'].insert(0,dict(id='croftRescue',main=True,points=[
+            [-1235,800,136],[-1049,800,136],[-950,808,118],[-790,816,82],
+            [-528,840,38],[-260,770,0],[-95,612,0],[0,350,0]]))
+        m['points']=[p for p in m['points'] if p['id']!='croftBeam']
+        m['points'].insert(0,dict(id='croftBeam',label='Lift the fallen beam',note='Start above the croft road. Interact beside Thomas before descending.',group='steps',x=-1049,z=826,y=136))
+        for i,p in enumerate(q for q in m['points'] if q['group']=='steps'):
+            p['number']=str(i+1)
+            if p['id']=='thomas':
+                p.update(label='Secure the beds',note='Clear the two raiders. Thomas waits here after the escape checkpoint.')
+    if m['id']=='0-1':
+        for p in m['points']:
+            if p['id']=='woods.signal.crank':
+                p['note']='Stop the signal from the ground or the upper cable so the Beastkeeper can leave safely.'
+            if p['id']=='exit':
+                p.update(label='The Bellbridge road',note='Beyond the north shelter, defeat the Brute and his handlers to open the city gate.')
+
+
 def route_pass(data):
     # Authoring source for the links and the in-game route overlay.
     links=json.loads((OUT/'links.json').read_text(encoding='utf8'))
     roads={}
     for m in data['maps']:
         key=m['id']
+        bellbridge_opening(m)
         if key=='0-0':
             for p in m['points']:
                 if p['id']=='mara': p.update(x=-171,z=134)

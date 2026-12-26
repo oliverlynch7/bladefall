@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2292"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
+<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2436"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
 <script src="./combat-detail-sfx.js?v=2281"></script>
@@ -1074,7 +1074,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./adventure-hud.js?v=2422c"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
-<script src="./excursions.js?v=2418f"></script>
+<script src="./excursions.js?v=2436"></script>
 <script src="./teamwork.js?v=2418f"></script>
 <script src="./soundscape.js?v=2418f"></script>
 <link rel="stylesheet" href="./homecoming.css?v=2418f">
@@ -1085,7 +1085,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./road-stories.js?v=2422f"></script>
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
-<script src="./expeditions.js?v=2423f"></script>
+<script src="./expeditions.js?v=2436"></script>
 <script src="./road-legacy.js?v=2420u"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1180,7 +1180,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./npc-performance.js?v=2421h"></script>
 <script src="./hub-dialogue.js?v=2428"></script>
 <link rel="stylesheet" href="./hub-tour.css?v=2434">
-<script src="./hub-tour.js?v=2294"></script>
+<script src="./hub-tour.js?v=2436"></script>
 <script src="./controller.js?v=2323"></script>
 <script src="./ui-icons.js?v=2087"></script>
 <script src="./face-options.js?v=2411d"></script>
@@ -1221,9 +1221,9 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./briar-district.js?v=2420u"></script>
 <script src="./campaign-interaction.js?v=2185"></script>
 <script src="./hollow-cliffs.js?v=2421k"></script>
-<script src="./lost-canyon.js?v=2433"></script>
+<script src="./lost-canyon.js?v=2436"></script>
 <script src="./broken-walls.js?v=2433"></script>
-<script src="./prison-dungeons.js?v=2420u"></script>
+<script src="./prison-dungeons.js?v=2436"></script>
 <script src="./snowbound-peaks.js?v=2421k"></script>
 <script src="./deep-ice-caves.js?v=2420u"></script>
 <script src="./iron-machinery.js?v=2318"></script>
@@ -1257,7 +1257,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./campaign-journey.js?v=2421g"></script>
 <script src="./bag-browser.js?v=2238"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2420u"></script>
+<script src="./party-navigation.js?v=2436"></script>
 <script src="./skill-motion.js?v=2404d"></script><script src="./weapon-actions.js?v=2333d"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2404b"></script>
@@ -1269,7 +1269,9 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-art.js?v=2415c"></script>
 <link rel="stylesheet" href="./guided-tutorial.css?v=2434">
 <script src="./tutorial-callout.js?v=2232"></script>
-<script src="./guided-tutorial.js?v=2434"></script>
+<script src="./home-rescue.js?v=2436"></script>
+<script src="./bellbridge.js?v=2436"></script>
+<script src="./guided-tutorial.js?v=2436"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1290,7 +1292,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.435.0-weapon-clearance';
+const VERSION3D='2.436.0-bellbridge';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1353,7 +1355,7 @@ const GLOBAL_FIELDS=['nativeResolution','showFps','readingSize','objectiveArrows
   'totalKills','bossKills','kingKills','tyrantKills','magicBossKills','rangedBossKills','legendaryFound','flawlessStages','maxLevel',
   'beatNormal','beatHardcore','beatHitless','jetpack','diff','cosmetics','cosEquipped','zonesCleared','elitesKilled','secretsFound','musicOn','musicVol','sfxVol','progressPlayerSound','progressClassSound','combatDetailAudio','actionDetailAudio',
   'introSeen','zoneSeen','shadeSeen','endlessBest','sprintBest','sprintBests','dmgNumbers','originSeen','keybinds','controller','padOff','shakeOff','motionTrails','reduceMotion','bossRushBest','bossRushBestBrutal','bossRushCleared','arcadeOwned'];
-const MODE_FIELDS=['fieldBook','starterPractice','campaignLootDeals','riftWelcomeSeen','chestRecords','classLooks','hubDialogue','returnVisits','riftOpen','riftHallStory','riftShards','campaignNgHp','campaignNgDmg','gold','run','ngPlus','bestStage','lastNgHp','lastNgDmg','stash','descent','perks','perkV2','classId','classes','hero','bank','zoneMax','zoneDone','classUnlocked','trialsDone','sideFound','sideDone','socks','bagSlots','hubUpgrades','petOwned','petActive','petNames','petTrain','petLabel','heroName','gender','skinTone','eyeShape','faceAdjust','eyeColor','mouthStyle','browStyle','hairStyle','hairColor','optionalDone','optionalProgress','iansShards','iansComplete','masterSeal','masterSealSeen','companionWhistle','secretSense'];
+const MODE_FIELDS=['bellbridge','fieldBook','starterPractice','campaignLootDeals','riftWelcomeSeen','chestRecords','classLooks','hubDialogue','returnVisits','riftOpen','riftHallStory','riftShards','campaignNgHp','campaignNgDmg','gold','run','ngPlus','bestStage','lastNgHp','lastNgDmg','stash','descent','perks','perkV2','classId','classes','hero','bank','zoneMax','zoneDone','classUnlocked','trialsDone','sideFound','sideDone','socks','bagSlots','hubUpgrades','petOwned','petActive','petNames','petTrain','petLabel','heroName','gender','skinTone','eyeShape','faceAdjust','eyeColor','mouthStyle','browStyle','hairStyle','hairColor','optionalDone','optionalProgress','iansShards','iansComplete','masterSeal','masterSealSeen','companionWhistle','secretSense'];
 let _g=loadJSON(GKEY);
 if(!_g){ // migrate: prefer the old single 3D save, else the 2D save, so skins/achievements carry over
   let old=SLOT===0?loadJSON(SAVE_KEY_OLD):{};
@@ -1410,6 +1412,7 @@ function autosaveRun(){ try{
     persist();
   }catch(e){} }
 function loadMode(m){ MODE=m; const mv=loadJSON(MKEY(m))||{};
+  meta.bellbridge=mv.bellbridge===true;
   meta.starterPractice=BFStarterPractice.normalize(mv.starterPractice,BFSaveSafety.snapshot);if(meta.starterPractice&&mv.trialsDone?.[meta.starterPractice.cid])meta.starterPractice=null;
   meta.fieldBook=window.BFDeeds?.read(mv.fieldBook);
   meta.campaignLootDeals=Math.max(0,Math.floor(Number(mv.campaignLootDeals)||0));
@@ -1456,7 +1459,7 @@ function loadMode(m){ MODE=m; const mv=loadJSON(MKEY(m))||{};
   if(!CLASSES[meta.classId]){meta.classId='warrior';meta.classUnlocked.warrior=true;}
   migrateClassEquipment();
 }
-function wipeMode(m){ meta.fieldBook=window.BFDeeds?.read();meta.starterPractice=null;meta.campaignLootDeals=0;meta.riftWelcomeSeen=false;meta.chestRecords={}; try{localStorage.removeItem(MKEY(m));}catch(e){} meta.gold=0; meta.run=null; meta.ngPlus=0; meta.bestStage=0; meta.lastNgHp=1; meta.lastNgDmg=1; meta.stash=[]; meta.descent=0; meta.perks={}; meta.perkV2=true; meta.classes={}; meta.hero=null; meta.bank=null; meta.zoneMax=0; meta.zoneDone={}; meta.socks=false; meta.bagSlots=0; refreshBagCap(); meta.hubUpgrades={}; meta.hubDialogue={};meta.returnVisits={}; meta.petOwned=[]; meta.petActive=null; meta.petNames={}; meta.petTrain={}; meta.petLabel=true; meta.heroName='';
+function wipeMode(m){ meta.bellbridge=false;meta.fieldBook=window.BFDeeds?.read();meta.starterPractice=null;meta.campaignLootDeals=0;meta.riftWelcomeSeen=false;meta.chestRecords={}; try{localStorage.removeItem(MKEY(m));}catch(e){} meta.gold=0; meta.run=null; meta.ngPlus=0; meta.bestStage=0; meta.lastNgHp=1; meta.lastNgDmg=1; meta.stash=[]; meta.descent=0; meta.perks={}; meta.perkV2=true; meta.classes={}; meta.hero=null; meta.bank=null; meta.zoneMax=0; meta.zoneDone={}; meta.socks=false; meta.bagSlots=0; refreshBagCap(); meta.hubUpgrades={}; meta.hubDialogue={};meta.returnVisits={}; meta.petOwned=[]; meta.petActive=null; meta.petNames={}; meta.petTrain={}; meta.petLabel=true; meta.heroName='';
   // permadeath wipes the RUN (gold/gear/progress) but KEEPS the classes you earned — dying never
   // forces you back through a class trial you already beat.
   if(!Object.keys(meta.classUnlocked||{}).length){ meta.classUnlocked={}; meta.trialsDone={}; }
@@ -1631,7 +1634,7 @@ function openShade(){
   });
 }
 function zoneCardMaybe(){                 // one card the FIRST time a zone is entered this save
-  if(!G||G.trial||G.side||G.area<0) return;
+  if(!G||G.trial||G.side||G.area<0||G.rescue) return;
   const Z=curZone(), line=STORY.zone[Z.id]; if(!line) return;
   meta.zoneSeen=meta.zoneSeen||{}; if(meta.zoneSeen[Z.id]) return;
   meta.zoneSeen[Z.id]=1; persistGlobal();
@@ -3443,7 +3446,7 @@ function zoneTier(){ return (G&&G.zoneTier)||curZone().tier; }
 function rarityCap(bonus){ return Math.min(4,(TIERBAND[zoneTier()-1]||1)+(bonus||0)); }
 function bandedRarity(bonus){ let rid=rollRarity(); const cap=rarityCap(bonus);
   while(RARITY[rid].tier>cap) rid=RORDER[RARITY[rid].tier-1]; return rid; }   // rarity is banded by zone tier: no legendaries in the shallows
-function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.combat(G.boss)?(G.boss.phase===1?"Defeat the half-infused King":"Defeat the fully infused King"):G.boss.akStage==="intro"?"Face the Abyss King":"Break the binding and free the souls"}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLongAscent.quest(adventureStoryState())}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState())}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState())}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState())}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState())}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState())}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G))}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal: ground crank or upper cable':'Reach the northern shelter'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
+function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.combat(G.boss)?(G.boss.phase===1?"Defeat the half-infused King":"Defeat the fully infused King"):G.boss.akStage==="intro"?"Face the Abyss King":"Break the binding and free the souls"}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLongAscent.quest(adventureStoryState())}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState())}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState())}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState())}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState())}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState())}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G))}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal at the crank or upper cable':'Reach the north shelter on the Bellbridge road'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
   const Z=curZone(); const a=Z.areas[ai==null?G.area:ai]; return (a&&a.quests)?a.quests:[]; }
 // Relevant current-region notes and quest items are checkpointed with the route.
 // J remains Attack for existing players; Journal defaults to remappable N.
@@ -3469,7 +3472,11 @@ function inLostCanyon(){return isCampaignAdventure()&&G.zone===1&&G.area===1;}
 function inWindingCliffs(){return isCampaignAdventure()&&G.zone===1&&G.area===0;}
 function inReturnHub(){return !!(G?.hub&&!G.riftHall&&!G.sparringRoom&&!IN_ARENA);}
 function returnHubInfo(n){if(n?.id==='thomas'&&window.BFSocial?.npcPose('thomas'))return null;return BFReturnVisits.info(n,meta,MP.guest()?G?.storyState:null);}
-function syncReturnHubNpcs(){if(!inReturnHub())return;const s=adventureStoryState();if(s.flags['rv.eligible.keepsake']&&!G.hubNpcs.some(n=>n.id==='thomas'))G.hubNpcs.push({id:'thomas',name:'Thomas',role:'A piece of home',c1:'#665442',c2:'#c7aa76',x:300,z:350,y:0,questOnly:true,verb:'Talk to Thomas',open:()=>openNpcTalk(G.hubNpcs.find(n=>n.id==='thomas'))});G.storyNpcs=G.hubNpcs.filter(n=>Object.values(BFReturnVisits.defs).some(q=>q.npc===n.id));}
+function syncReturnHubNpcs(){if(!inReturnHub())return;const s=adventureStoryState();if(!s.flags['rv.eligible.keepsake']&&G.hubArt?.city&&meta.bellbridge&&meta.zoneDone?.outskirts&&!G.hubNpcs.some(n=>n.id==='thomas')){
+  G.hubNpcs.push({id:'thomas',name:'Thomas',role:'Your father',c1:'#665442',c2:'#c7aa76',x:-321,z:343,y:0,direct:true,verb:'Check on Thomas',
+   open:()=>toast('Thomas is safe. He’s mending the wagon for the next group of families.')});
+ }
+ if(s.flags['rv.eligible.keepsake']&&!G.hubNpcs.some(n=>n.id==='thomas'))G.hubNpcs.push({id:'thomas',name:'Thomas',role:'A piece of home',c1:'#665442',c2:'#c7aa76',x:300,z:350,y:0,questOnly:true,verb:'Talk to Thomas',open:()=>openNpcTalk(G.hubNpcs.find(n=>n.id==='thomas'))});G.storyNpcs=G.hubNpcs.filter(n=>!n.direct&&Object.values(BFReturnVisits.defs).some(q=>q.npc===n.id));}
 function setupReturnHub(){if(!inReturnHub())return;G.storyState=BFStoryState.create();G.storyClaims={};G.storyObjects=[];G._storyEpoch=null;briarEpoch();BFReturnVisits.seedHub(G.storyState,meta);syncReturnHubNpcs();}
 function openReturnRequest(n){if(!inReturnHub()||!n||n.id==='thomas'&&window.BFSocial?.npcPose('thomas')||!BFReturnVisits.entries(n,meta,MP.guest()?G?.storyState:null).some(q=>q.status!=='locked'))return;BFHubDialogue.close();if(mode==='menu'){showOverlay(false);resumePlay();}briarRequest('open',{npc:n.id});}
 function syncReturnField(){
@@ -3494,8 +3501,9 @@ function briarId(){return MP.active?MP.myId:'solo';}
 function briarEpoch(){return G._storyEpoch||(G._storyEpoch=G.runSeed+':'+G.area+':'+Math.random().toString(36).slice(2));}
 function briarPacket(){return (isCampaignAdventure()||G?.riftHall||G?.riftMentor||inReturnHub())?{trialSession:G.trialSession||null,trialKills:G.trialKills||0,returnActive:G.returnActive||[],roadStory:BFRoadStories.snapshot(G),scene:G.riftMentor?'class-trial':inReturnHub()?'hub-return':G.riftHall?'rift-hall':'campaign',epoch:briarEpoch(),zone:G.zone,area:G.area,run:G.runSeed,state:adventureStoryState(),notice:G._storyNotice||null,checkpointStory:meta.run?.campaign?.storyState,finalStatus:G?.kingFinal?BFFinalKing.snapshot(G.boss):null,ascentStatus:inLongAscent()?BFLongAscent.status(G):null,castleStatus:inCastleGates()?BFCastleGates.status(G):null,libraryStatus:inSkyLibrary()?BFSkyLibrary.status(G):null,courtStatus:inPalaceCourtyard()?BFPalaceCourtyard.status(G):null,thunderStatus:inThunderCliffs()?{clock:G.thunder.clock,raceAt:G.thunder.raceAt,raceAttempt:G.thunder.raceAttempt}:null,shoreStatus:inShipwreck()?BFShipwreckShore.status(G):null,voyage:inShipwreck()&&G.voyage?BFShipCrossing.snapshot(G.voyage):null,furnaceStatus:inGreatFurnace()?BFGreatFurnace.status(G):null,ironStatus:inIronHalls()?BFIronHalls.status(G):null,iceStatus:inIceCaves()?BFIceCaves.status(G):null,prisonStatus:inPrison()?BFPrison.status(G):null,keepStatus:inBrokenWalls()?BFBrokenWalls.status(G):null,canyonStatus:inLostCanyon()?BFLostCanyon.status(G):null,canyonGuards:inLostCanyon()?BFLostCanyon.guards(G):null,canyonPrisoners:inLostCanyon()?(G.canyonPrisoners||[]).map(n=>({id:n.id,x:n.x,y:n.y,z:n.z,step:n.step,walking:n.walking})):null,canyonAlarm:inLostCanyon()?Math.max(0,(G.canyon?.alarmAt||0)-G.time):0,cliffGuards:inWindingCliffs()?G.enemies.filter(e=>e.cliffGuard&&!e.dead&&e.hp>0).length:0,rescueGuards:inBlackWoods()?G.enemies.filter(e=>e.bethGuard&&!e.dead&&e.hp>0).length:0,millStatus:inBriar()?BFBriarJourney.status(G):null,guards:inBriar()?G.enemies.filter(e=>e.briarGuard&&!e.dead&&e.hp>0).length:0}:null;}
 function briarQuest(){
+ if(G?.rescue&&!G.rescue.escaped)return [{id:'briar.opening',k:'story',d:BFHomeRescue.goal(G.rescue),n:1}];
  const s=G?.storyState||BFStoryState.create(),f=s.flags,i=s.items;
- let d=!f['thomas.ready']?'Speak to Thomas near your home':s.quests['briar.supplies']!=='active'&&!f['mara.healing']?'Speak to Mara by the village beds':!f['mara.healing']?((i.tangle_root||0)<3||(i.dressings||0)<1?`${(i.tangle_root||0)<3?'Gather roots in the west garden ('+(i.tangle_root||0)+'/3)':'Enter the cross-marked dispensary east of the garden'}`:'Bring the supplies back to Mara'):s.quests['briar.escape']!=='active'&&!f['briar.depart']?'Ask Mara what needs doing next':!f['briar.water']?(G.briarMill?.owner?'Move the crate onto the mill’s broad plate':'Take the north road to the mill. Move the crate onto the pressure plate'):!f['briar.jam']?'Remove the timber caught in the mill wheel':!f['briar.bridge']?'Lower the mill crossing with the bridge handle':!f['briar.depart']?'Clear the guards by the old stone bridge, then open the wagon gate':'Follow the neighbors into the Black Woods';
+ let d=!f['thomas.ready']?'Speak to Thomas by the village beds':s.quests['briar.supplies']!=='active'&&!f['mara.healing']?'Speak to Mara by the village beds':!f['mara.healing']?((i.tangle_root||0)<3||(i.dressings||0)<1?`${(i.tangle_root||0)<3?'Gather roots in the west garden ('+(i.tangle_root||0)+'/3)':'Enter the cross-marked dispensary east of the garden'}`:'Bring the supplies back to Mara'):s.quests['briar.escape']!=='active'&&!f['briar.depart']?'Ask Mara what needs doing next':!f['briar.water']?(G.briarMill?.owner?'Move the crate onto the mill’s broad plate':'Take the north road to the mill. Move the crate onto the pressure plate'):!f['briar.jam']?'Remove the timber caught in the mill wheel':!f['briar.bridge']?'Lower the mill crossing with the bridge handle':!f['briar.depart']?'Clear the guards by the old stone bridge, then open the wagon gate':'Follow the neighbors into the Black Woods';
  return [{id:'briar.opening',k:'story',d,n:1}];
 }
 function briarObjects(){if(G?.colossusArena&&G.boss?.dead)return [];
@@ -3634,8 +3642,13 @@ function briarSync(){
 }
 function briarDisconnect(actor){if(inSkyLibrary()&&G.library?.gripOwner===actor)G.library.gripOwner=null;if(inPrison())BFPrison.release(G,actor);if(inBriarStory()&&G.storyState?.conversation?.owner===actor){const request={epoch:briarEpoch(),event:{id:'disconnect:'+Date.now(),type:'close'}};const r=BFStoryState.transact(G.storyState,briarBook,request.event);G.storyState=r.state;if(G.kingFinal)G.kingFinal.auto=null;briarSync();}}
 function briarInteract(){
+ if(G?.rescue&&!G.rescue.escaped)return BFHomeRescue.interact(G,questUpdate);
  if(!inBriarStory())return null;const p=G.p,s=adventureStoryState(),yaw=playerAimYaw(p);let best=null,score=Infinity;
  const consider=(o,label,act)=>{const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>(o.range||108)||Math.abs((o.y||0)-p.y)>65||!BFCampaignInteraction.reachable(G,p,o))return;if(o.bounds&&(p.x<o.bounds.minX||p.x>o.bounds.maxX||p.z<o.bounds.minZ||p.z>o.bounds.maxZ))return;const k=d-45*Math.max(0,(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1));if(k<score){score=k;best={anchorNpc:(G.storyNpcs||[]).includes(o)?o:null,x:o.x,z:o.z,y:(o.y||0)+BFCampaignObjects.anchor(o),label,act};}};
+ if(inBlackWoods()&&G.bellbridgeVisit&&!s.flags['woods.signal']){
+  const keeper=G.storyNpcs.find(n=>n.id==='beastkeeper');
+  if(keeper)consider({...keeper,range:73},'Help the Beastkeeper',()=>toast('Stop the signal at the crank or cut the cable above. The animals can then cross safely.'));
+ }
  if(inLongAscent()&&G.ascent.lift)for(const y of [250,1250])consider({x:1420,z:-170,y,range:110},y===250?'Ride service lift up':'Ride service lift down',()=>BFLongAscent.ride(G,y===250));
  if(inThunderCliffs()&&G.thunder.lift)for(const y of [40,340])consider({x:-300,z:-650,y,range:115},y===40?'Ride lift up':'Ride lift down',()=>BFThunderCliffs.ride(G,y===40));
  for(const n of G.storyNpcs||[])if((n.id!=='thomas'||inBriar()||inReturnHub())&&!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas'))&&(G?.kingFinal||inLongAscent()||inCastleGates()||G?.marbleArena||inSkyLibrary()||inPalaceCourtyard()||inThunderCliffs()||inShipwreck()||inGreatFurnace()||inIronHalls()||inIceCaves()||inSnowbound()||inPrison()||inBrokenWalls()||inLostCanyon()||inWindingCliffs()||inBlackWoods()||n.id==='gus'||!s.flags['briar.depart'])&&(!briarBook||briarBook.npcs[n.id]&&BFStoryState.matches(s,briarBook.npcs[n.id].when)))consider(n,'Talk to '+n.name,()=>inReturnHub()&&n.open?openNpcTalk(n):briarRequest('open',{npc:n.id}));
@@ -3889,6 +3902,11 @@ function drawBlackWoods(t){
  if(!inBlackWoods())return;const s=adventureStoryState(),f=s.flags;
  const n=G.storyNpcs[0];if(!window.__npc3dDrawn?.('lewis')){bx(n.x,28,n.z,22,38,16,'#6c7754');bx(n.x,55,n.z,16,16,16,'#cbb38f');}
  if(!f['woods.ready']){bx(n.x,80,n.z,5,13,5,'#e3cb8a');bx(n.x,70,n.z,5,4,5,'#e3cb8a');}
+ const keeper=G.bellbridgeVisit&&G.storyNpcs.find(o=>o.id==='beastkeeper');
+ if(keeper&&!keeper.hidden){
+  const a=keeper._yaw||Math.PI;
+  drawPet3({id:'shepherd',x:keeper.x+31,y:keeper.y+11,z:keeper.z+22,t,bob:Math.sin(t*5),yaw:a},t);
+ }
  const signal3D=three3DLive()&&window.__world3d?.()?.on&&window.__WOODS_SIGNAL_3D_ACTIVE;
  if(!signal3D){
   for(const p of [...G.blackWoods.signalPerches,...G.obstacles.filter(o=>o.woodsSignalDeck).map(o=>({x:o.x,z:o.z,y:o.h,w:o.w,d:o.d}))]){
@@ -4277,7 +4295,7 @@ function drawBriarStory(t){
  for(const n of G.storyNpcs||[]){
   if(!window.__npc3dDrawn?.(n.id)){pushM();mv(n.x,n.y,n.z);bx(0,27,0,22,34,14,n.id==='mara'?'#b4c0ad':'#886b49');bx(0,51,0,16,16,16,'#d1ad88');popM();}
   const available=n.id==='gus'?f['thomas.ready']&&!f['gus.closed']&&!f['gus.shortcut']:n.id==='thomas'?!f['thomas.ready']:f['thomas.ready']&&!f['briar.depart'];
-  if(available&&mode==='play'){const ready=n.id==='gus'?(s.items.gus_tools||0)>0:n.id==='mara'&&(s.items.tangle_root||0)>=3&&(s.items.dressings||0)>=1;bx(n.x,82+Math.sin(t*2)*2,n.z,5,12,5,ready?'#9be4b0':'#e4c674');bx(n.x,72+Math.sin(t*2)*2,n.z,5,4,5,ready?'#9be4b0':'#e4c674');}
+  if(available&&mode==='play'){const ready=n.id==='gus'?(s.items.gus_tools||0)>0:n.id==='mara'&&(s.items.tangle_root||0)>=3&&(s.items.dressings||0)>=1;bx(n.x,n.y+82+Math.sin(t*2)*2,n.z,5,12,5,ready?'#9be4b0':'#e4c674');bx(n.x,n.y+72+Math.sin(t*2)*2,n.z,5,4,5,ready?'#9be4b0':'#e4c674');}
  }
  for(const o of G.storyObjects||[]){if(BFCampaignObjects.drawn(o))continue;if(f['event.'+o.key]&&!['bellstone','bell','bellcache'].includes(o.kind))continue;
   if(o.kind==='bellstone'){bx(o.x,o.y+5,o.z,96,10,42,'#737661');bx(o.x,o.y+29,o.z,80,44,28,'#aaa48c');bx(o.x,o.y+49,o.z+16,64,6,3,'#ddd0a3');for(let k=0;k<3;k++)bx(o.x,o.y+30-k*8,o.z+16,54-k*8,2,3,'#565d50');}
@@ -4548,16 +4566,16 @@ function questUpdate(){
   else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'?'Strike pale neck joint '+(h.head+1):h.kind==='blast'?'Take cover behind the stone blocks':h.kind==='sweep'?'Leave the marked low ledge or climb the rear shelf':'Leave the marked bite circle');sig='hydra'+h.freed+h.state+h.kind+h.head;}
   else if(G.area<0&&G.colossusArena){const e=G.boss;rows=qrow(!!e?.dead,eventIcon('event-boss-skull'),e?.dead?'The furnace is silent. Take the upper exit.':e?.fcExposed>0?'Armor cooled — strike its joints':'Turn a cooling valve to expose the Colossus');sig='colossus'+!!e?.dead+':'+!!(e?.fcExposed>0);}
   else if(G.area<0&&G.frostOfficers){const left=G.enemies.filter(e=>e.frostOfficer&&!e.dead&&e.hp>0).length;rows=qrow(!left,eventIcon('event-boss-skull'),left?'Defeat the three Hollowed officers':'Take the path to Emberdeep',left?left+' remaining':null);sig='officers'+left;}
-  else if(G.area<0){const left=G.bruteArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?'Defeat the remaining handlers':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
+  else if(G.area<0){const left=G.bruteArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:G.bruteArena?'Defeat the Brute at Bellbridge Gate':`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?'Defeat the remaining handlers':G.bruteArena?'Go through Bellbridge Gate':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
   else { const qs=areaQuests();
     const secret=(!inBriarStory() && G.secret && !G.secret.spent && Z.side && !meta.sideFound[Z.side.id]) ? G.secret : null;   // an unfound purple secret hides in this area
     const secretRow=secret ? qrow(false,eventIcon('event-secret-rift'),`Find the hidden <b>purple rift</b> — ${Z.side.name}`,null) : '';
     if(!qs.length && !secret && !discoveredOptionalTasks().length){ el.classList.add('hide'); return; }
     rows=qs.map(q=>{ const c=Math.min(q.n||1,G.qs[q.id]||0), done=questDone(q);
       return qrow(done,done?'☑':'☐',q.d,(q.k==='survive'||q.k==='hunt'||q.n>1)?questProgressText(q):null); }).join('');
-    if(areaClear()&&G.portal) rows+=qrow(false,eventIcon('event-secret-rift'),'The way opens — take the portal',null);
+    if(areaClear()&&G.portal) rows+=qrow(false,eventIcon('event-secret-rift'),G.zone===0?(G.area===0?'Lead the wagons into Black Woods':'Follow the road to Bellbridge Gate'):'The way opens — take the portal',null);
     rows+=secretRow;
-    sig='z'+Z.id+G.area+'|'+(inBriar()?(G.storyState?.revision||0):'')+'|'+qs.map(q=>Math.min(q.n||1,G.qs[q.id]||0)+'/'+(q.n||1)).join(',')+'|'+(G.portal?'portal':'closed')+(secret?'|secret':''); }
+    sig='z'+Z.id+G.area+'|'+(G.rescue&&!G.rescue.escaped?BFHomeRescue.goal(G.rescue):'')+'|'+(inBriar()?(G.storyState?.revision||0):'')+'|'+qs.map(q=>Math.min(q.n||1,G.qs[q.id]||0)+'/'+(q.n||1)).join(',')+'|'+(G.portal?'portal':'closed')+(secret?'|secret':''); }
   const active=discoveredOptionalTasks().filter(m=>!m.done);
   if(active.length){rows+=`<section class="qoptional" aria-label="Optional objectives"><div class="qoptionalhead">Optional · ${active.length}</div>${active.map(m=>qrow(false,'◇',journalEscape(m.title)+`<br><small>${journalEscape(m.progress)}</small>`,null)).join('')}</section>`;}
   sig+='|optional:'+active.map(m=>m.title+':'+m.progress).join('|');
@@ -5945,7 +5963,7 @@ function fieldOffer(n,ready=false){
  <strong style="color:#f4d591">Tier ${a.target} · ${htmlSafe(z.name)}</strong><span style="float:right">${meta.gold||0}g</span>
  <div>${a.intrinsic?'Intrinsic attacks use your chestplate tier':htmlSafe(p.weapon.name)+' '+fmt(p.weapon)} · Chest ${fmt(p.gear?.chest)}</div>
  ${a.cost?`<div style="color:#9ee6c0">${hint} in this region</div>
- <small>${a.used?'Using '+a.used+' salvage for a '+(a.used*25)+'g discount. ':''}Equip finds from your bag or let the Smith upgrade ${a.weapon?'your weapon':''}${a.weapon&&a.chest?' and ':''}${a.chest?(p.gear?.chest?'your chestplate':'a new chestplate'):''}. Keeps rarity and enchantments.</small>
+ <small>${a.used?'Using '+a.used+' salvage for a '+(a.used*25)+'g discount. ':''}Equip finds from your bag or let the ${meta.bellbridge&&meta.zoneMax<2?'Quartermaster':'Smith'} upgrade ${a.weapon?'your weapon':''}${a.weapon&&a.chest?' and ':''}${a.chest?(p.gear?.chest?'your chestplate':'a new chestplate'):''}. Keeps rarity and enchantments.</small>
  <button class="bigbtn" id="fieldUpgrade" style="font-size:14px;margin:10px 0 0;padding:10px" ${meta.gold>=a.cost?'':'disabled'}>Upgrade to tier ${a.target} · ${a.cost}g</button>`:'<div style="color:#9ee6c0">Equipped for this region</div>'}</section>`;
 }
 function bindFieldOffer(n){
@@ -5980,7 +5998,7 @@ function openCampaignEntry(zi,back=wsResume){
   const offer=fieldOffer(zi+1);
   if(!offer){travel();return;}
   const origin=G;releaseKeyboard();mode='menu';showGameUI(false);
-  showOverlayHTML(`<div class="card narrow"><p class="ovkicker">The Smith</p><h2 class="ovh">Prepare for the road</h2>${offer}<button class="bigbtn ghost" id="fieldTravel">Enter ${htmlSafe(Z.name)}</button><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
+  showOverlayHTML(`<div class="card narrow"><p class="ovkicker">${meta.bellbridge&&meta.zoneMax<2?'Quartermaster':'The Smith'}</p><h2 class="ovh">Prepare for the road</h2>${offer}<button class="bigbtn ghost" id="fieldTravel">Enter ${htmlSafe(Z.name)}</button><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
   bindFieldOffer(zi+1);
   document.getElementById('fieldTravel').onclick=()=>{if(G===origin)travel();};
   document.getElementById('backBtn').onclick=back;return;
@@ -6013,6 +6031,7 @@ function enterZone(zi,startArea=0,partySync=false,partyQuests=null){
 }
 function loadArea(){
   clearWorldTexts();
+  if(G?.rescue){BFGuidedTutorial.stop();G.rescue=null;}
   if(!G||G.hub)return;
   G.rooms421=null;G.expedition=null;G._road=G._footing=G._lastSlip=null;G._footingAt=0;
   G._brittle=null;G._assist=null;G._flare=null;G._nextAssist=0;G._kick=null;G._impactHold=0;G._tracks=null;
@@ -6036,6 +6055,7 @@ function loadArea(){
                loadStage(G.stageIndex||0); return; }
   if(G.trial){ const T=TRIALS[G.trial]; G.areaSeed=T.seed; G.areaName=T.name; loadStage(T.stage);setupTrialMentor(); return; }
   if(G.side){ const S=Z.side; G.areaSeed=S.seed; G.areaName=S.name; loadStage(S.stage); BFCrossroads.install(G);return; }
+  if(isCampaignAdventure())BFBellbridge.visitors(G,meta);
   if(G.area<0){ G.areaSeed=97+G.zone*11; G.areaName=Z.boss.name; loadStage(Z.boss.stage); }
   else { const a=Z.areas[G.area]; G.areaSeed=(a.seed||1)+G.zone*17+G.area*3; G.areaName=a.name; loadStage(a.stage); }
   if(inLongAscent())buildLongAscent();else if(inCastleGates())buildCastleGates();else if(inBriar())buildBriarOpening();else if(inBlackWoods())buildBlackWoods();else if(inWindingCliffs())buildWindingCliffs();else if(inLostCanyon())buildLostCanyon();else if(inBrokenWalls())buildBrokenWalls();else if(inPrison())buildPrison();else if(inSnowbound())buildSnowbound();else if(inIceCaves())buildIceCaves();else if(inIronHalls())buildIronHalls();else if(inGreatFurnace())buildGreatFurnace();else if(inShipwreck())buildShipwreck();else if(inThunderCliffs())buildThunderCliffs();else if(inPalaceCourtyard())buildPalaceCourtyard();else if(inSkyLibrary())buildSkyLibrary();else if(G.kingFinal||G.marbleArena||G.colossusArena){briarPending=null;G._storyEpoch=null;briarEpoch();}else{G.storyNpcs=[];G.storyObjects=[];}
@@ -6043,6 +6063,17 @@ function loadArea(){
   G.patrolWork=null;if(isCampaignAdventure()&&G.area>=0){const setup=BFCampaignPatrols.setup(G,{spawn:spawnEnemy,support:enemySupport});BFCampaignHunts.setup(G,{host:!MP.guest(),book:briarBook,xp:characterXpAward,spawn:spawnEnemy,support:enemySupport,label:e=>e?foeName(e):null,clear:p=>{const q={...p};resolveObstacles(q,q.r,null,0);return Math.hypot(q.x-p.x,q.z-p.z)<2;}});if(setup?.elite){const e=makeElite(setup.elite);e.hp=Math.round(e.hp*1.5);e.maxHp=e.hp;e.label=setup.work.elite;e.campaignElite=true;BFCampaignElites.setup(e,G.zone);const support=enemySupport(e);if(Number.isFinite(support))e.y=support;}}
   if(isCampaignAdventure()&&G.area>=0)BFBriarCombat.build(G,{spawn:spawnEnemy,support:enemySupport});
   if(isCampaignAdventure()&&G.area>=0){BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);}
+  if(inBriar()&&beforeBellbridge()&&!MP.active){
+    BFHomeRescue.install(G,spawnEnemy);
+    if(!G.rescue.escaped)BFGuidedTutorial.start(G);
+    questUpdate();
+  }
+  if(inBlackWoods()&&G.bellbridgeVisit)G.storyNpcs.push({id:'beastkeeper',name:'Beastkeeper',x:155,z:-3120,y:0,task:true});
+  if(isCampaignAdventure()&&G.bruteArena&&beforeBellbridge()){
+   G.areaName='Bellbridge Gate';
+   const better=meta.stash.find(({weapon:w})=>w&&w.dmg>G.p.weapon.dmg&&G.p.level>=rarityReq(w.rarity)&&classFamilyOk(w));
+   if(better&&!meta.tutOff)G._arrivalLine=better.weapon.name+' hits harder. Equip it from your bag ('+controlHint('bag')+') before facing the Brute.';
+  }
 }
 /* ---- Side zones: hidden, one tier above their parent, best loot in the game ---- */
 function enterSide(zi){
@@ -6474,6 +6505,7 @@ function zoneClear(){
   meta.hero=snapOf(G.p); meta.bank=null; meta.run=null;        // everything banks — new save point
   if(isCampaignAdventure())window.BFDeeds?.earn(G,meta,'clear');
   BFRoadStories.remember(G,meta.fieldBook);
+  G._cityNews=!meta.zoneDone[Z.id]&&meta.bellbridge?BFBellbridge.news[G.zone]:null;
   meta.zoneDone[Z.id]=true;
   meta.zoneMax=Math.max(meta.zoneMax||0, Math.min(ZONES.length-1, G.zone+1));
   meta.bestStage=Math.max(meta.bestStage||0,G.stageIndex);
@@ -6492,7 +6524,8 @@ function showClearReward(Z,bonus,found){
       <div class="vsrow"><span>Clear reward</span><b style="color:#ffd24a">+${bonus}g</b></div>
       <div class="vsrow"><span>Progress banked</span><b>Level ${G.p.level}</b></div>
       <div class="vsrow"><span>Now open</span><b>${NZ.icon} ${NZ.name}</b></div></div>
-    ${found?BFLegendMenu.button(meta,found):""}${fieldOffer(G.zone+2,true)}<button class="bigbtn" id="hubBtn">Return to Hub</button></div>`);
+    ${G._cityNews?'<p class="ovsub" style="max-width:510px;margin:14px auto;color:#ffe1a0">'+G._cityNews+'</p>':''}
+    ${found?BFLegendMenu.button(meta,found):""}${fieldOffer(G.zone+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
   bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer(G.zone+2);document.getElementById('hubBtn').onclick=openHub;
 }
 function showGameUI(v){
@@ -8731,7 +8764,7 @@ function buildBruteOrchard(ctx){
  }
  const e=ctx.mkMonster('brute',0,-250,null);e.bruteOrchard=true;e.h=112;e.r=44;e.home={x:0,z:-100,hw:1100,hd:800};e.dropT=0;
  Object.assign(G.p,{x:0,z:850,y:0,vx:0,vy:0,vz:0,yaw:Math.PI,onGround:true});if(G.cam)G.cam.y=0;G.camYaw=Math.PI;G.camPitch=.12;
- snapWorldInteractables();document.getElementById('stagetag').textContent='The Brute · Trampled Orchard';questUpdate();hudUpdate();return true;
+ snapWorldInteractables();document.getElementById('stagetag').textContent='The Brute · Bellbridge Gate';questUpdate();hudUpdate();return true;
 }
 function updatePrisonFoe(e,dt,p,eff){
  const C=BFPrisonCombat,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -10961,7 +10994,7 @@ function onSegment(x,z,r){
 }
 function floorAt(x,z,r,yRef){
   let f=-Infinity;
-  for(const sg of G.segments){ if(Math.abs(x-sg.x)<sg.w/2+r*0.4 && Math.abs(z-sg.z)<sg.d/2+r*0.4){ f=G.devBriar?.terrain?G.devBriar.terrain.height(x,z):0; break; } }
+  for(const sg of G.segments){ if(Math.abs(x-sg.x)<sg.w/2+r*0.4 && Math.abs(z-sg.z)<sg.d/2+r*0.4){ f=G.hubArt?.city?BFBellbridge.height(z):G.devBriar?.terrain?G.devBriar.terrain.height(x,z):0; break; } }
   // stand-flagged walls are walkable on top (canyon rims etc.) — maze walls stay non-standable so rooms can't be sequence-broken
   for(const wl of G.walls){ if(wl.stand && wl.h<=yRef+2 && Math.abs(x-wl.x)<wl.w/2+r*0.4 && Math.abs(z-wl.z)<wl.d/2+r*0.4) f=Math.max(f,wl.h); }
   for(const mv of G.movers){ if(mv.h<=yRef+2 && Math.abs(x-mv.x)<mv.w/2+r*0.4 && Math.abs(z-mv.z)<mv.d/2+r*0.4) f=Math.max(f,mv.h); }
@@ -16538,18 +16571,18 @@ function mpRoomBanner(code){ let el=document.getElementById('mpbanner');
   el.style.display='block'; }
 function mpHideBanner(){ const el=document.getElementById('mpbanner'); if(el) el.style.display='none'; }
 function partySaveChoices(){
- const out=[];for(let slot=0;slot<3;slot++){const pre=slot?'s'+slot+'_':'';for(const m of ['rl','hc','hl']){const save=loadJSON('bladefall3d_'+pre+m);if(!save)continue;const hero=save.run?.checkpoint?.state?.hero||save.hero||save.run?.p;if(!hero?.gear)continue;out.push({slot,m,hero,name:save.heroName||'Unnamed Warden',cls:save.classId||'warrior',rank:save.classes?.[save.classId]?.rank||1});}}
+ const out=[];for(let slot=0;slot<3;slot++){const pre=slot?'s'+slot+'_':'';for(const m of ['rl','hc','hl']){const save=loadJSON('bladefall3d_'+pre+m);if(!save||beforeBellbridge(save))continue;const hero=save.run?.checkpoint?.state?.hero||save.hero||save.run?.p;if(!hero?.gear)continue;out.push({slot,m,hero,name:save.heroName||'Unnamed Warden',cls:save.classId||'warrior',rank:save.classes?.[save.classId]?.rank||1});}}
  return out;
 }
 function choosePartySave(kind,code='',pvp=false,back=titleScreen){
  if(MP.active){toast('Leave your current room before switching characters.');return;}
  autosaveRun();const rows=partySaveChoices();
  if(back===openPauseV2&&MODE&&G){
-  if(!rows.some(r=>r.slot===SLOT&&r.m===MODE)){toast('Finish or skip your starter practice first, then play together.');return;}
+  if(!rows.some(r=>r.slot===SLOT&&r.m===MODE)){toast('Reach the Waystation first to play together.');return;}
   startPartySave({slot:SLOT,m:MODE,kind,code,pvp,at:Date.now()},back);return;
  }
  mode='menu';showGameUI(false);
- showOverlayHTML(`<div class="card narrow"><p class="ovkicker">${kind==='host'?'Host':'Join'} Co-op</p><h2 class="ovh">Choose your saved character</h2><p class="ovsub">Your level, class ranks and equipment come with you. Progress saves to this character. Unfinished level progress follows the usual checkpoint rules.</p>${rows.map((r,j)=>`<button class="bigbtn ghost" data-party-save="${j}">${htmlSafe(r.name)} · Save ${r.slot+1}<br><small>${htmlSafe(CLASSES[r.cls]?.disp||r.cls)} · Level ${r.hero.level||1} · Rank ${r.rank} · ${r.m==='rl'?'Adventure':r.m==='hc'?'Hardcore':'Hitless'}</small></button>`).join('')||'<p class="ovsub">Create a character in a save slot first, then return here to play together.</p>'}<button class="bigbtn ghost" id="partyPickBack">Back</button></div>`);
+ showOverlayHTML(`<div class="card narrow"><p class="ovkicker">${kind==='host'?'Host':'Join'} Co-op</p><h2 class="ovh">Choose your saved character</h2><p class="ovsub">Your level, class ranks and equipment come with you. Progress saves to this character. Unfinished level progress follows the usual checkpoint rules.</p>${rows.map((r,j)=>`<button class="bigbtn ghost" data-party-save="${j}">${htmlSafe(r.name)} · Save ${r.slot+1}<br><small>${htmlSafe(CLASSES[r.cls]?.disp||r.cls)} · Level ${r.hero.level||1} · Rank ${r.rank} · ${r.m==='rl'?'Adventure':r.m==='hc'?'Hardcore':'Hitless'}</small></button>`).join('')||'<p class="ovsub">Defeat the Brute to meet your party at the Waystation.</p>'}<button class="bigbtn ghost" id="partyPickBack">Back</button></div>`);
  document.getElementById('partyPickBack').onclick=()=>openMPLobby(back);
  document.querySelectorAll('[data-party-save]').forEach(btn=>btn.onclick=()=>{const r=rows[+btn.dataset.partySave];const intent={slot:r.slot,m:r.m,kind,code,pvp,at:Date.now()};
   if(r.slot!==SLOT){try{sessionStorage.setItem('bf3_party_intent',JSON.stringify(intent));localStorage.setItem('bf3_slot',String(r.slot));}catch(e){toast('Could not switch save files. Please check browser storage.');return;}location.reload();}
@@ -17128,6 +17161,8 @@ function updateWorld(dt){
   BFEmotes.tick(G,mode,dt,input);
   if(mode!=='play') return;
   if(BFRiftWelcome.tick(G,mode,{meta,current:()=>G,hint:controlHint,spot:riftSpiritSpot,enter:()=>{mode='npc';releaseKeyboard();stopAllLoops();showOverlay(false);showGameUI(false);if(document.pointerLockElement)document.exitPointerLock();},resume:resumePlay,save:persist}))return;
+  if(G?.rescue)BFHomeRescue.tick(G,dt,questUpdate,captureCampaignCheckpoint);
+  if(G?.bellbridgeVisit||G?.hubArt?.city)BFBellbridge.tick(G,dt,toast);
   if(G?.kingFinal&&finalKingTick(dt))return;
   if(G?.p?.saberSwingT>0)G.p.saberSwingT=Math.max(0,G.p.saberSwingT-dt);
   if(inBlackWoods()&&G.woodsTrail&&adventureStoryState().flags['woods.tracks.open'])G.woodsTrail.sealT=Math.min(1,G.woodsTrail.sealT+dt*1.35);
@@ -17465,7 +17500,7 @@ function updateWorld(dt){
     }
   }
   const floor=p.sitting?p.y:floorAt(p.x,p.z,p.r, stepped?p.y:yPrev);
-  if(G.devBriar?.terrain&&p.onGround&&Math.abs(yPrev-floor)<12&&p.vy<=0)p.y=floor;
+  if((G.hubArt?.city||G.devBriar?.terrain)&&p.onGround&&Math.abs(yPrev-floor)<12&&p.vy<=0)p.y=floor;
   if(!p.onGround && p.vy<=0 && floor>-1e8 && p.y<=floor){ if(p.vy<-640) playFx('bigland'); p.y=floor; p.vy=0; burst(p.x,p.y+2,p.z,'#888',4); SFX.land(); p.onGround=true; p.jumps=0; }
   else if(p.onGround && (floor<-1e8 || p.y>floor+0.5)){ p.onGround=false; BFField.leftLedge(G); if(p.vy>0) p.vy=0; } // walked off an edge
   else if(p.onGround) p.y=floor;
@@ -18290,7 +18325,7 @@ function cancelPortalWarp(){
 function warpTo(fn){ if(warpTo._busy||!G||G.hub||window.BFPortalTravel?.cooling) return;
   const ticket={world:G,portal:G.portal,area:G.area,stage:G.stageIndex};
   warpTo._ticket=ticket;warpTo._busy=true;
-  const v=document.getElementById('fadeveil');window.BFPortalTravel?.depart(G,{cued:true,...BFPortalTravel.destination(G)});try{ SFX.magic('void'); }catch(e){}
+  const v=document.getElementById('fadeveil');window.BFPortalTravel?.depart(G,{cued:true,...BFPortalTravel.destination(G)});try{ if(!isCampaignAdventure()||G.zone!==0)SFX.magic('void'); }catch(e){}
   if(v) v.classList.add('on');
   const mid=()=>{
     if(warpTo._ticket!==ticket)return;
@@ -18557,10 +18592,11 @@ function showDeathScreen(){
     ${!checkpoint&&playtestReviveOn()?`<button class="bigbtn ghost" id="reviveBtn" style="margin-top:14px;color:#8fe8a0;border-color:#2c5a3c">↻ Revive at level start <span style="opacity:.65;font-size:12px">· playtest aid, not a game mechanic</span></button>`:''}
     <button class="bigbtn" id="hubBtn" style="margin-top:8px">${hubBtnLabel()}</button></div>`);
   { const rb=document.getElementById('reviveBtn'); if(rb) rb.onclick=reviveAtStart; const cp=document.getElementById('checkpointRetry');if(cp)cp.onclick=()=>restartCampaignCheckpoint(); }
-  document.getElementById('hubBtn').onclick=()=>{if(MP.active&&G?.trialSession){const fd=document.getElementById('deathfade');if(fd)fd.remove();abandonTrial();return;} if(perma) wipeMode(MODE); else restoreBank(); persist();   // commit the loss only when you accept it
+  document.getElementById('hubBtn').onclick=()=>{if(MP.active&&G?.trialSession){const fd=document.getElementById('deathfade');if(fd)fd.remove();abandonTrial();return;} if(!perma&&beforeBellbridge()){document.getElementById('deathfade')?.remove();persist();titleScreen();return;}
+    if(perma) wipeMode(MODE); else restoreBank(); persist();   // commit the loss only when you accept it
     const fd=document.getElementById('deathfade'); if(fd) fd.remove(); openHub(); };
 }
-function hubBtnLabel(){ return Object.keys(meta.classUnlocked||{}).length ? 'Return to Hub' : 'Choose your class'; }   // a class-less death routes to class select — say so
+function hubBtnLabel(){ if(beforeBellbridge())return isPermadeath()?'Start again':'Save and exit';return Object.keys(meta.classUnlocked||{}).length ? 'Return to Hub' : 'Choose your class'; }   // a class-less death routes to class select — say so
 /* ============================================================
    ENDLESS DESCENT  (Phase 11 endgame loop + Phase 14 "Proving Grounds")
    An infinite, escalating survival mode. Descend floor after floor; each is harder
@@ -19417,8 +19453,13 @@ function openHub(){
   if(MP.active&&G?.trialSession){if(MP.guest()&&MP._trialExitSession!==G.trialSession){MP.hostConn?.send({t:'trialExit',session:G.trialSession});toast('Asking the party to return together.');return;}if(MP.isHost)MP.trialReceipt={session:G.trialSession,cid:G.trial,kills:G.trialKills||0,complete:!!G.trialCompleted,story:briarPacket()};}
   BFGuidedTutorial.stop();
   document.getElementById('bosshpwrap').classList.remove('on');
+  if(beforeBellbridge()){
+    if(meta.run?.p?.gear)return continueRun();
+    if(meta.bank)restoreBank();
+    return enterZone(0);
+  }
   if(meta.bank) restoreBank();                 // an abandoned attempt reverts to the hub snapshot, same as dying
-  if(!Object.keys(meta.classUnlocked).length){ mode='menu'; showGameUI(false); musicPlay('hub'); openClassPicker(); return; }
+  if(!Object.keys(meta.classUnlocked).length){ mode='menu'; showGameUI(false); musicPlay('hub'); openCharCreate(); return; }
   if(!meta.originSeen){
     playStory(STORY.origin,()=>{meta.originSeen=true;meta.introSeen=true;persistGlobal();persist();openHub();});return;
   }
@@ -19547,11 +19588,13 @@ function rebuildWaystationSanctum(){
   // Only the old perimeter survives. Kit buildings, pavilion columns and free-pack props go.
   G.walls=G.walls.filter(o=>o.h===220);G.obstacles=[];
   G.deco=[{x:0,z:120,w:1840,d:1540,h:1,y0:-4,c:'#82765e',kind:'hubArt'}];
-  G.hubArt={version:1,lamps:[],sideIcons:ZONES.map(Z=>Z.side?.id||'thornwood')};
+  G.hubArt={version:2,lamps:[],sideIcons:ZONES.map(Z=>Z.side?.id||'thornwood')};
+  BFBellbridge.build(G,meta);
   const solid=(x,z,w,d,h,id)=>G.walls.push({x,z,w,d,h,invisible:true,hubFixture:id});
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){const scale=g.side?10:34,z=g.z-(g.side?12:34);
-    for(const s of [-1,1])solid(g.x+s*1.5*scale,z,.7*scale,.8*scale,5*scale,'gate-'+g.zi);
+    for(const s of [-1,1])solid(g.x+s*1.5*scale,z,.7*scale,.8*scale,(g.y||0)+5*scale,'gate-'+g.zi);
+    solid(g.x,z-5,2.5*scale,14,260,'threshold-'+g.zi);
   }
   for(const n of G.hubNpcs){
     const ry=n.district==='undercroft'?Math.PI:-(n.x<0?-1:1)*Math.PI/2;
@@ -19690,6 +19733,7 @@ function drawRiftHallFallback(t){
  if(!window.__npc3dDrawn?.('riftkeeper')){pushM();mv(0,0,-645);hubNpcModel({id:'shade'},t);popM();}
 }
 function enterWaystation(riftHall=false){
+  if(beforeBellbridge())return openHub();
   if(G?.p?.dragonRide)BFDragonRiding.stop(G,true);
  cancelPortalWarp();cancelDeathTransition();
  clearStoryNotice();
@@ -19950,7 +19994,7 @@ function enterWaystation(riftHall=false){
   try { G._autoCol = normalizeCollision(); } catch(e){}
   applyEditsNow();          // the hub is built here, not by loadStage, so it needs its own call
   setupReturnHub();
-  BFCrossroads.install(G);
+  if(!G.hubArt?.city)BFCrossroads.install(G);
   if(!riftHall&&!MP.active&&window.BFRefuge){
    const {x,z}=BFRefuge.lodge;
    G.walls.push({x,z:z-26,w:91,d:22,h:110,invisible:true,lodge:true});
@@ -19965,7 +20009,7 @@ function enterWaystation(riftHall=false){
   if(meta._iansBladeNotify){ meta._iansBladeNotify=false; meta._iansBladeAnnounced=true; persist(); storyToast("Ian's Blade now waits in the Shop."); }
   if(!riftHall&&!meta.hubTutDone&&!meta.tutOff){
     meta.hubTutDone=true;persistGlobal();persist();
-    if(!(meta.zoneMax>0))BFGuidedTutorial.start(G,'way');
+    if(G.hubArt?.city||!(meta.zoneMax>0))BFGuidedTutorial.start(G,'way');
   }
   window.BF_LOADING?.tick(G,mode);   // one-time hub onboarding after the first trial
 }
@@ -20450,7 +20494,7 @@ function updateInteract(){
       if(eff<best){ best=eff; it=make(); } };
     for(const n of G.hubNpcs) if(!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas')))consider(n.x,n.z,110,()=>({anchorNpc:n,x:n.x,z:n.z,y:(n.y||0)+(n.direct?155:142),service:n.role||'',label:(hubGateLocked(n)?(n.name+' — clear a zone first'):(n.verb||('Talk to '+n.name))),act:hubGateLocked(n)?(()=>toast('The '+n.name+' is an optional trial, and harder than the road. Clear a zone first.')):n.direct?n.open:()=>openNpcTalk(n)}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(0,30,100,()=>({x:0,z:30,y:92,label:'Use the Waystone · Heal & travel',act:activateHubWaystone}));
-    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96,label:(g.open?('Enter '+nm):('🔒 '+nm)),act:()=>openGateEntry(g)}; });
+    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96+(g.y||0),label:(g.open?('Enter '+nm):('🔒 '+nm)),act:()=>openGateEntry(g)}; });
     if(inReturnHub())consider(610,710,112,()=>({x:610,z:710,y:155,label:MP.active?'Crownfall · Solo only':BFExpedition.cleared(meta)?'Crownfall · Play as the bosses':'Crownfall · Clear the campaign first',act:()=>MP.active?toast('Enter Crownfall in solo play.'):BFExpedition.cleared(meta)?visitTides('crown'):toast('Defeat the Abyss King to unlock Crownfall.')}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(-806,644,70,()=>({x:-806,z:644,y:60,label:'???',act:()=>openCheatMenu(wsResume)}));   // the Tinkerer's cardboard-box pile in the SW glade corner
   }
@@ -20656,11 +20700,12 @@ function hubNpcFacing(n,x,z){
   return n._yaw;
 }
 function openHubMenu(){
+  if(beforeBellbridge())return openHub();
   mode='menu'; musicPlay('hub');
   document.getElementById('questbox').classList.add('hide');
   const hero=meta.hero, C=CLASSES[meta.classId]||CLASSES.warrior, cs=classState(meta.classId);
   const mainRows=ZONES.map((Z,i)=>{ const open=i<=(meta.zoneMax||0), done=!!meta.zoneDone[Z.id];
-    const desc=`${open?Z.blurb:'Clear '+ZONES[i-1].name+' to open'}<br><span class="navmeta">Level ${i+1}</span>${done?' <span class="navdone">✓ CLEARED</span>':''}`;
+    const desc=`${open?Z.blurb:'Clear '+ZONES[i-1].name+' to open'}<br><span class="navmeta">${G?.hubArt?.city?BFBellbridge.district(i)+' · ':''}Level ${i+1}</span>${done?' <span class="navdone">✓ CLEARED</span>':''}`;
     return navCard('',destinationArt(Z.id),open?Z.name:'Locked',desc,`destcard ${open?'':'lock'}`,open?`data-z="${i}"`:'disabled'); }).join('');
   const chamberRows=navCard('',BFUIIcons.url('destination-rift-hall'),'Rift Hall','View saved shards, restore rifts and enter class trials.','destcard side','id="riftHallTravel"');  showOverlayHTML(`<div class="card"><p class="ovkicker">The Waystone</p><h2 class="ovh">${uiIcon('destination-waystation')} The Waystation</h2>
     <p class="ovsub">${curDiff().icon} ${curDiff().name} · ${C.icon} ${C.disp} rank ${cs.rank}${cs.sub?' · '+cs.sub:''} · Level ${hero?hero.level:1} · <b style="color:#ffd24a">${meta.gold}g</b></p>
@@ -20677,17 +20722,15 @@ function openHubMenu(){
   document.getElementById('credBtn2').onclick=()=>openCredits(openHubMenu);
   document.getElementById('titleBtn').onclick=()=>{ persist(); titleScreen(); };
 }
-function openClassPicker(){
-  mode='menu'; showGameUI(false); _offerT=Date.now();
-  const cards=STARTERS.map(cid=>{ const C=CLASSES[cid];
-    return `<button class="choice" data-c="${cid}"><div class="cname"><span>${C.icon}</span>${C.disp}</div>
-      <div class="cdesc">${C.family.join(', ').replace('palmfire','palm flames')}<br>${C.skills.map(s=>s.n).join(' · ')}</div></button>`; }).join('');
-  showOverlayHTML(`<div class="card"><h2 class="title" style="font-size:36px">BLADEFALL</h2>
-    <p class="ovsub">Choose how you fight. Its trial teaches you the rest.<br><span style="opacity:.6">You can unlock the others later — and more besides.</span></p>
-    <div class="choices">${cards}</div></div>`);
-  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ initAudio(); startTrial(b.dataset.c); });
+// Existing practice and campaign saves resume on their original routes.
+function beforeBellbridge(save=meta){return !!save.bellbridge&&!save.zoneDone?.outskirts&&!(save.zoneMax>0);}
+function beginBriar(cid){
+ meta.bellbridge=true;meta.classId=cid;meta.classUnlocked[cid]=true;
+ classState(cid);meta.starterPractice=null;
+ const p=freshPlayer();recomputeArmor(p);p.hp=effMaxHp(p);p.mana=p.maxMana;
+ meta.hero=snapOf(p);persistGlobal();persist();
+ enterZone(0);
 }
-// New character, then the Briar prologue and the chosen class trial.
 function openCharCreate(){
  if(!MODE){meta.diff='normal';loadMode('rl');}mode='menu';showGameUI(false);releaseKeyboard();
  const descriptions={warrior:['Sword · Close range','Fight up close with a sword. Repeated hits can stagger an enemy.','Dodge through a swing, then strike back for a riposte.'],ranger:['Bow · Long range','Use a bow and keep enemies at a distance.','Release just as your bow glints gold for a perfect draw.'],mage:['Staff · Ranged magic','Cast with a staff. Standing still builds power.','Tap for fire and release a charged shot for frost. Alternate hits to trigger a reaction.']};
@@ -20697,7 +20740,7 @@ function openCharCreate(){
    // the prologue cannot strand a partially created character in a save slot.
    playOpening(()=>{
      meta.heroName=st.name;meta.originSeen=true;meta.introSeen=true;
-     Object.assign(meta,BFFaceOptions.traits(st));meta.eyeColor=st.eye;meta.mouthStyle=st.mouth;meta.browStyle=st.brow;meta.faceAdjust=BFFaceOptions.normalize(st.faceAdjust);persist();startTrial(st.cls);
+     Object.assign(meta,BFFaceOptions.traits(st));meta.eyeColor=st.eye;meta.mouthStyle=st.mouth;meta.browStyle=st.brow;meta.faceAdjust=BFFaceOptions.normalize(st.faceAdjust);beginBriar(st.cls);
    },{name:st.name,cls:st.cls,label:CLASSES[st.cls].disp});
  }});
 
@@ -20911,7 +20954,7 @@ function openTrainer(back){
     const hint=un?'':trainerClassHint(cid);
     const fams=C.family.map(f=>`<span class="ccfam">${FAM[f]||f}</span>`).join('');
     const btns=un
-      ? `${sel?'':`<button class="bigbtn ccbtn" data-eq="${cid}">Equip</button>`}${cs.rank>=2&&(sub||c2def(cid))?`<button class="bigbtn ghost ccbtn" data-re="${cid}">Respec</button>`:''}`
+      ? `${G?.hub&&STARTERS.includes(cid)&&!meta.trialsDone[cid]?`<button class="bigbtn ghost ccbtn" data-tr="${cid}">Practice trial</button>`:''}${sel?'':`<button class="bigbtn ccbtn" data-eq="${cid}">Equip</button>`}${cs.rank>=2&&(sub||c2def(cid))?`<button class="bigbtn ghost ccbtn" data-re="${cid}">Respec</button>`:''}`
       : C.shopUnlock
         ? `<button class="bigbtn ccbtn" data-buy="${cid}" ${meta.gold>=(C.charter||9000)?'':'disabled'}>${actionIcon('buy')}Charter · ${(C.charter||9000).toLocaleString()}g</button>`
         : `${!C.earned&&!meta.trialsDone[cid]?`<button class="bigbtn ccbtn" data-tr="${cid}">Begin Trial</button>`:'<span class="cclockhint">Locked</span>'}`;
@@ -21834,7 +21877,7 @@ function openPauseV2(){
     <section class="pausegroup pauseutility"><div class="pausegrouplabel">Menu &amp; Navigation</div><div class="navgrid">
         ${navCard('optBtn','icons/settings.png','Settings','Audio, view, and controls')}
         ${navCard('multiplayerBtnP','icons/multiplayer.svg','Multiplayer',MP.active?'Room code and party options':'Host or join with friends')}
-        ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : navCard('qmenu','icons/title-leave.png','Quit to Hub','Return to the Waystation')}
+        ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : beforeBellbridge()?'':navCard('qmenu','icons/title-leave.png','Quit to Hub','Return to the Waystation')}
         ${navCard('titleBtnP',`icons/title-screen-exit.png?v=${VERSION3D}`,'Title Screen','Save and leave the game')}
       </div></section>
     <div class="hallLinks"><button class="bigbtn ghost" id="hallBtn">Hall of Deeds</button><button class="bigbtn ghost" id="roadBtn">Road stories</button><button class="bigbtn ghost" id="helpBtn">Help &amp; controls</button><button class="bigbtn ghost" id="menuGuideBtn">Menu guide</button></div>
@@ -21854,7 +21897,7 @@ function openPauseV2(){
   { const rb=document.getElementById('recBtn'); if(rb) rb.onclick=()=>openRecords(openPauseV2); }
   const skipTraining=document.getElementById('skipTraining');
   if(skipTraining)skipTraining.onclick=()=>{resumeGameAudio(false);skipTrial();};
-  else document.getElementById('qmenu').onclick=()=>{ persist(); resumeGameAudio(false); openHub(); };
+  else if(!beforeBellbridge())document.getElementById('qmenu').onclick=()=>{ persist(); resumeGameAudio(false); openHub(); };
   document.getElementById('menuGuideBtn').onclick=()=>BFMenuTour.start(()=>{});
   meta.tutSeen=meta.tutSeen||{};
 }
@@ -22942,7 +22985,7 @@ function drawLanternCourtEntities(t){
     }
   }
   for(const g of G.gates){
-    if(g.open){const y=g.side?24:52;bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
+    if(g.open){const y=(g.y||0)+(g.side?24:52);bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
   }
   for(let i=0;i<7;i++){const a=t*.18+i*.898;bx(Math.cos(a)*43,50+Math.sin(t+i)*12,30+Math.sin(a)*43,1.4,1.4,1.4,'#f4d59c','#eac17c',.6);}
 }
@@ -24369,7 +24412,7 @@ function render(t){
   if(G)G._trialCutaway=!!(G.trialLook&&meta.camMode==='far'&&!_ed?.on&&!p.spectating&&!G.cameraSolids?.length);
   if(G&&(G._trialCutaway||meta.camMode==='fps')){
     G._cameraBoom=null;G.cameraObstruction=0;
-  }else if(G?.p&&G.eye&&meta.camMode!=='fps'&&(!G.hub||G.sparringRoom)&&!_ed?.on&&!G.shore?.ballista?.aiming){
+  }else if(G?.p&&G.eye&&meta.camMode!=='fps'&&(!G.hub||G.sparringRoom||G.hubArt?.city)&&!_ed?.on&&!G.shore?.ballista?.aiming){
     const target={x:p.x,y:p.y+34+(p.dragonRide?24:0),z:p.z};let desired=G.eye;
     const now=performance.now(),last=G._cameraBoom;
     const dt=last?Math.min(.05,Math.max(0,(now-last.time)/1000)):0;
@@ -24463,7 +24506,19 @@ function render(t){
      drawCourse and drawWaystation stay inline on purpose: they are the voxel WORLD, and world3d
      already draws its 3D replacement over them. */
   deferOn();
-  if(G.portal){ drawPortal3(G.portal,t); }
+  if(G.portal){
+    if(isCampaignAdventure()&&G.zone===0){
+      const {x,y=0,z}=G.portal;
+      for(const s of [-1,1]){
+       bx(x+48*s,y+28,z,7,56,7,'#643e23');
+       bx(x+48*s,y+61,z,13,17,13,'#ffc45b','#ffdc95',.9);
+       bx(x+48*s,y+72,z,16,5,16,'#66442e');
+      }
+      for(let j=0;j<3;j++)for(const s of [-1,1]){
+       pushM();mv(x+s*8,y+3,z+12+j*18);rotY(-s*.64);bx(0,0,0,21,2,5,'#e5bd82','#ffce7f',.6);popM();
+      }
+    }else drawPortal3(G.portal,t);
+  }
   hpBars=[]; statPips=[];
   for(const pk of G.pickups) drawPickup3(pk,t);
   if(meta.particles!==false&&G.fx&&G.fx.length) drawLootFx(t);
@@ -24512,9 +24567,9 @@ function render(t){
   if(G.hub && G.hubWay){
     const w = G.hubWay, gl = 0.45 + 0.3*Math.sin(t*1.9);
     for(let i = 0; i < 4; i++)
-      bx(w.x, 120 + i*26, w.z, 9 - i*1.5, 12, 9 - i*1.5, '#7a5a20', '#ffd88a', gl*(1 - i*0.2));
+      bx(w.x, (w.y||0)+120 + i*26, w.z, 9 - i*1.5, 12, 9 - i*1.5, '#7a5a20', '#ffd88a', gl*(1 - i*0.2));
     for(let i = 0; i < 10; i++){ const a = (i/10)*6.283 + t*0.5;
-      bx(w.x + Math.cos(a)*46, 4, w.z + Math.sin(a)*46, 12, 2, 12, '#5a4a20', '#ffd88a', gl*0.6); }
+      bx(w.x + Math.cos(a)*46, (w.y||0)+4, w.z + Math.sin(a)*46, 12, 2, 12, '#5a4a20', '#ffd88a', gl*0.6); }
   }
   /* Objective markers. Every one is a LIT thing, because the whole point of these verbs is that
      you have to locate the objective rather than be walked into it, and an unlit marker in a dark
@@ -24981,7 +25036,7 @@ function frame(ts){
   BFGuidedTutorial.map(G,mode);
   window.BFPlaytest?.frame();
   window.BFProgressCelebration?.tick(G,mode,(x,y,z)=>{const p=project(x,y,z);return p?[p[0],p[1]]:null;},{hidden:document.hidden,reduceMotion:meta.reduceMotion,particles:meta.particles});
-  const mapCaption=document.getElementById('mapCaption');mapCaption.classList.toggle('hide',mode!=='play'||!G||!!G.bonusActive||!!G.sparringRoom);if(G&&mode==='play')document.getElementById('mapPlace').textContent=BFCrossroads.place(G)||curZone().name;
+  const mapCaption=document.getElementById('mapCaption');mapCaption.classList.toggle('hide',mode!=='play'||!G||!!G.bonusActive||!!G.sparringRoom);if(G&&mode==='play')document.getElementById('mapPlace').textContent=G.cityDistrict||BFCrossroads.place(G)||curZone().name;
   requestAnimationFrame(frame);
 }
 window.BFPlaytest?.configure({
@@ -25940,7 +25995,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2433","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2436","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2436","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2436","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

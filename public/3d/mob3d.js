@@ -303,7 +303,9 @@ function syncMobsInner(scene,dt,camera){
     else if(rec.cur!=='Hit'||!rec.actions.Hit?.isRunning())play(rec,speed>3&&speed<1600?'Move':'Idle');
     if(rec.cur==='Move'&&rec.actions.Move)rec.actions.Move.setEffectiveTimeScale(Math.max(.65,Math.min(1.7,speed/(e.speed||60))));
     rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;
-    rec.mixer.update(animDt);act(rec,e,window.__BF3?.meta?.reduceMotion);rec.animateDetail?.(performance.now()/1000);
+    rec.mixer.update(animDt);act(rec,e,window.__BF3?.meta?.reduceMotion);
+    if(e.stride)window.BFEnemyStride.pose(rec,e,speed,window.__BF3?.meta?.reduceMotion);
+    rec.animateDetail?.(performance.now()/1000);
     if(e.bruteOrchard||e.marbleGuardian||e.furnaceColossus||e.frostOfficer||e.finalKing)window.BFField?.joints.set(e,rec.acting.bones);
     rec.wind=wind;rec.shoot=e.shootT||0;rec.hit=e.hitFlash||0;
     _drawn.add(e);live++;

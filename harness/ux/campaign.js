@@ -1,6 +1,6 @@
 import { traverse } from './mage-route.js';
 import { sampleRoute } from './friction.js';
-import { ready } from './browser.js';
+import { ready, waitWorld } from './browser.js';
 
 // The driver runs simulated ticks in page JS. Hold only normal gameplay frames,
 // allowing loading screens, transitions and menus to keep rendering.
@@ -24,19 +24,14 @@ export async function campaign(page, url, record) {
   const click = (id) => page.locator(id).first().click({ timeout: 12000 });
   await click('#mmNew');
   await click('[data-cls="mage"]');
-  for (let i = 0; i < 3; i++) await click('#ccNext');
+  for (let i = 0; i < 2; i++) await click('#ccNext');
   await page.fill('#ccName', 'Lyra');
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 6; i++) await click('#openingNext');
-  await click('#tutSkip');
-  await click('#skipYes');
-  await page.waitForTimeout(1300);
-  await page.waitForSelector('#hubTour [data-skip]');
-  await page.waitForFunction(() => !BF_LOADING.active && !BFPortalTravel.blocking);
-  await click('#hubTour [data-skip]');
-  await page.waitForTimeout(650);
-  if (await page.locator('#hubTour').isVisible()) await page.evaluate(() => BFHubTour.close());
-  await page.waitForTimeout(520);
+  for (let i = 0; i < 4; i++) await click('#openingNext');
+  await waitWorld(page);
+  await page.keyboard.press('Escape');
+  await click('#skipTraining');
+  await page.waitForFunction(() => __BF3.G.hub && !BF_LOADING.active && !BFPortalTravel.blocking);
   await page.evaluate(() => {
     const b = __BF3,
       step = b.update;
@@ -126,10 +121,6 @@ export async function campaign(page, url, record) {
       const screen = await page.evaluate(() => document.body.innerText.slice(-400));
       await record({ ...s, blocked: true, screen });
       throw Error('Route stopped in area ' + s.n + ' · ' + screen.slice(-145));
-    }
-    if (s.mode === 'play' && s.level > 1) {
-      await page.keyboard.press('c');
-      await page.waitForTimeout(155);
     }
     await page.evaluate(() => {
       window.ticks = 0;

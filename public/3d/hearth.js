@@ -70,6 +70,7 @@ function lesson(g,m,trial,hint){
  const [title,text]=training[m.classId];
  if(!s.taught&&g.enemies.some(q=>!q.dead&&dist(q,g.p)<460)){
   s.taught=true;
+  if(g._guidedUsed)return; // The compact field prompt carries this advice.
   const manual=m.autoAttack&&m.classId!=='warrior'?'Switch Auto-Fight off ('+hint('auto')+'). '+text:text;
   root.BFAerth?.award(g,'First technique',title,manual,'#f3c273',.14);
  }

@@ -10,7 +10,7 @@
 <script src="./coop-audio.js?v=2327"></script>
 <script src="./enemy-warning-sfx.js?v=2277"></script>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2287"></script><script src="./narration.js?v=2287"></script>
+<link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2434"></script><script src="./narration.js?v=2434"></script>
 <script src="./menu-shortcuts.js?v=2420u"></script>
 <link rel="stylesheet" href="./menu-experience.css?v=2323"><script src="./menu-experience.js?v=2411d"></script>
 <script src="./menu-close.js?v=2323"></script>
@@ -1089,7 +1089,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./road-legacy.js?v=2420u"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
-<script src="./hearth.js?v=2418f"></script>
+<script src="./hearth.js?v=2434"></script>
 <script src="./mastery.js?v=2418f"></script>
 <link rel="stylesheet" href="./legend-menu.css?v=2423">
 <script src="./legendary-gear.js?v=2423"></script>
@@ -1166,6 +1166,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <div id="storyveil" class="hide"><div id="storytext"></div><button id="storyskip">Skip ▸</button></div>
 <script src="./prison-dungeon.js?v=2306"></script>
 <script src="./enemy-facing.js?v=2403"></script>
+<script src="./enemy-stride.js?v=2434"></script>
 <script src="./prison-combat.js?v=2415d"></script>
 <link rel="stylesheet" href="./prison-menu.css?v=2306"><script src="./prison-menu.js?v=2097"></script>
 <script src="./loading.js?v=2292"></script>
@@ -1178,15 +1179,15 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./quest-panels.js?v=2365"></script>
 <script src="./npc-performance.js?v=2421h"></script>
 <script src="./hub-dialogue.js?v=2428"></script>
-<link rel="stylesheet" href="./hub-tour.css?v=2282">
+<link rel="stylesheet" href="./hub-tour.css?v=2434">
 <script src="./hub-tour.js?v=2294"></script>
 <script src="./controller.js?v=2323"></script>
 <script src="./ui-icons.js?v=2087"></script>
 <script src="./face-options.js?v=2411d"></script>
 <script src="./stylist.js?v=2408c"></script>
-<script src="./character-stats.js?v=2411d"></script>
+<script src="./character-stats.js?v=2434"></script>
 <script src="./class-looks.js?v=2408c"></script>
-<link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2430"></script>
+<link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2434"></script>
 <script src="./emotes.js?v=2225"></script>
 <script src="./camera-occlusion.js?v=2427"></script>
 <script src="./field-gear.js?v=2423"></script>
@@ -1266,19 +1267,19 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./chest-reveal.js?v=2366"></script>
 <script src="./hub-upgrade-layout.js?v=2121"></script>
 <script src="./field-art.js?v=2415c"></script>
-<link rel="stylesheet" href="./guided-tutorial.css?v=2285">
+<link rel="stylesheet" href="./guided-tutorial.css?v=2434">
 <script src="./tutorial-callout.js?v=2232"></script>
-<script src="./guided-tutorial.js?v=2429"></script>
-<script src="./menu-tour.js?v=2294"></script>
+<script src="./guided-tutorial.js?v=2434"></script>
+<script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
 <script src="./briar-beta.js?v=2131"></script>
 <script src="./inspection-lab.js?v=2261"></script>
 <script src="./priority-sfx.js?v=2210"></script>
 <link rel="stylesheet" href="./menu-atlas.css?v=2411d">
-<script src="./menu-atlas.js?v=2411d"></script><script src="./prologue.js?v=2418f"></script>
+<script src="./menu-atlas.js?v=2411d"></script><script src="./prologue.js?v=2434"></script>
 <link rel="stylesheet" href="./progression-celebration.css?v=2284">
-<script src="encounter-rewards.js?v=2423"></script><script src="./progression-celebration.js?v=2284"></script>
+<script src="encounter-rewards.js?v=2423"></script><script src="./progression-celebration.js?v=2434"></script>
 <script>
 (function(){
 "use strict";
@@ -1289,7 +1290,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.433.0-flow';
+const VERSION3D='2.434.0-first-steps';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1595,11 +1596,11 @@ function playStory(lines, onDone, opts){
   veil.onclick=()=>{ clearTimeout(story._t); advance(); };   // tap to advance faster
   advance();
 }
-// Manual pacing keeps every opening card readable at the player's own speed.
+// The spoken prologue can play continuously. Chronicle pages remain manual.
 function playOpening(onDone,hero=null,action='Enter the Waystation'){
   window.BFNarration?.stop();clearWorldTexts();
   mode='story';showGameUI(false);showOverlay(false);
-  story._skip=BFPrologue.open({hero,action,key:keyAction,knock:()=>{if(sOn()){tone({f0:214,f1:66,dur:.126,type:'triangle',a:.002,vol:.115});noise({dur:.072,vol:.07,f0:980,f1:285,type:'bandpass',q:1.4})}},lines:STORY.origin,reduced:meta.reduceMotion,finish(){
+  story._skip=BFPrologue.open({hero,action,key:keyAction,lines:STORY.origin,reduced:meta.reduceMotion,finish(){
     story._skip=null;onDone?.();
   }});
 }
@@ -4535,8 +4536,9 @@ function questUpdate(){
       applyQuest(el,'<span class="ico ico-portal"></span> Abyssal Descent',rows,`end${G.floor}|${G.endWave||1}|${G.floorCleared?'c':guest?'g':Math.min(G.endTarget||0,killed)}/${G.endTarget||0}`,G.floorCleared); return; }
   const Z=curZone();
   if(G.trial){ const T=TRIALS[G.trial], d=G.trialKills>=T.kills;
-    const rows=qrow(d,d?'☑':'☐','Defeat the keepers',`${Math.min(T.kills,G.trialKills)}/${T.kills}`)+(d?qrow(false,'☐',(G.riftMentor&&!G.storyState?.flags['trial.taught']?'Speak to your mentor at the exit':'Take the portal'),null):'');
-    applyQuest(el,`${CLASSES[G.trial].icon} ${T.name}`,rows,`trial${G.trial}|${Math.min(T.kills,G.trialKills)}/${T.kills}|${!!G.storyState?.flags['trial.taught']}`,d); return; }
+    let rows=qrow(d,d?'☑':'☐','Defeat the keepers',`${Math.min(T.kills,G.trialKills)}/${T.kills}`)+(d?qrow(false,'☐',(G.riftMentor&&!G.storyState?.flags['trial.taught']?'Speak to your mentor at the exit':'Take the portal'),null):'');
+    if(G.hasKey)rows+=qrow(false,'◆','Optional vault · gold lock on map',null);
+    applyQuest(el,`${CLASSES[G.trial].icon} ${T.name}`,rows,`trial${G.trial}|${Math.min(T.kills,G.trialKills)}/${T.kills}|${!!G.hasKey}|${!!G.storyState?.flags['trial.taught']}`,d); return; }
   if(G.side){ const gd=G.sideGuardian, hunt=!!gd, lm=G.localMission, done=lm?lm.done:(hunt&&gd.dead), task=lm?lm.name:(G.sideTask||'Reach the exit');
     let rows=qrow(done,done?'☑':(hunt?'⚔':'☐'),done?(lm?'Local mission complete':'Trial guardian defeated'):task,lm&&!done?`${lm.progress}/${lm.total}`:null);
     if(done) rows+=qrow(false,eventIcon('event-secret-rift'),'Take the opened gate',null);
@@ -5229,7 +5231,7 @@ function refundAllPerks(){
     const p=freshPlayer();                                   // base stats with NO perks (meta.perks just cleared)
     for(let l=1;l<lvl;l++) autoLevelGrow(p);                 // replay per-level growth so the reset keeps your level power
     p.level=lvl; p.xp=Math.max(0,snap.xp||0); p.xpNext=CHARACTER_XP(lvl);
-    p.allocation=BFCharacterStats.normalize(snap.allocation,lvl);p.tunedLevels=snap.tunedLevels||0;
+    p.allocation=BFCharacterStats.grow(snap.allocation,lvl,meta.classId);p.tunedLevels=snap.tunedLevels||0;
     p.weapon=snap.weapon?normWeapon(JSON.parse(JSON.stringify(snap.weapon))):p.weapon;
     p.gear=cloneGear(snap.gear); p.maxMana=snap.maxMana||100; p.mana=p.maxMana;
     recomputeArmor(p); p.hp=effMaxHp(p); meta.hero=snapOf(p);
@@ -5271,12 +5273,11 @@ function upgradeStoredHeroPerk(id,newLv){
   const p=G?.p||(meta.hero?freshFromSnapshot(meta.hero):null);if(!p)return;
   applyPerkRank(p,id,newLv);recomputeArmor(p);p.hp=Math.min(p.hp,effMaxHp(p));meta.hero=snapOf(p);hudUpdate();
 }
-let creationAllocation=null;
 function freshPlayer(){
   const sk=meta.unlockedSkins.includes(meta.selectedSkin)?meta.selectedSkin:'knight';
   const p={x:0,y:0,z:120,vx:0,vy:0,vz:0,yaw:Math.PI,r:13,h:44,onGround:true,jumps:0,maxJumps:1,
     hp:100,maxHp:100,mana:100,maxMana:100,level:1,xp:0,xpNext:CHARACTER_XP(1),weapon:classStartWeapon(meta.classId),gear:freshGear(),armorMods:null,
-    allocation:BFCharacterStats.normalize(creationAllocation),tunedLevels:0,
+    allocation:BFCharacterStats.grow(null,1,meta.classId),tunedLevels:0,
     stats:{power:1.0,magPower:1.0,speed:1.0,atkSpeed:1.0,lifesteal:0,defense:0,cdr:0,dodgeCd:0.75,crit:0,goldFind:0},skin:sk,
     atkTimer:0,atkCd:0,swingId:0,dodgeTimer:0,dodgeCdT:0,dashX:0,dashZ:-1,invuln:0,hurtFlash:0,runAnim:0,dead:false,
     charging:false,chargeAmt:0,holdT:0,attackHeld:false,
@@ -5459,7 +5460,7 @@ function snapOf(p){ return {allocation:BFCharacterStats.normalize(p.allocation,p
 function freshFromSnapshot(snap){
   const p=freshPlayer();
   p.stats=Object.assign(p.stats,snap.stats);
-  p.allocation=BFCharacterStats.normalize(snap.allocation,snap.level);p.tunedLevels=Math.max(0,Math.min((snap.level||1)-1,Number(snap.tunedLevels)||0));
+  p.allocation=BFCharacterStats.grow(snap.allocation,snap.level,meta.classId);p.tunedLevels=Math.max(0,Math.min((snap.level||1)-1,Number(snap.tunedLevels)||0));
   p.weapon=snap.weapon&&!isIntrinsicLoot(snap.weapon)?normWeapon(JSON.parse(JSON.stringify(snap.weapon))):classStartWeapon(meta.classId);
   p.gear=cloneGear(snap.gear);
   p.maxHp=snap.maxHp||100; p.maxMana=snap.maxMana||100;
@@ -5593,26 +5594,6 @@ function bagFullPrompt(newItem,onDone){ mode='menu';
   document.getElementById('skipNew').onclick=()=>{ toast(no.name+' left behind'); onDone(); };
 }
 
-function openStatUpgrades(){
- if(mode!=='play'||!G?.p||G.p.dead||G.p.downed||IN_ARENA)return;
- meta.tut=meta.tut||{};if(!meta.tut.statPoints){meta.tut.statPoints=1;persist();}
- window.BFProgressCelebration?.dismissStatTip();beginPause();openCharacterStats(resumePlay);
-}
-function openCharacterStats(back,respec=false){
- if(IN_ARENA){toast('Character stat allocation is disabled in the practice arena.');return;}
- const p=G?.p|| (meta.hero?freshFromSnapshot(meta.hero):null);if(!p){toast('Create a character first.');return;}
- const world=G,original=BFCharacterStats.normalize(p.allocation,p.level),draft={...original};mode='pause';showGameUI(false);document.getElementById('toast')?.classList.remove('show');
- const value=(allocation,key)=>{const actor={...p,allocation,gear:cloneGear(p.gear)};recomputeArmor(actor);return key==='health'?Math.round(effMaxHp(actor))+' HP':key==='mana'?actor.maxMana+' mana':key==='defense'?(defenseR(actor)*100).toFixed(1)+'% damage blocked':key==='attack'?(100+allocation.attack*1.5).toFixed(1)+'% base damage':(100+allocation.speed*.5).toFixed(1)+'% base speed';};
- const preview=key=>value(original,key)+' → <b>'+value(draft,key)+'</b>';
- const draw=()=>{
-  showOverlayHTML(`<style>.stat-benefit{color:#bce8c7;font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums}#ovcard:has(.statAllocation){max-width:600px;padding:0;border:0;background:none;box-shadow:none}#ovcard:has(.statAllocation)::before{display:none}[data-stat]{min-width:36px;min-height:36px;background:#292c36;color:#ffe1a5;border:1px solid #776448;border-radius:7px;font-size:18px}[data-stat]:disabled{opacity:.35}[data-stat]:focus-visible{outline:3px solid #ffd485}</style><div class="card statAllocation" style="max-width:560px;max-height:90dvh;overflow:auto;text-align:left"><h2>Character Stats</h2><p class="ovsub">${BFCharacterStats.foundation(meta.classId)}</p><p class="ovsub">Each player level earns a point for a permanent upgrade. Choose + to preview it; Apply saves your choice. Attack helps every weapon and skill. Each stat holds up to 20 points.</p><div id="statChoices">${BFCharacterStats.markup(draft,BFCharacterStats.budget(p),20,preview)}</div><p class="ovsub">${respec?'Reassign your points freely.':'Spend now or save points for later. Reassign spent points for free at the Drillmaster.'}</p><div style="display:flex;gap:10px"><button class="bigbtn" id="statApply">Apply</button><button class="bigbtn ghost" id="statBack">Back</button></div></div>`);
-  if(!respec)document.querySelectorAll('#statChoices [data-delta="-1"]').forEach(b=>{b.disabled=draft[b.dataset.stat]<=original[b.dataset.stat];});
-  document.querySelectorAll('#statChoices [data-stat]').forEach(b=>b.onclick=()=>{const k=b.dataset.stat,d=+b.dataset.delta;if(d<0&&draft[k]<=(respec?0:original[k])||d>0&&(draft[k]>=20||BFCharacterStats.used(draft)>=BFCharacterStats.budget(p)))return;draft[k]+=d;draw();});
-  document.getElementById('statBack').onclick=back;
-  document.getElementById('statApply').onclick=()=>{if(G!==world||G&&G.p!==p){toast('Reopen stats for your current character.');back();return;}p.allocation=BFCharacterStats.normalize(draft,p.level);recomputeArmor(p);p.hp=Math.min(p.hp,effMaxHp(p));if(G?.hub||!G)meta.hero=snapOf(p);autosaveRun();persist();hudUpdate();toast('Character stats applied.');back();};
- };draw();
-}
-
 let _bagSort='rarity';
 let _bagView={category:'all',weaponType:'all',slot:null,readyOnly:false};   // Phase 10 bag sort: type (default) | rarity | recency
 /* Independent inventory portrait: still hero and companion, rendered on demand. */
@@ -5702,7 +5683,7 @@ function openBag(back,keepOpen=false){
     <section class="baginventory"><nav class="bagtabs" aria-label="Bag categories">${tabs}</nav>${subTabs}<div class="bagbrowsehead"><b>${browseTitle} <span>(${order.length})</span></b><button class="bagclear" id="bagClear" ${_bagView.slot?'':'hidden'}>Clear slot filter</button></div>
     <div class="bagtools"><label><input type="checkbox" id="bagReady" ${_bagView.readyOnly?'checked':''}> Ready to equip only</label><button class="bagclear" id="sortBtn">${_bagSort==='rarity'?'Highest rarity first':'Newest first'} ⇅</button></div><div class="achlist" id="bagItems">${rows}</div>
     <div class="bagsale"><label><input id="bagAutoSell" type="checkbox" ${meta.autoSellEquipment===true?'checked':''}> Auto-sell pickups</label><span>${meta.autoSellEquipment===true?'Picked-up gear becomes gold.':'Full bag? Gear stays on the ground.'}</span></div></section></div>
-    <div class="bagfoot"><button class="bigbtn ghost" id="backBtn">Close · ${htmlSafe(controlKey('bag'))} / Q</button><button class="bigbtn ghost" id="charStatsBtn">Character Stats${HR?` · ${BFCharacterStats.available(HR)} points`:''}</button><button class="bigbtn ghost" id="gearInspect">Inspect Character</button>${HR?.weapon&&!HR.weapon.intrinsic?'<button class="bagclear" id="unequipBtn">Use class default weapon</button>':''}</div></div>`);
+    <div class="bagfoot"><button class="bigbtn ghost" id="backBtn">Close · ${htmlSafe(controlKey('bag'))} / Q</button><button class="bigbtn ghost" id="gearInspect">Inspect Character</button>${HR?.weapon&&!HR.weapon.intrinsic?'<button class="bagclear" id="unequipBtn">Use class default weapon</button>':''}</div></div>`);
   bindLegends(()=>openBag(back,true));setupBagDoll(HR);
   document.getElementById('bagItems').scrollTop=previousScroll;
   document.getElementById('bagAutoSell').onchange=e=>{setAutoSell(e.target.checked);openBag(back,true);};
@@ -5712,7 +5693,6 @@ function openBag(back,keepOpen=false){
   document.getElementById('bagReady').onchange=e=>{document.getElementById('bagItems').scrollTop=0;_bagView.readyOnly=e.target.checked;openBag(back,true);};
   document.getElementById('bagClear').onclick=()=>{document.getElementById('bagItems').scrollTop=0;_bagView.slot=null;_bagView.readyOnly=false;openBag(back,true);};
   document.getElementById('bagCompanion').onclick=()=>{if(meta.companionWhistle)openFieldCompanions(()=>openBag(back,true));};
-  document.getElementById('charStatsBtn').onclick=()=>openCharacterStats(()=>openBag(back));
   document.getElementById('sortBtn').onclick=()=>{ document.getElementById('bagItems').scrollTop=0;_bagSort=_bagSort==='rarity'?'recent':'rarity'; openBag(back,true); };
   document.querySelectorAll('[data-eq]').forEach(b=>{
     const entry=meta.stash[+b.dataset.eq];
@@ -6127,10 +6107,10 @@ function startTrial(cid,fromZone,opts={}){
   loadArea();
   if(saved){const defeated=new Set(saved.defeated);G.enemies=G.enemies.filter(e=>!defeated.has(e.mid));G.kills=saved.kills;p.mana=p.maxMana;if(saved.kills>=T.kills)openWay();}
   musicForScene(); mode='play'; showOverlay(false); showGameUI(true); skillbarUpdate(); hudUpdate();
-  if(!T.earned && !hadHero && !Object.keys(meta.classUnlocked||{}).length){ showTutorial(cid); }   // FIRST-TIME tutorial (skippable)
+  if(!T.earned && !hadHero && !Object.keys(meta.classUnlocked||{}).length){ showTutorial(cid); }   // Skip from Pause at any time
   else if(!meta.tutOff&&T.earned&&T.tips?.length){ toast(T.tips[0]); G.tipT=4; }
 }
-// first-time onboarding: explains the controls + goal before the first class trial. Always skippable.
+// Starter practice begins in live play. Hints watch actions in any order.
 function controlHint(id){
  if(hudInputDevice==='controller'&&!meta.padOff){const hint=BFController.hint(id);if(hint)return hint;}
  if(id==='pause'&&!(meta.keybinds?.pause||[]).length)return 'Esc';
@@ -6142,10 +6122,9 @@ function hudDevice(device){if(hudInputDevice===device)return;hudInputDevice=devi
 window.addEventListener('keydown',()=>hudDevice('keyboard'),true);
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')hudDevice('keyboard');},true);
 function beginnerControls(){return [['Move',[...new Set(['up','left','down','right'].map(controlHint))].join(' · ')],['Jump · hold for height',controlHint('jump')],['Basic attack',controlHint('attack')],['Dodge / air dash',controlHint('dodge')],['Talk / use',controlHint('interact')],['Journal',controlHint('journal')],['Bag',controlHint('bag')],['Emotes',controlHint('emote')],['Toggle auto-sell',controlHint('loot')],['Camera zoom / first-person FOV','Scroll wheel · Settings → Controls & camera'],['Menu / release mouse',controlHint('pause')],['Fullscreen',controlHint('fullscreen')+' · Middle-click']];}
-function showTutorial(cid){mode='menu';
- showOverlayHTML(`<div class="card"><p class="ovkicker">Your first steps</p><h2 class="ovh">Try your ${CLASSES[cid]?.disp||'class'}</h2><p class="ovsub">Learn the controls, defeat 6 enemies, then find the exit. Enemies wait during basic practice.</p><button class="bigbtn" id="tutGo">Start practicing · ${htmlSafe(controlKey('interact'))}</button><button class="bigbtn ghost" id="tutSkip">Skip practice · ${htmlSafe(hudInputDevice==='controller'?controlKey('dodge'):'Esc')}</button></div>`);
- document.getElementById('tutGo').onclick=()=>{resumePlay();BFGuidedTutorial.start(G,G._starterPractice?meta.starterPractice?.lesson:undefined);};
- document.getElementById('tutSkip').onclick=()=>{showOverlayHTML(`<div class="card"><h2 class="ovh">Skip the practice area?</h2><p class="ovsub">You will keep your chosen class and go to the Waystation. You can find the controls again in Pause → Help.</p><button class="bigbtn" id="skipYes">Skip and go to the Waystation</button><button class="bigbtn ghost" id="skipNo">Return to practice instructions</button></div>`);document.getElementById('skipYes').onclick=skipTrial;document.getElementById('skipNo').onclick=()=>showTutorial(cid);};
+function showTutorial(cid){
+ if(!G||G.trial!==cid)return;
+ BFGuidedTutorial.start(G,G._starterPractice?meta.starterPractice?.lesson:undefined);
 }
 // second-stage onboarding: how the hub works, shown once after the first trial is done
 function hubTutorial(){
@@ -6164,7 +6143,7 @@ const HELP_ENTRIES=[
  {cat:'Gear',title:'Rarity and equipment requirements',body:'Common is grey, Uncommon green, Rare blue, Epic purple, Legendary gold. The same character-level requirements apply to weapons, armor, rings and amulets. Class rank does not meet a gear level requirement; your class must also support the weapon.'},
  {cat:'Gear',title:'Chests and mimics',get body(){return 'Better chests offer better chances of rare gear. Each chest gives one equipment item. The reveal plays automatically, then compares your reward with equipped gear. Enemy-dropped chests can be mimics: be ready for a fight.';}},
  {cat:'Gear',title:'The Forge (Smith)',body:'Fuse two unequipped pieces of the same category and rarity into one random item of the next rarity. There is no gold fee. Your character must meet the new rarity’s level requirement. The Forge shows a color-coded level guide.'},
- {cat:'Classes & Skills',title:'Player levels and stat points',get body(){return 'Character XP raises your player level and gives stat points until the allocation cap. Press '+controlHint('stats')+', or open Bag → Character Stats, to improve health, attack, defense, speed or mana.';}},
+ {cat:'Classes & Skills',title:'How your hero grows',body:'Character XP raises your level. Your health and power grow automatically. Equip stronger gear as you travel. Your class rank unlocks new skills and passives.'},
  {cat:'Classes & Skills',title:'Class ranks, skills and mana',body:'Class XP ranks up your equipped class. Rank 2 unlocks your first skill; later ranks offer more skills and passive choices. Hotbar padlocks show locked skills. The top-left number is mana cost; the countdown shows recharge time.'},
  {cat:'Classes & Skills',title:'Changing classes and choices',body:'Visit the Drillmaster to equip an unlocked class or reset your skill choices for gold. Each class keeps its own rank and cosmetic selection. Changing classes does not reset your character level.'},
  {cat:'Classes & Skills',title:'Earned class appearances',body:'At class ranks 5 and 10, new looks unlock at the Stylist. Equip the class you want to style first. Its selected look is remembered when you switch away. These rewards change appearance, not combat stats.'},
@@ -6281,16 +6260,7 @@ function trialTeachTick(dt){ if(!G||!G.trial||G._guidedUsed||mode!=='play') retu
 }
 // The mid-air DASH lesson — fires once when you approach the Outskirts' required dash chasm.
 function openDashTutorial(){ if(!G) return; meta.tut=meta.tut||{}; meta.tut.dash=1; persistGlobal();
-  beginPause();mode='upgrade'; showGameUI(false); _offerT=Date.now();
-  showOverlayHTML(`<div class="card skilltut" style="--tut:#3a9dd0">
-    <p class="ovkicker">Traversal</p><h2 class="ovh">The Mid-Air Dash</h2>
-    <div class="tutbody"><div class="tuticon">💨</div>
-      <div class="tutcopy"><p class="tutdesc">Your dodge also works in the air. Use it to cross wider gaps.</p>
-        <div class="tutkeyrow"><span class="tutkey">${htmlSafe(controlHint('jump'))}</span><span class="tutkeymsg">Move toward the gap. <b>Hold jump</b> for height.</span></div>
-        <div class="tutkeyrow"><span class="tutkey">${htmlSafe(controlHint('dodge'))}</span><span class="tutkeymsg">Near the top of your jump, <b>dash toward the landing</b>.</span></div>
-        <p class="tuthint">Keep moving toward solid ground.</p></div></div>
-    <button class="bigbtn" id="tutGo">Try it · ${htmlSafe(controlKey('interact'))}</button></div>`);
-  const b=document.getElementById('tutGo'); if(b) b.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; SFX.pickup(); showGameUI(true); resumePlay(); };
+  BFGuidedTutorial.crossing(G);
 }
 function openHelp(back){
  mode='menu';
@@ -6476,7 +6446,7 @@ function nextArea(partyActor=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!pa
   const Z=curZone(), na=G.area+1;
   if(isCampaignAdventure())BFRoadStories.remember(G,meta.fieldBook);
   if(na>=Z.areas.length){
-    // Runners who finish both opening districts with few kills still earn their first stat point.
+    // Runners who finish both opening districts with few kills still reach level two.
     if(G.zone===0&&G.p.level===1&&isCampaignAdventure()&&!MP.active&&!isPermadeath()&&!meta.zoneDone?.[Z.id]){
       gainXp(Math.ceil(Math.max(0,G.p.xpNext-G.p.xp)/1.6875));
     }
@@ -10031,10 +10001,11 @@ function loadStageRaw(i){
     scaleArena(BOSS_ARENA_SCALE); snapWorldInteractables(); return;
   }
   // door slab across a doorway; ori 'x' = opening runs along x (front/back wall), 'z' = along z (side wall)
-  const sealDoor=(x,z,ori,type)=>{ const dr=ori==='x'?{x,z,w:GW,d:16,h:84,open:type==='combat',type,ori:'x',plates:[]}
-    :{x,z,w:16,d:GW,h:84,open:type==='combat',type,ori:'z',plates:[]}; G.doors.push(dr); return dr; };
+  const wallHeight=G.trial?256:96,gateHeight=wallHeight-12;
+  const sealDoor=(x,z,ori,type)=>{ const dr=ori==='x'?{x,z,w:GW,d:16,h:gateHeight,open:type==='combat',type,ori:'x',plates:[]}
+    :{x,z,w:16,d:GW,h:gateHeight,open:type==='combat',type,ori:'z',plates:[]}; G.doors.push(dr); return dr; };
   const wallRoom=(r)=>{
-    const t2=14,h2=96,g=r._gaps||{};
+    const t2=14,h2=wallHeight,g=r._gaps||{};
     const side=(fixed,isZ,start,end,cuts)=>{
       let pts=[start]; (cuts||[]).slice().sort((a,b)=>a-b).forEach(c=>{ pts.push(c-GW/2,c+GW/2); }); pts.push(end);
       for(let q=0;q<pts.length;q+=2){ const a=pts[q],b2=pts[q+1]; if(b2-a>12){
@@ -10149,14 +10120,14 @@ function loadStageRaw(i){
       west._gaps.e.push(zc); east._gaps.w.push(zc);
       west.doorways.push({x:west.x+west.w/2,z:zc,ori:'z'}); east.doorways.push({x:east.x-east.w/2,z:zc,ori:'z'});
       if(cwid>12){ if(parkour) bridgeSpan(x0,x1,zc,true);
-        else { G.segments.push({x:cx,z:zc,w:cwid,d:CW}); G.walls.push({x:cx,z:zc-CW/2,w:cwid,d:14,h:96}); G.walls.push({x:cx,z:zc+CW/2,w:cwid,d:14,h:96}); } }
+        else { G.segments.push({x:cx,z:zc,w:cwid,d:CW}); G.walls.push({x:cx,z:zc-CW/2,w:cwid,d:14,h:wallHeight}); G.walls.push({x:cx,z:zc+CW/2,w:cwid,d:14,h:wallHeight}); } }
     } else { // vertical corridor (rooms share the x column); higher gz = deeper (more -z) = "north"
       const south=ca[1]<cb[1]?ra:rb, north=ca[1]<cb[1]?rb:ra, xc=ra.x;
       const z0=south.z-south.d/2+6, z1=north.z+north.d/2-6, cz=(z0+z1)/2, cd=Math.abs(z0-z1);
       south._gaps.back.push(xc); north._gaps.front.push(xc);
       south.doorways.push({x:xc,z:south.z-south.d/2,ori:'x'}); north.doorways.push({x:xc,z:north.z+north.d/2,ori:'x'});
       if(cd>12){ if(parkour) bridgeSpan(z0,z1,xc,false);
-        else { G.segments.push({x:xc,z:cz,w:CW,d:cd}); G.walls.push({x:xc-CW/2,z:cz,w:14,d:cd,h:96}); G.walls.push({x:xc+CW/2,z:cz,w:14,d:cd,h:96}); } }
+        else { G.segments.push({x:xc,z:cz,w:CW,d:cd}); G.walls.push({x:xc-CW/2,z:cz,w:14,d:cd,h:wallHeight}); G.walls.push({x:xc+CW/2,z:cz,w:14,d:cd,h:wallHeight}); } }
     }
   }
   const leaves=G.rooms.filter(r=>r.deg===1 && r!==entryRoom && r!==goalRoom);
@@ -10179,8 +10150,17 @@ function loadStageRaw(i){
       G.chests.push(chestMaybeMimic({x:room.x,z:room.z+room.d/2-50,y:0,opened:false,bob:0},rnd2)); continue; }
     room.encounter=reaperTrial?true:((room!==goalRoom)&&rnd()<0.5); room.cleared=!room.encounter;
     const nM=reaperTrial?(4+Math.floor(rnd()*3)):Math.min(6,2+Math.floor(rnd()*(1.6+diff*0.18)));
-    const maj=pick(); for(let m=0;m<nM;m++){ const ty=(m===nM-1&&nM>=3)?saltMob(s.theme,maj):(m===0?maj:pick());   // guarantee a mixed pack: a complementary type salted into any 3+ fight
+    // Every direction out of the academy entrance teaches the same pair of contrasting tells.
+    // Roll the normal pack first so the remaining layout and saved mid sequence stay stable.
+    const academy=G.trial==='mage'?dist[K(room.gx,room.gz)]:0;
+    const pair=academy===1?['sentinel','bones']:academy===2?['revenant','caster']:null;
+    const maj=pick(); for(let m=0;m<nM;m++){ const rolled=(m===nM-1&&nM>=3)?saltMob(s.theme,maj):(m===0?maj:pick());
+      const ty=pair?.[m]||rolled;   // guarantee a mixed pack: a complementary type salted into any 3+ fight
       const mm=mkMonster(ty,room.x+(rnd()*2-1)*(room.w/2-46),room.z+(rnd()*2-1)*(room.d/2-46),room);
+      if(pair?.[m]&&mm.type!=='sentinel'){
+       // Keep the first demonstrations free of random explosive and shield variants.
+       mm.role=null;mm.roleCol=null;mm.speed=ENEMY[ty].speed*(mm.elite?1.08:1);
+      }
       if(reaperTrial && !mm.boss && rnd()<0.45) makeElite(mm); }
     if(reaperTrial){ mkMonster('caster',room.x+(rnd()*2-1)*(room.w/2-60),room.z-room.d/2+60,room); }   // a ranged threat in every trial room
     if(!hall&&rnd()<0.55) G.obstacles.push({x:room.x+(rnd()*2-1)*(room.w/2-60),z:room.z+(rnd()*2-1)*(room.d/2-60),w:36+rnd()*20,d:36+rnd()*20,h:96+rnd()*40,kind:'col'});
@@ -10208,8 +10188,8 @@ function loadStageRaw(i){
      a pit or a hazard, and coming up ONE kill short is the same soft-lock. */
   if(G.trial){
     const need=(TRIALS[G.trial]&&TRIALS[G.trial].kills)||0;
-    const alive=()=>G.enemies.filter(e=>!e.dead).length;
-    const fillRooms=G.rooms.filter(r=>r!==entryRoom&&!r.locked);
+    const alive=()=>G.enemies.filter(e=>!e.dead&&e.room!==vault).length;
+    const fillRooms=G.rooms.filter(r=>r!==entryRoom&&r!==vault&&!r.locked);
     let guard=0;
     while(fillRooms.length && alive()<need+4 && guard++<400){
       const room=fillRooms[guard%fillRooms.length];
@@ -10222,8 +10202,24 @@ function loadStageRaw(i){
   // optional locked vault (dead-end ⇒ can never soft-lock the run)
   if(vault && diff>=2 && vault.doorways.length===1 && rnd2()<0.7){
     const dw=vault.doorways[0], type=rnd2()<0.5?'key':'plates', dr=sealDoor(dw.x,dw.z,dw.ori,type); dr.open=false; vault.locked=true;
+    if(G.trial)dr.trialVault=true;
     if(type==='key'){ const kr=G.rooms.filter(r=>r!==vault&&r!==entryRoom), room=kr[Math.floor(rnd2()*kr.length)]||entryRoom;
-      G.keys.push({x:room.x+(rnd2()*2-1)*(room.w/2-50),z:room.z+(rnd2()*2-1)*(room.d/2-50),taken:false}); }
+      const key={x:room.x+(rnd2()*2-1)*(room.w/2-50),z:room.z+(rnd2()*2-1)*(room.d/2-50),taken:false};
+      if(G.trial){
+       // A key on a pillar would require a jump. Find the nearest free patch in its room.
+       const clear=(x,z)=>Math.abs(x-room.x)<=room.w/2-40&&Math.abs(z-room.z)<=room.d/2-40&&
+        !G.obstacles.some(o=>Math.abs(o.x-x)<o.w/2+23&&Math.abs(o.z-z)<o.d/2+23);
+       if(!clear(key.x,key.z)){
+        let best=Infinity,spot;
+        for(let x=room.x-room.w/2+42;x<room.x+room.w/2-40;x+=26)
+         for(let z=room.z-room.d/2+42;z<room.z+room.d/2-40;z+=26){
+          const distance=Math.hypot(x-key.x,z-key.z);
+          if(distance<best&&clear(x,z)){best=distance;spot={x,z};}
+         }
+        if(spot)Object.assign(key,spot);
+       }
+      }
+      G.keys.push(key); }
     else { const prs=G.rooms.filter(r=>r!==vault); for(let q=0;q<3;q++){ const room=prs[Math.floor(rnd2()*prs.length)]||entryRoom;
       const pl={x:room.x+(rnd2()*2-1)*Math.max(20,room.w/2-60),z:room.z+(rnd2()*2-1)*Math.max(20,room.d/2-60),lit:false,door:dr}; dr.plates.push(pl); G.plates.push(pl); } }
   }
@@ -10531,6 +10527,7 @@ function spawnEnemy(type,x,z,isBoss){
   if(e.type==='siegeknight'){ e.role='shielder'; e.roleCol='#8fb7ff'; e.shieldYaw=0; }
   if(e.spec==='sunpriest'){ e.role='healer'; e.roleCol='#7de08a'; }
   if(window.BFPrisonCombat?.roster[type])BFPrisonCombat.setup(e);
+  if(!isBoss&&(G.trial||isCampaignAdventure()))BFEnemyStride.prepare(e);
   snapEnemyToSurface(e); G.enemies.push(e); return e;
 }
 
@@ -10615,7 +10612,6 @@ const KEYACTIONS=[
   {id:'journal', label:'Open Journal', def:['KeyN']},
   {id:'bag',label:'Toggle Bag',def:['KeyB']},
   {id:'pause',label:'Toggle Main Menu',def:['Tab']},
-  {id:'stats',label:'Open Character Stats / Spend Points',def:['KeyC']},
   {id:'emote',label:'Emote Wheel',def:['KeyM']},
   {id:'mount',label:'Mount / Land Dragon',def:['KeyH']},
   {id:'fullscreen',label:'Toggle Fullscreen',def:['Digit0','Numpad0']},
@@ -10711,7 +10707,6 @@ window.addEventListener('keydown',e=>{
   if(act==='partyTeleport'){e.preventDefault();if(mode==='play'&&!e.repeat){partyHeld=true;partyNeedsRelease=false;}return;}
   if(act==='partyNext'){e.preventDefault();if(mode==='play'&&!e.repeat){partyCancel();const a=partyFriends(),q=partySelected();partyChoice=a[(a.indexOf(q)+1)%a.length]?.id||null;}return;}
   if(act==='bag'){if(!e.repeat&&mode==='play'){e.preventDefault();releaseKeyboard();openBag(resumePlay);}return;}
-  if(act==='stats'){if(mode==='play'&&!e.repeat){e.preventDefault();openStatUpgrades();}return;}
   if(act==='mount'){e.preventDefault();if(mode==='play'&&!e.repeat)toggleDragonRide();return;}
   if(act==='emote')return;
   if(act==='journal'){if(!e.repeat&&(mode==='play'||mode==='pause')){e.preventDefault();openJournal();}return;}
@@ -11775,6 +11770,10 @@ function enemyRouteContext(e){
  const margin=arguments[1]??(512+(e.r||0)),near=o=>Math.abs(o.x-e.x)<=margin+(o.w||0)/2&&Math.abs(o.z-e.z)<=margin+(o.d||0)/2;
  return {segments:G.segments.filter(near),obstacles:G.obstacles.filter(near),walls:(G.walls||[]).filter(near),movers:G.movers,crumbles:G.crumbles};
 }
+function useFootwork(e,dx,dz,d,speed,dt,target){
+ if(!e.stride||MP.guest())return false;
+ return BFEnemyStride.step(e,dx,dz,d,speed,dt,d<=368&&enemyMeleeClear(e,target),moveGroundEnemy);
+}
 function moveGroundEnemy(e,dx,dz,speed,dt,range=300,faceStep=false){
  if(speed<=0)return;const length=Math.hypot(dx,dz);if(length<.001)return;dx/=length;dz/=length;
  if(!faceStep)e._facingRoute=false;
@@ -12738,10 +12737,15 @@ function aimTarget(p,w,maxDist,shot=false){
   return best;
 }
 function aimedSkillTarget(p,maxDist,shot=false){
-  if(meta.camMode!=='far')p.yaw=playerAimYaw(p); // Fire along the reticle if there is no target.
+
   return aimTarget(p,{cls:'ranged'},maxDist,shot);
 }
 function projectileAimTarget(p,maxDist){return aimedSkillTarget(p,maxDist,true);}
+// One release direction for the shot, muzzle and effects. Keep locomotion and
+// camera independent, including when the assisted shot crosses the reticle.
+function shotBearing(p,target){
+  return target?Math.atan2(target.x-p.x,target.z-p.z):playerAimYaw(p);
+}
 function shootsOnTap(w){
   return w.cls==='ranged'&&w.intrinsic!=='pyromancer'&&
     !((w.arche==='knives'||w.arche==='javelin')&&classFamilyOk(w));
@@ -12764,10 +12768,10 @@ function playerAttack(cdMul){
   p.basicActionKind=null;
   p.atkCd=w.cd/effAtkSpeed(p)*(cdMul||1); p.atkCdMax=p.atkCd; p.swingId++;
   // Swift Steel's fourth-hit bonus is applied on impact, not as a second attack-speed multiplier.
-  // aim for what you're LOOKING at (direction-priority + LOS), not merely the closest — then face it
+  // Sight selects the target. Only contact attacks turn the body to meet it.
   const t=w.intrinsic==='pyromancer'?aimedSkillTarget(p,w.range):
     w.cls==='ranged'?aimedSkillTarget(p,w.proj.range*1.1,shootsOnTap(w)):aimTarget(p,w,(w.range+40)*1.6);
-  if(t){ p.yaw=Math.atan2(t.x-p.x,t.z-p.z); }
+  if(t&&!shootsOnTap(w)&&w.intrinsic!=='pyromancer')p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
   if(w.intrinsic==='pyromancer'){palmFlame(p,w,0);return;}
   /* BLESSED BLADE (paladin r9 b): "Your oath can be sworn at any range — mark without closing."
      The oath is normally sworn inside the basic-attack hook (CLASS_BASIC.paladin, 11224), which
@@ -12857,9 +12861,9 @@ function chargeRelease(p,w,amt){ if(partyChannel||p.dead||p.downed||p.hp<=0)retu
 }
 // One contact per burst; shared combat targets include arena/co-op opponents.
 function palmFlame(p,w,charge){
-  if(charge>0){const t=aimedSkillTarget(p,220);if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);}
+  const releaseYaw=shotBearing(p,aimedSkillTarget(p,220));
   const charged=charge>0,reach=charged?165+55*charge:130,half=charged?.62+.16*charge:.36;
-  const crit=Math.random()<.16+effCrit(p),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),dmg=w.dmg*effPower(p)*effMagPower(p)*(crit?1.5:1)*(charged?1.25+.55*charge:1);
+  const crit=Math.random()<.16+effCrit(p),fx=Math.sin(releaseYaw),fz=Math.cos(releaseYaw),dmg=w.dmg*effPower(p)*effMagPower(p)*(crit?1.5:1)*(charged?1.25+.55*charge:1);
   p.flameReach=reach;p.atkTimer=charged?.4:.28;p.combatPose={serial:p.swingId,clip:charged?'Spell2':'Spell1',remaining:p.atkTimer};
   const previousCrit=G._crit;G._crit=crit;try{for(const e of combatTargets()){
     if(e.dead||!vOverlap(e,p))continue;
@@ -12871,10 +12875,10 @@ function palmFlame(p,w,charge){
   if(!p._chargeSound)SFX.magic('fire');
 }
 function throwDagger(p,w,amt){
-  const range=260+amt*160,t=projectileAimTarget(p,range),sp=700,oy=p.y+24;if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
+  const range=260+amt*160,t=projectileAimTarget(p,range),sp=700,oy=p.y+24;const releaseYaw=shotBearing(p,t);
   const throwToken=beginThrownWeapon(p,w,false);
   const flight=t?Math.max(.1,dXZ(p.x,p.z,t.x,t.z)/sp):range/sp;
-  G.projectiles.push({owner:'player',x:p.x,y:oy,z:p.z,vx:Math.sin(p.yaw)*sp,vz:Math.cos(p.yaw)*sp,vy:t?(t.y+t.h*.5-oy)/flight:0,gravity:0,size:4,color:w.blade||'#d8dce0',shape:'dagger',dmg:w.dmg*effPower(p)*(1.5+amt*2)*offclassMul(p)*classStyleMul(p),kb:w.kb,pierce:0,el:w.el,life:range/sp,hitSet:[],throwToken});
+  G.projectiles.push({owner:'player',x:p.x,y:oy,z:p.z,vx:Math.sin(releaseYaw)*sp,vz:Math.cos(releaseYaw)*sp,vy:t?(t.y+t.h*.5-oy)/flight:0,gravity:0,size:4,color:w.blade||'#d8dce0',shape:'dagger',dmg:w.dmg*effPower(p)*(1.5+amt*2)*offclassMul(p)*classStyleMul(p),kb:w.kb,pierce:0,el:w.el,life:range/sp,hitSet:[],throwToken});
   p.atkTimer=.22;if(!p._chargeSound)SFX.shoot();
 }
 function pirateSaberSweep(p,w,amt){
@@ -12885,11 +12889,11 @@ function pirateSaberSweep(p,w,amt){
   skillRing(p.x+fx*55,p.z+fz*55,'#f3d798','#665034',95);
 }
 // the scythe's RANGED attack: fling it spinning, it pierces everything and curves back to you
-function throwScythe(p,w,amt){ const t=projectileAimTarget(p,820); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=560, oy=p.y+24, ox=p.x+Math.sin(p.yaw)*18, oz=p.z+Math.cos(p.yaw)*18;
+function throwScythe(p,w,amt){ const t=projectileAimTarget(p,820); const releaseYaw=shotBearing(p,t);
+  const sp=560, oy=p.y+24, ox=p.x+Math.sin(releaseYaw)*18, oz=p.z+Math.cos(releaseYaw)*18;
   const dmg=w.dmg*effPower(p)*(1.6+amt*2.0)*offclassMul(p)*classStyleMul(p);   // ranged-type damage
   const throwToken=beginThrownWeapon(p,w,true);
-  G.projectiles.push({owner:'player',x:ox,y:oy,z:oz,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,
+  G.projectiles.push({owner:'player',x:ox,y:oy,z:oz,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,
     size:30,color:w.blade||'#cfd6df',shape:'scythespin',glow:w.el?1:0,el:w.el||null,dmg,kb:(w.kb||260),pierce:99,
     life:3.0,hitSet:[],axe:true,ox,oz,range:210+amt*280,returning:false,spin:0,desig:true,throwToken});
   if(!p._chargeSound)SFX.slash(); if(w.el) if(!p._chargeSound)SFX.magic(w.el); p.atkTimer=0.26; G.shake=Math.min(G.shake+5,12);
@@ -12906,18 +12910,18 @@ function mageSpell(w){
  const el=window.BFHearth?.school(w,null,true);
  return el?{...w,el,proj:{...w.proj,color:elementColor(el),shape:el==='ice'?'lance':'fireball'}}:w;
 }
-function fireChargedBolt(p,w,amt){ w=mageSpell(w);const pr=w.proj||{}, t=projectileAimTarget(p,760); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=pr.speed||480, oy=p.y+26; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=0;
+function fireChargedBolt(p,w,amt){ w=mageSpell(w);const pr=w.proj||{}, t=projectileAimTarget(p,760); const releaseYaw=shotBearing(p,t);
+  const sp=pr.speed||480, oy=p.y+26; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=0;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
   const dmg=w.dmg*effPower(p)*(1.4+amt*2.6)*offclassMul(p)*classStyleMul(p);
-  G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx,vy,vz,gravity:0,
+  G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
     size:(pr.size||9)*(1+amt*1.3),color:pr.color,shape:pr.shape,glow:1,dmg,kb:(w.kb||150)+120,pierce:(pr.pierce||0)+1,el:w.el,life:(pr.range||400)*1.5/sp,hitSet:[],desig:true});
-  SFX.magic(w.el); G.shake=Math.min(G.shake+4+amt*5,13); p.atkTimer=0.2; burst(p.x+Math.sin(p.yaw)*20,oy,p.z+Math.cos(p.yaw)*20,pr.color||'#c9a6ff',9); }
-function hurlAxe(p,w,amt){ const t=projectileAimTarget(p,700); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=660, oy=p.y+24, ox=p.x+Math.sin(p.yaw)*18, oz=p.z+Math.cos(p.yaw)*18;
+  SFX.magic(w.el); G.shake=Math.min(G.shake+4+amt*5,13); p.atkTimer=0.2; burst(p.x+Math.sin(releaseYaw)*20,oy,p.z+Math.cos(releaseYaw)*20,pr.color||'#c9a6ff',9); }
+function hurlAxe(p,w,amt){ const t=projectileAimTarget(p,700); const releaseYaw=shotBearing(p,t);
+  const sp=660, oy=p.y+24, ox=p.x+Math.sin(releaseYaw)*18, oz=p.z+Math.cos(releaseYaw)*18;
   const dmg=w.dmg*effPower(p)*(1.8+amt*2.2)*offclassMul(p)*classStyleMul(p);
   const throwToken=beginThrownWeapon(p,w,true);
-  G.projectiles.push({owner:'player',x:ox,y:oy,z:oz,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,
+  G.projectiles.push({owner:'player',x:ox,y:oy,z:oz,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,
     size:12,color:'#dfe5ec',shape:'axe',glow:0,dmg,kb:w.kb,pierce:99,el:null,life:2.15,hitSet:[],axe:true,ox,oz,range:120+amt*155,returning:false,spin:0,throwToken});
   if(!p._chargeSound)SFX.slash(); p.atkTimer=0.24; G.shake=Math.min(G.shake+4,11); }
 function chargeQuake(p,w,amt){ const charge=Math.max(0,Math.min(1,amt||0)), R=84+charge*164, dmg=w.dmg*effPower(p)*(1.4+charge*1.8)*offclassMul(p)*classStyleMul(p);
@@ -12925,13 +12929,13 @@ function chargeQuake(p,w,amt){ const charge=Math.max(0,Math.min(1,amt||0)), R=84
   for(const e of combatTargets()){ if(e.dead) continue; if(dXZ(e.x,e.z,p.x,p.z)<R+e.r){ hitEnemy(e,dmg,p,(w.kb||400)+180,effLifesteal(p),null); e.stunT=Math.max(e.stunT||0,0.6+charge*0.6); coopSkillEffect(e,'quake',0.6+charge*0.6); } }
   p.atkTimer=0.30; }
 // longbow charged POWER ARROW — a fat golden lance that pierces everything, scaling hard with charge
-function fireChargedBow(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,1200); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=(pr.speed||680)+amt*280, oy=p.y+26; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=0;
+function fireChargedBow(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,1200); const releaseYaw=shotBearing(p,t);
+  const sp=(pr.speed||680)+amt*280, oy=p.y+26; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=0;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.1,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
   const dmg=w.dmg*effPower(p)*(1.8+amt*3.4)*offclassMul(p)*classStyleMul(p);
-  G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx,vy,vz,gravity:0,
+  G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
     precision:window.BFArts?.precision(amt),desig:true,size:(pr.size||5)+3+amt*5,color:'#ffe9a8',shape:'lance',glow:1,trail:'#ffe9a8',dmg,kb:(w.kb||110)+180,pierce:99,el:w.el,life:(pr.range||1150)*1.2/sp,hitSet:[]});
-  SFX.shoot(); burst(p.x+Math.sin(p.yaw)*18,oy,p.z+Math.cos(p.yaw)*18,'#ffe9a8',12); skillRing(p.x,p.z,'#ffe9a8','#e8c060',56); G.shake=Math.min(G.shake+3+amt*5,12); p.atkTimer=0.24; }
+  SFX.shoot(); burst(p.x+Math.sin(releaseYaw)*18,oy,p.z+Math.cos(releaseYaw)*18,'#ffe9a8',12); skillRing(p.x,p.z,'#ffe9a8','#e8c060',56); G.shake=Math.min(G.shake+3+amt*5,12); p.atkTimer=0.24; }
 // spellblade charged SPELL SWEEP — a wide arc of the blade's affinity: less raw damage than a
 // greatsword's spin, MAGIC damage, and it stacks the spellblade's element twice (its signature).
 function spellSweep(p,w,amt){ const R=(w.range||60)+58+amt*52, els=w.el, ec=elementColor(els)||'#c9a6ff';
@@ -12944,29 +12948,30 @@ function spinCleave(p,w,amt){ const R=(w.range||84)+42+amt*44, dmg=w.dmg*effPowe
   p.spinT=0.4; p.atkTimer=0.36; if(!p._chargeSound)SFX.slash(); G.shake=Math.min(G.shake+6+amt*5,15);
   for(const e of combatTargets()){ if(e.dead) continue; if(dXZ(e.x,e.z,p.x,p.z)<R+e.r && vOverlap(e,p) && !losBlocked(p.x,p.z,e.x,e.z,p.y,e.y)) hitEnemy(e,dmg,p,w.kb,ls,w.el); }
   burst(p.x,p.y+22,p.z,'#ffd24a',18); }
-function throwJavelin(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,900); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=(pr.speed||600)+amt*140, oy=p.y+30; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=90;
+function throwJavelin(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,900); const releaseYaw=shotBearing(p,t);
+  const sp=(pr.speed||600)+amt*140, oy=p.y+30; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=90;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt + (pr.gravity||300)*0.5*tt; }
   const dmg=w.dmg*effPower(p)*(1.6+amt*2.4)*offclassMul(p)*classStyleMul(p);
   const throwToken=beginThrownWeapon(p,w,false);
-  G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx,vy,vz,gravity:pr.gravity||300,
+  G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:pr.gravity||300,
     size:(pr.size||6)+3,color:pr.color,shape:'javelin',glow:0,dmg,kb:(w.kb||210)+120,pierce:(pr.pierce||1)+2,el:null,life:(pr.range||680)*1.6/sp,hitSet:[],throwToken});
   if(!p._chargeSound)SFX.shoot(); p.atkTimer=0.22; G.shake=Math.min(G.shake+4,11); }
 function fireCharged(p,w,amt){
   const dmg=w.dmg*effPower(p)*(1.4+amt*2.6)*offclassMul(p)*classStyleMul(p);   // 1.4x at a flick up to 4x at full charge
-  const t=projectileAimTarget(p,760); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=580, oy=p.y+26; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=0;
+  const t=projectileAimTarget(p,760); const releaseYaw=shotBearing(p,t);
+  const sp=580, oy=p.y+26; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=0;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
-  const col=elementColor(w.el)||'#c9a6ff', ox=p.x+Math.sin(p.yaw)*18, oz=p.z+Math.cos(p.yaw)*18;
+  const col=elementColor(w.el)||'#c9a6ff', ox=p.x+Math.sin(releaseYaw)*18, oz=p.z+Math.cos(releaseYaw)*18;
   G.projectiles.push({owner:'player',x:ox,y:oy,z:oz,vx,vy,vz,gravity:0,size:9+amt*9,color:col,shape:'orb',glow:1,
     dmg,kb:280,pierce:2,el:w.el,life:1150/sp,hitSet:[]});
   SFX.magic(w.el); G.shake=Math.min(G.shake+5+amt*5,13); p.atkTimer=0.2; burst(ox,oy,oz,col,10);
 }
 function fireProjectile(p,w,target){
+  const releaseYaw=shotBearing(p,target);
   const pr=w.proj, crit=Math.random()<0.16+effCrit(p)?1.5:1, ok=classFamilyOk(w); let dmg=w.dmg*effPower(p)*crit*offclassMul(p)*classStyleMul(p);
   if(ok && w.arche==='crossbow' && target){ const d=dXZ(p.x,p.z,target.x,target.z); dmg*=(0.7+Math.max(0,1-d/620)*1.7); }   // shotgun: heavy up close, weak at range
   const seek = ok && !!pr.seek;                                                                                            // smart-missile wands (Demon Eye / Holy Scepter) home in
-  const oy=p.y+26; let vx=Math.sin(p.yaw)*pr.speed, vz=Math.cos(p.yaw)*pr.speed, vy=(pr.gravity?70:0);
+  const oy=p.y+26; let vx=Math.sin(releaseYaw)*pr.speed, vz=Math.cos(releaseYaw)*pr.speed, vy=(pr.gravity?70:0);
   if(target){ const d=dXZ(p.x,p.z,target.x,target.z), t=Math.max(0.12,d/pr.speed);
     vx=(target.x-p.x)/t; vz=(target.z-p.z)/t;
     vy=((target.y+target.h*0.5)-oy)/t + (pr.gravity?pr.gravity*0.5*t:0); }
@@ -12986,7 +12991,7 @@ function fireProjectile(p,w,target){
                   && w.arche==='flintlock') ? 99 : (pr.pierce||0);
   const count=pr.count||1, spread=pr.spread||0;                 // multi-shot spread (crossbow, knives)
   for(let i=0;i<count;i++){ const a=(count>1?(i-(count-1)/2)*spread:0), ca=Math.cos(a), sa=Math.sin(a);
-    G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx:vx*ca-vz*sa,vy,vz:vx*sa+vz*ca,
+    G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx:vx*ca-vz*sa,vy,vz:vx*sa+vz*ca,
       gravity:pr.gravity||0,size:pr.size,color:pr.color,shape:pr.shape,glow:pr.glow||0,
       dmg,kb:w.kb,pierce,el:w.el,life:(pr.range||760)/pr.speed,hitSet:[],seek,seekTarget:seek?target:null,pcrit:crit>1}); }
 }
@@ -13032,19 +13037,19 @@ const SKILL_FX={
   berserk(p,ok,am){ p.berserkT=6; SFX.growl(1); toast('🔺 BERSERK!'); G.shake=Math.min(G.shake+5,10);
     burst(p.x,p.y+30,p.z,'#ff5a3a',18); },
   deadeye(p,ok,am){ const w=p.weapon, cm=classMods(), t=projectileAimTarget(p,950);
-    if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-    const sp=900, oy=p.y+26; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=0;
+    const releaseYaw=shotBearing(p,t);
+    const sp=900, oy=p.y+26; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=0;
     if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.1,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
     // Deadeye reads as a SKILL, not a normal arrow: a bright muzzle flash + a fat golden piercing lance that trails
-    burst(p.x+Math.sin(p.yaw)*18,oy,p.z+Math.cos(p.yaw)*18,'#ffe9a8',12); skillRing(p.x,p.z,'#ffe9a8','#e8c060',60);
-    G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx,vy,vz,gravity:0,
+    burst(p.x+Math.sin(releaseYaw)*18,oy,p.z+Math.cos(releaseYaw)*18,'#ffe9a8',12); skillRing(p.x,p.z,'#ffe9a8','#e8c060',60);
+    G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
       size:11,color:'#ffe9a8',shape:'lance',glow:1,trail:'#ffe9a8',dmg:(w?w.dmg:8)*effPower(p)*3*am*(ok?1:OFFCLASS_MUL),
       kb:220,pierce:ok?3:0,el:ok?(w&&w.el):null,life:1.2,hitSet:[]});
     p.atkTimer=0.18; SFX.shoot(); G.shake=Math.min(G.shake+4,9); },
   volley(p,ok,am){ const w=p.weapon, base=(w&&w.proj)?w.proj:{speed:660,size:4,color:'#9fe6c8',shape:'arrow'};
-    const t=projectileAimTarget(p,760); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
+    const t=projectileAimTarget(p,760); const releaseYaw=shotBearing(p,t);
     const oy=p.y+26, N=7, dmg=(w?w.dmg:8)*effPower(p)*1.1*am*(ok?1:OFFCLASS_MUL);
-    for(let i=0;i<N;i++){ const a=p.yaw+(i-(N-1)/2)*0.16;
+    for(let i=0;i<N;i++){ const a=releaseYaw+(i-(N-1)/2)*0.16;
       G.projectiles.push({owner:'player',x:p.x+Math.sin(a)*16,y:oy,z:p.z+Math.cos(a)*16,vx:Math.sin(a)*base.speed,vy:0,vz:Math.cos(a)*base.speed,
         gravity:0,size:base.size,color:base.color,shape:base.shape||'arrow',glow:base.glow||0,dmg,kb:120,pierce:0,el:ok?(w&&w.el):null,life:700/base.speed,hitSet:[]}); }
     p.atkTimer=0.18; SFX.shoot(); },
@@ -13058,12 +13063,12 @@ const SKILL_FX={
   mark(p,ok,am){ const t=aimedSkillTarget(p,800); if(!t){ toast('No target in sight'); return 'refund'; }
     t.markT=8;t.markOwner=MP.active?MP.myId:'solo';if(MP.guest()&&t.mid!=null)MP.sendEnemyEffect(t.mid,'mark');addText(t.x,t.h+22,t.z,'MARKED','#ffd24a',true); SFX.pickup(); },
   bolt(p,ok,am){ const w=mageSpell(p.weapon), el=ok?(w&&w.el):null, col=elementColor(w&&w.el)||'#c9a6ff';
-    const t=projectileAimTarget(p,820); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-    const sp=560, oy=p.y+26; let vx=Math.sin(p.yaw)*sp, vz=Math.cos(p.yaw)*sp, vy=0;
+    const t=projectileAimTarget(p,820); const releaseYaw=shotBearing(p,t);
+    const sp=560, oy=p.y+26; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=0;
     if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
     // a SKILL bolt reads bigger + charged than the basic shot: a cast ring + a fat glowing rune-orb that trails
-    skillRing(p.x,p.z,col,col,80); burst(p.x+Math.sin(p.yaw)*20,oy,p.z+Math.cos(p.yaw)*20,col,14);
-    G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*18,y:oy,z:p.z+Math.cos(p.yaw)*18,vx,vy,vz,gravity:0,
+    skillRing(p.x,p.z,col,col,80); burst(p.x+Math.sin(releaseYaw)*20,oy,p.z+Math.cos(releaseYaw)*20,col,14);
+    G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*18,y:oy,z:p.z+Math.cos(releaseYaw)*18,vx,vy,vz,gravity:0,
       size:20,color:col,shape:'runeorb',glow:1,trail:col,dmg:(w?w.dmg:10)*effPower(p)*2.4*am*(ok?1:OFFCLASS_MUL),kb:260,pierce:1,el,life:1.3,hitSet:[]});
     p.atkTimer=0.2; SFX.magic(w&&w.el); G.shake=Math.min(G.shake+5,10); },
   nova(p,ok,am){ const w=p.weapon; SFX.magic('ice'); skillRing(p.x,p.z,'#bff0ff','#7fd6ff',190);
@@ -13134,7 +13139,7 @@ const SKILL_FX={
     if(!n){ toast('No one in the frost'); return 'refund'; } },
   barrier(p,ok,am){ p.shieldHp=Math.round(effMaxHp(p)*(ok?0.5:0.35)); p.shieldT=10; SFX.magic('arcane');
     addText(p.x,p.y+70,p.z,'BARRIER','#c9a6ff',true); },
-  meteor(p,ok,am){ const t=aimedSkillTarget(p,700); const tx=t?t.x:p.x+Math.sin(p.yaw)*260, tz=t?t.z:p.z+Math.cos(p.yaw)*260;
+  meteor(p,ok,am){ const t=aimedSkillTarget(p,700); const tx=t?t.x:p.x+Math.sin(playerAimYaw(p))*260, tz=t?t.z:p.z+Math.cos(playerAimYaw(p))*260;
     (G.meteors=G.meteors||[]).push({x:tx,z:tz,t:1.3,r:150,dmg:(p.weapon?p.weapon.dmg:10)*effPower(p)*3.2*am*(ok?1:OFFCLASS_MUL),src:p});
     SFX.magic('fire'); toast('☄️ Meteor incoming'); },
   // ASSASSIN (Ranger path B) — mobility & burst
@@ -13172,10 +13177,11 @@ const SKILL_FX={
 let queueChoiceRank=0;
 let queueSkillTut=null;
 // A quick, one-time lesson the first time you unlock a usable skill: what it does, and which key fires it.
-function openSkillTutorial(s){ if(!s||!G) return; meta.tut=meta.tut||{}; meta.tut.skill=1; persist();
-  beginPause();mode='upgrade'; showGameUI(false); _offerT=Date.now();
-  showOverlayHTML(`<div class="card skilltut premium-skill-ready" style="--pick:${window.BFProgressCelebration?.theme(meta.classId).color||'#c4b5ff'}"><p class="ovkicker">${htmlSafe(curClass().disp)} · First skill learned</p><div class="skill-ready-art">${C2_ICON[s.fx]||'✦'}</div><h2>${htmlSafe(s.n)}</h2><p>${htmlSafe(s.d)}</p><p class="skill-ready-key">Press <b>${htmlSafe(controlHint('skill1'))}</b></p><p class="skill-ready-detail">${s.cd}s recharge · use alongside your basic attack</p><button class="bigbtn" id="tutGo">Try it · ${htmlSafe(controlKey('interact'))}</button></div>`);
-  document.getElementById('tutGo').onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; SFX.pickup(); showGameUI(true); skillbarUpdate(); resumePlay(); if(inBeginnerTrial())BFGuidedTutorial.skill(G); };
+function openSkillTutorial(s){
+ if(!s||!G)return;
+ meta.tut=meta.tut||{};meta.tut.skill=1;persist();
+ skillbarUpdate();if(mode!=='play')resumePlay();
+ if(inBeginnerTrial())BFGuidedTutorial.skill(G);
 }
 function c2def(id){ return CLASS2[id||meta.classId]; }
 function c2ch(id){ const cs=classState(id||meta.classId); if(!cs.ch||typeof cs.ch!=='object') cs.ch={}; return cs.ch; }
@@ -13223,7 +13229,6 @@ function classTutorialAction(action){
  if(mode==='upgrade'&&action==='interact'&&window.BFProgressCelebration?.choiceKey({code:'',repeat:false},action))return true;
  let b=null;const review=document.getElementById('choiceReview');
  if(mode==='upgrade'&&review&&!review.hidden)b=document.getElementById(action==='interact'?'classChoiceConfirm':'classChoiceBack');
- else if(['upgrade','menu'].includes(mode)&&document.getElementById('tutGo'))b=document.getElementById(action==='interact'?'tutGo':'tutSkip');
  if(!b)return false;b.click();return true;
 }
 window.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest?.('button,input,select,textarea'))return;if(classTutorialAction(keyAction('Mouse'+e.button))){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -13531,26 +13536,26 @@ SKILL_FX.pir_goldrush=function(p,ok,am){ p.goldRushT=12; p.goldRushStacks=0; ski
 // Chronomancer skills reuse mage FX (chrono-flavored icons via C2_ICON)
 SKILL_FX.chr_bolt=SKILL_FX.m_bolt; SKILL_FX.chr_beam=SKILL_FX.m_beam; SKILL_FX.chr_nova=SKILL_FX.m_nova; SKILL_FX.chr_blink=SKILL_FX.m_blink; SKILL_FX.chr_gravity=SKILL_FX.m_gravity; SKILL_FX.chr_barrier=SKILL_FX.m_barrier; SKILL_FX.chr_tempest=SKILL_FX.m_tempest; SKILL_FX.chr_overload=SKILL_FX.m_overload;
 // Throwing-star skills: Piercing Star = single-target/boss (deep pierce), Shuriken Barrage = groups (3 shotgun bursts)
-SKILL_FX.nin_pierce=function(p,ok,am){ const w=p.weapon,t=projectileAimTarget(p,1000); if(t) p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
-  const sp=1050,oy=p.y+24; let vx=Math.sin(p.yaw)*sp,vz=Math.cos(p.yaw)*sp,vy=0;
+SKILL_FX.nin_pierce=function(p,ok,am){ const w=p.weapon,t=projectileAimTarget(p,1000); const releaseYaw=shotBearing(p,t);
+  const sp=1050,oy=p.y+24; let vx=Math.sin(releaseYaw)*sp,vz=Math.cos(releaseYaw)*sp,vy=0;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z),tt=Math.max(0.1,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
-  burst(p.x+Math.sin(p.yaw)*18,oy,p.z+Math.cos(p.yaw)*18,'#e8354a',12); skillRing(p.x,p.z,'#e8354a','#8c1020',60);
-  G.projectiles.push({owner:'player',x:p.x+Math.sin(p.yaw)*16,y:oy,z:p.z+Math.cos(p.yaw)*16,vx,vy,vz,gravity:0,
+  burst(p.x+Math.sin(releaseYaw)*18,oy,p.z+Math.cos(releaseYaw)*18,'#e8354a',12); skillRing(p.x,p.z,'#e8354a','#8c1020',60);
+  G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
     size:12,color:'#e6e6ec',shape:'orb',glow:1,trail:'#e8354a',dmg:(w?w.dmg:8)*effPower(p)*3.4*am*(ok?1:OFFCLASS_MUL),
     kb:200,pierce:ok?6:2,el:ok?(w&&w.el):null,life:1.3,hitSet:[]});
   p.atkTimer=0.18; SFX.shoot&&SFX.shoot(); G.shake=Math.min(G.shake+4,9); };
 SKILL_FX.nin_barrage=function(p,ok,am){ const w=p.weapon;const soundContext=window.BFCombatDetailSfx?.current;
-  const one=()=>{ if(mode!=='play'||!G||!G.p) return; const pp=G.p, t=projectileAimTarget(pp,720); if(t) pp.yaw=Math.atan2(t.x-pp.x,t.z-pp.z);
+  const one=()=>{ if(mode!=='play'||!G||!G.p) return; const pp=G.p, t=projectileAimTarget(pp,720); const releaseYaw=shotBearing(pp,t);
     const oy=pp.y+24,N=6,sp=780,dmg=(w?w.dmg:8)*effPower(pp)*0.9*am*(ok?1:OFFCLASS_MUL);
-    for(let i=0;i<N;i++){ const a=pp.yaw+(i-(N-1)/2)*0.14;
+    for(let i=0;i<N;i++){ const a=releaseYaw+(i-(N-1)/2)*0.14;
       G.projectiles.push({owner:'player',x:pp.x+Math.sin(a)*16,y:oy,z:pp.z+Math.cos(a)*16,vx:Math.sin(a)*sp,vy:0,vz:Math.cos(a)*sp,gravity:0,size:6,color:'#e6e6ec',shape:'orb',fxClass:'ninja',fxSkill:'nin_barrage',glow:1,dmg,kb:90,pierce:1,el:ok?(w&&w.el):null,life:660/sp,hitSet:[]});window.BFCombatDetailSfx?.tag(G.projectiles[G.projectiles.length-1],soundContext); }
     burst(pp.x,oy,pp.z,'#e8354a',5); SFX.shoot&&SFX.shoot(); };
   one(); setTimeout(one,150); setTimeout(one,300); p.atkTimer=0.2; };
-SKILL_FX.m_beam=function(p,ok,am){ const w=mageSpell(p.weapon),t=projectileAimTarget(p,950); if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z); const col=elementColor(w&&w.el)||'#c9a6ff',sp=1050,oy=p.y+26;
-  G.projectiles.push({owner:'player',x:p.x,y:oy,z:p.z,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,size:14,color:col,shape:'lance',glow:1,trail:col,dmg:(w?w.dmg:10)*effPower(p)*2*am*(ok?1:OFFCLASS_MUL),kb:100,pierce:99,el:ok?(w&&w.el):null,life:1,hitSet:[]}); skillRing(p.x,p.z,col,col,70); SFX.magic(w&&w.el); };
-SKILL_FX.m_gravity=function(p,ok,am){ const w=p.weapon,t=aimedSkillTarget(p,680),tx=t?t.x:p.x+Math.sin(p.yaw)*240,tz=t?t.z:p.z+Math.cos(p.yaw)*240,dmg=(w?w.dmg:10)*effPower(p)*1.3*am*(ok?1:OFFCLASS_MUL); skillRing(tx,tz,'#a98cff','#4b2770',190);
+SKILL_FX.m_beam=function(p,ok,am){ const w=mageSpell(p.weapon),t=projectileAimTarget(p,950); const releaseYaw=shotBearing(p,t); const col=elementColor(w&&w.el)||'#c9a6ff',sp=1050,oy=p.y+26;
+  G.projectiles.push({owner:'player',x:p.x,y:oy,z:p.z,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,size:14,color:col,shape:'lance',glow:1,trail:col,dmg:(w?w.dmg:10)*effPower(p)*2*am*(ok?1:OFFCLASS_MUL),kb:100,pierce:99,el:ok?(w&&w.el):null,life:1,hitSet:[]}); skillRing(p.x,p.z,col,col,70); SFX.magic(w&&w.el); };
+SKILL_FX.m_gravity=function(p,ok,am){ const w=p.weapon,t=aimedSkillTarget(p,680),tx=t?t.x:p.x+Math.sin(playerAimYaw(p))*240,tz=t?t.z:p.z+Math.cos(playerAimYaw(p))*240,dmg=(w?w.dmg:10)*effPower(p)*1.3*am*(ok?1:OFFCLASS_MUL); skillRing(tx,tz,'#a98cff','#4b2770',190);
   for(const e of combatTargets()){ if(e.dead)continue;const d=dXZ(e.x,e.z,tx,tz);if(d>190+e.r)continue;hitEnemy(e,dmg,p,0,0,ok?(w&&w.el):null);e.hurtKbX=(tx-e.x)/(d||1)*320;e.hurtKbZ=(tz-e.z)/(d||1)*320;e.stunT=Math.max(e.stunT||0,.45); } SFX.magic('arcane'); };
-SKILL_FX.m_overload=function(p,ok,am){ const w=p.weapon,t=aimedSkillTarget(p,720),tx=t?t.x:p.x+Math.sin(p.yaw)*220,tz=t?t.z:p.z+Math.cos(p.yaw)*220,dmg=(w?w.dmg:10)*effPower(p)*3.4*am*(ok?1:OFFCLASS_MUL),col=elementColor(w&&w.el)||'#c47bff'; skillRing(tx,tz,col,'#fff0b0',220);
+SKILL_FX.m_overload=function(p,ok,am){ const w=p.weapon,t=aimedSkillTarget(p,720),tx=t?t.x:p.x+Math.sin(playerAimYaw(p))*220,tz=t?t.z:p.z+Math.cos(playerAimYaw(p))*220,dmg=(w?w.dmg:10)*effPower(p)*3.4*am*(ok?1:OFFCLASS_MUL),col=elementColor(w&&w.el)||'#c47bff'; skillRing(tx,tz,col,'#fff0b0',220);
   for(const e of combatTargets()){if(!e.dead&&dXZ(e.x,e.z,tx,tz)<190+e.r&&!losBlocked(tx,tz,e.x,e.z))hitEnemy(e,dmg,p,360,0,ok?(w&&w.el):null);} SFX.magic(w&&w.el);G.shake=Math.min(G.shake+9,16); };
 // Reaper v2 skills
 SKILL_FX.x_reap=SKILL_FX.reap; SKILL_FX.x_step=SKILL_FX.shadowstep;
@@ -13572,17 +13577,17 @@ SKILL_FX.x_bind=function(p,ok,am){
   if(n>1) addText(p.x,p.y+52,p.z,'TETHERED x'+n,'#c9a6ff',true);
   else addText(p.x,p.y+52,p.z,'nothing to bind','#8a7a9a');
 };
-SKILL_FX.x_cleave=function(p,ok,am){ const w=p.weapon,t=projectileAimTarget(p,820);if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);const sp=620,col='#b06bff';G.projectiles.push({owner:'player',x:p.x,y:p.y+25,z:p.z,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,size:22,color:col,shape:'scythespin',glow:1,trail:col,dmg:(w?w.dmg:10)*effPower(p)*2.1*am*(ok?1:OFFCLASS_MUL),kb:230,pierce:3,el:ok?(w&&w.el):null,life:1.25,hitSet:[]});SFX.magic('void');};
+SKILL_FX.x_cleave=function(p,ok,am){ const w=p.weapon,t=projectileAimTarget(p,820);const releaseYaw=shotBearing(p,t);const sp=620,col='#b06bff';G.projectiles.push({owner:'player',x:p.x,y:p.y+25,z:p.z,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,size:22,color:col,shape:'scythespin',glow:1,trail:col,dmg:(w?w.dmg:10)*effPower(p)*2.1*am*(ok?1:OFFCLASS_MUL),kb:230,pierce:3,el:ok?(w&&w.el):null,life:1.25,hitSet:[]});SFX.magic('void');};
 SKILL_FX.x_wraith=function(p,ok,am){p.wraithT=3;p.guardT=Math.max(p.guardT||0,3);p.invuln=Math.max(p.invuln,.3);addText(p.x,p.y+70,p.z,'WRAITH FORM','#c9a6ff',true);burst(p.x,p.y+25,p.z,'#b06bff',20);};
 SKILL_FX.x_pull=function(p,ok,am){const w=p.weapon,dmg=(w?w.dmg:10)*effPower(p)*1.1*am*(ok?1:OFFCLASS_MUL);skillRing(p.x,p.z,'#7b3ab5','#241133',230);for(const e of combatTargets()){if(e.dead)continue;const d=dXZ(e.x,e.z,p.x,p.z);if(d>230+e.r)continue;hitEnemy(e,dmg,p,0,0,'void');e.hurtKbX=(p.x-e.x)/(d||1)*400;e.hurtKbZ=(p.z-e.z)/(d||1)*400;e.stunT=Math.max(e.stunT||0,.5);coopSkillEffect(e,'voidPull');}SFX.magic('void');};
 SKILL_FX.x_siphon=function(p,ok,am){SKILL_FX.harvest(p,ok,am*1.15);p.siphonT=4;};
 SKILL_FX.x_vortex=function(p,ok,am){p.tempestT=5;p.tempAcc=0;p._tmpDmg=(p.weapon?p.weapon.dmg:10)*effPower(p)*.62*am*(ok?1:OFFCLASS_MUL);p._tmpVoid=1;skillRing(p.x,p.z,'#b06bff','#3d175e',220);SFX.magic('void');};
 // Warlock — authored blood/void spell shapes. Its class identity is health-for-power,
 // curses, and dangerous ranged burst rather than a recolored Mage kit.
-SKILL_FX.war_bolt=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,820);if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);const sp=720;
-  G.projectiles.push({owner:'player',x:p.x,y:p.y+25,z:p.z,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,size:13,color:'#9d55ff',shape:'orb',glow:1,trail:'#4b176e',dmg:(w?w.dmg:10)*effPower(p)*1.25*am*(ok?1:OFFCLASS_MUL),kb:110,pierce:1,el:'void',life:1.3,hitSet:[]});SFX.magic('void');};
-SKILL_FX.war_lance=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,900);if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);const sp=880;
-  G.projectiles.push({owner:'player',x:p.x,y:p.y+27,z:p.z,vx:Math.sin(p.yaw)*sp,vy:0,vz:Math.cos(p.yaw)*sp,gravity:0,size:9,color:'#ff5475',shape:'lance',glow:1,trail:'#7a1835',dmg:(w?w.dmg:10)*effPower(p)*3.0*am*(ok?1:OFFCLASS_MUL),kb:260,pierce:5,el:'void',life:1.25,hitSet:[]});skillRing(p.x,p.z,'#9a1f48','#2b0a18',70);SFX.magic('void');};
+SKILL_FX.war_bolt=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,820);const releaseYaw=shotBearing(p,t);const sp=720;
+  G.projectiles.push({owner:'player',x:p.x,y:p.y+25,z:p.z,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,size:13,color:'#9d55ff',shape:'orb',glow:1,trail:'#4b176e',dmg:(w?w.dmg:10)*effPower(p)*1.25*am*(ok?1:OFFCLASS_MUL),kb:110,pierce:1,el:'void',life:1.3,hitSet:[]});SFX.magic('void');};
+SKILL_FX.war_lance=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,900);const releaseYaw=shotBearing(p,t);const sp=880;
+  G.projectiles.push({owner:'player',x:p.x,y:p.y+27,z:p.z,vx:Math.sin(releaseYaw)*sp,vy:0,vz:Math.cos(releaseYaw)*sp,gravity:0,size:9,color:'#ff5475',shape:'lance',glow:1,trail:'#7a1835',dmg:(w?w.dmg:10)*effPower(p)*3.0*am*(ok?1:OFFCLASS_MUL),kb:260,pierce:5,el:'void',life:1.25,hitSet:[]});skillRing(p.x,p.z,'#9a1f48','#2b0a18',70);SFX.magic('void');};
 SKILL_FX.war_curse=function(p,ok,am){let hit=0;skillRing(p.x,p.z,'#a458e8','#36104f',245);for(const e of combatTargets()){if(e.dead||!e.active||e.dummy||dXZ(e.x,e.z,p.x,p.z)>225+e.r)continue;e.warCurseT=7;e.warCurseOwner=MP.active?MP.myId:'solo';e.slowT=Math.max(e.slowT||0,1.2);if(MP.guest()&&e.mid!=null)MP.sendEnemyEffect(e.mid,'curseSlow');hit++;addText(e.x,e.y+e.h+12,e.z,'CURSED','#d78cff');}if(!hit)return 'refund';SFX.magic('void');};
 SKILL_FX.war_drain=function(p,ok,am){let t=null,b=-1;for(const e of combatTargets()){if(e.dead||!e.active||e.dummy||dXZ(e.x,e.z,p.x,p.z)>620)continue;if(e.hp>b){b=e.hp;t=e;}}if(!t)return 'refund';
   const dmg=(p.weapon?p.weapon.dmg:10)*effPower(p)*2.0*am*(ok?1:OFFCLASS_MUL),before=p.hp,previous=G._hitHealRatio;
@@ -13599,8 +13604,8 @@ SKILL_FX.war_final=function(p,ok,am){let t=null,b=-1;for(const e of combatTarget
 // height, air skills steer or fire, and dive skills turn the eventual landing into damage.
 SKILL_FX.sky_rise=function(p,ok,am){const dmg=(p.weapon?p.weapon.dmg:10)*effPower(p)*1.25*am*(ok?1:OFFCLASS_MUL);skillRing(p.x,p.z,'#bcecff','#ffffff',150);
   for(const e of combatTargets())if(!e.dead&&e.active&&dXZ(e.x,e.z,p.x,p.z)<145+e.r)hitEnemy(e,dmg,p,220,0,'ice');p.vy=Math.max(p.vy,690);p.onGround=false;p.jumps=Math.max(1,p.jumps);burst(p.x,p.y+12,p.z,'#d9f6ff',18);SFX.dodge();};
-SKILL_FX.sky_gale=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,920);if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);const air=p.onGround?1:1.3,sp=920,sy=p.y+28,dist=t?Math.max(40,dXZ(t.x,t.z,p.x,p.z)):sp;
-  const vy=t?((t.y+t.h*.5-sy)/(dist/sp)):0;G.projectiles.push({owner:'player',x:p.x,y:sy,z:p.z,vx:Math.sin(p.yaw)*sp,vy,vz:Math.cos(p.yaw)*sp,gravity:0,size:8,color:'#d9f6ff',shape:'lance',glow:1,trail:'#72c9ef',dmg:(w?w.dmg:10)*effPower(p)*1.45*air*am*(ok?1:OFFCLASS_MUL),kb:210,pierce:2,el:'ice',life:1.2,hitSet:[]});SFX.magic('ice');};
+SKILL_FX.sky_gale=function(p,ok,am){const w=p.weapon,t=projectileAimTarget(p,920);const releaseYaw=shotBearing(p,t);const air=p.onGround?1:1.3,sp=920,sy=p.y+28,dist=t?Math.max(40,dXZ(t.x,t.z,p.x,p.z)):sp;
+  const vy=t?((t.y+t.h*.5-sy)/(dist/sp)):0;G.projectiles.push({owner:'player',x:p.x,y:sy,z:p.z,vx:Math.sin(releaseYaw)*sp,vy,vz:Math.cos(releaseYaw)*sp,gravity:0,size:8,color:'#d9f6ff',shape:'lance',glow:1,trail:'#72c9ef',dmg:(w?w.dmg:10)*effPower(p)*1.45*air*am*(ok?1:OFFCLASS_MUL),kb:210,pierce:2,el:'ice',life:1.2,hitSet:[]});SFX.magic('ice');};
 SKILL_FX.sky_dive=function(p,ok,am){if(p.onGround){p.vy=430;p.onGround=false;}p.vx=Math.sin(p.yaw)*520;p.vz=Math.cos(p.yaw)*520;p.vy=Math.min(p.vy,-360);
   p.skyLandDmg=(p.weapon?p.weapon.dmg:10)*effPower(p)*2.2*am*(ok?1:OFFCLASS_MUL);p.skyLandR=175;p.skyLandCol='#7ddcff';burst(p.x,p.y+20,p.z,'#8fdcff',14);SFX.dodge();};
 SKILL_FX.sky_lift=function(p,ok,am){const dmg=(p.weapon?p.weapon.dmg:10)*effPower(p)*1.6*am*(ok?1:OFFCLASS_MUL);skillRing(p.x,p.z,'#a8efff','#eaffff',205);
@@ -14765,7 +14770,7 @@ function rollDrop(e){
 }
 // Phase 9: no more roguelite pick-3. Every level bakes in automatic stat growth (folds the old
 // upgrade pool's power in), so the game is stronger — not weaker — for losing the menu.
-function autoLevelGrow(p){ p.maxHp+=11; p.stats.power*=1.035; p.stats.atkSpeed*=1.018; p.stats.speed*=1.004; p.tunedLevels=(p.tunedLevels||0)+1; }
+function autoLevelGrow(p){ p.allocation=BFCharacterStats.grow(p.allocation,p.level,meta.classId);p.maxHp+=11; p.stats.power*=1.035; p.stats.atkSpeed*=1.018; p.stats.speed*=1.004; p.tunedLevels=(p.tunedLevels||0)+1; }
 function rarityUnlockedAt(lv){ for(const r of RORDER) if(RARITY[r].req===lv) return r; return null; }
 function characterXpAward(n){return Math.round(n*(isCampaignAdventure()?1.6875:1));}
 function gainXp(n){ if(G?.devKeep||!Number.isFinite(n)||n<0||n>1e9)return;
@@ -14781,8 +14786,7 @@ function gainXp(n){ if(G?.devKeep||!Number.isFinite(n)||n<0||n>1e9)return;
   }
   if(p.level>previousLevel){
     const sound=()=>rewardSound('player',()=>{if(!playFx('levelcheer'))SFX.levelup();});if(window.BFProgressCelebration?.awardSound)window.BFProgressCelebration.awardSound('player',G,sound);else sound();
-    const points=Math.max(0,Math.min(91,p.level)-Math.min(91,previousLevel));
-    window.BFProgressCelebration?.notify('player',G,{previous:previousLevel,value:p.level,detail:points?'+'+points+' stat point'+(points===1?'':'s')+' · choose a permanent upgrade':'Stronger hero · health and power increased'});
+    window.BFProgressCelebration?.notify('player',G,{previous:previousLevel,value:p.level,detail:'Health and power increased'});
     addText(p.x,p.y+98,p.z,'LEVEL '+p.level,'var(--amber)',true);burst(p.x,p.y+30,p.z,'#ffd24a',16);
   }
   checkAchievements(); hudUpdate(); autosaveRun();
@@ -17543,9 +17547,12 @@ function updateWorld(dt){
     pl.lit=true; SFX.pickup(); burst(pl.x,4,pl.z,'#4aa3e0',10);
     if(pl.door && pl.door.plates.every(q=>q.lit)){ pl.door.open=true; toast('🚪 Ancient stone grinds open!'); SFX.god(); } } }
   for(const ky of G.keys){ if(!ky.taken && Math.abs(p.y-(ky.y||0))<40 && dXZ(p.x,p.z,ky.x,ky.z)<34){
-    ky.taken=true; G.hasKey=true; toast('Ancient Key!',null,'item-key'); SFX.achieve(); } }
-  if(G.hasKey) for(const dr of G.doors){ if(dr.type==='key'&&!dr.open&&dXZ(p.x,p.z,dr.x,dr.z)<74){
-    dr.open=true; G.hasKey=false; toast('The lock yields!',null,'item-key'); SFX.god(); break; } }
+    ky.taken=true; G.hasKey=true;
+    if(G.trial){toast('Ancient Key · find the gold lock on your map',null,'item-key');BFGuidedTutorial.keyFound(G);}
+    else toast('Ancient Key!',null,'item-key');
+    SFX.achieve(); } }
+  if(G.hasKey) for(const dr of G.doors){ if(dr.type==='key'&&!dr.open&&(dr.trialVault?Math.hypot(Math.max(0,Math.abs(p.x-dr.x)-dr.w/2),Math.max(0,Math.abs(p.z-dr.z)-dr.d/2))<57:dXZ(p.x,p.z,dr.x,dr.z)<74)){
+    dr.open=true; G.hasKey=false; toast(dr.trialVault?'Vault open · treasure inside':'The lock yields!',null,'item-key'); SFX.god(); break; } }
   // golden bonus portal
   if(G.bonusPortal&&!canEnterCampaignSprint())G.bonusPortal=null;
   if(G.bonusPortal && dXZ(p.x,p.z,G.bonusPortal.x,G.bonusPortal.z)<48 && Math.abs(p.y-(G.bonusPortal.y||0))<70){ portalTraverse(startBonus,{name:'Treasure Sprint',color:'#ffdf80'});return; }
@@ -17563,7 +17570,7 @@ function updateWorld(dt){
   reconcileWorldHeights();   // keep drops/chests/exit portals sitting on the highest surface, never under a plateau
   if(isCampaignAdventure()&&G.area>=0)window.BFField?.fieldStep(G,!MP.active,(n,e)=>!losBlocked(n.x,n.z,e.x,e.z));
   const encounterPlayers=[p,...(MP.active?Object.values(MP.peers).filter(q=>q.zone===MP.zone&&q.area===G.area):[])].filter(q=>q.hp>0&&!q.downed&&!q.dead);
-  // Enemies wait continuously during basic-control practice, even while the player moves.
+  // Brief starter grace ends on attack, leaving spawn or the nine-second timeout.
   for(const e of G.enemies){
     if(G._tutorialSafe)continue;
     if(e.dead) continue;
@@ -17627,9 +17634,9 @@ function updateWorld(dt){
       if(e.meleeW>0){
         if(e._meleeSeenSerial!==e.meleeSerial){e._meleeSeenSerial=e.meleeSerial;e._meleeSeen=0;}
         e._meleeSeen=(e._meleeSeen||0)+dt;eff=0;e.meleeW=Math.max(0,e.meleeW-dt);
-        if(e.meleeW===0&&!mirror){e.meleeActive=.18;e.meleeCd=.9*(e.combatRecovery||1);}
+        if(e.meleeW===0&&!mirror){e.meleeActive=.18;e.meleeCd=BFEnemyStride.recovery(e)*(e.combatRecovery||1);}
       }
-      else if(!mirror&&!guardPlanted&&e.meleeCd===0&&d<e.r+(meleeTarget.r||p.r)+(meleeTarget.escortIndex==null?(e.meleeReach??45):10)&&Math.abs(e.y-meleeTarget.y)<75&&galewispHasStrikeClearance(e,meleeTarget)&&enemyMeleeClear(e,meleeTarget)&&BFEnemyFacing.canCommit(e)&&BFEnemyFacing.aligned(e,meleeTarget)){e.meleeW=.65;e.meleeSerial=(e.meleeSerial||0)+1;eff=0;}
+      else if(!mirror&&!guardPlanted&&e.meleeCd===0&&d<e.r+(meleeTarget.r||p.r)+(meleeTarget.escortIndex==null?(e.meleeReach??45):10)&&Math.abs(e.y-meleeTarget.y)<75&&galewispHasStrikeClearance(e,meleeTarget)&&enemyMeleeClear(e,meleeTarget)&&BFEnemyFacing.canCommit(e)&&BFEnemyFacing.aligned(e,meleeTarget)){e.meleeW=BFEnemyStride.wind(e);e.meleeSerial=(e.meleeSerial||0)+1;eff=0;}
       if(mirror)eff=0;
     }
     if(e.role && e.stunT<=0){                            // Phase 11: role behaviors
@@ -17697,11 +17704,13 @@ function updateWorld(dt){
       if(e.shootT>0)e.shootT=Math.max(0,e.shootT-dt);
       if(e.atkTimer>0)e.atkTimer=Math.max(0,e.atkTimer-dt);
     }
-    else if(e.kind==='walk'){ moveGroundEnemy(e,dirX,dirZ,eff,dt,d,e.role==='shielder');
+    else if(e.kind==='walk'){
+      if(!useFootwork(e,dirX,dirZ,d,eff,dt,meleeTarget))moveGroundEnemy(e,dirX,dirZ,eff,dt,d,e.role==='shielder');
       if(e.look==='slime'){ e.bob+=dt*6; } }
     else if(e.kind==='caster'){ // robed lobber: keeps range, hurls element orbs
       const want=250;
-      if(!enemyMeleeClear(e,meleeTarget)){ moveGroundEnemy(e,dirX,dirZ,eff,dt,d); }
+      if(useFootwork(e,dirX,dirZ,d,eff,dt,meleeTarget)){/* moving between casts */}
+      else if(!enemyMeleeClear(e,meleeTarget)){ moveGroundEnemy(e,dirX,dirZ,eff,dt,d); }
       else if(d<want-40){ moveGroundEnemy(e,-dirX,-dirZ,eff,dt); }
       else if(d>want+70){ moveGroundEnemy(e,dirX,dirZ,eff,dt,d); }
       if(e.shootT>0) e.shootT-=dt;
@@ -17718,8 +17727,10 @@ function updateWorld(dt){
         if(e.chargeT>0){ e.chargeT-=dt;e.yaw=Math.atan2(e.cdx,e.cdz); e.x+=e.cdx*e.speed*3.4*dt; e.z+=e.cdz*e.speed*3.4*dt; }
         else if(e.windT>0){ e.windMax=e.windMax||e.windT; e.windT-=dt;
           if(e.windT<=0){ e.chargeT=e.elite?0.62:0.7; e.cdx=e.teleX; e.cdz=e.teleZ; } }
-        else { moveGroundEnemy(e,dirX,dirZ,eff,dt,d);
-          if(d<300 && e.atkTimer<=0&&BFEnemyFacing.canCommit(e)&&BFEnemyFacing.aligned(e,meleeTarget,.20)){
+        else {
+          if(!useFootwork(e,dirX,dirZ,d,eff,dt,meleeTarget))moveGroundEnemy(e,dirX,dirZ,eff,dt,d);
+          const launch=e.stride==='hunter'&&!e.elite?Math.min(300,e.speed*2.3+e.r):300;
+          if(d<launch && e.atkTimer<=0&&BFEnemyFacing.canCommit(e)&&BFEnemyFacing.aligned(e,meleeTarget,.20)){
             e.windT=G.trial?(e.elite?0.42:0.55):.7;e.windMax=e.windT;
             [e.teleX,e.teleZ]=BFEnemyFacing.forward(e);e.chargeSerial=(e.chargeSerial||0)+1;e.atkTimer=e.elite?1.8:2.8;
             if(!window.BFEnemyWarnings?.emit(e,p,performance.now()/1000,playFx))playFx((e.type==='charger'||e.type==='siegeknight'||e.type==='marblestatue')?'ma_stomp':(Math.random()<0.5?'atk1':'atk2'),.6);
@@ -17876,7 +17887,7 @@ function updateWorld(dt){
     for(const e of G.enemies){ if(e.practice&&!e.dead){ e.active=inPit;   // only wake (aggro) once you step into the ring
       e.x=Math.max(P.minX+16,Math.min(P.maxX-16,e.x)); e.z=Math.max(P.minZ+16,Math.min(P.maxZ-16,e.z)); } } }   // and never let them leave it
   if(!backgroundMenuMode&&mode==='play'&&!window.BFProgressCelebration?.active&&!p.dead&&!p.downed&&p.hp>0){
-    if(queueSkillTut){ const s=queueSkillTut;queueSkillTut=null;beginProgressChoice('skill',0,()=>openSkillTutorial(s),()=>{queueSkillTut=s;}); }
+    if(queueSkillTut){const s=queueSkillTut;queueSkillTut=null;openSkillTutorial(s);}
     else if(queueChoiceRank){ const r=c2NextChoice();queueChoiceRank=0;if(r)beginProgressChoice(c2def()['r'+r]?.kind,r,()=>openClassChoice(r)); }
     else if(queueSubclass){ queueSubclass=false;beginProgressChoice('skill',0,openSubclass); }
   }
@@ -19952,7 +19963,10 @@ function enterWaystation(riftHall=false){
   if(!enterWaystation._greeted){ enterWaystation._greeted=true; toast('The Waystation · '+controlHint('interact')+' talks to nearby keepers.'); }
   if(meta._scytheNotify){ meta._scytheNotify=false; persist(); storyToast('Your Reaper scythe is part of the class. Its power grows as your class rank and player level rise.'); }
   if(meta._iansBladeNotify){ meta._iansBladeNotify=false; meta._iansBladeAnnounced=true; persist(); storyToast("Ian's Blade now waits in the Shop."); }
-  if(!riftHall&&!meta.hubTutDone&&!meta.tutOff){hubTutorial();}
+  if(!riftHall&&!meta.hubTutDone&&!meta.tutOff){
+    meta.hubTutDone=true;persistGlobal();persist();
+    if(!(meta.zoneMax>0))BFGuidedTutorial.start(G,'way');
+  }
   window.BF_LOADING?.tick(G,mode);   // one-time hub onboarding after the first trial
 }
 // Hub services use the same authored, recordable lines as the Voice Studio.
@@ -20677,13 +20691,13 @@ function openClassPicker(){
 function openCharCreate(){
  if(!MODE){meta.diff='normal';loadMode('rl');}mode='menu';showGameUI(false);releaseKeyboard();
  const descriptions={warrior:['Sword · Close range','Fight up close with a sword. Repeated hits can stagger an enemy.','Dodge through a swing, then strike back for a riposte.'],ranger:['Bow · Long range','Use a bow and keep enemies at a distance.','Release just as your bow glints gold for a perfect draw.'],mage:['Staff · Ranged magic','Cast with a staff. Standing still builds power.','Tap for fire and release a charged shot for frost. Alternate hits to trigger a reaction.']};
- BFCharacterCreator.open({statKey:controlHint('stats'),classes:STARTERS.map(id=>({id,name:CLASSES[id].disp,icon:CLASSES[id].icon,tag:descriptions[id][0],text:descriptions[id][1],tip:descriptions[id][2]})),...BFFaceOptions.traits(meta),eye:meta.eyeColor,mouth:meta.mouthStyle,brow:meta.browStyle,faceAdjust:meta.faceAdjust,name:meta.heroName,show:showOverlayHTML,safe:htmlSafe,weapon:classStartWeapon,back:titleScreen,start:st=>{
+ BFCharacterCreator.open({classes:STARTERS.map(id=>({id,name:CLASSES[id].disp,icon:CLASSES[id].icon,tag:descriptions[id][0],text:descriptions[id][1],tip:descriptions[id][2]})),...BFFaceOptions.traits(meta),eye:meta.eyeColor,mouth:meta.mouthStyle,brow:meta.browStyle,faceAdjust:meta.faceAdjust,name:meta.heroName,show:showOverlayHTML,safe:htmlSafe,weapon:classStartWeapon,back:titleScreen,start:st=>{
    initAudio();
    // Commit only when the player leaves the story. Closing the game during
    // the prologue cannot strand a partially created character in a save slot.
    playOpening(()=>{
      meta.heroName=st.name;meta.originSeen=true;meta.introSeen=true;
-     Object.assign(meta,BFFaceOptions.traits(st));meta.eyeColor=st.eye;meta.mouthStyle=st.mouth;meta.browStyle=st.brow;meta.faceAdjust=BFFaceOptions.normalize(st.faceAdjust);persist();creationAllocation=st.allocation;try{startTrial(st.cls);}finally{creationAllocation=null;}
+     Object.assign(meta,BFFaceOptions.traits(st));meta.eyeColor=st.eye;meta.mouthStyle=st.mouth;meta.browStyle=st.brow;meta.faceAdjust=BFFaceOptions.normalize(st.faceAdjust);persist();startTrial(st.cls);
    },{name:st.name,cls:st.cls,label:CLASSES[st.cls].disp});
  }});
 
@@ -20916,10 +20930,9 @@ function openTrainer(back){
       ${meta.masterSeal?'<button class="bigbtn" style="width:auto;margin:0;padding:8px 12px;font-size:13px;opacity:.4" disabled>OWNED</button>':`<button class="bigbtn sealbuy" style="width:auto;margin:0;padding:8px 12px;font-size:13px;${meta.gold>=SEAL_COST?'':'opacity:.5'}">${actionIcon('buy')}${SEAL_COST.toLocaleString()}g</button>`}</div></div>`:'';
   showOverlayHTML(`<div class="card trainercard" data-menu-wallet="campaign"><img class="trainerbrand" src="icons/class-core.png?v=${VERSION3D}" alt=""><p class="ovkicker">The Drillmaster</p><h2 class="ovh">Class Trainer</h2>
     <p class="ovsub">${meta.masterSeal?'Switch and respec here or, with the Seal, from the pause menu anywhere.':'Switch freely here. Never mid-zone.'}</p>
-    <button class="bigbtn ghost" id="statRespec">Reassign character stats · Free</button><nav class="menu-tabs" aria-label="Class filters">${[['all','All classes'],['owned','Unlocked'],['campaign','Campaign unlocks'],['charters','Buy classes']].map(([id,label])=>`<button data-trainer-filter="${id}" aria-pressed="${(openTrainer.filter||'all')===id}">${label}</button>`).join('')}</nav><input class="menu-catalog-search" id="trainerSearch" type="search" aria-label="Search classes" placeholder="Find a class…"><p id="trainerEmpty" class="catalog-empty" hidden>No classes match. Clear the search or choose All classes.</p>${rows}${sealRow}<button class="bigbtn ghost" id="backBtn">Back</button></div>`);
+<nav class="menu-tabs" aria-label="Class filters">${[['all','All classes'],['owned','Unlocked'],['campaign','Campaign unlocks'],['charters','Buy classes']].map(([id,label])=>`<button data-trainer-filter="${id}" aria-pressed="${(openTrainer.filter||'all')===id}">${label}</button>`).join('')}</nav><input class="menu-catalog-search" id="trainerSearch" type="search" aria-label="Search classes" placeholder="Find a class…"><p id="trainerEmpty" class="catalog-empty" hidden>No classes match. Clear the search or choose All classes.</p>${rows}${sealRow}<button class="bigbtn ghost" id="backBtn">Back</button></div>`);
   const trainerFilter=()=>{const query=document.getElementById('trainerSearch').value.trim().toLowerCase();openTrainer.query=query;const filter=openTrainer.filter||'all';let count=0;for(const card of ovcard.querySelectorAll('[data-trainer-class]')){const cid=card.dataset.trainerClass,C=CLASSES[cid],un=!!meta.classUnlocked[cid];const on=(!query||C.disp.toLowerCase().includes(query))&&(filter==='all'||filter==='owned'&&un||filter==='campaign'&&!!C.earned||filter==='charters'&&!!C.shopUnlock);card.hidden=!on;if(on)count++;}ovcard.querySelectorAll('.trainersection').forEach(section=>section.hidden=![...section.querySelectorAll('[data-trainer-class]')].some(c=>!c.hidden));document.getElementById('trainerEmpty').hidden=count>0;};
   document.querySelectorAll('[data-trainer-filter]').forEach(b=>b.onclick=()=>{openTrainer.filter=b.dataset.trainerFilter;document.querySelectorAll('[data-trainer-filter]').forEach(a=>a.setAttribute('aria-pressed',String(a===b)));trainerFilter();});document.getElementById('trainerSearch').value=openTrainer.query||'';document.getElementById('trainerSearch').oninput=trainerFilter;trainerFilter();
-  document.getElementById('statRespec').onclick=()=>openCharacterStats(()=>openTrainer(back),true);
   { const sb=document.querySelector('.sealbuy'); if(sb) sb.onclick=()=>{ if(meta.masterSeal) return; if(meta.gold<SEAL_COST){ toast('Not enough gold'); return; }
       meta.gold-=SEAL_COST; meta.masterSeal=true; if(SFX&&SFX.achieve) SFX.achieve(); persist(); toast('🎖️ The Drillmaster\'s Seal — switch class & respec anywhere, from the pause menu','#f0d78a'); openTrainer(back); }; }
   document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{ if(!trainerEquipClass(b.dataset.eq)) return; SFX.pickup(); openTrainer(back); });
@@ -21821,7 +21834,7 @@ function openPauseV2(){
     <section class="pausegroup pauseutility"><div class="pausegrouplabel">Menu &amp; Navigation</div><div class="navgrid">
         ${navCard('optBtn','icons/settings.png','Settings','Audio, view, and controls')}
         ${navCard('multiplayerBtnP','icons/multiplayer.svg','Multiplayer',MP.active?'Room code and party options':'Host or join with friends')}
-        ${navCard('qmenu','icons/title-leave.png','Quit to Hub','Return to the Waystation')}
+        ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : navCard('qmenu','icons/title-leave.png','Quit to Hub','Return to the Waystation')}
         ${navCard('titleBtnP',`icons/title-screen-exit.png?v=${VERSION3D}`,'Title Screen','Save and leave the game')}
       </div></section>
     <div class="hallLinks"><button class="bigbtn ghost" id="hallBtn">Hall of Deeds</button><button class="bigbtn ghost" id="roadBtn">Road stories</button><button class="bigbtn ghost" id="helpBtn">Help &amp; controls</button><button class="bigbtn ghost" id="menuGuideBtn">Menu guide</button></div>
@@ -21839,10 +21852,11 @@ function openPauseV2(){
   document.getElementById('roadBtn').onclick=()=>BFRoad.open(meta,MP.active||!(inReturnHub()||isCampaignAdventure()),roadKit());
   document.getElementById('hallBtn').onclick=()=>window.BFDeeds.open(meta,CLASSES,MP.active);
   { const rb=document.getElementById('recBtn'); if(rb) rb.onclick=()=>openRecords(openPauseV2); }
-  document.getElementById('qmenu').onclick=()=>{ persist(); resumeGameAudio(false); openHub(); };
+  const skipTraining=document.getElementById('skipTraining');
+  if(skipTraining)skipTraining.onclick=()=>{resumeGameAudio(false);skipTrial();};
+  else document.getElementById('qmenu').onclick=()=>{ persist(); resumeGameAudio(false); openHub(); };
   document.getElementById('menuGuideBtn').onclick=()=>BFMenuTour.start(()=>{});
   meta.tutSeen=meta.tutSeen||{};
-  if(!meta.tutOff&&!meta.tutSeen.pauseMenuGuideV1)BFMenuTour.start(()=>{meta.tutSeen.pauseMenuGuideV1=1;persistGlobal();});
 }
 openPause=openPauseV2;
 document.getElementById('pausebtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(mode==='play') openPause(); });
@@ -21880,7 +21894,6 @@ function hudUpdate(){
   if(window.BFProgressCelebration)window.BFProgressCelebration.paintBar(document.getElementById('xpfill'),p.xp/p.xpNext*100,p.level,G,'player',meta.reduceMotion);else document.getElementById('xpfill').style.width=Math.max(0,p.xp/p.xpNext*100)+'%';
   document.getElementById('xplabel').innerHTML=eventIcon('resource-soul-essence')+'CHARACTER · LV '+p.level;
   document.getElementById('xpnum').textContent=Math.floor(p.xp)+'/'+p.xpNext;
-  window.BFProgressCelebration?.statPoints(document.querySelector('.charprog .proghead'),IN_ARENA?0:BFCharacterStats.available(p),openStatUpgrades,{key:controlKey('stats'),hint:controlHint('stats'),show:!IN_ARENA&&!meta.tutOff&&p.level>1&&!meta.tut?.statPoints,dismiss:()=>{if(!meta.tut?.statPoints){meta.tut=meta.tut||{};meta.tut.statPoints=1;persist();}}});
   const cs=classState(meta.classId), atMax=cs.rank>=10, need=RANK_XP(cs.rank);
   if(window.BFProgressCelebration)window.BFProgressCelebration.paintBar(document.getElementById('clsfill'),atMax?100:cs.xp/need*100,cs.rank,G,'class',meta.reduceMotion);else document.getElementById('clsfill').style.width=(atMax?100:Math.max(0,cs.xp/need*100))+'%';
   document.getElementById('clslabel').innerHTML=curClass().icon+' '+curClass().disp.toUpperCase()+' · RANK '+cs.rank;
@@ -22192,7 +22205,7 @@ function drawCourse(s,t){
     if(three3DLive()&&_w3d?.on&&_w3d?.ready&&(inStormCampaign()||window.__deepWallDrawn?.(wl)))continue;
     if(G.trialLook&&three3DLive()&&_w3d?.on&&_w3d?.ready&&_w3d?.counts?.trial===G.trial)continue;
     if(wl.invisible) continue;                                                               // collision-only blockers (e.g. hub fixtures) — no mesh
-    if(cutaway&&!standingOn(wl))wallBox(wl,BFCameraOcclusion.foregroundAlpha(G.p,wl));
+    if(cutaway&&!standingOn(wl))wallBox({...wl,h:Math.min(wl.h,118)},BFCameraOcclusion.foregroundAlpha(G.p,wl));
     else if(standingOn(wl)) wallBox(wl);                                                       // rim you're standing on: keep it solid underfoot
     else if(!noFade && !shoulder && wl.z>G.p.z+26 && wl.z-G.p.z<320 && Math.abs(wl.x-G.p.x)<340) LATE.push({kind:'wall',o:wl});
     else if(!noFade && shoulder && (wl.h||96)>50 && rayHits(wl,12)) LATE.push({kind:'wall',o:wl});   // camera-blocking wall -> see-through
@@ -22202,13 +22215,23 @@ function drawCourse(s,t){
   const doorCol={combat:'#ff5e54',plates:'#4aa3e0',key:'#ffd24a'};
   if(G.doors) for(const dr of G.doors){ if(dr.prisonGate||cull(dr.x,dr.z)) continue; const zd=dr.ori==='z';
     const frame=cutaway?BFCameraOcclusion.foregroundAlpha(G.p,dr):1;
-    if(zd){ bx(dr.x,48,dr.z-dr.d/2-8, 20,96,16, stone,null,frame); bx(dr.x,48,dr.z+dr.d/2+8, 20,96,16, stone,null,frame); bx(dr.x,92,dr.z, 20,10,dr.d+32, stoneTop,null,frame); }
-    else { bx(dr.x-dr.w/2-8,48,dr.z, 16,96,20, stone,null,frame); bx(dr.x+dr.w/2+8,48,dr.z, 16,96,20, stone,null,frame); bx(dr.x,92,dr.z, dr.w+32,10,20, stoneTop,null,frame); }
+    const slab=cutaway?Math.min(106,dr.h):dr.h,lintel=G.trial?slab+12:96;
+    if(zd){ bx(dr.x,lintel/2,dr.z-dr.d/2-8, 20,lintel,16, stone,null,frame); bx(dr.x,lintel/2,dr.z+dr.d/2+8, 20,lintel,16, stone,null,frame); bx(dr.x,lintel-4,dr.z, 20,10,dr.d+32, stoneTop,null,frame); }
+    else { bx(dr.x-dr.w/2-8,lintel/2,dr.z, 16,lintel,20, stone,null,frame); bx(dr.x+dr.w/2+8,lintel/2,dr.z, 16,lintel,20, stone,null,frame); bx(dr.x,lintel-4,dr.z, dr.w+32,10,20, stoneTop,null,frame); }
     if(!dr.open){
       const gate=Math.max(.25,frame);
       if(!cutaway&&!noFade && ((!shoulder && dr.z>G.p.z+26 && dr.z-G.p.z<320 && Math.abs(dr.x-G.p.x)<340) || (shoulder && rayHits(dr,12)))) LATE.push({kind:'door',o:dr});
-      else if(zd){ bx(dr.x,dr.h/2,dr.z, 10,dr.h,dr.d, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,dr.h/2,dr.z, 11,dr.h*0.8,dr.d*0.16, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
-      else { bx(dr.x,dr.h/2,dr.z, dr.w,dr.h,10, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,dr.h/2,dr.z, dr.w*0.16,dr.h*0.8,11, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
+      else if(zd){ bx(dr.x,slab/2,dr.z, 10,slab,dr.d, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,slab/2,dr.z, 11,slab*0.8,dr.d*0.16, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
+      else { bx(dr.x,slab/2,dr.z, dr.w,slab,10, tint(s.ground,'#000',0.3),null,gate); bx(dr.x,slab/2,dr.z, dr.w*0.16,slab*0.8,11, doorCol[dr.type]||'#fff', doorCol[dr.type], 0.9*gate); }
+      if(dr.trialVault&&dr.type==='key'){
+        // A brass lock on both faces, aligned with the minimap symbol.
+        const brass=G.hasKey?'#ffcf69':'#bf904e';
+        for(const side of [-1,1]){
+          const part=(u,y,w,h,c=brass)=>bx(dr.x+(zd?side*7.5:u),y,dr.z+(zd?u:side*7.5),zd?3:w,h,zd?w:3,c,null,gate);
+          part(0,51,35,26);part(-10,70,5,14);part(10,70,5,14);part(0,79,25,5);
+          bx(dr.x+(zd?side*10:0),51,dr.z+(zd?0:side*10),zd?2:6,12,zd?6:2,'#2b1b16',null,gate);
+        }
+      }
     }
   }
   if(_wallDefer) deferOff();
@@ -25446,8 +25469,8 @@ function pyroArea(p,r,m,kb,x=p.x,z=p.z,y=p.y){
  skillRing(x,z,'#ff963d','#ffdb81',r);burst(x,y+20,z,'#ff862f',12);
 }
 function pyroShot(p,m,spread=0,pierce=0){
- const t=projectileAimTarget(p,950),sp=820,oy=p.y+26;if(t)p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
- const a=p.yaw+spread,d=t?Math.max(30,dXZ(p.x,p.z,t.x,t.z)):500;
+ const t=projectileAimTarget(p,950),sp=820,oy=p.y+26;const releaseYaw=shotBearing(p,t);
+ const a=releaseYaw+spread,d=t?Math.max(30,dXZ(p.x,p.z,t.x,t.z)):500;
  G.projectiles.push({owner:'player',x:p.x,y:oy,z:p.z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:t?((t.y+t.h*.5)-oy)*sp/d:0,gravity:0,size:pierce?10:7,color:'#ff913b',shape:pierce?'lance':'orb',glow:1,trail:'#ffd17a',dmg:(p.weapon?.dmg||10)*effPower(p)*m,kb:80,pierce,el:'fire',life:1.3,hitSet:[],desig:true});p.atkTimer=.2;
 }
 SKILL_FX.py_bolt=(p,ok,am=1)=>pyroShot(p,2.2*am);
@@ -25505,7 +25528,7 @@ window.BFPortalTravel?.configure({world:()=>G,zones:()=>ZONES,mode:()=>mode,redu
 // Track only the actual final skill handlers and their real active timers.
 window.BFRichSfx?.configure({context:()=>({g:G,cid:meta.classId,mode,enabled:meta.actionDetailAudio!==false,hidden:document.hidden||!!window.BF_LOADING?.active,paused:!!G?.p&&pauseState().active,party:MP.active&&!MP.pvp,channel:partyChannel?.id||null,reviving:MP.active?Object.values(MP.peers).find(q=>q._rev>0)?.id:null,peers:MP.active?Object.values(MP.peers).filter(q=>q.zone===MP.zone&&(q.area==null||q.area===G?.area)&&!!q.hall===!!G?.riftHall):[]}),play:playFx,queue:queueSkillFx,relay:(id,gain)=>{if(MP.active)MP.sendSound([['file',id,gain]]);}});
 if(window.BFRichSfx)for(const row of BFRichSfx.data.timed){const original=SKILL_FX[row.skill];if(typeof original!=='function')continue;SKILL_FX[row.skill]=function(...args){const owner=G,result=original.apply(this,args);if(result!=='refund'&&G===owner)BFRichSfx.track(owner,row.skill);return result;};}
-window.__BF3={buyCompanionWhistle,fieldEquipCompanion,openFieldCompanions,COMPANION_WHISTLE_COST,pauseState,openStylistMakeover,openCharacterStats,openCharCreate,autoLevelGrow,freshFromSnapshot,recomputeArmor,defenseR,effMagPower,hubTutorial,unseenLanding,classAudit:{heal:classHeal,lifesteal:effLifesteal,basic:CLASS_BASIC,onKill:c2OnKill,tick:class2Innate,attackSpeed:effAtkSpeed,gold:effGoldFind,cdr:effCdr},releaseKeyboard,input,campaignEnemyDamageMul,syncCampaignPartyHealth,partySaveChoices,choosePartySave,startPartySave,openMPLobby,petShopUnlocked,petBuy,openBeastkeeper,moveX,moveZ,cosmeticAppearance,validCosmeticAppearance,partyHpMul,requestPartyTrial,applyPartyTrial,applyTrialProgress,finishPartyTrial,partyTrialPacket,abandonTrial,openReturnRequest,applyReturnReward,setupReturnHub,returnHubInfo,secureReturnItems,syncReturnField,finalKingTick,finalCommand,sendFinalCommand,prepareFinalScene,updateMarbleGuardian,inSkyLibrary,buildSkyLibrary,inPalaceCourtyard,buildPalaceCourtyard,updateHydra,buildThunderCliffs,inThunderCliffs,startVoyage,applyVoyage,voyageReceive,voyageSend,voyageTick, journalNoticeSync,discoveredOptionalTasks,questUpdate,enemyPartyTarget,syncedMelee,enemySupport,enemyRouteEdge,moveGroundEnemy,enemyMeleeClear,resolveObstacles,SKILL_FX, trialMentorProved,riftHallFrames,travelRiftHall,openRiftFrame,syncRiftHall,worldRiftShards,takeWorldRiftShard,riftShardInteract,riftShardJournal,collectRiftShard,secureRiftShards,campaignCheckpoint,captureCampaignCheckpoint,restartCampaignCheckpoint,isCampaignAdventure,snapOf,startNewGamePlus,canNewGamePlus,openQuestBoard,ensureClassWeapon,classStartWeapon,classFamilyOk,trainerEquipClass,autosaveRun,resumeSavedAdventure, resize,update,input,startRun,beginRun,continueRun,loadStage:i=>loadStage(i),stageCount:STAGES.length,openGear,die,
+window.__BF3={buyCompanionWhistle,fieldEquipCompanion,openFieldCompanions,COMPANION_WHISTLE_COST,pauseState,openStylistMakeover,openCharCreate,autoLevelGrow,freshFromSnapshot,recomputeArmor,defenseR,effMagPower,hubTutorial,unseenLanding,classAudit:{heal:classHeal,lifesteal:effLifesteal,basic:CLASS_BASIC,onKill:c2OnKill,tick:class2Innate,attackSpeed:effAtkSpeed,gold:effGoldFind,cdr:effCdr},releaseKeyboard,input,campaignEnemyDamageMul,syncCampaignPartyHealth,partySaveChoices,choosePartySave,startPartySave,openMPLobby,petShopUnlocked,petBuy,openBeastkeeper,moveX,moveZ,cosmeticAppearance,validCosmeticAppearance,partyHpMul,requestPartyTrial,applyPartyTrial,applyTrialProgress,finishPartyTrial,partyTrialPacket,abandonTrial,openReturnRequest,applyReturnReward,setupReturnHub,returnHubInfo,secureReturnItems,syncReturnField,finalKingTick,finalCommand,sendFinalCommand,prepareFinalScene,updateMarbleGuardian,inSkyLibrary,buildSkyLibrary,inPalaceCourtyard,buildPalaceCourtyard,updateHydra,buildThunderCliffs,inThunderCliffs,startVoyage,applyVoyage,voyageReceive,voyageSend,voyageTick, journalNoticeSync,discoveredOptionalTasks,questUpdate,enemyPartyTarget,syncedMelee,enemySupport,enemyRouteEdge,moveGroundEnemy,enemyMeleeClear,resolveObstacles,SKILL_FX, trialMentorProved,riftHallFrames,travelRiftHall,openRiftFrame,syncRiftHall,worldRiftShards,takeWorldRiftShard,riftShardInteract,riftShardJournal,collectRiftShard,secureRiftShards,campaignCheckpoint,captureCampaignCheckpoint,restartCampaignCheckpoint,isCampaignAdventure,snapOf,startNewGamePlus,canNewGamePlus,openQuestBoard,ensureClassWeapon,classStartWeapon,classFamilyOk,trainerEquipClass,autosaveRun,resumeSavedAdventure, resize,update,input,startRun,beginRun,continueRun,loadStage:i=>loadStage(i),stageCount:STAGES.length,openGear,die,
   giveWeapon:(a,r,n)=>{ if(G&&G.p){ G.p.weapon=makeWeapon(a,r,n); hudUpdate(); return G.p.weapon.name; } },
   giveArmor:(r,slot)=>{ if(G&&G.p){ const a=makeArmor(r,slot||'chest'); G.p.gear[a.slot]=a; recomputeArmor(G.p); hudUpdate(); return {name:a.name,slot:a.slot,reduction:Math.round(defenseR(G.p)*100)}; } },
   setSkin:(s)=>{ if(G&&G.p){ if(!meta.unlockedSkins.includes(s)) meta.unlockedSkins.push(s); G.p.skin=s; recomputeArmor(G.p); if(s==='god') G.p.hp=effMaxHp(G.p); hudUpdate(); return G.p.skin; } },
@@ -25663,7 +25686,7 @@ function startAttempt(cid,opts={}){
  if(MP.active&&!MP.isHost&&!opts.remote){toast('The host starts the prison expedition.');return;}
  cid=saved?.cid||cid;if(!pr.classes.includes(cid))cid='warrior';
  if(meta.bank)restoreBank();const modeState={};for(const k of MODE_FIELDS)if(!['prisonProfile','prisonSaves'].includes(k))modeState[k]=clone(meta[k]??null);
- meta.bank={prison:true,modeState};meta.classes={};meta.stash=[];meta.perks={};meta.socks=false;meta.petActive=null;meta.classUnlocked={[cid]:true};meta.classId=cid;meta.gold=pr.gold;meta.run=null;creationAllocation=null;
+ meta.bank={prison:true,modeState};meta.classes={};meta.stash=[];meta.perks={};meta.socks=false;meta.petActive=null;meta.classUnlocked={[cid]:true};meta.classId=cid;meta.gold=pr.gold;meta.run=null;
  const cs=classState(cid);cs.ch={};cs.rank=1;let p=freshPlayer();p.skin='knight';p.maxJumps=1;
  p.maxHp+=pr.upgrades.health*6;p.stats.defense+=pr.upgrades.armor*.01;p.weapon.dmg*=1+pr.upgrades.weapon*.04;
  if(saved){meta.classes=clone(saved.classes);meta.stash=clone(saved.stash);p=freshFromSnapshot(saved.p);p.hp=Math.min(effMaxHp(p),saved.p.hp);}
@@ -25896,7 +25919,7 @@ const betaApi={
  create:c=>{
   if(!window.BF_KEEP_ISOLATED)throw Error('Dev isolation required');
   if(MP.active)MP.leave();loadMode('rl');meta.bank=null;meta.run=null;meta.hero=null;meta.stash=[];meta.gold=0;
-  meta.classId=c.cid;meta.classUnlocked[c.cid]=true;meta.tutOff=true;meta.introSeen=true;meta.hubTutDone=true;meta.petActive=null;meta.jetpack=false;meta.heroName='Test Hero';meta.camMode=c.camera||'shoulder';creationAllocation=null;
+  meta.classId=c.cid;meta.classUnlocked[c.cid]=true;meta.tutOff=true;meta.introSeen=true;meta.hubTutDone=true;meta.petActive=null;meta.jetpack=false;meta.heroName='Test Hero';meta.camMode=c.camera||'shoulder';
   const cs=classState(c.cid);cs.rank=c.rank;cs.xp=0;cs.ch={};for(let r=2;r<=Math.min(c.rank,9);r++)if(CLASS2[c.cid]?.['r'+r])cs.ch[r]=CLASS2[c.cid]['r'+r][c.path].id;
   const p=freshPlayer();p.level=c.level;for(let i=1;i<c.level;i++)autoLevelGrow(p);p.xp=0;p.xpNext=CHARACTER_XP(c.level);
   if(!['pirate','reaper','monk'].includes(c.cid))p.weapon=makeWeapon(p.weapon.arche,c.rarity);
@@ -25917,7 +25940,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2432","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2433","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2433","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

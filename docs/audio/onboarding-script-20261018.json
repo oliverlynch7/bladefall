@@ -245,28 +245,6 @@
         }
       }
     },
-    "tutorial.progress": {
-      "id": "tutorial.progress",
-      "text": "Your character level gives you stat points. Use the gold points button to spend them. Your class rank unlocks skills and automatic bonuses.",
-      "keyboard": "Your character level gives you stat points. Press C, or use the gold points button, to spend them. Your class rank unlocks skills and automatic bonuses.",
-      "requires": {
-        "stats": [
-          "KeyC"
-        ]
-      },
-      "variants": {
-        "adapted": {
-          "key": "tutorial.progress.adapted",
-          "text": "Your character level gives you stat points. Use the gold points button to spend them. Your class rank unlocks skills and automatic bonuses.",
-          "text_sha256": "a25250979bb005c1917d1df101998e57c630c7462b2c27b7e9f0dc249cff9cae"
-        },
-        "keyboard": {
-          "key": "tutorial.progress.keyboard",
-          "text": "Your character level gives you stat points. Press C, or use the gold points button, to spend them. Your class rank unlocks skills and automatic bonuses.",
-          "text_sha256": "c48aad572f1732c62706ccefed4392afb1fdd6031d291d28e5b29bed59f8a8a8"
-        }
-      }
-    },
     "tutorial.skills": {
       "id": "tutorial.skills",
       "text": "Skills give you powerful attacks and other ways to fight. Use Skill One after class rank two. Watch its mana cost and recharge time.",
@@ -878,6 +856,175 @@
           "text_sha256": "c061e7a3b46464c2d800c753052e12dce4e5ae33969b0f868a19ffa07184dfcd"
         }
       }
+    },
+    "steps.watch": {
+      "id": "steps.watch",
+      "text": "For generations, Ian protected the land of Aerth. When he died of old age, no one took his place.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.watch.base",
+          "text": "For generations, Ian protected the land of Aerth. When he died of old age, no one took his place.",
+          "text_sha256": "055dfc8ecf0d6e5cd086dc118086b744ddb6e373c039d1059f0c524b0a81fc7e"
+        }
+      }
+    },
+    "steps.gate": {
+      "id": "steps.gate",
+      "text": "Then a wealthy lord offered people eternal life. All they had to do was walk through a gate.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.gate.base",
+          "text": "Then a wealthy lord offered people eternal life. All they had to do was walk through a gate.",
+          "text_sha256": "e1121ec15c94909948656f88a7990c341ce204848256d4bda342c1f8701459b5"
+        }
+      }
+    },
+    "steps.king": {
+      "id": "steps.king",
+      "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.king.base",
+          "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
+          "text_sha256": "a5fc8be92763e19a73239bcc5fdc757036e44c06f5d69cd5f54a6b7f9f22d028"
+        }
+      }
+    },
+    "steps.home": {
+      "id": "steps.home",
+      "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.home.base",
+          "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
+          "text_sha256": "0b5f0aac727fb90abf49a36c8de86493d8eb3860e24efb33dcf017b9164d2106"
+        }
+      }
+    },
+    "steps.move": {
+      "id": "steps.move",
+      "text": "Find your feet. Move around the chamber.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.move.base",
+          "text": "Find your feet. Move around the chamber.",
+          "text_sha256": "b6bcce9cc131438aed06d81c7c5f35d2629282cb3ead0b048abe0af7f6733827"
+        }
+      }
+    },
+    "steps.jump": {
+      "id": "steps.jump",
+      "text": "Hold your jump to go higher.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.jump.base",
+          "text": "Hold your jump to go higher.",
+          "text_sha256": "f584dc5c2b9e19bfcd9bc42fd41c7613cb7617a4aca38add420a73237c437e41"
+        }
+      }
+    },
+    "steps.attack": {
+      "id": "steps.attack",
+      "text": "Defeat six keepers to open the exit.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.attack.base",
+          "text": "Defeat six keepers to open the exit.",
+          "text_sha256": "4a5499c6612089ed36914be02622b5d67a7af5a01920606bc3ef813a93b8b37f"
+        }
+      }
+    },
+    "steps.dodge": {
+      "id": "steps.dodge",
+      "text": "Watch for the windup, then dodge past the attack.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.dodge.base",
+          "text": "Watch for the windup, then dodge past the attack.",
+          "text_sha256": "6e343e93bf310b0ec35e8db5beb841211c9ef6f963d835f19b9dc29d96e5aaed"
+        }
+      }
+    },
+    "steps.skill": {
+      "id": "steps.skill",
+      "text": "Try your new skill against a keeper.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.skill.base",
+          "text": "Try your new skill against a keeper.",
+          "text_sha256": "54abcb71083837069f19ff632e04b36a52aba2b47bf868a74bcbf5fab5fedba2"
+        }
+      }
+    },
+    "steps.exit": {
+      "id": "steps.exit",
+      "text": "The exit is open. Follow the gold marker.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.exit.base",
+          "text": "The exit is open. Follow the gold marker.",
+          "text_sha256": "19bac7e47139399051d01779e5ee560998a1aaa3f826e9cc2b1dbf33eff096d8"
+        }
+      }
+    },
+    "steps.key": {
+      "id": "steps.key",
+      "text": "That key opens a treasure vault. Look for the gold lock.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.key.base",
+          "text": "That key opens a treasure vault. Look for the gold lock.",
+          "text_sha256": "b5ea4a4962c78bd1f582011d0f6bc1960f2e346e7d4da88469328ada4bdd3f85"
+        }
+      }
+    },
+    "steps.charge": {
+      "id": "steps.charge",
+      "text": "Hold your attack, then release it to strike.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.charge.base",
+          "text": "Hold your attack, then release it to strike.",
+          "text_sha256": "748a2a7de6aee3caaab7f542ef46bcacb660d0460e8e40eb0d1b9a6f6e51ff8c"
+        }
+      }
+    },
+    "steps.way": {
+      "id": "steps.way",
+      "text": "Choose Briar Town at the Waystone to help your father defend the village.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.way.base",
+          "text": "Choose Briar Town at the Waystone to help your father defend the village.",
+          "text_sha256": "991b4bf3a4bd3360829dcdb2ba10697656d734f2153312b449e2a9f36218eb34"
+        }
+      }
     }
   },
   "clips": [
@@ -1000,18 +1147,6 @@
       "text": "Defeat six enemies. After the first three, your class ranks up and you'll choose a skill. After six, find the exit portal.",
       "text_sha256": "6c6ee63fb30f629d16fbb5cd8f26ecd955d130862f77f2f63b600dc123c24fa0",
       "file": "tutorial.objective.base.6c6ee63fb30f.mp3"
-    },
-    {
-      "id": "tutorial.progress.adapted",
-      "text": "Your character level gives you stat points. Use the gold points button to spend them. Your class rank unlocks skills and automatic bonuses.",
-      "text_sha256": "a25250979bb005c1917d1df101998e57c630c7462b2c27b7e9f0dc249cff9cae",
-      "file": "tutorial.progress.adapted.a25250979bb0.mp3"
-    },
-    {
-      "id": "tutorial.progress.keyboard",
-      "text": "Your character level gives you stat points. Press C, or use the gold points button, to spend them. Your class rank unlocks skills and automatic bonuses.",
-      "text_sha256": "c48aad572f1732c62706ccefed4392afb1fdd6031d291d28e5b29bed59f8a8a8",
-      "file": "tutorial.progress.keyboard.c48aad572f17.mp3"
     },
     {
       "id": "tutorial.skills.adapted",
@@ -1306,6 +1441,84 @@
       "text": "Save your character and return to the title screen.",
       "text_sha256": "c061e7a3b46464c2d800c753052e12dce4e5ae33969b0f868a19ffa07184dfcd",
       "file": "menu.titleBtnP.base.c061e7a3b464.mp3"
+    },
+    {
+      "id": "steps.watch.base",
+      "text": "For generations, Ian protected the land of Aerth. When he died of old age, no one took his place.",
+      "text_sha256": "055dfc8ecf0d6e5cd086dc118086b744ddb6e373c039d1059f0c524b0a81fc7e",
+      "file": "steps.watch.base.055dfc8ecf0d.mp3"
+    },
+    {
+      "id": "steps.gate.base",
+      "text": "Then a wealthy lord offered people eternal life. All they had to do was walk through a gate.",
+      "text_sha256": "e1121ec15c94909948656f88a7990c341ce204848256d4bda342c1f8701459b5",
+      "file": "steps.gate.base.e1121ec15c94.mp3"
+    },
+    {
+      "id": "steps.king.base",
+      "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
+      "text_sha256": "a5fc8be92763e19a73239bcc5fdc757036e44c06f5d69cd5f54a6b7f9f22d028",
+      "file": "steps.king.base.a5fc8be92763.mp3"
+    },
+    {
+      "id": "steps.home.base",
+      "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
+      "text_sha256": "0b5f0aac727fb90abf49a36c8de86493d8eb3860e24efb33dcf017b9164d2106",
+      "file": "steps.home.base.0b5f0aac727f.mp3"
+    },
+    {
+      "id": "steps.move.base",
+      "text": "Find your feet. Move around the chamber.",
+      "text_sha256": "b6bcce9cc131438aed06d81c7c5f35d2629282cb3ead0b048abe0af7f6733827",
+      "file": "steps.move.base.b6bcce9cc131.mp3"
+    },
+    {
+      "id": "steps.jump.base",
+      "text": "Hold your jump to go higher.",
+      "text_sha256": "f584dc5c2b9e19bfcd9bc42fd41c7613cb7617a4aca38add420a73237c437e41",
+      "file": "steps.jump.base.f584dc5c2b9e.mp3"
+    },
+    {
+      "id": "steps.attack.base",
+      "text": "Defeat six keepers to open the exit.",
+      "text_sha256": "4a5499c6612089ed36914be02622b5d67a7af5a01920606bc3ef813a93b8b37f",
+      "file": "steps.attack.base.4a5499c66120.mp3"
+    },
+    {
+      "id": "steps.dodge.base",
+      "text": "Watch for the windup, then dodge past the attack.",
+      "text_sha256": "6e343e93bf310b0ec35e8db5beb841211c9ef6f963d835f19b9dc29d96e5aaed",
+      "file": "steps.dodge.base.6e343e93bf31.mp3"
+    },
+    {
+      "id": "steps.skill.base",
+      "text": "Try your new skill against a keeper.",
+      "text_sha256": "54abcb71083837069f19ff632e04b36a52aba2b47bf868a74bcbf5fab5fedba2",
+      "file": "steps.skill.base.54abcb710838.mp3"
+    },
+    {
+      "id": "steps.exit.base",
+      "text": "The exit is open. Follow the gold marker.",
+      "text_sha256": "19bac7e47139399051d01779e5ee560998a1aaa3f826e9cc2b1dbf33eff096d8",
+      "file": "steps.exit.base.19bac7e47139.mp3"
+    },
+    {
+      "id": "steps.key.base",
+      "text": "That key opens a treasure vault. Look for the gold lock.",
+      "text_sha256": "b5ea4a4962c78bd1f582011d0f6bc1960f2e346e7d4da88469328ada4bdd3f85",
+      "file": "steps.key.base.b5ea4a4962c7.mp3"
+    },
+    {
+      "id": "steps.charge.base",
+      "text": "Hold your attack, then release it to strike.",
+      "text_sha256": "748a2a7de6aee3caaab7f542ef46bcacb660d0460e8e40eb0d1b9a6f6e51ff8c",
+      "file": "steps.charge.base.748a2a7de6ae.mp3"
+    },
+    {
+      "id": "steps.way.base",
+      "text": "Choose Briar Town at the Waystone to help your father defend the village.",
+      "text_sha256": "991b4bf3a4bd3360829dcdb2ba10697656d734f2153312b449e2a9f36218eb34",
+      "file": "steps.way.base.991b4bf3a4bd.mp3"
     }
   ]
 }

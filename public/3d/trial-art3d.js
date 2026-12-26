@@ -44,10 +44,14 @@ function trialSightline(root,floor){
     vec3 hero=(viewMatrix*vec4(trialFocus,1.)).xyz;
     vec3 delta=-vViewPosition-hero;
     float front=dot(delta,viewMatrix[2].xyz);
-    float height=dot(delta,viewMatrix[1].xyz)+30.;
+    // Overhead looks through a horizontal section at the first cornice.
+    // First person and shoulder use the full wall. Physics always uses full height.
+    float y=dot(delta,viewMatrix[1].xyz);
+    if(y+trialFocus.y>118.05)discard;
+    float height=y+30.;
     float scale=max(.1,-vViewPosition.z/hero.z);
     vec2 offset=-vViewPosition.xy/scale-hero.xy;
-    float edge=smoothstep(33.,74.,length(offset*vec2(1.,.86)));
+    float edge=smoothstep(78.,158.,length(offset*vec2(1.,.86)));
     float mask=smoothstep(2.,14.,front)*smoothstep(5.,15.,height)*(1.-edge);
     diffuseColor.a*=1.-.93*mask;
     #include <opaque_fragment>`);
@@ -81,10 +85,18 @@ export function buildTrialArt(w){
    const cap=Math.min(h,8),seam=h-cap;
    if(cap>0)add('box',(a+b)/2,h-cap/2,(c+d)/2,b-a,cap,d-c,'trim');
    if(seam<=0)continue;
-   quad([a,0,c],[a,seam,c],[b,seam,c],[b,0,c],[0,0,-1]);
-   quad([b,0,d],[b,seam,d],[a,seam,d],[a,0,d],[0,0,1]);
-   quad([a,0,d],[a,seam,d],[a,seam,c],[a,0,c],[-1,0,0]);
-   quad([b,0,c],[b,seam,c],[b,seam,d],[b,0,d],[1,0,0]);
+   // Share the cutaway and give each material its own span, with no decal over the brick.
+   function stone(lo,hi){
+    quad([a,lo,c],[a,hi,c],[b,hi,c],[b,lo,c],[0,0,-1]);
+    quad([b,lo,d],[b,hi,d],[a,hi,d],[a,lo,d],[0,0,1]);
+    quad([a,lo,d],[a,hi,d],[a,hi,c],[a,lo,c],[-1,0,0]);
+    quad([b,lo,c],[b,hi,c],[b,hi,d],[b,lo,d],[1,0,0]);
+   }
+   if(seam>166){
+    stone(0,114);stone(138,seam);
+    const band=(y,h,key)=>add('box',(a+b)/2,y,(c+d)/2,b-a,h,d-c,key);
+    band(116,4,'trim');band(126,16,'cloth');band(136,4,'trim');
+   }else stone(0,seam);
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const mesh=new T.Mesh(g,mats.get(key));mesh.receiveShadow=true;root.add(mesh);
  };

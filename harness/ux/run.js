@@ -57,6 +57,8 @@ const rules = [
   'menu-shortcuts',
   'menu-routing',
   'onboarding-controls',
+  'onboarding-narration',
+  'first-steps',
   'first-arrival',
   'journey-followthrough',
   'campaign-replay',
@@ -227,7 +229,7 @@ async function run() {
       data.fresh = await fresh(page, url, capture);
       if (!data.fresh.trace.length) throw Error('Scout could not acquire a visible map marker');
       return (
-        'Real menu input through creation, intro, tutorial skip, Waystation, settings, gear and bag. ' +
+        'Real menu input through creation, intro, movement during training, Skip Training, Waystation, settings, gear and bag. ' +
         data.fresh.trace.length +
         ' steps steered by visible minimap colors.'
       );

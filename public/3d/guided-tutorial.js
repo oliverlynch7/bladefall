@@ -1,169 +1,132 @@
-/* Beginner practice and current Adventure HUD guidance. The map is shared by all modes. */
-(function(){'use strict';
-let guide=null,panel=null,mapCanvas=null,placedAt=0;
-const SUCCESS_SECONDS=2;
-function complete(){if(!guide||guide.success!=null)return;guide.success=0;paintSuccess();}
-function paintSuccess(){const status=panel?.querySelector('.lesson-status');if(status){status.textContent='Well done! Next lesson in a moment…';status.setAttribute('role','status');}panel?.classList?.add('lesson-success');}
-
-const coreActions=['move','jump','attack','dodge'];
-const lessons=[
- {id:'welcome',title:'A safe place to learn',body:'Practice moving, jumping, attacking and dodging. Enemies wait until you finish these four controls.',safe:true},
- {id:'menu-keys',title:'Choose, go back, open the menu',body:(g,hint)=>hint('interact')+' selects or continues. Q goes back or closes a menu. '+hint('pause')+' opens the main menu. In conversations, W/S or ↑/↓ moves the yellow selection. Choose Continue now.',safe:true},
- {id:'bag-practice',title:'Your bag is one key away',body:(g,hint)=>'Press '+hint('bag')+' to open your bag. Press it again, or Q, to close it. Try it now, or continue.',practice:'bag',safe:true},
- {id:'pause-practice',title:'Pause when you need a break',body:(g,hint)=>'Press '+hint('pause')+' to open the main menu. Settings → Controls & camera lets you rebind keys or set up an Xbox or PlayStation controller. Choose Resume or press Q to return. Solo time stops; in co-op you stay protected.',practice:'pause',safe:true},
- {id:'move',title:'Move around',body:'Try moving in different directions. You can change your camera view later in Settings.',action:'move',safe:true},
- {id:'jump',title:'Hold to jump higher',body:'Tap for a short hop. Hold the jump control briefly for more height.',action:'jump',safe:true},
- {id:'attack',title:'Try a basic attack',body:'Red health bars mark enemies. Face one and tap to attack. Hold and release chargeable weapons for a stronger attack.',action:'attack',safe:true},
- {id:'dodge',title:'Dodge or dash',body:'Dodge through an attack to avoid the hit. The same control lets you dash in mid-air.',action:'dodge',safe:true},
- {id:'charge',title:'Some weapons can charge',body:(g,hint)=>window.__BF3?.isChargeWeapon(g.p.weapon)?'Your weapon can charge. Hold '+hint('attack')+' until the charge is ready, then release for a stronger attack. Practice if you like, or continue.':'Your current weapon has no charged attack. Other weapons let you hold '+hint('attack')+' and release for a stronger hit. You do not need one to continue.',safe:true},
- {id:'vitals',title:'Watch health and mana',body:'HP is your health. Mana fuels skills. Basic hits restore a little mana. Wait 4 seconds between skills for faster recovery. Keep moving: enemies are active.',target:['#hud .hudvitals']},
- {id:'objective',title:'Your next task',body:'Defeat 6 enemies. After the first 3, your class ranks up. A purple banner announces your first skill choice; combat waits while you choose. Try it on the rest, then find the exit portal.',target:['#questbox']},
- {id:'progress',title:'Two kinds of progress',body:'Gold: your player leveled up. Spend points with the gold + points button beside your character bar, now or later. Purple: your class ranked up. Combat pauses, then you must choose a skill or passive. Each bar has ten progress marks.',target:['#hudprogress']},
- {id:'skills',title:'Skills are your stronger attacks',body:(g,hint)=>'Use '+hint('skill1')+' for Skill 1 after class rank 2. It hits harder or helps you fight in a way basic attacks cannot. Skills spend mana; the countdown shows when you can use one again.',target:['#bSk0']},
- {id:'bag',title:'Chests and your bag',body:'Chests reveal one piece of gear and put it in your bag. Enemies rarely drop chests. Bag full + Auto-sell OFF leaves a chest unopened.',target:['#inventoryDock']},
- {id:'autosell',title:'Choose what happens to loot',body:'Auto-sell OFF keeps new gear. Turn it ON to sell new equipment pickups for gold—even with free slots. Check this label before collecting.',target:['#hudAutoSell'],anchor:'#inventoryDock'},
- {id:'journal',title:'Keep your clues close',body:(g,hint)=>'New clues appear on paper notices. Open Journal ('+hint('journal')+') to reread clues or check quests at any time.',target:['#hudJournal'],anchor:'#inventoryDock'},
- {id:'navigation',title:'Follow your map',body:()=> 'Gold marks your objective or exit. Blue marks friends; cyan marks pings; red marks enemies. '+(window.__BF3?.meta?.camMode==='far'?'Overhead view keeps the map aligned with the camera.':'The map turns with your camera.'),target:['#localMap']},
- {id:'menu',title:'Ready to explore',body:(g,hint)=>'Open the main menu with '+hint('pause')+' for Settings or Help. You can rebind keys and set up a controller in Settings → Controls & camera. Q closes menus; '+hint('interact')+' selects or continues.',target:['#pausebtn']}
-];
-const skillLesson={id:'skill-use',title:'Try your new skill',body:(g,hint)=>'Skill 1 is a powerful part of combat, not just an extra button. Face an enemy in range and press '+hint('skill1')+' to try it. Watch your mana and its recharge countdown.',action:'skill1',target:['#bSk0']};
-const pauseHint=()=>guide?.hint?.('pause')||'Tab';
-function practice(action){if(guide?.steps[guide.i]?.practice===action){guide.practiceOpened=true;suspend();}}
-function suspend(){if(guide)window.BFNarration?.hide(guide);if(guide){const practice=guide.steps[guide.i].practice;if(practice==='bag'&&document.getElementById('bagItems')||practice==='pause'&&document.getElementById('resBtn'))guide.practiceOpened=true;}if(panel)panel.hidden=true;BFTutorialCallout.hide();}
-function stop(){if(guide)window.BFNarration?.hide(guide);if(guide)guide.g._tutorialSafe=false;guide=null;panel?.remove();panel=null;BFTutorialCallout.clear();}
-function start(g,lessonId){if(!g)return;stop();g._guidedUsed=true;if(lessonId==='done'){g._tutorialSafe=false;return;}const i=Math.max(0,lessons.findIndex(s=>s.id===(lessonId==='skill-use'?'skills':lessonId)));g._tutorialSafe=!!lessons[i].safe;document.exitPointerLock?.();guide={g,i,steps:lessons,hold:0,run:0};}
-function skill(g){
- if(!g)return;if(guide)window.BFNarration?.hide(guide);const resume=guide?.g===g?guide:null;
- if(resume?.steps[resume.i]?.id==='skill-use')return;
- if(!resume)stop();
- guide={g,i:0,steps:[skillLesson],hold:0,run:0,resume};
- g._tutorialSafe=false;
-}
-function next(){
- if(!guide)return;window.BFNarration?.hide(guide);guide.i++;guide.success=null;panel?.classList?.remove('lesson-success');guide.hold=0;guide.run=0;guide.airborne=false;guide.qualified=false;guide.tapped=null;guide.rendered=null;guide.practiceOpened=false;
- if(guide.i>=guide.steps.length){
-  if(guide.resume){guide=guide.resume;guide.rendered=null;}
-  else{stop();return;}
- }
- guide.g._tutorialSafe=!!guide.steps[guide.i].safe;
- placedAt=0;
-}
-function back(){
- if(!canReceive())return false;
- if(guide.i===0)return true;
- window.BFNarration?.hide(guide);guide.i--;guide.success=null;guide.hold=0;guide.run=0;guide.airborne=false;guide.qualified=false;guide.tapped=null;guide.rendered=null;guide.practiceOpened=false;
- panel?.classList?.remove('lesson-success');guide.g._tutorialSafe=!!guide.steps[guide.i].safe;placedAt=0;return true;
-}
-function position(force=false){
+/* Nonblocking field hints. Movement, combat and the trial goal stay live. */
+(function(){
+'use strict';
+let guide=null,panel=null,mapCanvas=null;
+const basics=['move','jump','attack','dodge','charge'];
+const captions={
+ dash:'Hold jump, then dodge toward the landing at the top of your jump.',
+ move:'Move around the chamber',jump:'Hold jump for height',attack:'Attack a keeper',dodge:'Dodge as they swing',
+ charge:'Hold, then release to charge an attack',skill:'Try your first skill',exit:'Follow the gold marker to the exit',
+ key:'Gold lock on the map · optional treasure',way:'Choose Briar Town at the Waystone'
+};
+function suspend(){
  if(!guide||!panel||panel.hidden)return;
- if(!force&&performance.now()-placedAt<120)return;placedAt=performance.now();
- BFTutorialCallout.place(panel,guide.steps[guide.i].target,guide.steps[guide.i].anchor);
+ panel.hidden=true;
+ window.BFNarration?.hide(guide);
 }
-function movementHints(hint){return [...new Set(['up','left','down','right'].map(hint))];}
-function narrationLine(){const step=guide?.steps[guide.i];if(!step)return null;const id=step.id==='charge'?'charge.'+(window.__BF3?.isChargeWeapon(guide.g.p.weapon)?'available':'unavailable'):step.id;return window.BFNarration?.resolve('tutorial.'+id);}
-function narrate(){if(!guide||!panel||panel.hidden)return;const owner=guide,step=guide.steps[guide.i],line=narrationLine();if(line)window.BFNarration?.show(panel,line,owner,()=>guide===owner&&owner.steps[owner.i]===step&&window.__BF3?.G===owner.g&&!owner.g.p.dead&&!owner.g.p.downed&&window.__BF3?.mode==='play');}
-function draw(hint){
- guide.hint=hint;
- const step=guide.steps[guide.i],core=coreActions.includes(step.action);
- const actions=['up','left','down','right','jump','attack','dodge','skill1','bag','journal','interact','pause','stats','loot'];
- const sig=step.id+actions.map(hint).join('|');
- if(guide.rendered===sig){narrate();return;}guide.rendered=sig;
+function stop(){
+ if(guide){window.BFNarration?.hide(guide);guide.g._tutorialSafe=false}
+ panel?.remove();panel=null;guide=null;
+}
+function start(g,lessonId){
+ stop();if(!g)return;
+ g._guidedUsed=true;
+ if(lessonId==='done'||window.__BF3?.meta.tutOff)return;
+ const done=new Set(basics.slice(0,Math.max(0,basics.indexOf(lessonId))));
+ if(g.trialKills>0)['move','attack'].forEach(k=>done.add(k));
+ guide={g,done,x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:g.hub?'way':null};
+ g._tutorialSafe=!g.hub&&!g.trialKills;
+}
+function skill(g){
+ if(!g||window.__BF3?.meta.tutOff)return;
+ if(!guide||guide.g!==g){start(g);if(guide)guide.only='skill'}
+ if(guide)guide.skill=true;
+}
+function crossing(g){
+ if(!g)return;
+ stop();
+ guide={g,done:new Set(),x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:'dash'};
+}
+function keyFound(g){
+ if(window.__BF3?.meta.tutOff)return;
+ if(!guide||guide.g!==g){start(g);if(guide)guide.only='key'}
+ if(guide){guide.key=true;g._tutorialSafe=false}
+}
+function observe(u,input){
+ const {g,done}=u,p=g.p;
+ if(Math.hypot(p.x-u.x,p.z-u.z)>24)done.add('move');
+ if(input.jumpEdge||p.vy>100)done.add('jump');
+ if(input.attack||p.atkTimer>0||g.trialKills)done.add('attack');
+ if(input.dodgeEdge||p.dodgeTimer>0)done.add('dodge');
+ if(p.chargeAmt>.25||p.charging)done.add('charge');
+ if(p.skillCd?.[0]>0)done.add('skill');
+ if(!g.hasKey)u.key=false;
+ if(g._tutorialSafe&&(done.has('attack')||u.age>9||Math.hypot(p.x-u.x,p.z-u.z)>135))g._tutorialSafe=false;
+}
+function select(u){
+ const {g,done}=u;
+ if(u.only==='dash')return u.age<9?'dash':null;
+ if(u.only==='way')return u.age<12?'way':null;
+ if(u.key&&!done.has('key'))return 'key';
+ if(u.only==='key')return null;
+ if(g.portal&&g.trial)return done.has('exit')?null:'exit';
+ if(u.skill&&!done.has('skill'))return 'skill';
+ if(u.only)return null;
+ if(!done.has('move'))return 'move';
+ const nearby=g.enemies?.some(e=>!e.dead&&e.active&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<390);
+ if(nearby&&!done.has('attack'))return 'attack';
+ if(nearby&&!done.has('dodge'))return 'dodge';
+ return basics.find(k=>!done.has(k)&&(k!=='charge'||g.p.weapon?.chg));
+}
+function keys(id,hint){
+ if(id==='dash')return window.matchMedia?.('(pointer:coarse)').matches?[]:[hint('jump'),hint('dodge')].map(x=>x.split(' / ')[0]);
+ if(window.matchMedia?.('(pointer:coarse)').matches)
+  return {move:['Stick'],skill:['1'],attack:['Attack'],dodge:['Dodge'],jump:['Jump'],charge:['Attack']}[id]||[];
+ if(id==='move')return [...new Set(['up','left','down','right'].map(k=>hint(k).split(' / ')[0]))];
+ if(id==='exit'||id==='key')return [];
+ return [hint(({charge:'attack',way:'interact',skill:'skill1'})[id]||id).split(' / ')[0]];
+}
+function draw(u,hint){
+ const id=u.active;
  if(!panel){
-  panel=document.createElement('section');panel.id='guidedLesson';panel.setAttribute('aria-label','Adventure tutorial');
+  panel=document.createElement('aside');panel.id='guidedLesson';panel.setAttribute('aria-label','Field hints');
+  panel.innerHTML='<div class="hintTop"><span class="hintKeys"></span><span class="hintWords" role="status"></span><button type="button" aria-label="Dismiss hints" title="Dismiss hints" class="hintClose">&#215;</button></div>';
   document.body.append(panel);
+  panel.querySelector('.hintClose').onclick=stop;
  }
- panel.dataset.lesson=step.id;panel.innerHTML='';
- const copy=document.createElement('div');copy.setAttribute('aria-live','polite');copy.setAttribute('aria-atomic','true');
- const meta=document.createElement('div');meta.className='lesson-meta';
- const stage=document.createElement('span');stage.textContent='Tutorial · '+(step.safe?'Safe practice':step.id==='skill-use'?'New skill':'HUD guide');
- const count=document.createElement('span');count.className='lesson-count';
- const group=lessons.filter(s=>!!s.safe===!!step.safe),within=group.indexOf(step)+1;
- count.textContent=guide.steps===lessons?within+' / '+group.length:'Try it';
- meta.append(stage,count);
- const h=document.createElement('h2');h.textContent=step.title;
- const p=document.createElement('p');p.textContent=narrationLine()?.text||(typeof step.body==='function'?step.body(guide.g,hint):step.body);copy.append(meta,h,p);
- let keys=[],label='';
- if(core){keys=step.action==='move'?movementHints(hint):[hint(step.action)];label=step.action==='jump'?'Hold to continue':'Try it to continue';}
- else if(step.id==='charge'){keys=[hint('attack')];label='Optional · hold, then release';}
- else if(['skills','skill-use'].includes(step.id)){keys=[hint('skill1')];label=step.id==='skills'?'Skill 1 · unlocks at class rank 2':'Skill 1';}
- else if(step.practice){keys=[hint(step.practice),window.BFNarration?.backHint()||'Q'];label='Open · then close to finish practice';}
- else if(step.id==='bag'){keys=[hint('bag')];label='Open bag · Loot reopens the latest pickup';}
- else if(step.id==='journal'){keys=[hint('journal')];label='Open journal';}
- else if(step.id==='menu-keys'){keys=[hint('interact'),'Q'];label='Choose / continue · Back / close';}
- else if(step.id==='menu'){keys=[pauseHint()];label='Open menu after closing tips';}
- if(step.id==='menu-keys'){
-  const cards=document.createElement('div');cards.className='lesson-menu-keys';
-  for(const [key,title,description] of [[hint('interact'),'Choose / continue','Talk, interact and select'],[window.BFNarration?.backHint()||'Q','Back / close','Leave menus and conversations'],[hint('pause'),'Main menu','Settings, controller setup and more']]){
-   const card=document.createElement('div'),keycap=document.createElement('kbd'),titleEl=document.createElement('strong'),text=document.createElement('small');
-   keycap.textContent=key;titleEl.textContent=title;text.textContent=description;card.append(keycap,titleEl,text);cards.append(card);
-  }copy.append(cards);keys=[];
+ const line=window.BFNarration?.resolve('steps.'+id);
+ panel.hidden=false;
+ if(panel.dataset.lesson!==id){
+  panel.dataset.lesson=id;
+  const cls=window.__BF3?.meta.classId;
+  const technique=({mage:'Tap for fire. Hold and release for frost.',ranger:'Release at the gold glint for a perfect shot.'})[cls];
+  panel.querySelector('.hintWords').textContent=id==='charge'&&technique?technique:
+   id==='dodge'&&cls==='warrior'?'Dodge through the swing, then strike.':captions[id];
+  if(!window.__BF3?.meta.reduceMotion)panel.querySelector('.hintTop').animate?.([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
  }
- if(keys.length){const k=document.createElement('div');k.className='lesson-control';for(const key of keys){const el=document.createElement('kbd');el.textContent=key; k.append(el);}const l=document.createElement('span');l.className='lesson-controls-label';l.textContent=label;k.append(l);copy.append(k);}
- panel.append(copy);
- const buttons=document.createElement('div');buttons.className='lesson-actions';
- const previous=document.createElement('button');previous.type='button';previous.textContent='Back · Q';previous.disabled=guide.i===0;previous.onclick=back;buttons.append(previous);
- if(!core){const b=document.createElement('button');b.type='button';b.textContent=(guide.i===guide.steps.length-1&&!guide.resume?'Finish':'Continue')+' · '+hint('interact');b.onclick=next;buttons.append(b);}
- const skip=document.createElement('button');skip.type='button';skip.className='skip';skip.textContent=step.safe?'Skip lessons':'Close tips';skip.onclick=stop;buttons.append(skip);panel.append(buttons);
- const status=document.createElement('p');status.className='lesson-status';status.textContent=step.safe?'Enemies wait during control practice.':'Optional tip · movement and combat stay active.';panel.append(status);
- if(guide.success!=null)paintSuccess();
- narrate();position(true);
+ const group=panel.querySelector('.hintKeys'),labels=keys(id,hint);
+ if(group.dataset.labels!==labels.join(' ')){
+  group.dataset.labels=labels.join(' ');
+  group.replaceChildren(...labels.map(x=>{const k=document.createElement('kbd');k.textContent=x;return k}));
+ }
+ if(line)window.BFNarration.show(panel,line,u,()=>guide===u&&u.active===id&&panel?.isConnected&&!panel.hidden);
 }
-function canReceive(){return guide&&panel&&!panel.hidden&&window.__BF3?.mode==='play';}
-window.addEventListener('keydown',e=>{
- if(!canReceive()||e.repeat||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
- if(e.code==='KeyQ'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();back();return;}
- const action=window.__BF3?.keyAction(window.BFPartyNavigation?.keyCode(e)||e.code);
- if(guide.steps[guide.i].practice&&(action===guide.steps[guide.i].practice||guide.steps[guide.i].practice==='pause'&&e.code==='Escape'))return;
- if(action==='interact'&&!coreActions.includes(guide.steps[guide.i].action)){
-  e.preventDefault();e.stopImmediatePropagation();if(guide.success==null)next();
- }
-},true);
-// Short mouse clicks can fall between simulation frames; remember the performed input.
-window.addEventListener('pointerdown',e=>{
- if(!canReceive()||e.pointerType!=='mouse'||e.target.closest?.('button,input,select,#guidedLesson,#inventoryDock,#equipmentFeed,#journalNotice,#hud,#questbox'))return;
- const b=window.__BF3,a=b?.keyAction('Mouse'+e.button);
- if(a==='interact'&&!coreActions.includes(guide.steps[guide.i].action)){e.preventDefault();e.stopImmediatePropagation();if(guide.success==null)next();return;}
- if(!['attack','dodge','jump'].includes(a))return;
- guide.tapped=a;b.input[a]=true;if(a!=='attack')b.input[a+'Edge']=true;e.preventDefault();
-},true);
-window.addEventListener('resize',()=>position(true));
 function tick(g,mode,dt,input,api){
- if(!guide&&mode==='play'&&!g?.p?.downed&&!g?.p?.dead&&g?._guidedUsed&&g.portal&&!g._guideExitSeen){
-  g._guideExitSeen=true;guide={g,i:0,steps:[{id:'exit',title:'The exit is open',body:'Walk into the exit portal to reach the Waystation. Its gold marker appears at the edge of your map when it is far away.',target:['#localMap']}],hold:0,run:0};
- }
- if(!guide)return false;
- if(g!==guide.g||!g.trial){stop();return false;}
- const practice=guide.steps[guide.i].practice;
- if(mode!=='play'){if(practice==='bag'&&document.getElementById('bagItems')||practice==='pause'&&document.getElementById('resBtn'))guide.practiceOpened=true;suspend();return false;}
- if(practice&&guide.practiceOpened){guide.practiceOpened=false;complete();}
- const lesson=guide.steps[guide.i];
- // Keep essential practice and the skill lesson. A nearby attack takes priority over optional HUD reading.
- if(!lesson.safe&&lesson.id!=='exit'&&lesson.id!=='skill-use'&&
-   g.enemies?.some(e=>e.active&&!e.dead&&Math.hypot(g.p.x-e.x,g.p.z-e.z)<350)){
-  if(panel&&!panel.hidden){panel.hidden=true;window.BFNarration?.hide(guide);BFTutorialCallout.clear()}
-  return false;
- }
- if(panel)panel.hidden=false;draw(api.hint);position();
- const step=guide.steps[guide.i],a=step.action,core=coreActions.includes(a);g._tutorialSafe=!!step.safe;
- if(step.safe)g.p.invuln=Math.max(g.p.invuln||0,1);
- if(guide.success!=null){if(!document.hidden)guide.success+=Math.min(dt,.1);if(guide.success>=SUCCESS_SECONDS)next();return false;}
- if(a==='skill1'){if(g.p.skillCd?.[0]>0)complete();return false;}
- if(!core)return step.id==='welcome';
- const pressed=a==='move'?input.up||input.left||input.down||input.right||Math.hypot(input.jx||0,input.jz||0)>.2:input[a]||guide.tapped===a;
- // Finish a jump/fall before waiting for the next input. Never freeze a learner mid-air.
- if(!guide.run&&!pressed)return g.p.onGround!==false;
- if(pressed)guide.run=1;
- if(a==='jump'){
-  if(input.jump)guide.hold+=dt;else if(!guide.qualified)guide.hold=0;
-  guide.qualified=guide.qualified||guide.hold>=.33;
-  guide.airborne=guide.airborne||g.p.onGround===false;
-  if(guide.airborne&&g.p.onGround){
-   if(guide.qualified)complete();
-   else{guide.hold=0;guide.run=0;guide.airborne=false;guide.tapped=null;}
+ const u=guide;
+ if(!u)return false;
+ if(g!==u.g||window.__BF3?.meta.tutOff||g.trialCompleted){stop();return false}
+ if(mode!=='play'||window.BF_LOADING?.active||window.BFPortalTravel?.blocking){suspend();return false}
+ u.age+=dt;u.elapsed+=dt;
+ observe(u,input);
+ const playing=['loading','waiting','playing'].includes(window.BFNarration?.state?.status);
+ if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:8))u.done.add(u.active);
+ const next=select(u);
+ // Record early actions at once. Let a spoken sentence land before replacing it.
+ if(next!==u.active&&(!u.active||(!playing&&u.elapsed>1.45)||u.elapsed>11)){
+  if(!next){
+   if(!g.trial||u.only||g.portal)stop();
+   else {suspend();u.active=null;g._tutorialSafe=false}
+   return false;
   }
- }else{guide.hold+=dt;if(guide.hold>=.3)complete();}
+  u.active=next;u.elapsed=0;u.refresh=0;
+ }
+ if(u.active&&(u.refresh<=0||panel?.hidden)){
+  draw(u,api.hint);u.refresh=.28;
+ }
+ u.refresh-=dt;
  return false;
 }
+
 function map(g,mode){
  if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.id='localMap';mapCanvas.width=320;mapCanvas.height=320;mapCanvas.setAttribute('aria-label','Map: gold routes, turquoise crossings and side passages, mint mentor after clearing a class trial, gold objective, blue teammates, cyan pings, green plus signs for healing pads, red enemies; orange Hunt or green Turn-in markers for active repeatable quests; purple search areas from the Abyssal Heart. In the Waystation, 1 marks the first campaign gate, $ the shops, star training, C challenges, R the Rift Hall. The map follows your camera orientation.');document.body.append(mapCanvas);}
  mapCanvas.hidden=!g||mode!=='play'||g.bonusActive||!!g.sparringRoom;if(mapCanvas.hidden)return;
@@ -213,6 +176,18 @@ function map(g,mode){
  for(const e of g.enemies||[])if(!e.dead&&e.hp>0&&!e.dummy)marker(e,'#ff7470',e.boss?7:3);
  for(const q of nav.peers||[])marker(q,'#67baff',6,true);for(const m of g.marks||[])marker(m,'#72fff0',6,true);
  const hunt=window.BFCampaignHunts?.navigation(g,g.storyState);if(hunt){marker(hunt,hunt.color,8,true);let [x,y]=xy(hunt);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>138){x*=138/d;y*=138/d;}c.save();c.translate(x,y);c.rotate(-turn);c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#101923';c.fillStyle=hunt.color;const ly=ry< -115?18:-13;c.strokeText(hunt.label,0,ly);c.fillText(hunt.label,0,ly);c.restore();}
+ if(g.trial&&g.hasKey){
+  const door=(g.doors||[]).find(o=>o.type==='key'&&!o.open);
+  if(door){
+   let [x,y]=xy(door);
+   const extent=Math.max(Math.abs(x*Math.cos(turn)-y*Math.sin(turn)),Math.abs(x*Math.sin(turn)+y*Math.cos(turn)))||1;
+   const k=Math.min(1,129/extent);
+   c.save();c.translate(x*k,y*k);c.rotate(-turn);
+   c.fillStyle='#1a1410';c.beginPath();c.arc(0,0,19,0,Math.PI*2);c.fill();
+   c.strokeStyle=c.fillStyle='#ffd276';c.lineWidth=4;c.beginPath();c.arc(0,-4,6,Math.PI,0);c.lineTo(6,2);c.stroke();
+   c.fillRect(-10,-3,20,14);c.fillStyle='#2a1d11';c.fillRect(-2,1,4,7);c.restore();
+  }
+ }
  const mentor=window.BFPartyNavigation?.trialMentor?.(g);
  marker(mentor||window.BFPartyNavigation?.target?.(g)||g.portal,mentor?'#6ff1c8':'#ffe047',mentor?9:7,true);
  if(mentor){let [x,y]=xy(mentor);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>138){x*=138/d;y*=138/d;}c.save();c.translate(x,y);c.rotate(-turn);c.font='bold 13px system-ui';const k=Math.min(1,138/Math.max(1,d)),labelY=ry*k< -115?19:-14;c.textAlign=rx*k< -110?'left':rx*k>110?'right':'center';c.lineWidth=4;c.strokeStyle='#101923';c.fillStyle='#6ff1c8';c.strokeText('Mentor',0,labelY);c.fillText('Mentor',0,labelY);c.restore();}
@@ -221,6 +196,7 @@ function map(g,mode){
 }
 
 const mapStyle=document.createElement('style');mapStyle.textContent='#localMap{width:216px!important;height:216px!important}@media(max-width:650px){#localMap{width:140px!important;height:140px!important}}';document.head.append(mapStyle);
-function control(p){if(!canReceive())return false;if(guide.steps[guide.i].practice&&p.edge(guide.steps[guide.i].practice))return false;if(p.edge('pause'))return false;if(p.edge('interact')&&!coreActions.includes(guide.steps[guide.i].action)){if(guide.success==null)next();return true;}return false;}
-window.BFGuidedTutorial={start,skill,tick,map,stop,suspend,practice,control,back,get blocksPointerLock(){return !!guide?.g?._tutorialSafe;},get state(){return guide?{step:guide.i,id:guide.steps[guide.i]?.id,title:guide.steps[guide.i]?.title,success:guide.success!=null}:null}};
+window.BFGuidedTutorial={start,skill,crossing,keyFound,tick,map,stop,suspend,practice:suspend,control:()=>false,back:()=>false,
+ get blocksPointerLock(){return false},
+ get state(){return guide?{id:guide.active||'watching',title:captions[guide.active]}:null}};
 })();

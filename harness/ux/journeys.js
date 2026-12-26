@@ -183,22 +183,22 @@ export async function fresh(page, url, capture) {
   await capture(page, 'class');
   await click('#ccNext');
   await click('#ccNext');
-  await capture(page, 'stats');
-  await click('#ccNext');
+  await capture(page, 'name');
   await page.fill('#ccName', 'Lyra');
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 6; i++) await click('#openingNext');
+  for (let i = 0; i < 4; i++) await click('#openingNext');
   await capture(page, 'intro');
-  await click('#tutSkip');
-  await click('#skipYes');
-  await page.locator('#hubTour [data-skip]').waitFor();
-  await page.waitForFunction(() => !BF_LOADING.active && !BFPortalTravel.blocking);
-  const skip = page.locator('#hubTour [data-skip]');
-  await skip.click();
-  await page.waitForTimeout(450);
-  // Slow devices can finish a transition as the first click lands.
-  const repeatedSkip = await skip.isVisible();
-  if (repeatedSkip) await skip.click();
+  await waitWorld(page);
+  await page.locator('#guidedLesson').waitFor();
+  const origin = await page.evaluate(() => __BF3.G.p.z);
+  await page.keyboard.down('w');
+  await page.waitForFunction((z) => Math.abs(__BF3.G.p.z - z) > 30, origin);
+  await page.keyboard.up('w');
+  await capture(page, 'training');
+  await waitWorld(page);
+  await page.keyboard.press('Escape');
+  await click('#skipTraining');
+  await page.waitForFunction(() => __BF3.G.hub && !BF_LOADING.active && !BFPortalTravel.blocking);
   await waitWorld(page);
   await capture(page, 'waystation');
   await page.keyboard.press('Escape');
@@ -221,7 +221,7 @@ export async function fresh(page, url, capture) {
   await waitWorld(page);
   const result = await scout(page, 10);
   await capture(page, 'walk');
-  return { ...result, repeatedSkip };
+  return result;
 }
 export async function shopping(page, url, capture) {
   await setup(page, url);

@@ -24,8 +24,6 @@ line('tutorial.charge.available',"This weapon can charge. Hold Attack until it's
 line('tutorial.charge.unavailable',"Your current weapon has no charged attack. Other weapons let you hold Attack and release for a stronger hit. You can continue.")
 line('tutorial.vitals','Health keeps you alive. Mana fuels your skills. Basic hits restore a little mana. A break from skills helps it recover faster. Enemies are active now, so keep moving.')
 line('tutorial.objective',"Defeat six enemies. After the first three, your class ranks up and you'll choose a skill. After six, find the exit portal.")
-line('tutorial.progress','Your character level gives you stat points. Use the gold points button to spend them. Your class rank unlocks skills and automatic bonuses.',
-     'Your character level gives you stat points. Press C, or use the gold points button, to spend them. Your class rank unlocks skills and automatic bonuses.',stats=['KeyC'])
 line('tutorial.skills','Skills give you powerful attacks and other ways to fight. Use Skill One after class rank two. Watch its mana cost and recharge time.',
      'Skills give you powerful attacks and other ways to fight. Press the number one to use your first skill after class rank two. Watch its mana cost and recharge time.',skill1=['Digit1'])
 line('tutorial.skill-use','Your first skill is ready. Face an enemy in range and use Skill One. Watch your mana and its recharge time.',
@@ -76,6 +74,21 @@ for id,text in [
  ('multiplayerBtnP','Host a co-op room or join a friend. You keep using your current character.'),
  ('qmenu','Return to the Waystation. You keep earned gold, experience and completed quest progress.'),
  ('titleBtnP','Save your character and return to the title screen.')]:line('menu.'+id,text)
+
+# First steps uses its own local recordings and device-independent prompts.
+line('steps.watch','For generations, Ian protected the land of Aerth. When he died of old age, no one took his place.')
+line('steps.gate','Then a wealthy lord offered people eternal life. All they had to do was walk through a gate.')
+line('steps.king','Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.')
+line('steps.home','Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.')
+line('steps.move','Find your feet. Move around the chamber.')
+line('steps.jump','Hold your jump to go higher.')
+line('steps.attack','Defeat six keepers to open the exit.')
+line('steps.dodge','Watch for the windup, then dodge past the attack.')
+line('steps.skill','Try your new skill against a keeper.')
+line('steps.exit','The exit is open. Follow the gold marker.')
+line('steps.key','That key opens a treasure vault. Look for the gold lock.')
+line('steps.charge','Hold your attack, then release it to strike.')
+line('steps.way','Choose Briar Town at the Waystone to help your father defend the village.')
 
 def build():
     entries={};clips=[]

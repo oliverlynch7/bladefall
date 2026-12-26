@@ -4,7 +4,7 @@ const ok=(v,m)=>{assert(v,m);checks++;};
 const src=fs.readFileSync('public/3d/index.html','utf8');
 const slice=n=>{const at=src.indexOf('function '+n+'(');return src.slice(at,src.indexOf('\n}',at)+2);};
 let campaign=true,party=1;
-const ctx={G:{zone:0,area:0,ngHp:1,ngDmg:1,enemies:[],runSeed:1},BFCampaignThreat:threat,isCampaignAdventure:()=>campaign,DIFFICULTY:1,stageScale:()=>1+ctx.G.zone*.22,partyHpMul:()=>party,tEnemyHp:()=>.9,tEnemyDmg:()=>.9,dtune:()=>({boss:.8}),ENEMY:{grunt:{hp:22,dmg:8,speed:62,r:15,h:38,xp:13,kind:'walk'},brute:{hp:190,dmg:18,speed:46,r:30,h:74,xp:140,boss:true,kind:'boss'},dummy:{hp:400,dmg:0,speed:0,r:14,h:54,xp:0,kind:'walk'}},window:{},mulberry:()=>()=>1,TRIALS:{},trainingDummyHp:()=>400,snapEnemyToSurface(){}};
+const ctx={BFEnemyStride:require('../public/3d/enemy-stride.js'),G:{zone:0,area:0,ngHp:1,ngDmg:1,enemies:[],runSeed:1},BFCampaignThreat:threat,isCampaignAdventure:()=>campaign,DIFFICULTY:1,stageScale:()=>1+ctx.G.zone*.22,partyHpMul:()=>party,tEnemyHp:()=>.9,tEnemyDmg:()=>.9,dtune:()=>({boss:.8}),ENEMY:{grunt:{hp:22,dmg:8,speed:62,r:15,h:38,xp:13,kind:'walk'},brute:{hp:190,dmg:18,speed:46,r:30,h:74,xp:140,boss:true,kind:'boss'},dummy:{hp:400,dmg:0,speed:0,r:14,h:54,xp:0,kind:'walk'}},window:{},mulberry:()=>()=>1,TRIALS:{},trainingDummyHp:()=>400,snapEnemyToSurface(){}};
 vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('function campaignEnemyDamageMul('),src.indexOf('function syncCampaignPartyHealth('))+slice('scaledEnemyDamage')+slice('spawnEnemy'),ctx);
 for(let z=0;z<8;z++){
  ctx.G.zone=z;ctx.G.area=0;const a=ctx.spawnEnemy('grunt',0,0);ok(a.maxHp===Math.round(22*.9*(1+z*.22)*threat.hp(z,0,false)),'campaign spawn uses authored curve');

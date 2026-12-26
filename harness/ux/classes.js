@@ -197,10 +197,6 @@ async function run(page, id, seed, out) {
       }
       if (s.area < 0 || !['play', 'upgrade', 'npc'].includes(s.mode))
         throw Error('Unexpected ' + s.mode + ' ' + s.area);
-      if (s.mode === 'play' && s.level > 1) {
-        await page.keyboard.press('c');
-        await page.waitForTimeout(30);
-      }
       await page.evaluate(() => {
         window.trace = [];
         for (const k in metrics) metrics[k] = k === 'low' ? 1 : 0;

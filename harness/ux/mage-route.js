@@ -237,20 +237,7 @@ export async function traverse() {
       .filter((o) => Math.abs(o.x - p.x) < o.w / 2 + w && Math.abs(o.z - p.z) < o.d / 2 + w && o.h > p.y + 3)
       .slice(0, 7)
       .map((o) => [o.x, o.z, o.w, o.d, o.h]);
-  const alloc = () => {
-      for (let i = 0; i < 40; i++) {
-        let a = document.querySelector(
-          '#statChoices [data-stat="' +
-            ['attack', 'health', 'attack', 'defense', 'attack'][i % 5] +
-            '"][data-delta="1"]',
-        );
-        if (!a || a.disabled) break;
-        a.click();
-      }
-      document.querySelector('#statApply')?.click();
-      return p.allocation;
-    },
-    pick = (k) => {
+  const pick = (k) => {
       b.openClassChoice(k);
       return [...document.querySelectorAll('.c2opt')].map((a) => a.dataset.pick);
     };
@@ -913,7 +900,6 @@ export async function traverse() {
       }
   };
   const cut = () => document.querySelector('#aerthSkip')?.click();
-  if (document.getElementById('statChoices')) alloc();
   if (b.mode === 'npc') await story();
   if (b.mode === 'play' || b.mode === 'upgrade') await learn();
   const k = g.zone * 3 + (g.area < 0 ? 2 : g.area);

@@ -26,26 +26,26 @@
  if(!root.document)return;
  let options=()=>({enabled:false,volume:0}),view=null;const seen=new WeakMap();
  const player=createPlayer({options:()=>({...options(),muted:!!options().muted||document.hidden}),
-  manifest:()=>fetch('/3d/narration/manifest.json?v=2287',{signal:root.AbortSignal?.timeout?.(8000)}).then(r=>{if(!r.ok)throw Error('manifest');return r.json();}),
+  manifest:()=>fetch('/3d/narration/manifest.json?v=2434',{signal:root.AbortSignal?.timeout?.(8000)}).then(r=>{if(!r.ok)throw Error('manifest');return r.json();}),
   audio:file=>new Audio('/3d/narration/'+file),
-  onState:event=>{if(!view||view.owner!==event.owner||view.line.key!==event.key)return;view.status.textContent={waiting:'Preparing narration…',loading:'Loading voice…',playing:'Narrator speaking',ended:'',stopped:'',off:'Narration off',missing:'Text only · recording needs an update',error:'Text only · Replay to try again'}[event.status]||'';}
+  onState:event=>{if(!view||view.owner!==event.owner||view.line.key!==event.key)return;view.status.textContent={waiting:'Preparing narration…',loading:'Loading voice…',playing:'Narrator speaking',ended:'',stopped:'',off:'Narration off',missing:'Text only · recording needs an update',error:'Text only · Replay to try again'}[event.status]||'';if(event.status==='ended'&&view.valid())view.onEnd?.();}
  });
  function resolve(id){return root.BFOnboardingScript?.resolve(id,root.__BF3?.narrationContext?.()||{});}
  function hide(owner){if(!owner||view?.owner===owner){player.stop();view=null;}}
- function show(container,line,owner,isValid,restart=false){
+ function show(container,line,owner,isValid,restart=false,onEnd=null){
   if(!container||!line||!owner)return;
-  if(view?.owner===owner&&view.container===container&&view.line.key===line.key&&view.line.text_sha256===line.text_sha256)return;
+  if(view?.owner===owner&&view.container===container&&view.line.key===line.key&&view.line.text_sha256===line.text_sha256&&!restart)return;
   const originalValid=isValid;isValid=()=>originalValid()&&resolve(line.key.replace(/\.(base|keyboard|adapted)$/,''))?.text_sha256===line.text_sha256;
   player.stop();
   const reuse=view?.owner===owner&&view.container===container&&container.querySelector('.narration-controls');
-  if(reuse){view.line=line;view.valid=isValid;view.status.textContent='';}
+  if(reuse){view.onEnd=onEnd;view.line=line;view.valid=isValid;view.status.textContent='';}
   else{
    container.querySelector('.narration-controls')?.remove();
    const controls=document.createElement('div');controls.className='narration-controls';
    const replay=document.createElement('button');replay.type='button';replay.className='narration-replay';replay.textContent='Replay voice';replay.setAttribute('aria-label','Replay this narration');
    const mute=document.createElement('button');mute.type='button';mute.className='narration-toggle';
    const status=document.createElement('small');status.className='narration-status';status.setAttribute('aria-live','polite');
-   const state=view={container,line,owner,valid:isValid,status,mute};
+   const state=view={onEnd,container,line,owner,valid:isValid,status,mute};
    const update=()=>{mute.textContent=options().enabled===false?'Narrator off':'Mute narrator';mute.setAttribute('aria-pressed',String(options().enabled===false));};update();
    replay.onclick=()=>{root.__BF3?.initAudio?.();if(view===state&&state.valid())player.play(state.line,state.owner,state.valid);};
    mute.onclick=()=>{const enabled=options().enabled===false;root.__BF3?.setNarrationEnabled?.(enabled);update();player.tick();if(enabled&&view===state&&state.valid())player.play(state.line,state.owner,state.valid);};

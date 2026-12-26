@@ -4376,3 +4376,11 @@ Grounded heroes accelerate and turn faster at the same top speed. A small window
 Fixed the Broken Walls tower stairs and route guidance. After clearing the guards in Lost Canyon, you can use the gate handle from either side. Long Ascent guards keep their footing over lower floors. Blade Dancer's Riposte stops short of close targets and ledges. Added healing stops in the Iron Halls and Great Furnace, partial recovery between districts for solo standard runs and protection during close melee swings against ordinary enemies. Striking the Brute up close during a cart stun deals extra damage. Escort enemies now follow living taunters and a returning co-op guest no longer leaves an extra body in the fight.
 
 Dense rooms spend less time checking overlapping scenery. Supported devices can prepare region scenery while idle. F8 playtest diagnostics group long frames by location and combat state. The harness includes assisted campaigns for all 17 classes, route analysis and a local two-player connection check.
+
+### 2026-12-25 · 2.434.0-first-steps · From Briar Town to your first fight
+
+A four-scene narrated opening explains the Abyss King's promise, its cost and why your village needs you. Training starts with control of your character. Short voiced hints sit above the action, credit moves you already tried and let you dismiss or replay them. Skip Training is in the solo starter pause menu.
+
+Character creation goes from class to appearance to name. Attributes grow automatically with character level. Existing investments carry over. You still choose your skills, passives and equipment. Assisted projectiles can leave at an angle while you run.
+
+The Trial of the Staff introduces shields and flankers, then charging and casting enemies. Many ordinary foes across the trials and campaign have new proportions, movement and attack rhythms. Taller chamber walls and gates block jump shortcuts, with an overhead cutaway for combat visibility. The Ancient Key marks the lock for an optional treasure room on your map. Walk up to the lock to open it.

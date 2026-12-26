@@ -1102,7 +1102,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
-<script src="./aerth.js?v=2431"></script>
+<script src="./aerth.js?v=2439"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 </head>
 <body class="adventure-hud">
@@ -1194,7 +1194,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./camera-occlusion.js?v=2427"></script>
 <script src="./field-gear.js?v=2423"></script>
 <script src="./campaign-threat.js?v=2337"></script>
-<script src="./boss-tactics.js?v=2416e"></script>
+<script src="./boss-tactics.js?v=2439"></script>
 <script src="./starter-practice.js?v=2340"></script>
 <script src="./enemy-health.js?v=2217"></script>
 <script src="./rift-welcome.js?v=2234"></script>
@@ -1204,7 +1204,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./trial-themes.js?v=2315"></script>
 <script src="./rift-hall.js?v=2076"></script>
 <script src="./brute-encounter.js?v=2416e"></script>
-<script src="./marksman-encounter.js?v=2421k"></script>
+<script src="./marksman-encounter.js?v=2439"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
 <script src="./campaign-geography.js?v=2438"></script>
@@ -1233,7 +1233,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./thunder-cliffs.js?v=2420u"></script>
 <script src="./castle-gates.js?v=2421g"></script>
 <script src="./long-ascent.js?v=2420u"></script>
-<script src="./final-king.js?v=2421k"></script>
+<script src="./final-king.js?v=2439"></script>
 <script src="./return-adventures.js?v=2356"></script>
 <script src="./return-visits.js?v=2356"></script>
 <script src="./palace-courtyard.js?v=2420u"></script>
@@ -1242,7 +1242,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./dragon-riding.js?v=2225"></script>
 <script src="./sky-library.js?v=2420u"></script>
 <script src="./marble-guardian.js?v=2421k"></script>
-<script src="./hydra.js?v=2421k"></script>
+<script src="./hydra.js?v=2439"></script>
 <script src="./shipwreck-shore.js?v=2420u"></script>
 <script src="./ship-crossing.js?v=2423"></script>
 <script src="./great-furnace.js?v=2433"></script>
@@ -1295,7 +1295,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.438.0-homecoming';
+const VERSION3D='2.439.0-broken-crown';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4569,10 +4569,10 @@ function questUpdate(){
     applyQuest(el,`${eventIcon('event-secret-rift')} ${Z.side.name} · Trial Chamber`,rows,`side${Z.side.id}|${done?'done':'hunt'}`,done); return; }
   let rows,sig;
   if(G.area<0&&G.marbleArena){rows=qrow(!!adventureStoryState().flags['mc.answer'],eventIcon('event-boss-skull'),BFMarbleGuardian.quest(G,adventureStoryState()));sig='marble'+G.boss.mcState+G.boss.mcKind+!!G.boss.mcExposed+!!G.boss.dead+!!adventureStoryState().flags['mc.answer'];}
-  else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'?'Strike pale neck joint '+(h.head+1):h.kind==='blast'?'Take cover behind the stone blocks':h.kind==='sweep'?'Leave the marked low ledge or climb the rear shelf':'Leave the marked bite circle');sig='hydra'+h.freed+h.state+h.kind+h.head;}
+  else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'&&h.seq>0?'Strike pale neck joint '+(h.head+1):'Free the Hydra by cutting its three restraints');sig='hydra'+h.freed+h.state+h.kind+h.head;}
   else if(G.area<0&&G.colossusArena){const e=G.boss;rows=qrow(!!e?.dead,eventIcon('event-boss-skull'),e?.dead?'The furnace is silent. Take the upper exit.':e?.fcExposed>0?'Armor cooled — strike its joints':'Turn a cooling valve to expose the Colossus');sig='colossus'+!!e?.dead+':'+!!(e?.fcExposed>0);}
   else if(G.area<0&&G.frostOfficers){const left=G.enemies.filter(e=>e.frostOfficer&&!e.dead&&e.hp>0).length;rows=qrow(!left,eventIcon('event-boss-skull'),left?'Defeat the three Hollowed officers':'Take the path to Emberdeep',left?left+' remaining':null);sig='officers'+left;}
-  else if(G.area<0){const left=G.bruteArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:G.bruteArena?'Defeat the Brute at Bellbridge Gate':`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?'Defeat the remaining handlers':G.bruteArena?'Go through Bellbridge Gate':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
+  else if(G.area<0){const left=G.bruteArena||G.marksmanArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:G.bruteArena?'Defeat the Brute at Bellbridge Gate':`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?(G.marksmanArena?'Defeat the remaining guards at the east nest':'Defeat the remaining handlers'):G.bruteArena?'Go through Bellbridge Gate':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
   else { const qs=areaQuests();
     const secret=(!inBriarStory() && G.secret && !G.secret.spent && Z.side && !meta.sideFound[Z.side.id]) ? G.secret : null;   // an unfound purple secret hides in this area
     const secretRow=secret ? qrow(false,eventIcon('event-secret-rift'),`Find the hidden <b>purple rift</b> — ${Z.side.name}`,null) : '';
@@ -8918,10 +8918,10 @@ function updateHydra(dt){
   if(other&&!other.dead)hurtPlayer((h.attackDamage||other.dmg||20)*.55,h.second.x,h.second.z,foeHit(other,'a second bite'));
  }
  if(BFHydra.inAttack(G,p)&&G._hydraHit!==h.seq){G._hydraHit=h.seq;const e=G.enemies.find(e=>e.hydraIndex===h.head);hurtPlayer(h.attackDamage||scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8,h.x,h.z,foeHit(e,'the hydra’s '+h.kind));}
- const cue=BFBossTactics.cue(G,G.enemies.find(e=>e.hydraChain&&e.hydraIndex===h.head)||G.boss,{jump:controlHint('jump'),dodge:controlHint('dodge')}),cueNode=document.getElementById('bosscue');cueNode.hidden=!cue;if(cue){cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}
- updateBossTactic(G.enemies.find(e=>e.hydraChain&&e.hydraIndex===h.head)||G.boss);const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);document.getElementById('bossnametx').textContent='Free the Sea Hydra · '+BFHydra.live(G).length+' chains';const es=G.enemies.filter(e=>e.hydraChain);document.querySelector('#bosshp > i').style.width=(es.reduce((n,e)=>n+Math.max(0,e.hp),0)/(h.totalHp||1)*100)+'%';
+ const cue=BFBossTactics.cue(G,BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss,{jump:controlHint('jump'),dodge:controlHint('dodge')}),cueNode=document.getElementById('bosscue');cueNode.hidden=!cue;if(cue){cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}
+ updateBossTactic(BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss);const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);document.getElementById('bossnametx').textContent='Free the Sea Hydra · '+BFHydra.live(G).length+' chains';const es=G.enemies.filter(e=>e.hydraChain);document.querySelector('#bosshp > i').style.width=(es.reduce((n,e)=>n+Math.max(0,e.hp),0)/(h.totalHp||1)*100)+'%';
  if(h.freed&&!G._hydraPaid){G._hydraPaid=true;gainXp(480);awardGold(700);adventureStoryState().notes['tc.hydra.free']={region:'storm',title:'The sea is its own again',text:'All three restraints are broken. The hydra returned to the sea. The stone climb beyond its ledges leads toward Sunspire.'};musicCue('hydra_release');toast('The hydra is free. The climb to Sunspire is open.');openWay();journalNoticeSync();}
- if(!G._hydraIntro){G._hydraIntro=true;toast('Free the three neck restraints. Watch each head pull back. Dodge, then strike its pale joint while that head rests. Stone blocks stop the water blast.');}questUpdate();
+ if(!G._hydraIntro){G._hydraIntro=true;toast('Cut the slack chains while another head attacks. Resting heads expose a weaker joint.');}questUpdate();
 }
 function finalCrew(){return campaignParty(true);}
 function finalCommand(actor,c){if(!G?.kingFinal||MP.guest()||!campaignWorldLive()||!campaignActor(actor)||c?.epoch!==briarEpoch()||G.boss.akStage!=='charge')return false;return BFFinalKing.command(G.boss.akCharge,actor,c,finalCrew());}
@@ -8975,11 +8975,45 @@ function finalKingTick(dt){if(!G?.kingFinal){document.getElementById('finalCharg
  }
  return mode==='npc';
 }
-function updateFinalKing(e,dt,p,target){updateBossBar(e);if(!BFFinalKing.combat(e))return;if(!MP.guest()){
- if(target)BFFinalKing.step(e,dt,target,{adds:G.enemies.filter(q=>q.kingAdd&&!q.dead&&q.hp>0).length,cue:k=>{if(k!=='wind'||!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx(k==='wind'?'atk2':'heavyhit',.6);},summon:()=>{for(const [i,type]of ['grunt','royalarcanist','grunt'].entries()){const q=spawnEnemy(type,-250+i*250,450,false);Object.assign(q,{y:0,active:true,dropT:0,kingAdd:true});}toast('His last guards enter. The King holds back while they fight.');}});}
- BFFinalKing.trackWaveJump(e,p); // Local to each player: a cleared wave cannot hit again on landing.
- if(!MP.guest()&&BFFinalKing.environmentalCounter(e,[...(pauseState().protected?[]:[p]),...Object.values(MP.active?MP.peers:{}).filter(q=>q.zone===G.zone&&q.area===G.area&&(q.last==null||q.last<3))])){addText(e.x,e.y+e.h+25,e.z,'ROYAL WARD BROKEN','#a6edb5');playFx('heavyhit',.6);}
- if(BFFinalKing.inAttack(e,p)&&e._akHit!==e.akSeq){e._akHit=e.akSeq;hurtPlayer(e.dmg,e.x,e.z,foeHit(e,{sweep:'a marked royal sweep',line:'a marked soul beam',burst:'a marked Void burst',wave:'a low soul wave'}[e.akKind]));}}
+function updateFinalKing(e,dt,p,target){
+ updateBossBar(e);if(!BFFinalKing.combat(e))return;
+ if(!MP.guest()&&target){
+  const guards=G.enemies.filter(q=>q.kingAdd&&!q.dead&&q.hp>0);
+  BFFinalKing.step(e,dt,target,{
+   adds:guards.length,
+   cue:k=>{
+    if(k==='crown'){addText(e.x,e.y+e.h+43,e.z,'THE CROWN SHATTERS','#ffcf75');window.BFAerth?.wreck(G,e,'#fbce78');}
+    if(k==='crash'){addText(e.x,e.y+e.h+25,e.z,'WARD FRACTURED','#a6edb5');window.BFAerth?.wreck(G,e,'#ade6ff');}
+    if(k==='blade'){playFx('atk2',.35);return;}
+    if(k!=='wind'||!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx(k==='wind'?'atk2':'heavyhit',.6);
+   },
+   summon:()=>{
+    for(const [i,post]of BFFinalKing.guardPosts(e,target).entries()){
+     const q=spawnEnemy(i===2?'royalarcanist':'grunt',post.x,post.z,false);
+     Object.assign(q,{y:0,active:true,dropT:0,kingAdd:true});
+    }
+    toast('His guard protects him. Turn his own attacks against them.');
+   }
+  });
+  // Once per committed strike, and only on the host. Pillar cover also protects a guard.
+  for(const q of guards)if(q._royalHit!==e.akSeq&&BFFinalKing.inAttack(e,q)){
+   q._royalHit=e.akSeq;
+   const damage=Math.ceil(q.maxHp*(e.akKind==='line'||e.akKind==='rush'?1:.55));
+   q.hp=Math.max(0,q.hp-damage);addText(q.x,q.y+q.h+8,q.z,'ROYAL STRIKE','#eac5ff');
+   if(!q.hp)killEnemy(q);
+  }
+ }
+ BFFinalKing.trackWaveJump(e,p);
+ if(!MP.guest()&&BFFinalKing.environmentalCounter(e,[...(pauseState().protected?[]:[p]),...Object.values(MP.active?MP.peers:{}).filter(q=>q.zone===G.zone&&q.area===G.area&&(q.last==null||q.last<3))])){
+  addText(e.x,e.y+e.h+25,e.z,'WARD FRACTURED','#a6edb5');playFx('heavyhit',.6);
+ }
+ if(BFFinalKing.inAttack(e,p)&&e._akHit!==e.akSeq){
+  e._akHit=e.akSeq;
+  hurtPlayer(e.dmg,e.x,e.z,foeHit(e,{sweep:'a royal sweep',rush:'a royal charge',line:'a soul beam',burst:'a Void burst',wave:'a low soul wave'}[e.akKind]));
+ }
+ const blade=BFFinalKing.bladeHit(e,p);
+ if(blade){e._bladeHit=blade.id;hurtPlayer(e.dmg*.55,blade.x,blade.z,foeHit(e,'a falling crown blade'));}
+}
 
 function updateMarbleGuardian(e,dt,p){
  updateBossBar(e);G.marbleArena.screenCd=Math.max(0,(G.marbleArena.screenCd||0)-dt);
@@ -9010,7 +9044,22 @@ function updateFallenDuel(e,dt,p,eff){
 function updateCrossingMarksman(e,dt,p){
  updateBossBar(e);if(MP.guest())return;
  const target=bossPartyTarget(e,p);if(!target)return;
- BFMarksman.step(e,dt,target,{tell:toast,cue:()=>{if(!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx('atk2',.65);},fire:aim=>{const cover=BFMarksman.coverBlock(e,aim,G.marksmanArena.cover);if(cover){BFMarksman.breakCover(e,G.marksmanArena,cover);window.BFAerth?.wreck(G,{x:cover.x,y:cover.y0||0,z:cover.z},'#d9c69c');BFMarksman.expose(e);addText(e.x,e.y+e.h+24,e.z,'COVERED SHOT — ATTACK','#a6edb5');}const first=G.projectiles.length;releaseEnemyShot(e,aim);for(const pr of G.projectiles.slice(first))pr.life=5;},reinforce:()=>{for(const z of [-740,-880]){const q=spawnEnemy('grunt',1180,z,false);q.active=true;q.dropT=0;q.marksmanGuard=true;}toast('Two guards on the east path. Her bow needs time to reset after landing.');}});
+ BFMarksman.step(e,dt,target,{
+  cover:G.marksmanArena.cover,tell:toast,
+  cue:()=>{if(!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx('atk2',.65);},
+  fire:aim=>{
+   const first=G.projectiles.length;releaseEnemyShot(e,aim);
+   for(const pr of G.projectiles.slice(first)){
+    pr.life=5;pr.markVolley=e.markTurns;pr.markPerch=!!e.markMoved;
+   }
+  },
+  reinforce:()=>{
+   for(const [x,z] of [[832,-1630],[970,-1490]]){
+    const q=spawnEnemy('grunt',x,z,false);Object.assign(q,{active:true,dropT:0,y:220,marksmanGuard:true});
+   }
+   toast('Guards at the far nest. Jump at the gold winch to ride across.');
+  }
+ });
 }
 function syncOrchardWaves(waves){
  const arena=G.bruteArena;if(!arena)return;
@@ -10519,7 +10568,6 @@ function syncCampaignPartyHealth(){
     e.hp=Math.min(e.maxHp,e.maxHp*fraction);
     if(Number.isFinite(e.akBaseHP))e.akBaseHP*=ratio;
     if(Number.isFinite(e.shellHp))e.shellHp*=ratio;
-    for(const key of ['_bossBudgetSpent','_bossWindowFloor','_bossClosedFloor'])if(Number.isFinite(e[key]))e[key]*=ratio;
     e.partyHealthMul=mul;changed=true;
   }
   if(changed&&G.hydraArena)G.hydraArena.totalHp=G.enemies.filter(e=>e.hydraChain).reduce((n,e)=>n+e.maxHp/(e.partyHealthMul||mul)*mul,0);
@@ -12584,11 +12632,11 @@ function campaignBossDamage(e,dmg,src,kind='direct',guardSrc=src){
   playFx('heavyhit',.72);addText(e.x,e.y+e.h+24,e.z,'PARRIED','#ffe4a5');window.BFAerth?.wreck(G,e,'#ffebbf');
  }
  // Closing the distance consumes the first part of a cart stun. Reward
- // contact within striking distance, still subject to the same crash cap.
+ // contact within striking distance.
  if(e.bruteOrchard&&e.bruteState==='stagger'&&kind==='direct'&&guardSrc&&!src?.pet&&
     Math.abs((guardSrc.y||0)-e.y)<90&&Math.hypot(guardSrc.x-e.x,guardSrc.z-e.z)<(e.r||0)+75)dmg*=1.4;
  const r=BFBossTactics.rule(G,e,src,kind,guardSrc),n=BFBossTactics.damage(G,e,src,dmg,kind,guardSrc);
- if(r.hint&&n<=0&&kind==='direct'&&(e._tacticHintAt||0)<G.time){e._tacticHintAt=G.time+1.8;addText(e.x,(e.y||0)+e.h+24,e.z,r.transition?'PHASE CHANGING':r.ended?'OPENING ENDED':'GUARDED','#ebcf8a');}
+ if(r.hint&&n<=0&&kind==='direct'&&(e._tacticHintAt||0)<G.time){e._tacticHintAt=G.time+1.8;addText(e.x,(e.y||0)+e.h+24,e.z,r.transition?'PHASE CHANGING':'GUARDED','#ebcf8a');}
  return n;
 }
 function updateBossTactic(e){
@@ -14188,8 +14236,7 @@ function hitEnemy(e,dmg,src,kb,lifesteal,el){
  if(src?.projSrc&&!src.pet)src=G.p;
  const guardSrc=guardSide?BFEnemyFacing.guardSource(e,src,guardSide):src;
 
- if(e?.marbleGuardian&&!(e.mcExposed>0)){if((e._mcHint||0)<G.time){e._mcHint=G.time+2;addText(e.x,e.y+150,e.z,'BREAK THE ARMOR SEAL','#e4d5a7');}return;}
- if(e?.hydraChain&&(e.dead||!BFHydra.exposed(G,e))){if(!e.dead&&(e._chainHint||0)<G.time){e._chainHint=G.time+2;addText(e.x,e.y+100,e.z,'WAIT FOR THE PALE JOINT','#d1decd');}return;}
+ if(e?.hydraChain&&(e.dead||G.hydraArena?.freed))return;
   /* SHADELING's fade. One guard here covers melee, projectiles, skills, pets and damage-over-time,
      because every damage path in the game funnels through this function - filtering the target
      lists instead would have missed the melee arc, which walks G.enemies directly. */
@@ -14350,12 +14397,9 @@ function hitEnemy(e,dmg,src,kb,lifesteal,el){
     dmg*=BFFieldGear.attack(guestOwner?.fieldGrade??BFFieldGear.offense(G.p),G.zone+1);
   }
   dmg=campaignBossDamage(e,dmg*(inBeginnerTrial()?1:retort)*(resonance?.bonus||1)*(signature?.scale||1)*(linked?.scale||1),src,'direct',guardSrc);
-  if(!(dmg>0)){
-    if(e.frostOfficer==='shield'&&guardSrc&&
-       Math.hypot(guardSrc.x-e.x,guardSrc.z-e.z)>.001&&
-       BFEnemyFacing.aligned(e,guardSrc,Math.acos(.4))) BFEnemyFacing.brace(e);
-    return;
-  }
+  if(e.frostOfficer==='shield'&&guardSrc&&Math.hypot(guardSrc.x-e.x,guardSrc.z-e.z)>.001&&
+    BFEnemyFacing.aligned(e,guardSrc,Math.acos(.4))) BFEnemyFacing.brace(e);
+  if(!(dmg>0))return;
   if(e.bot && e._def) dmg=Math.round(dmg*0.55);   // arena bot in its low-HP defensive turtle takes reduced damage
   /* ROUND ONCE, HERE, before it is applied or shown.
      Oliver, playtesting: "I'm getting damage numbers in, like, the ten decimal places." Weapon
@@ -17435,7 +17479,8 @@ function updateWorld(dt){
     G.meteors=G.meteors.filter(m=>!m.done); }
   if((G.time*4|0)!==G._skTick){ G._skTick=(G.time*4|0); skillbarUpdate(); }
   if(G.lootCard) lootTick();
-  if(!p.dragonRide){
+  if(G.marksmanArena)BFMarksman.ride(G,dt,input);
+  if(!p.dragonRide&&!G.marksmanArena?.ride){
   const ledgeJump=BFField.readControls(G,p,input,dt,!!backgroundMenuMode||mode!=='play');
   if(input.jumpEdge){ input.jumpEdge=false; if(p.onGround||p.jumps<p.maxJumps){ p.vy=p.onGround||ledgeJump?560:400; /* second jump is a small hop */ p.onGround=false; p.jumps++; p.varJump=true;
     /* SKY ARMOR, the Skylancer's rank-9 option b: "Nothing can hit you in the first moment after a
@@ -17845,6 +17890,16 @@ function updateWorld(dt){
       if(!pr.returning && Math.hypot(pr.x-pr.ox,pr.z-pr.oz)>=pr.range) pr.returning=true;
       if(pr.returning){ const dd=Math.hypot(p.x-pr.x,p.z-pr.z)||1, sp=Math.hypot(pr.vx,pr.vz)||1; pr.vx=(p.x-pr.x)/dd*sp; pr.vz=(p.z-pr.z)/dd*sp; if(dd<42) pr.life=0; } }
     pr.x+=pr.vx*dt; pr.y+=pr.vy*dt; pr.z+=pr.vz*dt;
+    if(G.marksmanArena&&pr.owner==='enemy'&&!pr.visual){
+      const contact=BFMarksman.intercept(pr,G.marksmanArena,dt);
+      if(contact){
+       pr.life=0;window.BF_HOSTILE_ART?.impact(G,pr);burst(pr.x,pr.y,pr.z,'#efd1a2',7);
+       if(!MP.guest()&&BFMarksman.disrupt(G.boss,G.marksmanArena,pr,contact)){
+        const e=G.boss;addText(e.x,e.y+e.h+24,e.z,'BOW DISRUPTED','#a6edb5');playFx('wallbreak',.5);
+       }
+       continue;
+      }
+    }
     if(pr.trail && Math.random()<0.75) G.particles.push({x:pr.x,y:pr.y,z:pr.z,vx:0,vy:6,vz:0,life:0.26,color:pr.trail,sz:Math.max(2,pr.size*0.35)});   // skill-projectile comet trail
     if(pr.visual){ /* peer visual copy — travels + renders + can stop at walls, but never deals or takes damage */ }
     else if(pr.owner==='player'){
@@ -17988,7 +18043,7 @@ function onBossActivate(e){ SFX.boss();
     // One readable side note instead of simultaneous messages over the fight.
     // The Officers share a note; revisiting the arena still makes the advice available.
     if(G._bossEntryNote!==id){G._bossEntryNote=id;
-      const tip=e.fallenDuel?'Watch the blade. The pale false start is followed by a sweep. Pillars stop a thrust.':e.marksmanCrossing?'Watch her shoulder as she draws. Use stone cover or climb the outside paths to reach her.':e.bruteOrchard?'Put a cart or stone between you and the Brute. Step aside as it charges, then attack while it is stunned. Jump over the expanding ground ring.':'';
+      const tip=e.fallenDuel?'Watch the blade. The pale false start is followed by a sweep. Pillars stop a thrust.':e.marksmanCrossing?'Draw her shot into stone, or climb up the left path and hit her from behind.':e.bruteOrchard?'Put a cart or stone between you and the Brute. Step aside as it charges, then attack while it is stunned. Jump over the expanding ground ring.':'';
       const text=[STORY.boss[Z.boss.stage],tip].filter(Boolean).join(' ');if(text)addJournalNote(id,Z.boss.name,text);
     }
   } }
@@ -17998,7 +18053,7 @@ function updateBossBar(e){
  updateBossTactic(e);
  const cueNode=document.getElementById('bosscue'),cue=isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
  if(cueNode){cueNode.hidden=!cue||cue.safe&&document.getElementById('bossOpening')?.dataset.state==='open'||cue.text===document.getElementById('bossTactic')?.textContent;if(cue){if(cueNode.textContent!==cue.text)cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}}
- if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Hollowed Officers · '+live.length+' / 3';document.querySelector('#bosshp > i').style.width=(team.reduce((n,q)=>n+(q.dead?0:q.hp),0)/team.reduce((n,q)=>n+q.maxHp,0)*100)+'%';return;}document.querySelector('#bosshp > i').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'; }
+ if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Hollowed Officers · '+live.length+' / 3';document.querySelector('#bosshp > i').style.width=(team.reduce((n,q)=>n+(q.dead?0:q.hp),0)/team.reduce((n,q)=>n+q.maxHp,0)*100)+'%';return;}document.querySelector('#bosshp > i').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'; }
 function dangerRing(x,y,z,r,color,alpha=1,arc=Math.PI,dx=0,dz=1){
   const n=Math.max(8,Math.ceil(28*arc/Math.PI)),base=Math.atan2(dz,dx),step=arc*2/n;
   if(arc<Math.PI)for(const side of [-1,1])for(let k=1;k<=8;k++){const a=base+arc*side;bx(x+Math.cos(a)*r*k/8,y+4,z+Math.sin(a)*r*k/8,4,2,4,color,color,alpha);}
@@ -18015,14 +18070,14 @@ function bossShoot(e,p){
 }
 function releaseEnemyShot(e,p){
   e.shotReleaseT=.22;e.shotReleaseYaw=p.yaw; // Explicit visual release; cancelled wind-ups must not cast.
-  const cfg=e.markScatter?{...e.shot,spread:.16,speed:540,count:5}:e.shot, oy=e.y+e.h*0.62;
+  const cfg=e.markScatter?{...e.shot,spread:.16,speed:540,count:5}:e.markPierce?{...e.shot,count:1,size:10,color:'#ffc05d'}:e.shot, oy=e.y+e.h*0.62;
   const d=Math.max(1,dXZ(p.x,p.z,e.x,e.z)), t=Math.max(0.25,d/cfg.speed);
   const baseAng=p.yaw??Math.atan2(p.x-e.x,p.z-e.z);
   for(let i=0;i<cfg.count;i++){
     const ang=baseAng+(cfg.count>1?(i-(cfg.count-1)/2)*cfg.spread*2.2:0);
     const vx=Math.sin(ang)*cfg.speed, vz=Math.cos(ang)*cfg.speed;
     let vy=((p.y+p.h*0.5)-oy)/t; if(cfg.gravity) vy+=cfg.gravity*0.5*t;
-    G.projectiles.push({owner:'enemy',srcName:foeName(e),src:e,x:e.x,y:oy,z:e.z,vx,vy,vz,gravity:cfg.gravity||0,size:cfg.size,color:cfg.color,shape:cfg.shape,glow:cfg.glow||1,dmg:e.dmg*(e.markScatter?.42:.8),kb:120,pierce:0,el:cfg.el||null,life:2.6,hitSet:[]});
+    G.projectiles.push({owner:'enemy',srcName:foeName(e),src:e,x:e.x,y:oy,z:e.z,vx,vy,vz,gravity:cfg.gravity||0,size:cfg.size,color:cfg.color,shape:cfg.shape,glow:cfg.glow||1,dmg:e.dmg*(e.markScatter? .42:e.markPierce?1.16:.8),kb:120,pierce:0,el:cfg.el||null,life:2.6,hitSet:[]});
   }
   if(cfg.el) SFX.magic(cfg.el); else SFX.shoot(); // arrows thwip, spells cast by element
 }
@@ -20244,16 +20299,16 @@ const BESTIARY_INFO={
   royalarcanist:{name:'Royal Arcanist',tell:'Fires spreading volleys of arcane bolts.',lore:'The court mage kept casting after the court—and then the world—went dark.'},
   sparkling:{name:'Arc Spark',tell:'A quick flying attacker infused with Arcane power.',lore:'Loose palace magic condensed around a restless core.'},
   brute:{name:'The Brute',tell:'Bait a charge into a cart or stone to break its guard. Strike while it is staggered; jump its ground waves.',lore:'It was livestock once. The nightmare made its anger larger than its body.'},
-  archer:{name:'Hollow Marksman',tell:'Stone cover stops her volleys and opens a counterattack. Climb the outside paths to flank her nests.',lore:'A Hollowed watcher ordered to stop prisoners escaping through the pass.'},
-  warden:{name:'The Fallen',tell:'Lead its thrust into a pillar to break its guard. Attack the staggered warrior, then set up the next counter.',lore:'A Hollowed champion ordered to prevent anyone leaving the prison. The name remembers a person who lost their freedom, not their courage.'},
-  sorcerer:{name:'Frost Sorcerer',tell:'Draw the shield officer away. Watch her hands and move when the ice gathers and strike the caster during recovery.',lore:'A scholar who studied Frostfell until the ancient cold began studying him.'},
+  archer:{name:'Hollow Marksman',tell:'Draw her arrow into stone or spoil her aim from behind. Jump by the gold winch on the west perch to chase her across.',lore:'A Hollowed watcher ordered to stop prisoners escaping through the pass.'},
+  warden:{name:'The Fallen',tell:'Flank his blade, deflect a thrust with a late strike, or make him stab a pillar.',lore:'A Hollowed champion ordered to prevent anyone leaving the prison. The name remembers a person who lost their freedom, not their courage.'},
+  sorcerer:{name:'Frost Sorcerer',tell:'Break the link with the shield officer. An isolated caster takes extra damage when gathering ice.',lore:'A scholar who studied Frostfell until the ancient cold began studying him.'},
   colossus:{name:'The Colossus',tell:'Turn a cooling valve to expose its armor. Strike the cooled joints; stop the repair crew.',lore:'A mountain-sized guardian forced upright by heat, stone, and nightmare.'},
-  king:{name:'Abyss King',tell:'Block the royal beam with a pillar to break its ward. Attack during the opening.',lore:'The sleeping source of the dream that has poisoned every layer above him.'},
-  tyrant:{name:'Abyss King, Awakened',tell:'Block its beam with a pillar or jump the ground wave. Attack the broken ward and defeat its summoned guards.',lore:'The King fully awake: not the dreamer beneath the world, but the dream given a body.'}
+  king:{name:'Abyss King',tell:'Turn a pillar against his charge or beam to crack his ward. Slip behind his blade as he commits.',lore:'The sleeping source of the dream that has poisoned every layer above him.'},
+  tyrant:{name:'Abyss King, Awakened',tell:'Jump his wave. Draw the guards into his attacks. Keep moving as the broken crown rains swords.',lore:'The King fully awake: not the dreamer beneath the world, but the dream given a body.'}
 };
 const BESTIARY_SPECIAL={
   hydra:{name:'Storm Coast Hydra',where:'Storm Coast · Thunder Cliffs',portrait:'hydra',health:'Three chains',damage:'Varies by attack',speed:'Stationary',xp:'Story encounter',style:'Bites, waves and lightning',tell:'Attack the three restraints while avoiding its heads. You free the creature rather than kill it.',lore:'A chained sea beast driven to defend the cliff passage.'},
-  marblecolossus:{name:'Marble Colossus',where:'Sunspire Palace · Inner Court',portrait:'marblecolossus',source:'colossus',damage:'Varies by strike',element:'',shotCd:null,style:'Heavy stone blows and shockwaves',tell:'Move when the Colossus reaches overhead. Watch for falling stone.',lore:'The palace guardian turned against those it once protected.'},
+  marblecolossus:{name:'Marble Colossus',where:'Sunspire Palace · Inner Court',portrait:'marblecolossus',source:'colossus',damage:'Varies by strike',element:'',shotCd:null,style:'Heavy stone blows and shockwaves',tell:'Turn the screens to reflect his hammer. Each blow cracks the marble further.',lore:'The palace guardian turned against those it once protected.'},
   officer_caster:{name:'Hollowed Frost Caster',where:'Frostfell · Officer battle',portrait:'sorcerer',source:'sorcerer',health:'Phase-scaled',damage:'Phase-scaled',speed:125,xp:81,shotCd:null,tell:'Keep moving around its freezing volley.',lore:'One of three officers holding the route through Frostfell.'},
   officer_shield:{name:'Hollowed Shield Officer',where:'Frostfell · Officer battle',portrait:'officer-shield',source:'warden',health:'Phase-scaled',damage:'Phase-scaled',speed:125,xp:97,element:'',shotCd:null,tell:'Circle its shield and strike during its recovery.',lore:'One of three officers holding the route through Frostfell.'},
   officer_spear:{name:'Hollowed Spear Officer',where:'Frostfell · Officer battle',portrait:'officer-spear',source:'sentinel',health:'Phase-scaled',damage:'Phase-scaled',speed:125,xp:73,element:'',shotCd:null,tell:'Step sideways from the committed spear thrust.',lore:'One of three officers holding the route through Frostfell.'}
@@ -22143,7 +22198,10 @@ function drawCourse(s,t){
   BFReturnVisits.draw({G,bx,ring:dangerRing},t);drawIronHalls(t);drawGreatFurnace(t);if(G?.kingFinal)BFFinalKing.draw({G,bx,ring:dangerRing},t);if(inLongAscent())BFLongAscent.draw({G,state:adventureStoryState(),bx,ring:dangerRing},t);if(inCastleGates())BFCastleGates.draw({G,state:adventureStoryState(),bx,ring:dangerRing},t);if(G.marbleArena)BFMarbleGuardian.draw({G,state:adventureStoryState(),bx,ring:dangerRing},t);if(inSkyLibrary())BFSkyLibrary.draw({G,state:adventureStoryState(),bx,ring:dangerRing},t);if(inPalaceCourtyard())BFPalaceCourtyard.draw({G,state:adventureStoryState(),bx,ring:dangerRing,pushM,popM,mv,rotY,rotZ,box},t);if(inThunderCliffs())BFThunderCliffs.draw({G,state:adventureStoryState(),bx,ring:dangerRing},t);if(G.hydraArena)BFHydra.draw({G,bx,ring:dangerRing},t);if(inShipwreck()&&!G.voyage)BFShipwreckShore.draw({G,state:adventureStoryState(),bx},t);
   drawBethRescue(t);
   drawBruteOrchard(t);
-  if(G.marksmanArena)BFMarksman.draw({G,bx},t);
+  if(G.marksmanArena)BFMarksman.draw({G,bx,bar:(x,y,z,X,Y,Z,w,c)=>{
+    pushM();mv((x+X)/2,(y+Y)/2,(z+Z)/2);rotY(Math.atan2(X-x,Z-z));rotX(-Math.atan2(Y-y,Math.hypot(X-x,Z-z)));
+    box(w,w,Math.hypot(X-x,Y-y,Z-z),c);popM();
+  }},t);
   if(G.fallenArena)BFFallen.draw({G,bx},t);
   if(G.colossusArena)BFFurnaceColossus.draw({G,bx,ring:dangerRing},t);
   if(G.frostOfficers)BFFrostOfficers.draw({G,bx,ring:dangerRing},t);
@@ -26027,7 +26085,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2438","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2438","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2438","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2438","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2438","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2438","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

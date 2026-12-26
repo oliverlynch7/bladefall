@@ -1,0 +1,67 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../public/3d/marksman-encounter.js');
+const K=require('../public/3d/final-king.js');
+const H=require('../public/3d/hydra.js');
+const T=require('../public/3d/boss-tactics.js');
+const player={x:0,y:0,z:110,h:54,r:16,hp:500,onGround:true};
+const king=phase=>{
+ const e={finalKing:true,hp:1000,akBaseHP:1000,yaw:0,r:43};
+ K.startFight(e,phase);return e;
+};
+const wall=z=>({x:0,z,w:26,d:10,h:120,y0:0});
+const a=wall(54),b=wall(97),room={cover:[b,a]};
+const archer={marksmanCrossing:true,x:0,y:0,z:0,h:65,hp:1000,markState:'recover',markClock:.42};
+const arrow={x:0,y:35,z:120,vx:0,vy:0,vz:2400,markVolley:1,markPerch:false};
+assert.equal(M.coverBlock(archer,player,room.cover),a);
+assert.equal(M.intercept(arrow,room,.05),a,'A fast shot cannot tunnel through the nearest cover');
+assert(M.disrupt(archer,room,arrow,a));
+assert(!M.disrupt(archer,room,arrow,a),'A fan cannot demolish cover in one volley');
+assert(M.disrupt(archer,room,{...arrow,markVolley:2},a));
+M.coverStep(archer,room,.22);assert(a.broken);
+assert.equal(M.coverBlock(archer,player,room.cover),b);
+assert.equal(M.coverBlock(archer,{...player,x:92},room.cover),undefined);
+const cableGame={boss:archer,marksmanArena:room,p:{...player,...M.cable[0]}};
+assert(!M.atCable(cableGame));archer.markMoved=true;
+assert(M.atCable(cableGame));
+const input={jumpEdge:true};
+for(let i=0;i<125;i++)M.ride(cableGame,1/60,input);
+assert(cableGame.p.onGround&&!room.ride&&!input.jumpEdge);
+for(const key of ['x','y','z'])assert.equal(cableGame.p[key],M.cable[1][key]);
+const old={...M.snapshot(archer)};
+assert.equal(old.markBreaks,archer.markBreaks);
+for(const fps of [20,30,60,120]){
+ const e=king(1),bait={...player,x:-445,z:40};
+ Object.assign(e,{x:-445,z:-720,akBeat:1,akKind:'sweep',akClock:0});
+ K.step(e,1/fps,bait);assert.equal(e.akKind,'rush');
+ const dodge={...bait,x:235};
+ for(let i=0;i<fps*3&&!e.akCounters;i++){
+  K.step(e,1/fps,dodge);assert(!K.inAttack(e,bait),'Pillar stops the whole body');
+ }
+ assert.equal(e.akCounters,1);assert.equal(e.akPillar,0);assert(e.z<=-278);
+ assert.equal(e.akState,'recover');assert.equal(e.x,-445);
+ assert(T.rule({},e,dodge).factor>2);
+ e.akState='approach';assert(T.rule({},e,dodge).factor>.7,'Counter persists beyond recovery');
+ Object.assign(e,{akKind:'sweep',akState:'strike'});assert(!K.inAttack(e,bait),'No melee hit through stone');
+ K.startFight(e,2);assert(!e.akCounters&&!e.akLastStand);
+ Object.assign(e,{hp:Math.ceil(.55*e.maxHp),akClock:0});
+ let calls=0;
+ const turn=(p)=>K.step(e,1/fps,p,{adds:calls?3:0,summon(){calls++}});
+ turn(player);assert.equal(calls,1);assert(T.damage({},e,player,50)>0);
+ for(let i=0;i<fps*4&&!e.akBeat;i++)turn(player);
+ assert(e.akBeat>0&&e.akGuardCount===3,'Guards do not pause the fight');
+ e.hp=380;
+ for(let i=0;i<fps*2&&!e.akBlades.length;i++)turn(player);
+ const pos={x:e.akBlades[0].x,z:e.akBlades[0].z};
+ const away={...player,x:300};assert(!K.bladeHit(e,player));
+ for(let i=0;i<fps*2&&!K.bladeHit(e,player);i++)turn(away);
+ const hit=K.bladeHit(e,player);
+ assert(hit&&hit.x===pos.x&&hit.z===pos.z,'A blade cannot track after appearing');
+ assert(!K.bladeHit(e,away));e._bladeHit=hit.id;assert(!K.bladeHit(e,player));
+ assert.equal(K.snapshot(e).akBlades[0].id,hit.id);
+ assert.equal(calls,1);K.lethal(e);assert(!e.akBlades.length);
+}
+const scene={hydraArena:{head:1,state:'wind',clock:.3,elapsed:1,revision:1,beat:1,seq:1},enemies:[0,1].map(i=>({hydraChain:true,hp:100,hydraIndex:i}))};
+scene.enemies[1].dead=true;
+H.step(scene,.05,player);assert.equal(scene.hydraArena.head,0);assert.equal(scene.hydraArena.state,'recover');
+console.log('Cover, volley, cable, pillar collision, escort, delayed swords and freed heads passed.');

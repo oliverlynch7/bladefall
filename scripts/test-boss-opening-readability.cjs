@@ -7,7 +7,7 @@ for(const e of [enemy({marksmanCrossing:true,markState:'recover',markExposed:2,m
  if(e.marksmanCrossing)e.markMoved=true;else e.akSummoned=true;
  ok(T.view(g,e,src).state==='open'&&T.damage(g,e,src,100)>0,'Actual relocation/guard completion restores damage');
 }
-// Exhaust every type of real window, replicate its existing packet and open the next one.
+// Compare the authoritative rule, guest snapshot and HUD on every encounter.
 const cases=[
  [enemy({bruteOrchard:true,bruteState:'stagger',bruteClock:3,bruteStaggers:1}),{},e=>Object.assign(e,{bruteState:'stagger',bruteStaggers:2})],
  [enemy({marksmanCrossing:true,markMoved:true,markState:'recover',markExposed:3,markWindowSeq:1}),{},e=>Object.assign(e,{markExposed:3,markWindowSeq:2})],
@@ -18,10 +18,19 @@ const cases=[
  [enemy({hydraChain:true,hydraIndex:0}),{hydraArena:{state:'recover',head:0,seq:1,clock:3}},(e,g)=>g.hydraArena.seq++],
  [enemy({finalKing:true,akStage:'fight1',phase:1,akState:'recover',akClock:4.2,akSeq:1,akEnvSeq:1,akEnvPhase:1}),{},e=>{e.akSeq++;e.akEnvSeq++;e.akState='recover';}]
 ];
-for(const [e,g,next]of cases){g.p=src;const before=JSON.stringify({e,g});ok(T.view(g,e,src).state==='open','Counter has readable open state');T.view(g,e,src);ok(before===JSON.stringify({e,g}),'Reading UI never mutates a fight');const dealt=T.damage(g,e,src,1e8);e.hp-=dealt;if(e.hydraChain){ok(dealt===e.maxHp&&e.hp===0,'A strong attack breaks a cuff');ok(T.damage(g,e,src,100)===0&&T.view(g,e,src)===null,'Freed cuff closes and loses its target');continue}ok(dealt>0&&e.hp>0,'Initial counters preserve their damage budget');ok(T.damage(g,e,src,100)===0,'Spent window remains closed');ok(T.view(g,e,src).state!=='open','No false open badge after the budget is used');ok(!T.cue(g,e)?.safe,'No false green cue after exhaustion');
- const guest={...e,...T.snapshot(e)};ok(T.view(g,guest,src).state===T.view(g,e,src).state,'Existing host snapshot gives the same local guest status');next(e,g);ok(T.view(g,e,src).state==='open'&&T.damage(g,e,src,10)>0,'Next actual counter remains usable');
+for(const [e,g,next]of cases){
+ g.p=src;const before=JSON.stringify({e,g});
+ const view=T.view(g,e,src);
+ ok(view.state==='open','The physical counter has a bonus');
+ ok(before===JSON.stringify({e,g}),'Reading the UI never mutates a fight');
+ const dealt=T.damage(g,e,src,50);e.hp-=dealt;
+ ok(dealt>50&&e.hp>0,'A counter amplifies a real attack');
+ const guest={...e,...T.snapshot(e)};
+ assert.deepEqual(T.view(g,guest,src),T.view(g,e,src));
+ ok(T.damage(g,e,src,50)===dealt,'A second attack still works');
+ next(e,g);ok(T.view(g,e,src).state==='open'&&T.damage(g,e,src,10)>0,'Next counter also works');
 }
-const marksman=enemy({marksmanCrossing:true,markExposed:1.2,markClock:4,markState:'recover',markMoved:true});ok(T.view({},marksman,{x:1000,y:0,z:0}).seconds===1.2,'Distant cover opening timer never borrows the longer nest recovery');ok(T.view({},marksman,src).seconds===4,'Close nest timer uses the actual longer recovery');marksman.untargetable=true;ok(T.view({},marksman,src).state==='transition','Moving untargetable boss never advertises damage');
+const marksman=enemy({marksmanCrossing:true,markExposed:1.2,markClock:4,markState:'recover',markMoved:true});ok(T.view({},marksman,{x:1000,y:0,z:0}).seconds===1.2,'Distant cover opening timer never borrows the longer nest recovery');ok(T.view({},marksman,src).seconds===1.2,'Only the true disruption timer is shown');marksman.untargetable=true;ok(T.view({},marksman,src).state==='transition','Moving untargetable boss never advertises damage');
 for(const e of [enemy({}),enemy({dummy:true}),enemy({practice:true,bruteOrchard:true}),enemy({_peer:true}),enemy({bot:true})])ok(T.view({},e,src)===null&&T.damage({},e,src,30)===30,'Ordinary enemies/tutorial/PvP unchanged');
 const officers={p:{x:0,y:0,z:0,yaw:0},enemies:[enemy({frostOfficer:'shield',x:500,z:0}),enemy({frostOfficer:'spear',x:0,z:200})]};
 ok(T.focus(officers,officers.enemies[0],0)===officers.enemies[1],'Team status follows the officer in front of the player');ok(T.focus(officers,officers.enemies[1],Math.PI/2)===officers.enemies[0],'Turning toward another officer changes the subject');officers.enemies[0].dead=true;ok(T.focus(officers,officers.enemies[0],Math.PI/2)===officers.enemies[1],'A defeated officer cannot keep the team HUD focus');

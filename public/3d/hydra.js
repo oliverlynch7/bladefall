@@ -26,6 +26,10 @@ function build({G,plat,spawn,attackDamage}){
 }
 function step(G,dt,p,cue){const h=G.hydraArena;if(!h)return;dt=Math.min(.05,Math.max(0,dt));h.elapsed+=dt;h.revision++;if(h.freed){h.retreat=Math.min(1,h.retreat+dt/5);return;}
  const alive=live(G);if(!alive.length){h.second=null;h.freed=true;h.state='free';h.clock=0;cue?.('free');return;}
+ // A freed head cannot finish an attack. The next living neck takes over after a short respite.
+ if(!alive.some(e=>e.hydraIndex===h.head)){
+  h.head=alive[0].hydraIndex;h.clock=.85;h.state='recover';h.second=null;
+ }
  // A second neck winds up as the first retreats. It bites the position it saw,
  // not the player's new position. This attack never selects the vulnerable chain.
  if(h.second){
@@ -60,8 +64,8 @@ function inAttack(G,p){const h=G.hydraArena;if(!h||h.freed||h.state!=='strike'||
  if(h.kind==='sweep')return Math.abs(p.x)<820+r&&p.z>-230-r&&p.z<420+r&&p.y<215;
  const a=heads[h.head],dx=h.x-a.x,dz=h.z-a.z,len=Math.hypot(dx,dz)||1,b={x:a.x+dx/len*2200,z:a.z+dz/len*2200};return Math.abs(p.y-120)<100&&lineDistance(p,a,b)<75+r&&!blocked(p,a);
 }
-function snapshot(G,epoch){return {epoch,...G.hydraArena,chains:G.enemies.filter(e=>e.hydraChain).map(e=>({i:e.hydraIndex,hp:e.hp,maxHp:e.maxHp,dead:e.dead,_bossBudgetKey:e._bossBudgetKey??null,_bossBudgetSpent:e._bossBudgetSpent||0}))};}
-function apply(G,s,epoch){if(!G.hydraArena||!s||s.epoch!==epoch||!Number.isFinite(s.revision)||s.revision<G.hydraArena.revision)return false;const {chains,epoch:_,...state}=s;Object.assign(G.hydraArena,state);for(const e of G.enemies)if(e.hydraChain&&(s.broken||[]).includes(e.hydraIndex)){e.dead=true;e.hp=0;}for(const q of chains||[]){const e=G.enemies.find(e=>e.hydraChain&&e.hydraIndex===q.i);if(e){e.hp=q.hp;e.maxHp=q.maxHp;e.dead=q.dead;if(q._bossBudgetKey!==undefined)e._bossBudgetKey=q._bossBudgetKey;if(Number.isFinite(q._bossBudgetSpent))e._bossBudgetSpent=q._bossBudgetSpent;}}return true;}
+function snapshot(G,epoch){return {epoch,...G.hydraArena,chains:G.enemies.filter(e=>e.hydraChain).map(e=>({i:e.hydraIndex,hp:e.hp,maxHp:e.maxHp,dead:e.dead}))};}
+function apply(G,s,epoch){if(!G.hydraArena||!s||s.epoch!==epoch||!Number.isFinite(s.revision)||s.revision<G.hydraArena.revision)return false;const {chains,epoch:_,...state}=s;Object.assign(G.hydraArena,state);for(const e of G.enemies)if(e.hydraChain&&(s.broken||[]).includes(e.hydraIndex)){e.dead=true;e.hp=0;}for(const q of chains||[]){const e=G.enemies.find(e=>e.hydraChain&&e.hydraIndex===q.i);if(e){e.hp=q.hp;e.maxHp=q.maxHp;e.dead=q.dead;}}return true;}
 function draw({G,bx,ring},t){const h=G.hydraArena;if(!h||h.freed)return;const col=h.state==='strike'?'#e7faff':'#e8ba62';
  if(h.state==='strike'&&h.kind==='bite')for(let i=0;i<10;i++)bx(h.x+Math.sin(i*2.4)*i*10,h.y+18,h.z+Math.cos(i*2.4)*i*10,9,35,9,col);
  for(const e of live(G))if(exposed(G,e))for(let j=0;j<5;j++)bx(e.x+Math.cos(j*2)*16,e.y+40+(j*11+t*50)%52,e.z,4,8,4,'#e5f4c4');

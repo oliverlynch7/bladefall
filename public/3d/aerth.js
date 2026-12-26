@@ -252,10 +252,14 @@ function frame(g,live,mp,meta,zone){
   const rank=b.finalKing?(b.phase||1):b.phase>=3?3:b.hp<=b.maxHp*.48||b.phase>=2?2:1,old=seen.get(b)||0;
   const committed=b.windT>0||b.lunge>0||b.slamW>0||b.shotW>0||b.meleeW>0||b.meleeActive>0||
    ['wind','strike','aim','thrust','sweep','charge'].some(s=>[b.fcState,b.mcState,b.markState,b.offState,b.fallState,b.akState,b.bruteState,g.hydraArena?.state].includes(s));
-  if(rank>old&&!shot&&!committed&&(!b.finalKing||['fight1','fight2'].includes(b.akStage))&&!(g.p.dodgeTimer>0)&&!b.untargetable&&!(b.dropT>0)&&Math.hypot(b.x-g.p.x,b.z-g.p.z)<1300){
+  // Present an arena entrance once. Phase effects can play in combat, but should
+  // never freeze a charge, the crossing cable or the King's fight after dialogue.
+  const arena=b.bruteOrchard||b.marksmanCrossing||b.fallenDuel||b.frostOfficer||b.furnaceColossus||b.hydraChain||b.marbleGuardian||b.finalKing;
+  const entrance=rank===1&&!old&&!b.finalKing&&b.hp===b.maxHp&&(g.time||0)-stageStart<2;
+  if(rank>old&&!shot&&!committed&&(!b.finalKing||['fight1','fight2'].includes(b.akStage))&&!(g.p.dodgeTimer>0)&&!b.untargetable&&!(b.dropT>0)&&Math.hypot(b.x-g.p.x,b.z-g.p.z)<(b.marksmanCrossing?1600:1300)){
    seen.set(b,rank);
    if(rank>=2)emit(g,{type:'turn',x:b.x,y:b.y||0,z:b.z,color:th.color,form:th.form,h:b.h||80,life:2.5});
-   if(!mp&&!reduce&&!(g.kingFinal&&b.akStage==='fight2')&&!g.bossRush&&!g.sparringRoom&&!g.training&&!g.arena&&!g.bonusActive&&!g._tutorialSafe&&!g.devKeep&&!g.p.downed&&g.p.hp>0&&!(g.p.dodgeTimer>0)&&(!g.kingFinal||['fight1','fight2'].includes(b.akStage))){
+   if((!arena||entrance)&&!mp&&!reduce&&!(g.kingFinal&&b.akStage==='fight2')&&!g.bossRush&&!g.sparringRoom&&!g.training&&!g.arena&&!g.bonusActive&&!g._tutorialSafe&&!g.devKeep&&!g.p.downed&&g.p.hp>0&&!(g.p.dodgeTimer>0)&&(!g.kingFinal||['fight1','fight2'].includes(b.akStage))){
     begin(g,b,rank>1,b.finalKing?b.label:g.area===-1&&g.areaName?g.areaName:b.label||th.title);
    }
   }

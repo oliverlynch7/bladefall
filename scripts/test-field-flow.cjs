@@ -52,12 +52,12 @@ const brute = () => ({
 assert.equal(c.campaignBossDamage(brute(), 10, p), 10);
 c.G.area = -1;
 const near = c.campaignBossDamage(brute(), 10, p);
-assert.equal(near, 42);
-assert.equal(c.campaignBossDamage(brute(), 10, { ...p, x: 120 }), 30);
-assert.equal(c.campaignBossDamage(brute(), 10, { ...p, pet: true }), 30);
-assert.equal(c.campaignBossDamage(brute(), 10, null, 'status'), 30);
-assert.equal(c.campaignBossDamage(brute(), 1000, p), 380);
-assert.equal(c.campaignBossDamage({ ...brute(), bruteState: 'charge' }, 10, p), 0);
+assert.equal(near, 34);
+assert.equal(c.campaignBossDamage(brute(), 10, { ...p, x: 120 }), 24);
+assert.equal(c.campaignBossDamage(brute(), 10, { ...p, pet: true }), 24);
+assert.equal(c.campaignBossDamage(brute(), 10, null, 'status'), 24);
+assert.equal(c.campaignBossDamage(brute(), 1000, p), 1000);
+assert.equal(c.campaignBossDamage({ ...brute(), bruteState: 'charge' }, 10, p), 7);
 const skill = src.slice(
   src.indexOf('SKILL_FX.bst_stampede=function'),
   src.indexOf('SKILL_FX.bst_apex=function'),

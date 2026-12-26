@@ -12,7 +12,7 @@ function rawActionState(e){
  if(e.marksmanCrossing&&e.markState==='aim')return {phase:'Windup',key:'markClock',remaining:e.markClock};
  if(e.marksmanCrossing&&e.markAttack>0)return {phase:'Attack',key:'markAttack',remaining:e.markAttack};
  if(e.marksmanCrossing&&e.markState==='recover')return {phase:'Recover',key:'bow',remaining:e.markClock};
- if(e.marksmanCrossing&&e.markState==='glide')return {phase:'Attack',key:'markGlide',remaining:e.markClock};
+ if(e.marksmanCrossing&&['glide','bound'].includes(e.markState))return {phase:'Attack',key:'markGlide',remaining:e.markClock};
  const keys=['windT','slamW','cleaveW','novaW','poundW','eruptW','knightW','pinT','blinkFx','fuseT','meleeW','shotW'];
  let remaining=0,key=null;
  for(const k of keys)if((e[k]||0)>remaining){remaining=e[k];key=k;}
@@ -33,7 +33,7 @@ export function instantEnemyRelease(previous,current,e){
 export function enemyActionState(e){
  const s=rawActionState(e);let move=null;
  if(e.ceKind){const k=globalThis.BFCampaignElites?.kits?.[e.ceKind],shape=k?.shape||({briar_runner:'lunge',cliff_lunge:'lunge',keep_lance:'thrust',briar_guard:'fan',briar_hex:'circle',cliff:'fan',raid:'fan',forge:'ring',shore:'volley',tower:'cross',ember_fan:'fan',ember_ring:'ring',frost_ring:'ring',coast_volley:'volley',palace_cross:'cross',dusk_curse:'circle'})[e.ceKind];move=({lunge:'thrust',thrust:'thrust',fan:'sweep',circle:'mark',ring:'stomp',cross:'cross',volley:'volley'})[shape];}
- else if(e.finalKing)move=({line:'beam',wave:'stomp',sweep:'sweep',burst:'burst'})[e.akKind];
+ else if(e.finalKing)move=({line:'beam',rush:'thrust',wave:'stomp',sweep:'sweep',burst:'burst'})[e.akKind];
  else if(e.frostOfficer)move=({shield:'shieldWave',spear:'thrust',caster:'mark'})[e.frostOfficer];
  else if(e.fallenDuel)move=e.fallKind;
  else if(e.prisonFoe||e.furnaceColossus||e.marbleGuardian)move=s.key;

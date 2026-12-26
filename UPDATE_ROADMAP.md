@@ -4413,3 +4413,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Break barrels, jars and crates with attacks. Disturb flocks, brush through plants, leave prints in snow and sand and send ripples across shallows. Fire and frost leave temporary marks.
 - Show actual weapon models, rarity reveals, comparisons and legendary histories. Dress expedition caches and the Treasure Sprint vault. Favor a weapon the class can use in the prize vault, keeping the chest's rarity and an armor fallback.
 - Checked in muted Chrome with isolated saves, a rescue retry, an older Mage, staged victories and district access, breakable scenery and chest rewards. Campaign playtesting and balance review remain separate.
+
+### 2026-12-26 / 2.439.0-broken-crown / Campaign boss battles
+
+- Replace the repeated immunity and damage caps in eight campaign encounters. Keep the single crossing and guard arrival thresholds. Give the Brute a broken shoulder, the Fallen a vulnerable flank, the officers a formation to break, and the two Colossi lasting damage from valves and reflected hammer strikes. Cut slack Hydra restraints while another head attacks.
+- The Hollow Marksman changes firing positions, chooses range-specific shots and can lose a drawn shot to a flank. Arrows strike real barricades. Follow her from the west perch using the gold winch or climb the east trail.
+- The Abyss King commits to charges, reacts to distance and cover, loses ward strength to counters and can hit his own escort. Falling blades punish standing still late in his awakened form. Keep the existing story, plunge, charge and finale.
+- Retain entrance shots and let phase effects play without stopping combat. Checked staged boss rooms in muted Chrome, normal mouse attacks on the two featured bosses, the cable, pillar crashes, friendly fire, story transitions, the Hydra rescue and a legacy save.

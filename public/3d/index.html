@@ -10,7 +10,7 @@
 <script src="./coop-audio.js?v=2327"></script>
 <script src="./enemy-warning-sfx.js?v=2277"></script>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2434"></script><script src="./narration.js?v=2434"></script>
+<link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2437"></script><script src="./narration.js?v=2437"></script>
 <script src="./menu-shortcuts.js?v=2420u"></script>
 <link rel="stylesheet" href="./menu-experience.css?v=2323"><script src="./menu-experience.js?v=2411d"></script>
 <script src="./menu-close.js?v=2323"></script>
@@ -1267,19 +1267,19 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./chest-reveal.js?v=2366"></script>
 <script src="./hub-upgrade-layout.js?v=2121"></script>
 <script src="./field-art.js?v=2415c"></script>
-<link rel="stylesheet" href="./guided-tutorial.css?v=2434">
+<link rel="stylesheet" href="./guided-tutorial.css?v=2437">
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
-<script src="./bellbridge.js?v=2436"></script>
-<script src="./guided-tutorial.js?v=2436"></script>
+<script src="./bellbridge.js?v=2437"></script>
+<script src="./guided-tutorial.js?v=2437"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
 <script src="./briar-beta.js?v=2131"></script>
 <script src="./inspection-lab.js?v=2261"></script>
 <script src="./priority-sfx.js?v=2210"></script>
-<link rel="stylesheet" href="./menu-atlas.css?v=2411d">
-<script src="./menu-atlas.js?v=2411d"></script><script src="./prologue.js?v=2434"></script>
+<link rel="stylesheet" href="./menu-atlas.css?v=2437">
+<script src="./menu-atlas.js?v=2411d"></script><script src="./prologue.js?v=2437"></script>
 <link rel="stylesheet" href="./progression-celebration.css?v=2284">
 <script src="encounter-rewards.js?v=2423"></script><script src="./progression-celebration.js?v=2434"></script>
 <script>
@@ -1292,7 +1292,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.436.0-bellbridge';
+const VERSION3D='2.437.0-bellbridge-in-bloom';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6211,7 +6211,7 @@ const TEACH_GAP = 6.5;
 
 function teachOnce(id, body, opts){
   meta.tutSeen = meta.tutSeen || {};
-  if(meta.tutOff || G?.hub || meta.tutSeen[id] || TEACH_Q.some(t=>t.id===id&&t.world===G)) return;
+  if(meta.tutOff || G?.hub || (G?.rescue&&!G.rescue.escaped) || meta.tutSeen[id] || TEACH_Q.some(t=>t.id===id&&t.world===G)) return;
   /* Queue identity prevents duplicates. Remember a tip only when it is actually shown,
      so leaving the world cannot silently consume an unread lesson. */
   TEACH_Q.push({id,world:G, body: body, icon: (opts && opts.icon) || '📖', pri: (opts && opts.pri) || 5 });
@@ -8812,7 +8812,7 @@ function updateCampaignElite(e,dt,p,eff){
  // Use the existing body wind-up/release clips, without generic contact damage.
  e.meleeW=e.ceState==='wind'?e.ceClock:0;e.meleeActive=e.ceState==='strike'?e.ceClock:0;
  if(e.ceState==='wind'){
-  if(e._ceWarnSerial!==e.ceSerial){e._ceWarnSerial=e.ceSerial;e._ceSeen=0;playFx(e.campaignRole==='caster'?(e.ceKind==='ember_ring'?'cast1':e.ceKind==='frost_ring'?'cast2':e.ceKind==='dusk_curse'?'cast5':'cast4'):'atk2',.55);if(!e._ceHint){e._ceHint=true;G._combatHints=G._combatHints||{};if(!G._combatHints[e.ceKind]){G._combatHints[e.ceKind]=true;toast((e.label||foeName(e))+': '+kit.hint);}}}
+  if(e._ceWarnSerial!==e.ceSerial){e._ceWarnSerial=e.ceSerial;e._ceSeen=0;playFx(e.campaignRole==='caster'?(e.ceKind==='ember_ring'?'cast1':e.ceKind==='frost_ring'?'cast2':e.ceKind==='dusk_curse'?'cast5':'cast4'):'atk2',.55);if(!e._ceHint&&!meta.tutOff&&(!G.rescue||G.rescue.escaped)){e._ceHint=true;G._combatHints=G._combatHints||{};if(!G._combatHints[e.ceKind]){G._combatHints[e.ceKind]=true;toast((e.label||foeName(e))+': '+kit.hint);}}}
   e._ceSeen+=dt;
  }
  // A guest that missed the warning never gets an invisible catch-up hit.
@@ -25995,7 +25995,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2436","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2436","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2436","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
+<script type="importmap">{"imports":{"./aerth-world.js?v=2432":"./aerth-world.js?v=2436","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2437","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2437","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2432","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2432","./mob3d.js?v=2216":"./mob3d.js?v=2432","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2432","./mob3d.js?v=2311":"./mob3d.js?v=2432"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

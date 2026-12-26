@@ -31,11 +31,17 @@ window.BFBellbridge=(()=>{
   // Contiguous piers. Keep both banks visible even while their crossings are down.
   if(city.watch){floor(0,-830,370,360);floor(0,-1455,1520,890)}
   if(city.port){floor(1100,-88,360,232);floor(1845,-80,1130,1380)}
+  // The paired flower beds frame the arrival, leaving a wide path to the Waystone.
+  city.gardens=[];
+  for(const s of [-1,1])for(const [dx,z,w,d] of [[168,210,79,87],[185,-207,88,74]]){
+   const x=s*dx;
+   city.gardens.push({x,z,w,d});solid(x,z,w,d,37,'flowerbed');
+  }
   function rail(x,z,w,d){solid(x,z,w,d,390,'parapet');city.rails.push({x,z,w,d})}
   for(const s of [-1,1]){
    rail(s*552.5,-646,735,12);rail(s*182,-830,12,360);
    rail(s*472.5,-1015,575,12);rail(s*754,-1455,12,890);
-   rail(1845,-80+s*684,1130,12);rail(1100,-88+s*112,360,12);
+   rail(1845,-80+s*684,1130,12);rail(1100,-88+s*99,360,16);
   }
   rail(0,-1894,1520,12);rail(2404,-80,12,1380);
   rail(1286,-487,12,566);rail(1286,319,12,582);

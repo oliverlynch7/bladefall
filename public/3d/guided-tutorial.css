@@ -23,6 +23,7 @@ body.npc-conversation #questbox{display:none!important}
 #guidedLesson button.hintClose{margin-left:auto;font-size:19px;line-height:1;border:0!important;background:none!important}
 #guidedLesson button:hover,#guidedLesson .narration-controls button:hover{color:#ffd081!important;background:#2d3443!important}
 #guidedLesson .narration-controls{display:flex;justify-content:center;gap:7px;border:0;margin:4px 0 0;padding:0}
+#guidedLesson[data-rescue=yes] .narration-controls{display:none}
 #guidedLesson .narration-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #guidedLesson .narration-controls button{font-size:11px!important;padding:2px 7px!important;min-height:22px!important}
 #hubTour .tour-card,#menuTour{background:linear-gradient(125deg,#1b2331,#0e141f);color:#e6dfd2;border:1px solid #98754c}

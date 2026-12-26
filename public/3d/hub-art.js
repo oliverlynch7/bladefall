@@ -1,4 +1,5 @@
-import {buildCity} from './bellbridge-art.js?v=2436';
+import {buildCity} from './bellbridge-art.js?v=2437';
+import {buildRiverTown} from './bellbridge-river.js?v=2437';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {makeHubMirror} from './hub-mirror3d.js?v=2342';
@@ -6,18 +7,19 @@ import {buildHubUpgrades} from './hub-upgrades.js?v=2121';
 /* The Waystation: original, instanced Blender scenery. The layout is owned by
    rebuildWaystationSanctum; service callbacks and portal unlocks stay in the game. */
 import * as THREE from './three.module.js';
-import {buildWaystone,animateWaystone} from './hub-waystone.js?v=2121';
+import {buildWaystone,animateWaystone} from './hub-waystone.js?v=2437';
 import {buildRiftHallArt,updateRiftHallArt} from './rift-hall-art.js?v=2272';
 import {companionPortrait} from './companion3d.js?v=2073';
-import {loadBriarTrees,buildBriarTrees,buildBriarDressing} from './briar-trees.js?v=2182f';
+import {loadBriarTrees,buildBriarTrees} from './briar-trees.js?v=2182f';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 
 const meshes=new Map(),loader=new GLTFLoader(),dummy=new THREE.Object3D();
+let painted=false;
 let pending=null,failed=false,active=null;
 const hash=(x,z)=>{const v=Math.sin(x*12.9898+z*78.233)*43758.5453;return v-Math.floor(v)};
 const textures=new Map();
 export const wantsHubArt=w=>!!(w?.hub&&w.hubArt&&!w.arena&&!w.trial&&!failed);
-export const hubArtReady=()=>meshes.size===13;
+export const hubArtReady=()=>painted&&meshes.size===13;
 export function loadHubArt(){
   if(pending)return pending;
   pending=Promise.all([new Promise(resolve=>loader.load('./hub-assets/waystation-kit.glb',g=>{
@@ -28,10 +30,15 @@ export function loadHubArt(){
         for(let i=0;i<co.count;i++){mean.r+=co.getX(i);mean.g+=co.getY(i);mean.b+=co.getZ(i)}mean.multiplyScalar(1/co.count);
         geo.computeBoundingSphere();meshes.set(o.name,{geo,mean,tri:(geo.index?.count||geo.attributes.position.count)/3});
       });
-      if(!hubArtReady())throw new Error('Incomplete Waystation kit');
+      if(meshes.size!==13)throw new Error('Incomplete Waystation kit');
     }catch(e){failed=true;console.warn('[hub-art] Using the original hub renderer:',e)}
     resolve();
-  },undefined,e=>{failed=true;console.warn('[hub-art] Kit unavailable:',e);resolve()})),loadBriarTrees()]).then(()=>{});
+  },undefined,e=>{failed=true;console.warn('[hub-art] Kit unavailable:',e);resolve()})),loadBriarTrees(),...['limestone','valley'].map(name=>{
+    const url='./assets/bellbridge/'+name+'.webp';
+    return new THREE.TextureLoader().loadAsync(url).then(t=>{
+      t.colorSpace=THREE.SRGBColorSpace;textures.set(url,t);
+    }).catch(()=>{console.warn('Missing Bellbridge texture',name)});
+  })]).then(()=>{painted=true});
   return pending;
 }
 const surface=new THREE.MeshLambertMaterial({vertexColors:true});
@@ -57,9 +64,15 @@ export function buildHubArt(scene,w){
   }
   function label(text,x,y,z,width,color='#dbc18a'){
     const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');
-    ctx.fillStyle='#201f19';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#826943';ctx.lineWidth=3;ctx.strokeRect(3,3,506,90);
-    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 31px Georgia';
-    ctx.fillText(text.toUpperCase(),256,49,486);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;owned.push(t);panel(t,x,y,z,width,width*96/512);
+    const grd=ctx.createLinearGradient(0,0,0,96);
+    grd.addColorStop(0,'#534338');grd.addColorStop(.2,'#362d29');grd.addColorStop(1,'#181c28');
+    ctx.beginPath();ctx.roundRect(4,5,504,86,20);
+    ctx.fillStyle=grd;ctx.fill();ctx.strokeStyle='#ecbc6d';ctx.lineWidth=5;ctx.stroke();
+    for(const px of [24,488]){
+      ctx.save();ctx.translate(px,48);ctx.rotate(Math.PI/4);ctx.fillStyle='#f0c46a';ctx.fillRect(-6,-6,12,12);ctx.restore();
+    }
+    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 34px Georgia';
+    ctx.fillText(text.toUpperCase(),256,49,430);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;owned.push(t);panel(t,x,y,z,width,width*96/512).material.side=THREE.FrontSide;
   }
   function wall(x,z,width,height,ry=0){at(x,z,ry,()=>{
     const rows=Math.ceil(height/24),rh=height/rows;
@@ -71,39 +84,11 @@ export function buildHubArt(scene,w){
   })}
   function lamp(x,z){add('lamp',x,1.5,z,22);lamps.push(new THREE.Vector3(x,87,z))}
 
-  // Districts are part of the actual paving, so direction changes never create steps or
-  // floating decals. The warm middle links the campaign, two service streets and challenges.
-  for(let iz=0;iz<39;iz++)for(let ix=0;ix<47;ix++){
-    const x=-920+(ix+.5)*1840/47,z=-650+(iz+.5)*1540/39;
-    const radial=Math.hypot(x,z-30),spine=Math.abs(x)<98&&z<615&&z>-385;
-    const ring=radial>107&&radial<157,campaign=z<-374,challenge=z>598;
-    const market=x<-265&&z>-275&&z<532,warden=x>265&&z>-275&&z<532;
-    const crosswalk=(Math.abs(z+167)<37||Math.abs(z-390)<37)&&Math.abs(x)<785;
-    const pal=ring?['#d2bc86','#c5a976']:
-      spine?['#bca275','#c6ad80','#b39a70']:
-      crosswalk?['#baad90','#c6b99b']:
-      campaign?['#9baaa7','#aab6af','#95a6a4']:
-      challenge?['#6d697d','#797187','#716d81']:
-      market?['#b09173','#a8886e','#af967d']:
-      warden?['#899ca0','#94a7a9','#82969c']:
-      ['#a3a997','#aeb39f','#9ba594'];
-    block(x,.25,z,1840/47-.55,1.5,1540/39-.55,pal[Math.floor(hash(x,z)*pal.length)]);
-  }
-  // Thin brass seams mark streets and the central compass without becoming obstacles.
-  for(const x of [-263,263])for(let z=-259;z<500;z+=84)block(x,1.08,z,3,.18,74,x<0?'#dfbc80':'#b8ced0');
-  for(const z of [-374,599])for(let x=-866;x<860;x+=86)block(x,1.08,z,77,.18,3,z<0?'#d7c294':'#b8a6c6');
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;block(Math.sin(a)*114,1.07,30+Math.cos(a)*114,5,.18,40,'#c2a769',a)}
-  for(let i=0;i<32;i++){const a=i*Math.PI/16;block(Math.sin(a)*160,1.08,30+Math.cos(a)*160,3,.18,27,'#e2cb94',-a)}
-  // Two floor seals make the side streets recognizable from the first-visit overhead view.
-  for(const [x,color] of [[-355,'#e6b789'],[355,'#aad4db']]){
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;block(x+Math.sin(a)*71,1.09,245+Math.cos(a)*71,3,.2,37,color,-a)}
-    for(const s of [-1,1])block(x+s*15,1.1,245,6,.2,91,color,s*.58);
-    block(x,1.1,245,67,.2,5,color);
-  }
+  const tide=buildRiverTown(root,owned,w,texture);
   const waystone=buildWaystone(THREE,owned,!!HU.gild);root.add(waystone);
 
-  const planted=[],flowers=[];
-  const animateCity=buildCity(root,owned,w.hubArt.city,label,at,planted,flowers,w.gates);
+  const planted=[];
+  const animateCity=buildCity(root,owned,w.hubArt.city,label,at,planted,w.gates);
   const palette=['#b99d60','#7997a2','#87927a','#9eb8bf','#be8357','#9f83b0','#c6ad75','#907daa'];
   const icons=['outskirts','hollow','keep','frost','ember','abyss','palace','castle'];
   for(const g of w.gates||[]){
@@ -136,7 +121,14 @@ export function buildHubArt(scene,w){
   const stationArt={quartermaster:['Quartermaster','action_buy.png'],chest:['Your Bag','action_bag_stash.png'],anvil:['The Smith','action_forge_fuse.png'],keeper:['The Stylist','action_wardrobe_stylist.png'],drillmaster:['Drillmaster','class-core.png'],beastkeeper:['Beastkeeper','beastkeeper.png'],board:['Postings',null],mirror:['The Mirror',null],sparring:['Sparring Room',null]};
   for(const n of w.hubNpcs||[]){
     if(n.id==='rifthall')continue;
-    if(n.id==='thomas'){at(n.x,n.z,0,()=>{for(const x of [-25,25])beam(x,12,-38,7,24,7);beam(0,25,-38,75,7,28);beam(0,40,-53,75,24,6);if(HU.homeBird){beam(58,18,-32,24,36,24);block(58,42,-32,17,12,12,'#c09d63');block(67,48,-32,8,9,8,'#c09d63');block(73,47,-32,5,3,4,'#e3c78c');block(50,44,-32,10,3,8,'#876437',-.3);for(const dz of [-7,7]){block(57,43,-32+dz,10,6,2,'#927143');block(68,50,-32+dz*.6,2,2,1,'#34291c');}for(const dx of [55,62])beam(dx,35,-32,2,5,2,'#72512e');}label('Thomas',0,96,-42,100);});continue;}
+    if(n.id==='thomas'){at(n.x,n.z,0,()=>{for(const x of [-30,30]){
+        beam(x,11,-38,7,23,11,'#463527');beam(x,36,-53,6,31,6,'#65432b');
+        block(x,53,-53,8,4,8,'#e0b14c');block(x,25,-40,10,4,30,'#e1a948');
+      }
+      for(const y of [34,45])beam(0,y,-53,74,9,5,'#a0683d');
+      for(const z of [-29,-39,-49])beam(0,24,z,76,5,9,'#ad7745');
+      block(0,40,-49,12,11,2,'#e9ba69');
+      if(HU.homeBird){beam(58,18,-32,24,36,24);block(58,42,-32,17,12,12,'#c09d63');block(67,48,-32,8,9,8,'#c09d63');block(73,47,-32,5,3,4,'#e3c78c');block(50,44,-32,10,3,8,'#876437',-.3);for(const dz of [-7,7]){block(57,43,-32+dz,10,6,2,'#927143');block(68,50,-32+dz*.6,2,2,1,'#34291c');}for(const dx of [55,62])beam(dx,35,-32,2,5,2,'#72512e');}label('Thomas',0,96,-42,100);});continue;}
 
     if(n.id==='arcade'){at(n.x,n.z,Math.PI,()=>{beam(0,38,0,45,76,30,'#354439');block(0,48,16,32,31,2,'#75a28c');beam(0,24,22,42,6,16);label(n.name,0,87,13,100);});continue;}
     if(n.id==='bestiary'){at(n.x,n.z,-Math.PI/2,()=>{
@@ -177,7 +169,7 @@ export function buildHubArt(scene,w){
           for(const side of [-1,1]){beam(side*43,49,-23,18,98,23,'#524b63');for(let j=0;j<3;j++)block(side*(36-j*6),99+j*7,-23,21,15,22,'#89758d');block(side*24,113,-8,10,13,4,'#e75c4b');block(side*18,94,-9,7,14,4,'#e7d9b9');}
           block(0,123,-22,34,19,23,'#a2979c');block(0,113,-8,10,12,5,'#392f43');block(0,50,-36,61,74,3,'#241e32');
         }else add('arch',0,0,-20,25);
-        label(n.name,0,142,-18,165);
+        label(n.name,0,164,15,172);
         for(let j=0;j<3;j++)block((j-1)*12,17,-17,5,5,3,col);
       });continue;
     }
@@ -239,18 +231,13 @@ export function buildHubArt(scene,w){
   for(const x of [-445,445]){
     block(x,6,-325,132,12,95,'#9d977e');block(x,13,-325,117,3,80,'#4b674d');
     for(const edge of [-1,1]){block(x+edge*63,17,-325,7,9,94,'#cfbea0');block(x,17,-325+edge*44,131,9,7,'#cfbea0');}
-    for(let i=0;i<24;i++)flowers.push({name:i%4?'flower_yellowA':'flower_redA',x:x+(hash(i,x)-.5)*105,y:15,z:-325+(hash(x,i)-.5)*67,h:17+i%5*3});
   }
   for(const s of [-1,1])for(const z of [-310,590]){
     block(s*800,8,z,126,16,118,'#777e67');block(s*800,17,z,113,2,104,'#4f6b48');
     for(const edge of [-1,1]){block(s*800+edge*59,21,z,8,11,118,'#b9ab8b');block(s*800,21,z+edge*55,126,11,8,'#b9ab8b');}
-    planted.push({x:s*800,y:18,z,h:z<0?185:205,variant:z<0?0:1});
-    for(let i=0;i<16;i++){const x=s*800+(hash(i+3,z)-.5)*94,zz=z+(hash(z,i+9)-.5)*86;
-      flowers.push({name:i%3?'flower_yellowA':'flower_redA',x,y:18,z:zz,h:18+i%4*3});}
   }
-  for(const [x,z,h,v] of [[-1080,-180,240,0],[-1080,520,230,0]])planted.push({x,y:0,z,h,variant:v});
-  const grove=buildBriarTrees(planted),blooms=buildBriarDressing(flowers);
-  if(grove)root.add(grove);if(blooms)root.add(blooms);
+  const grove=buildBriarTrees(planted);
+  if(grove)root.add(grove);
   if(HU.sunspireGarden)for(const side of [-1,1])for(let i=0;i<12;i++){const x=side*800+(i%4-1.5)*23,z=590+(Math.floor(i/4)-1)*25;block(x,35,z,5,34,5,'#729267');block(x,53,z,17,8,17,i%3?'#f0ddae':'#b5bfd9');}
   for(const p of w.hubArt.lamps)lamp(p.x,p.z);
   add('chest',-806,1,670,24);
@@ -275,17 +262,18 @@ export function buildHubArt(scene,w){
     m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=name!=='grass';m.receiveShadow=true;root.add(m);triangles+=list.length*rec.tri;instances+=list.length;
   }
   const adjustedLights=[];
-  scene.traverse(o=>{if(o.isLight){if(o.userData._w3dOrig==null)o.userData._w3dOrig=o.intensity;adjustedLights.push(o);o.intensity=o.userData._w3dOrig*(o.isAmbientLight?1.12:.4)}});
-  const oldFog=scene.fog;scene.fog=new THREE.Fog('#f1d8bf',1210,4200);
-  const key=new THREE.DirectionalLight('#ffddaa',2.15);key.position.set(-700,1300,500);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2500,right:2500,top:2390,bottom:-2390,near:1,far:4900});key.shadow.normalBias=1.4;key.shadow.bias=-.0001;root.add(key,key.target);
+  scene.traverse(o=>{if(o.isLight){if(o.userData._w3dOrig==null)o.userData._w3dOrig=o.intensity;adjustedLights.push(o);o.intensity=o.userData._w3dOrig*(o.isAmbientLight ? .82 : .25)}});
+  const oldFog=scene.fog;scene.fog=new THREE.Fog('#bbe1f5',700,3090);
+  const key=new THREE.DirectionalLight('#ffebc9',2.8);key.position.set(-1390,1650,763);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2500,right:2500,top:2390,bottom:-2390,near:1,far:4900});key.shadow.normalBias=1.4;key.shadow.bias=-.0001;root.add(key,key.target);
+  const fill=new THREE.HemisphereLight('#c4e5ff','#efab81',.44);root.add(fill);
   key.shadow.camera.updateProjectionMatrix();
   const lights=[0,1,2].map(()=>{const l=new THREE.PointLight('#ffc478',700,190,1.6);root.add(l);return l});
   let waystoneTriangles=0;waystone.traverse(o=>{if(o.isMesh)waystoneTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});triangles+=waystoneTriangles;
   let upgradeTriangles=0;upgrades.traverse(o=>{if(o.isMesh)upgradeTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});triangles+=upgradeTriangles;
-  let plantedTriangles=0,plantedDraws=0;for(const group of [grove,blooms])group?.traverse(o=>{if(o.isInstancedMesh){plantedTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*o.count;plantedDraws++;}});
+  let plantedTriangles=0,plantedDraws=0;for(const group of [grove])group?.traverse(o=>{if(o.isInstancedMesh){plantedTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*o.count;plantedDraws++;}});
   triangles+=plantedTriangles;
   const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:w.gates.length,hubAnvil:Number(w.hubArt.city.smith),drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
-  active={animateCity,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
+  active={animateCity,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
   root.userData.dispose=()=>{disposed=true;pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
   return {group:root,counts};
 }
@@ -295,7 +283,8 @@ export function updateHubArt(w,t){
   const low=window.__BF_META?.().quality==='low';if(active.quality!==low){active.quality=low;window.__HUB_SHADOW_DIRTY=true;}
   updateLocalLights(active,active.lamps,p,360,700,low,true);
   active.upgrades.userData.tick(t,window.__BF_META?.()||{});
-  active.animateCity();
+  active.animateCity(t,p);
+  if(!window.__BF_META?.().reduceMotion)active.tide.value=t;
   animateWaystone(active.waystone,t,window.__BF_META?.()||{});
   for(const m of active.animated){if(m.userData.portal)m.material.uniforms.time.value=t*.6;else{m.rotation.y=t*.25;m.position.y=66+Math.sin(t*1.1)*2;}}
 }

@@ -78,8 +78,8 @@ for id,text in [
 # First steps uses its own local recordings and device-independent prompts.
 line('steps.watch','For generations, Ian protected the land of Aerth. When he died of old age, no one took his place.')
 line('steps.gate','Then a wealthy lord offered people eternal life. All they had to do was walk through a gate.')
-line('steps.king','Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.')
-line('steps.home','Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.')
+line('steps.king','Everyone who came back obeyed his every command. He became the Abyss King. They became his Hollowed Legion.')
+line('steps.home',"You're a farmhand in Briar Town. The Legion has set your home on fire. Your father, Thomas, is trapped inside.")
 line('steps.move','Find your feet. Move around the chamber.')
 line('steps.jump','Hold your jump to go higher.')
 line('steps.attack','Defeat six keepers to open the exit.')
@@ -90,6 +90,8 @@ line('steps.key','That key opens a treasure vault. Look for the gold lock.')
 line('steps.charge','Hold your attack, then release it to strike.')
 line('steps.way','Choose Briar Town at the Waystone to help your father defend the village.')
 
+line('steps.rescue','Help Thomas lift the beam.')
+line('steps.defend','Drive the raiders away from the wounded.')
 def build():
     entries={};clips=[]
     for row in ROWS:

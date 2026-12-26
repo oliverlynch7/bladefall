@@ -195,24 +195,26 @@ export function dress(scene,root,w){
  if(dark&&key==='coast')Object.assign(p,{0:'#111337',1:'#88b3cb',5:'#6389b1'});
  if(dark&&key==='lava')Object.assign(p,{0:'#30091f',1:'#ff8430',5:'#952d22'});
  if(w.trialLook){p[4]=w.trialLook.accent;p[6]=w.trialLook.accent}
- const restore=surfaces(root,key,p),sky=addSky(key,p,seed),air=drift(key,p);
+ const riverTown=!!w.hubArt?.city;
+ const restore=surfaces(root,key,p),sky=riverTown?null:addSky(key,p,seed),air=drift(key,p);
  const oldFog=scene.fog;
- if(!g.voyage&&w.finalStage!=='void'&&w.finalStage!=='restored')scene.fog=new T.Fog(p[5],w.hub?850:550,w.hub?2600:key==='crypt'?1850:2600);
+ if(!riverTown&&!g.voyage&&w.finalStage!=='void'&&w.finalStage!=='restored')scene.fog=new T.Fog(p[5],w.hub?850:550,w.hub?2600:key==='crypt'?1850:2600);
  root.traverse(o=>{
   if(o.isDirectionalLight){o.color.lerp(new T.Color(p[4]),.22);o.intensity*=1.11}
  });
- root.add(sky.mesh,air.mesh);
+ if(sky)root.add(sky.mesh);
+ root.add(air.mesh);
  const extras=ornament(root,w,key,p),district=buildDistrict(root,g,w,route,key,p,seed),before=root.userData.dispose;
  const state={key,id,route,rooms:district.rooms,instances:district.instances,links:route?.steps.length||0};
  window.__BFRealms=state;
  root.userData.dispose=()=>{
-  restore();scene.fog=oldFog;sky.dispose();air.dispose();extras.dispose();district.dispose();
+  restore();scene.fog=oldFog;sky?.dispose();air.dispose();extras.dispose();district.dispose();
   if(window.__BFRealms===state)window.__BFRealms=null;
   before?.()
  };
  return world=>{
   const t=window.__BF_META?.().reduceMotion?0:(g.time||0);
-  extras.tick(t);sky.tick(t);if(world.p){air.tick(t,world.p);district.tick(t,world.p)}
+  extras.tick(t);sky?.tick(t);if(world.p){air.tick(t,world.p);district.tick(t,world.p)}
  }
 }
 // Details follow existing props, leaving the floor and collision map alone.

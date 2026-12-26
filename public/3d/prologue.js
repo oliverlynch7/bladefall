@@ -6,6 +6,8 @@ const images={
  'ians-memorial':'Families leave flowers at the foot of Ian’s statue.',
  'eternal-gate':'A crowd gathers before the black gate at Castle Duskmoor.',
  'hollowed-return':'A woman reaches for a young man on her doorstep.',
+ 'king-command':'The crowned lord commands the Hollowed Legion in front of the gate.',
+ 'thomas-fire':'Inside your burning home, Thomas struggles to lift a beam blocking the doorway.',
  'briar-defends':'Thomas turns from a half-built barricade in Briar Town.'
 };
 const history=[
@@ -19,8 +21,8 @@ function prologue(){
  return [
   ['ians-memorial','The last protector','Aerth','watch'],
   ['eternal-gate','A promise of eternal life','Castle Duskmoor','gate'],
-  ['hollowed-return','The Hollowed Legion','The Abyss King','king'],
-  ['briar-defends','Defend your home','Briar Town','home']
+  ['king-command','The Hollowed Legion','The Abyss King','king'],
+  ['thomas-fire','Your home is burning','Briar Town','home']
  ];
 }
 function open({hero,finish,action,key,lines,reduced}){
@@ -47,7 +49,7 @@ function open({hero,finish,action,key,lines,reduced}){
  let auto=!!hero&&!quiet;
  function label(){autoplay.textContent=auto?'Auto-play on':'Auto-play off';autoplay.setAttribute('aria-pressed',String(auto))}
  if(hero){
-  label();skip.before(autoplay);skip.textContent='Skip to training';
+  label();skip.before(autoplay);
   autoplay.onclick=()=>{cancelAdvance();auto=!auto;label();if(auto)render()};
  }
  function advance(page){
@@ -57,6 +59,17 @@ function open({hero,finish,action,key,lines,reduced}){
    if(auto&&!closed&&i===page&&!document.hidden&&root.BFNarration.state?.status==='ended')next.click();
   },600);
  }
+ // A muted or unavailable narrator should not strand a page in auto-play.
+ function readSilently(page,text){
+  if(!auto||closed||i!==page)return;
+  const ms=Math.max(5800,Math.min(13500,1400+text.trim().split(/\s+/).length*345));
+  advanceTimer=setTimeout(()=>{
+   if(!auto||closed||i!==page)return;
+   const status=root.BFNarration?.state?.status;
+   if(document.hidden||status==='waiting'||status==='loading'){readSilently(page,text);return}
+   if(status!=='playing')next.click();
+  },ms);
+ }
  function close(){
   if(closed)return;
   closed=true;cancelAdvance();document.removeEventListener('keydown',keys,true);root.BFNarration?.hide(rootEl);rootEl.remove();finish()
@@ -65,7 +78,9 @@ function open({hero,finish,action,key,lines,reduced}){
   const [file,title,place,body,after]=pages[i],last=i===pages.length-1;
   const changed=art.getAttribute('src')!==src(file);
   if(changed){art.src=src(file);art.alt=images[file]}
-  rootEl.dataset.scene=file;cancelAdvance();rootEl.classList.toggle('homeMotion',!!hero&&!quiet);
+  rootEl.dataset.scene=file;
+  art.style.objectPosition=hero?(last?'49% 15%':i===2?'46% 9%':i===0?'36% 35%':'50% 44%'):'';
+  cancelAdvance();rootEl.classList.toggle('homeMotion',!!hero&&!quiet);
   if(hero&&last&& !quiet && art.animate)art.animate([{transform:'scale(1)'},{transform:'scale(1.044)'}],{duration:6800,fill:'forwards',easing:'ease-out'});
   else if(hero)art.getAnimations?.().filter(a=>a.effect?.getTiming().fill==='forwards').forEach(a=>a.cancel());
   rootEl.classList.toggle('last-line',!!hero&&last);
@@ -77,13 +92,13 @@ function open({hero,finish,action,key,lines,reduced}){
   el('openingCount').textContent=(hero?'Prologue':'Chronicle')+'   /   '+(i+1)+' of '+pages.length;
   [...rootEl.querySelector('.page-marks').children].forEach((p,n)=>p.classList.toggle('lit',n<=i));
   back.disabled=!i;skip.hidden=last;
-  next.textContent=last?(hero?'Begin '+hero.label+' training':action):'Continue';
+  next.textContent=last?(hero?'Rescue Thomas':action):'Continue';
   next.insertAdjacentHTML('beforeend','<span aria-hidden="true">  →</span>');
   if(!quiet){
    rootEl.querySelector('.storyPage').animate([{opacity:.1,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
    if(changed){art.getAnimations().forEach(a=>a.cancel());art.animate(hero?[{opacity:.4,filter:'saturate(.25)'},{opacity:1,filter:'none'}]:[{opacity:.4},{opacity:1}],{duration:520})}
   }
-  if(line) {const page=i;root.BFNarration.show(rootEl.querySelector('.openingCopy'),line,rootEl,()=>!closed&&rootEl.isConnected&&page===i,true,()=>advance(page))}
+  if(line) {const page=i;readSilently(page,line.text);root.BFNarration.show(rootEl.querySelector('.openingCopy'),line,rootEl,()=>!closed&&rootEl.isConnected&&page===i,true,()=>advance(page))}
   rootEl.querySelector('.openingCopy').scrollTop=0;next.focus({preventScroll:true})
  }
  function keys(e){

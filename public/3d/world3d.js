@@ -18,8 +18,8 @@ import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './porta
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
 import {buildWoodsSignalArt} from './woods-signal-art.js?v=2181b';
-import {installCityRoad} from './bellbridge-art.js?v=2436';
-import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2436';
+import {installCityRoad} from './bellbridge-art.js?v=2437';
+import {wantsHubArt,hubArtReady,loadHubArt,buildHubArt,updateHubArt} from './hub-art.js?v=2437';
 import {wantsDeep,deepReady,loadDeep,buildDeep,updateDeep} from './deep-art.js?v=2342';
 import {wantsFrost,frostReady,loadFrost,buildFrost,updateFrost} from './frost-art.js?v=2342';
 import {wantsKeep,keepReady,loadKeep,buildKeep,updateKeep} from './keep-art.js?v=2342';
@@ -1787,7 +1787,7 @@ function buildWoodsSignalCanopy(world){
  window.__WOODS_SIGNAL_3D_ACTIVE=true;
 }
 
-import {dress} from './realm-light.js?v=2432';
+import {dress} from './realm-light.js?v=2437';
 import {stabilizeWorld} from './scenery-stability.js?v=2433';
 // Request at most the next campaign kit. A hint cannot build a scene or
 // change readiness. These are the same single-flight loaders used on entry.

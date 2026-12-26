@@ -157,7 +157,8 @@ body.reading-large #openingStory .storyPage p{font-size:var(--reading-size)}
 @media(max-width:760px),(max-height:610px){
  #openingStory.bf-opening #openingArt{height:60%;object-position:var(--focus) center}
  .bf-opening .bf-letterbox{background:linear-gradient(#020912ac,transparent 15%,transparent 25%,#081321 60%)}
- .bf-opening header{padding:16px 5vw;gap:10px}
+ .bf-opening header{padding:16px 4vw;gap:8px}
+ #openingStory #openingCount{font-size:11px;letter-spacing:.08em;text-wrap:balance}
  .page-marks{display:none}
  #openingStory.bf-opening .openingCopy{max-height:67dvh;padding:20px 5vw max(24px,env(safe-area-inset-bottom));gap:6px}
  #openingStory #openingTitle{font-size:clamp(28px,7vw,38px);margin:6px 0 12px}
@@ -171,6 +172,14 @@ body.reading-large #openingStory .storyPage p{font-size:var(--reading-size)}
  .bf-opening .bf-letterbox{background:linear-gradient(90deg,transparent 22%,#081321 42%)}
  #openingStory.bf-opening .openingCopy{margin-left:37%;max-height:calc(100dvh - 70px);padding-block:8px 16px}
  .bf-opening header{padding:8px 4vw}
+}
+
+@media(max-width:760px) and (orientation:portrait){
+ #openingStory.bf-opening #openingArt{top:60px;height:60dvh}
+ .bf-opening .bf-letterbox{background:linear-gradient(#081321 59px,transparent 90px,transparent 39%,#081321 68%)}
+ .bf-opening header{padding:10px 4vw;height:44px;gap:8px}
+ #openingStory.bf-opening header button{font-size:13px;padding:10px 12px;white-space:nowrap}
+ #openingStory .openingCopy{background:linear-gradient(transparent,#081321 14%)}
 }
 
 /* The title artwork includes a printed prompt near its lower edge. */

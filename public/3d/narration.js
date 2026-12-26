@@ -26,7 +26,7 @@
  if(!root.document)return;
  let options=()=>({enabled:false,volume:0}),view=null;const seen=new WeakMap();
  const player=createPlayer({options:()=>({...options(),muted:!!options().muted||document.hidden}),
-  manifest:()=>fetch('/3d/narration/manifest.json?v=2434',{signal:root.AbortSignal?.timeout?.(8000)}).then(r=>{if(!r.ok)throw Error('manifest');return r.json();}),
+  manifest:()=>fetch('/3d/narration/manifest.json?v=2437',{signal:root.AbortSignal?.timeout?.(8000)}).then(r=>{if(!r.ok)throw Error('manifest');return r.json();}),
   audio:file=>new Audio('/3d/narration/'+file),
   onState:event=>{if(!view||view.owner!==event.owner||view.line.key!==event.key)return;view.status.textContent={waiting:'Preparing narration…',loading:'Loading voice…',playing:'Narrator speaking',ended:'',stopped:'',off:'Narration off',missing:'Text only · recording needs an update',error:'Text only · Replay to try again'}[event.status]||'';if(event.status==='ended'&&view.valid())view.onEnd?.();}
  });

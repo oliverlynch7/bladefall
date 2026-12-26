@@ -33,7 +33,7 @@ function skill(g){
  if(guide)guide.skill=true;
 }
 function crossing(g){
- if(!g)return;
+ if(!g||window.__BF3?.meta.tutOff)return;
  stop();
  guide={g,done:new Set(),x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:'dash'};
 }
@@ -62,9 +62,15 @@ function select(u){
  if(g.portal&&g.trial)return done.has('exit')?null:'exit';
  if(u.skill&&!done.has('skill'))return 'skill';
  if(u.only)return null;
+ if(g.rescue){
+  // The world already shows the interact button at the beam. Wait quietly
+  // between the croft and the fight, and skip a hint the player has outgrown.
+  const r=g.rescue;
+  if(!r.freed&&!done.has('move')&&u.age>.4)return 'move';
+  if(r.freed&&!done.has('attack')&&r.guards.some(e=>e.active&&!e.dead&&e.hp>0&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<350))return 'attack';
+  return null;
+ }
  if(!done.has('move'))return 'move';
- if(g.rescue&&!g.rescue.freed)return 'free';
- if(g.rescue&&g.rescue.step<3)return 'escape';
  const nearby=g.enemies?.some(e=>!e.dead&&e.active&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<390);
  if(nearby&&!done.has('attack'))return 'attack';
  if(nearby&&!done.has('dodge'))return 'dodge';
@@ -74,9 +80,9 @@ function keys(id,hint){
  if(id==='dash')return window.matchMedia?.('(pointer:coarse)').matches?[]:[hint('jump'),hint('dodge')].map(x=>x.split(' / ')[0]);
  if(window.matchMedia?.('(pointer:coarse)').matches)
   return {move:['Stick'],skill:['1'],attack:['Attack'],dodge:['Dodge'],jump:['Jump'],charge:['Attack']}[id]||[];
- if(id==='move'||id==='escape')return [...new Set(['up','left','down','right'].map(k=>hint(k).split(' / ')[0]))];
+ if(id==='move')return [...new Set(['up','left','down','right'].map(k=>hint(k).split(' / ')[0]))];
  if(id==='exit'||id==='key')return [];
- return [hint(({charge:'attack',free:'interact',way:'interact',skill:'skill1'})[id]||id).split(' / ')[0]];
+ return [hint(({charge:'attack',way:'interact',skill:'skill1'})[id]||id).split(' / ')[0]];
 }
 function draw(u,hint){
  const id=u.active;
@@ -86,9 +92,12 @@ function draw(u,hint){
   document.body.append(panel);
   panel.querySelector('.hintClose').onclick=stop;
  }
- const custom=u.g.rescue?{move:'Move toward Thomas',free:'Get close and lift the beam',escape:'Follow Thomas down the lane',attack:'Drive the raiders out of the village'}[id]:u.g.hubArt?.city&&id==='way'?'The Waystone opens your travel map':null;
- const line=custom?null:window.BFNarration?.resolve('steps.'+id);
+ const home=u.g.rescue,way=u.g.hubArt?.city&&id==='way';
+ const custom=home?(id==='move'?'Move toward Thomas':'Attack the raiders'):way?'The Waystone opens your travel map':null;
+ const cue=home?(id==='move'?'rescue':'defend'):id;
+ const line=way?null:window.BFNarration?.resolve('steps.'+cue);
  panel.hidden=false;
+ panel.dataset.rescue=home?'yes':'no';
  if(panel.dataset.lesson!==id){
   panel.dataset.lesson=id;
   const cls=window.__BF3?.meta.classId;
@@ -113,11 +122,13 @@ function tick(g,mode,dt,input,api){
  observe(u,input);
  const playing=['loading','waiting','playing'].includes(window.BFNarration?.state?.status);
  if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:8))u.done.add(u.active);
+ if(g.rescue&&(g.rescue.escaped||(u.done.has('attack')&&g.rescue.freed&&!u.active))){stop();return false}
  const next=select(u);
  // Record early actions at once. Let a spoken sentence land before replacing it.
  if(next!==u.active&&(!u.active||(!playing&&u.elapsed>1.45)||u.elapsed>11)){
   if(!next){
-   if(!g.trial||u.only||g.portal)stop();
+   if(g.rescue){suspend();u.active=null}
+   else if(!g.trial||u.only||g.portal)stop();
    else {suspend();u.active=null;g._tutorialSafe=false}
    return false;
   }

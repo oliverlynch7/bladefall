@@ -885,27 +885,27 @@
     },
     "steps.king": {
       "id": "steps.king",
-      "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
+      "text": "Everyone who came back obeyed his every command. He became the Abyss King. They became his Hollowed Legion.",
       "keyboard": null,
       "requires": {},
       "variants": {
         "base": {
           "key": "steps.king.base",
-          "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
-          "text_sha256": "a5fc8be92763e19a73239bcc5fdc757036e44c06f5d69cd5f54a6b7f9f22d028"
+          "text": "Everyone who came back obeyed his every command. He became the Abyss King. They became his Hollowed Legion.",
+          "text_sha256": "c54c31bce6c2fc283524e5c118d97d68da0f943b8604dbfca9fb5dc25e4392a7"
         }
       }
     },
     "steps.home": {
       "id": "steps.home",
-      "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
+      "text": "You're a farmhand in Briar Town. The Legion has set your home on fire. Your father, Thomas, is trapped inside.",
       "keyboard": null,
       "requires": {},
       "variants": {
         "base": {
           "key": "steps.home.base",
-          "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
-          "text_sha256": "0b5f0aac727fb90abf49a36c8de86493d8eb3860e24efb33dcf017b9164d2106"
+          "text": "You're a farmhand in Briar Town. The Legion has set your home on fire. Your father, Thomas, is trapped inside.",
+          "text_sha256": "86756068fdd56d9133338c55a481d146a4926f0aba7b62d36c4ecd41b5cdc30d"
         }
       }
     },
@@ -1023,6 +1023,32 @@
           "key": "steps.way.base",
           "text": "Choose Briar Town at the Waystone to help your father defend the village.",
           "text_sha256": "991b4bf3a4bd3360829dcdb2ba10697656d734f2153312b449e2a9f36218eb34"
+        }
+      }
+    },
+    "steps.rescue": {
+      "id": "steps.rescue",
+      "text": "Help Thomas lift the beam.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.rescue.base",
+          "text": "Help Thomas lift the beam.",
+          "text_sha256": "345f1dda773cae9404afeea276ba3c2b05bc41e44febed14fa8584faf00d0e13"
+        }
+      }
+    },
+    "steps.defend": {
+      "id": "steps.defend",
+      "text": "Drive the raiders away from the wounded.",
+      "keyboard": null,
+      "requires": {},
+      "variants": {
+        "base": {
+          "key": "steps.defend.base",
+          "text": "Drive the raiders away from the wounded.",
+          "text_sha256": "f3c4664ea6d40b9173eb5a66b2c21cdaa671bf9f844044574364fdbd15104c49"
         }
       }
     }
@@ -1456,15 +1482,15 @@
     },
     {
       "id": "steps.king.base",
-      "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
-      "text_sha256": "a5fc8be92763e19a73239bcc5fdc757036e44c06f5d69cd5f54a6b7f9f22d028",
-      "file": "steps.king.base.a5fc8be92763.mp3"
+      "text": "Everyone who came back obeyed his every command. He became the Abyss King. They became his Hollowed Legion.",
+      "text_sha256": "c54c31bce6c2fc283524e5c118d97d68da0f943b8604dbfca9fb5dc25e4392a7",
+      "file": "steps.king.base.c54c31bce6c2.mp3"
     },
     {
       "id": "steps.home.base",
-      "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
-      "text_sha256": "0b5f0aac727fb90abf49a36c8de86493d8eb3860e24efb33dcf017b9164d2106",
-      "file": "steps.home.base.0b5f0aac727f.mp3"
+      "text": "You're a farmhand in Briar Town. The Legion has set your home on fire. Your father, Thomas, is trapped inside.",
+      "text_sha256": "86756068fdd56d9133338c55a481d146a4926f0aba7b62d36c4ecd41b5cdc30d",
+      "file": "steps.home.base.86756068fdd5.mp3"
     },
     {
       "id": "steps.move.base",
@@ -1519,6 +1545,18 @@
       "text": "Choose Briar Town at the Waystone to help your father defend the village.",
       "text_sha256": "991b4bf3a4bd3360829dcdb2ba10697656d734f2153312b449e2a9f36218eb34",
       "file": "steps.way.base.991b4bf3a4bd.mp3"
+    },
+    {
+      "id": "steps.rescue.base",
+      "text": "Help Thomas lift the beam.",
+      "text_sha256": "345f1dda773cae9404afeea276ba3c2b05bc41e44febed14fa8584faf00d0e13",
+      "file": "steps.rescue.base.345f1dda773c.mp3"
+    },
+    {
+      "id": "steps.defend.base",
+      "text": "Drive the raiders away from the wounded.",
+      "text_sha256": "f3c4664ea6d40b9173eb5a66b2c21cdaa671bf9f844044574364fdbd15104c49",
+      "file": "steps.defend.base.f3c4664ea6d4.mp3"
     }
   ]
 }

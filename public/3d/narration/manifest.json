@@ -503,19 +503,19 @@
       "voice": "First steps"
     },
     "steps.king.base": {
-      "text_sha256": "a5fc8be92763e19a73239bcc5fdc757036e44c06f5d69cd5f54a6b7f9f22d028",
-      "text": "Those who returned never grew old. They also had to obey his every command. The lord became the Abyss King.",
-      "file": "steps.king.base.a5fc8be92763.mp3",
-      "duration": 10.379365,
-      "sha256": "3763410f9f3a155796b70c88a77d56c154c82f7fc131e15b74afd703d2944f49",
+      "text_sha256": "c54c31bce6c2fc283524e5c118d97d68da0f943b8604dbfca9fb5dc25e4392a7",
+      "text": "Everyone who came back obeyed his every command. He became the Abyss King. They became his Hollowed Legion.",
+      "file": "steps.king.base.c54c31bce6c2.mp3",
+      "duration": 8.9,
+      "sha256": "cb024f24fc5d853e5106e5a1fa823df5a0773d26fe1f13f2c13f65bbe52ac9fd",
       "voice": "First steps"
     },
     "steps.home.base": {
-      "text_sha256": "0b5f0aac727fb90abf49a36c8de86493d8eb3860e24efb33dcf017b9164d2106",
-      "text": "Now his army is marching on Briar Town. You grew up here. Your father, Thomas, is building a barricade. You pick up your weapon.",
-      "file": "steps.home.base.0b5f0aac727f.mp3",
-      "duration": 10.763515,
-      "sha256": "687fb2c2f85161cdf904e41b706cfedd9b37fbdd8bfafe5762cec278ddad9880",
+      "text_sha256": "86756068fdd56d9133338c55a481d146a4926f0aba7b62d36c4ecd41b5cdc30d",
+      "text": "You're a farmhand in Briar Town. The Legion has set your home on fire. Your father, Thomas, is trapped inside.",
+      "file": "steps.home.base.86756068fdd5.mp3",
+      "duration": 9.89,
+      "sha256": "8f61a09a92f5204d38f3240b8746a9604e7b68c1941c0ff1100d2d3a294dd2c6",
       "voice": "First steps"
     },
     "steps.move.base": {
@@ -588,6 +588,22 @@
       "file": "steps.way.base.991b4bf3a4bd.mp3",
       "duration": 5.184218,
       "sha256": "3cc688f2c8678d7bc558d6293f753a866a5520aa7cbe8c0330f28767ed0dc1c5",
+      "voice": "First steps"
+    },
+    "steps.rescue.base": {
+      "text_sha256": "345f1dda773cae9404afeea276ba3c2b05bc41e44febed14fa8584faf00d0e13",
+      "text": "Help Thomas lift the beam.",
+      "file": "steps.rescue.base.345f1dda773c.mp3",
+      "duration": 2.68,
+      "sha256": "f37c2696aea1a0c2290f6ad967ebe253008b9a44673b7a251d298c12ddfa8ea1",
+      "voice": "First steps"
+    },
+    "steps.defend.base": {
+      "text_sha256": "f3c4664ea6d40b9173eb5a66b2c21cdaa671bf9f844044574364fdbd15104c49",
+      "text": "Drive the raiders away from the wounded.",
+      "file": "steps.defend.base.f3c4664ea6d4.mp3",
+      "duration": 3.4,
+      "sha256": "a2660a14930a84699dc9a34ded378fce16394dcd2fd5b670c8997620051be357",
       "voice": "First steps"
     }
   }

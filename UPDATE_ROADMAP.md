@@ -4398,3 +4398,10 @@ New heroes start with their chosen class and weapon in a burning home in Briar T
 The Quartermaster and Beastkeeper are in the market when you arrive. Free the Smith in Hollow Pass and the Stylist in the Ruined Keep. The freed masons repair the watchtower stairs and iron from Emberdeep gets the Tidewatch drawbridge working. Each change follows the campaign without extra errands. Existing heroes keep their services and can continue their current journey.
 
 Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossings and services in isolated browser sessions. Add `--live` to check the deployed build.
+
+### 2026-12-26 / 2.437.0-bellbridge-in-bloom / Bellbridge in bloom
+
+- Keep the new hero's prologue to four scenes. The Abyss King leads his Legion and Thomas is trapped under the beam in the burning house. New art, matching narration and automatic pacing with sound off lead straight to the rescue.
+- Teach movement and attacking only when needed in the rescue. The beam uses the ordinary interact prompt. Keep the practice rooms available for deeper controls.
+- Give Bellbridge a painted river valley, inlaid stone, a faceted Waystone, market gardens and lanterns, a dressed Watchtower and a timber quay with rigging and a lighthouse. Keep story gates and shop progression intact. Cut foreground leaves away from the player in close views.
+- Checked in a browser with new characters, a legacy save, muted play, portrait and landscape framing, a rescue checkpoint, seven staged campaign states and camera views across the districts.

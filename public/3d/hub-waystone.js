@@ -13,9 +13,18 @@ export function buildWaystone(T,owned,gild){
  for(let j=0;j<rings.length-1;j++)for(let k=0;k<6;k++){const a=k*Math.PI/3,b=(k+1)*Math.PI/3,[y0,r0]=rings[j],[y1,r1]=rings[j+1];const v=[[Math.cos(a)*r0,y0,Math.sin(a)*r0],[Math.cos(b)*r0,y0,Math.sin(b)*r0],[Math.cos(a)*r1,y1,Math.sin(a)*r1],[Math.cos(b)*r1,y1,Math.sin(b)*r1]];for(const i of [0,2,1,2,3,1])points.push(...v[i]);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();return g;}
  const floating=new T.Group();floating.position.y=119;group.add(floating);
- const core=mesh(crystal(24,132),blue,0,0,0,floating);core.rotation.z=.09;
+ const prism=crystal(26,132),tints=[];
+ const facets=gild?[0xfff9c2,0xffb224,0xffe492,0xffd353]:[0xa3fbff,0x008ff5,0x11cfff,0x78edff];
+ const color=new T.Color();
+ for(let i=0;i<prism.attributes.position.count;i+=3){
+  color.set(facets[(Math.floor(i/18)+i/3)%4]);
+  for(let n=0;n<3;n++)tints.push(color.r,color.g,color.b);
+ }
+ prism.setAttribute('color',new T.Float32BufferAttribute(tints,3));
+ const gem=new T.MeshBasicMaterial({vertexColors:true});
+ const core=mesh(prism,gem,0,0,0,floating);core.rotation.z=.09;
  // Thin luminous facet seams, rather than an opaque glow shell.
- const edges=new T.EdgesGeometry(core.geometry,20);owned.push(edges);const edgeMat=new T.LineBasicMaterial({color:gild?0xfff0bd:0xc4fbff,transparent:true,opacity:.5});owned.push(edgeMat);const seams=new T.LineSegments(edges,edgeMat);core.add(seams);
+ const edges=new T.EdgesGeometry(core.geometry,20);owned.push(edges);const edgeMat=new T.LineBasicMaterial({color:gild?0xfff0bd:0xc4fbff,transparent:true,opacity:.85});owned.push(edgeMat);const seams=new T.LineSegments(edges,edgeMat);core.add(seams);
  const heart=mesh(crystal(9,45),light,0,0,0,floating);heart.position.z=15;
  const orbit=new T.Group();orbit.position.y=113;group.add(orbit);
  for(let i=0;i<6;i++){const a=i*Math.PI/3;const shard=mesh(crystal(6,29+(i%2)*12),blue,Math.cos(a)*44,Math.sin(a*2)*14,Math.sin(a)*44,orbit);shard.rotation.z=.2*Math.sin(a);}

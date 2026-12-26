@@ -1,13 +1,18 @@
+import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2437';
+import {plantCity} from './bellbridge-gardens.js?v=2437';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
 const rand=(x,z)=>{const n=Math.sin(x*12.99+z*71.28)*43214;return n-Math.floor(n)};
-function workshop(root,owned){
+function workshop(root,owned,focus=null){
  const batches=new Map(),stamp=new T.Object3D();
  const geometries={
-  cube:()=>new T.BoxGeometry(),stone:()=>new T.DodecahedronGeometry(.5),
+  leaf:()=>new T.IcosahedronGeometry(.5,0),cube:()=>new T.BoxGeometry(),stone:()=>new T.DodecahedronGeometry(.5),
+  bough:()=>new T.CylinderGeometry(.5,.5,1,7),
   post:()=>new T.CylinderGeometry(.5,.5,1,12),tip:()=>new T.ConeGeometry(.5,1,8),
   flare:()=>new T.CylinderGeometry(.3,.5,1,8),ring:()=>new T.TorusGeometry(.47,.03,6,32),
+  bell:()=>new T.LatheGeometry([[.09,.5],[.26,.45],[.3,.38],[.33,.1],[.355,-.12],[.41,-.33],[.48,-.39],[.5,-.46],[.5,-.5],[.42,-.5],[.34,-.39],[.27,-.1],[.23,.26]].map(p=>new T.Vector2(...p)),32),
+  flag:()=>new T.ConeGeometry(.5,1,4),
   cloth:()=>new T.PlaneGeometry(1,1,8,8)
  };
  function part(kind,x,y,z,w,h,d,color,rx=0,ry=0,rz=0,glow=false){
@@ -19,20 +24,52 @@ function workshop(root,owned){
  const box=(...a)=>part('cube',...a),post=(...a)=>part('post',...a);
  function finish(){
   for(const {kind,items,glow} of batches.values()){
-   const geo=geometries[kind](),mat=glow?new T.MeshBasicMaterial():new T.MeshStandardMaterial({roughness:.82,flatShading:true});
+   const geo=geometries[kind](),mat=glow?new T.MeshBasicMaterial():kind==='cube'||kind==='post'?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82,flatShading:true});
+   if(focus&&(kind==='leaf'||kind==='flag'||kind==='bough')){
+    // Cut a corridor through foreground foliage along the eye-to-hero line.
+    // Change the scale of whole clusters so moving between views stays smooth.
+    mat.onBeforeCompile=shader=>{
+     shader.uniforms.cityFocus={value:focus};
+     shader.vertexShader='uniform vec3 cityFocus;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec3 point=(modelMatrix*instanceMatrix[3]).xyz;
+      vec3 ray=cityFocus-cameraPosition;
+      float t=dot(point-cameraPosition,ray)/max(dot(ray,ray),1.);
+      float gap=length(point-cameraPosition-clamp(t,0.,1.)*ray);
+      float r=length(instanceMatrix[0].xyz)*.53;
+      float cover=(1.-smoothstep(38.+r,85.+r,gap))*smoothstep(57.,86.,point.y);
+      transformed*=1.-cover*(1.-smoothstep(.78,.99,t));
+     `);
+    };
+   }
    if(kind==='cloth'){
     const a=geo.attributes.position;
     for(let i=0;i<a.count;i++)a.setZ(i,(.25-a.getX(i)**2)*(.25-a.getY(i)**2)*3);
     geo.computeVertexNormals();mat.side=T.DoubleSide;
    }
-   const m=new T.InstancedMesh(geo,mat,items.length);
-   const c=new T.Color();items.forEach(([matrix,col],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c.set(col))});
-   m.castShadow=!glow;m.receiveShadow=!glow;m.computeBoundingSphere();root.add(m);owned.push(geo,mat);
+   // Cull whole streets outside the view. Keep small shared details in one draw.
+   const cells=new Map(),split=items.length>650;
+   for(const item of items){
+    const a=item[0].elements;
+    const id=split?Math.floor(a[12]/800)*100+Math.floor(a[14]/800):0;
+    if(!cells.has(id))cells.set(id,[]);
+    cells.get(id).push(item);
+   }
+   const c=new T.Color();
+   for(const cell of cells.values()){
+    const m=new T.InstancedMesh(geo,mat,cell.length);
+    cell.forEach(([matrix,col],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c.set(col))});
+    m.castShadow=!glow&&(kind!=='leaf'||window.__BF_META?.().quality!=='low');
+    m.receiveShadow=!glow;m.computeBoundingSphere();root.add(m);owned.push(m);
+   }
+   owned.push(geo,mat);
   }
  }
  function lamp(x,y,z,s=1){
-  post(x,y,z,10*s,3*s,10*s,char);post(x,y+8*s,z,7*s,14*s,7*s,'#ffda7b',0,0,0,true);
+  post(x,y,z,12*s,3*s,12*s,char);post(x,y+8*s,z,9*s,13*s,9*s,'#fff0a0',0,0,0,true);
   part('tip',x,y+18*s,z,16*s,9*s,16*s,wood);
+  post(x,y+14*s,z,12*s,2.3*s,12*s,gold);post(x,y+23*s,z,3*s,5*s,3*s,gold);
+  for(const a of [-1,1])for(const b of [-1,1])box(x+a*3.5*s,y+7*s,z+b*3.5*s,s,12*s,s,char);
  }
  function pennant(x,y,z,len,c){
   box(x,y,z,52,5,7,gold);
@@ -58,8 +95,9 @@ function workshop(root,owned){
  }
  function bell(x,y,z,k){
   const at=(q,a,b,r,h,color)=>part(q,x,y+a*k,z,b*k,h*k,r*k,color);
-  at('post',143,74,74,17,gold);at('flare',112,117,117,63,'#b3682c');
-  at('flare',79,135,135,22,gold);at('post',65,145,145,10,'#f4c35b');
+  at('bell',105,145,145,92,'#d0812e');
+  at('post',144,86,86,8,gold);at('post',133,95,95,3,cream);
+  at('post',89,111,111,5,'#f9b631');at('post',65,147,147,6,'#ffc551');
   at('post',59,123,123,5,'#6a3925');at('post',50,13,13,23,char);at('stone',39,28,28,25,gold);
   for(const s of [-1,1]){
    box(x+100*k*s,y+103*k,z,32*k,216*k,45*k,'#ece0c6');
@@ -182,8 +220,9 @@ export function installCityRoad(root,g){
 
 // Extend the existing GLB stalls, portals, trees, lights and upgrade kit.
 // Collision and silhouettes consume the same measured plots.
-export function buildCity(root,owned,city,label,at,planted,flowers,gates){
- const {box,post,part,pennant,tower,lamp,bell,finish}=workshop(root,owned);
+export function buildCity(root,owned,city,label,at,planted,gates){
+ const focus=new T.Vector3(0,40,500);
+ const {box,post,part,pennant,tower,lamp,bell,finish}=workshop(root,owned,focus);
  function house(x,y,z,w,h,d,roof,wall='#f2cf94'){
   const e=h*.68,r=h*.32;
   box(x,y+e/2,z,w,e,d,wall);
@@ -240,23 +279,12 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
    box(x+68*k,h*.99,zz,131*k,38*k,4,sea);
   }
  }
- function compass(x,y,z,r){
-  for(let i=0;i<64;i++){
-   const a=i*tau/64;
-   box(x+Math.sin(a)*r,y,z+Math.cos(a)*r,i%8?5:11,1,r*.096,gold,0,a+Math.PI/2);
-   if(i%8===0)box(x+Math.sin(a)*r*.77,y,z+Math.cos(a)*r*.77,12,1,r*.34,i%16?cream:gold,0,a);
-  }
- }
+ plantCity({box,post,part,lamp},city);
  // A real gap between decks. The raised market sits on stone piers above flowing water.
- box(370,-121,-250,10400,55,10400,'#348c94');
  box(0,-80,120,1838,155,1538,'#6d6963');
  box(0,-32,-1455,1518,202,889,'#79756d');
  box(1845,-49,-80,1127,91,1376,'#655144');
  box(0,-52,-830,361,94,360,stone);
- for(let i=0;i<620;i++){
-  const x=-2500+rand(70,i)*5900,z=-2730+rand(i,41)*4900;
-  box(x,-92,z,14+rand(28,i)*117,.7,2+i%6,i%2?'#62bcb8':'#8dd3ba',0,.09);
- }
  for(const {x,z,w,d} of city.rails){
   const vert=w<d,n=Math.ceil(Math.max(w,d)/87),len=Math.max(w,d)/n;
   for(let j=0;j<n;j++){
@@ -273,7 +301,7 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
   const {kind,x,z,w,d,h}=q,y=window.BFBellbridge.height(z);
   if(kind==='bell'){
    for(let j=0;j<4;j++)post(x,y+j*7,z,268-j*19,10,268-j*19,j%2?stone:cream);
-   bell(x,y+26,z,1);compass(x,y+2,z,202);
+   bell(x,y+26,z,1);
   }else if(kind==='guard')tower(x,y,z,w/2,h*.65,'#416874');
   else if(kind==='beacon'){
    post(x,137,z,156,280,156,cream);
@@ -299,12 +327,10 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
  // Slate stairs climb between the guard towers. Shoring timbers come down after the rescue.
  for(let j=0;j<24;j++){
   box(0,3*j-1,-657.5-j*15,362,5,14.95,j%2?'#9ba3a1':'#aeb4aa');
-  for(const s of [-1,1])box(s*118,3*j+1.7,-657.5-j*15,5,.6,14.95,gold);
- }
- for(let i=0;i<38;i++)for(let j=0;j<22;j++){
-  const x=-740+40*i,z=-1879.75+j*40.45;
-  const r=Math.hypot(x,z+1370);
-  box(x,71.6,z,39.45,2,39.9,Math.abs(x)<65||Math.abs(r-200)<28?'#dbd4b4':i%7===1?'#acb5af':(i+j)%2?'#98a9a9':'#a0b3b3');
+  for(const s of [-1,1]){
+   box(s*118,3*j+1.7,-657.5-j*15,5,.6,14.95,gold);
+   box(s*132,3*j+1.72,-657.5-j*15,22,.6,14.95,'#1b5981');
+  }
  }
  for(const s of [-1,1]){
   pennant(s*195,135,-552,85,'#264a80');
@@ -319,15 +345,16 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
  }
  if(!city.watch)at(0,-586,0,()=>label('Watchtower  ·  Stairs fallen',0,88,4,208));
  // Tidewatch. Wide drag chain and raised drawbridge become a continuous walkable pier.
- for(let i=0;i<69;i++)for(let j=0;j<4;j++)box(1421.25+j*282.5,.2,-760+i*20,281.8,1.7,19.3,['#ae7349','#ba8658','#a87552','#bc8552'][(i+j)%4]);
- for(let j=0;j<20;j++){
-  const up=!city.port&&j<10;
-  if(up)box(939+j*4,7+j*17.5,-88,12,18,215,wood,0,0,-.22);
-  else box(929+j*18,0,-88,17.6,3,218,j%2?'#ad7040':'#965737');
+ rigHarbor({box,post,part,lamp});
+ finishMasonry({box,post,pennant,lamp},city);
+ if(!city.port)for(let j=0;j<10;j++){
+  box(939+j*4,7+j*17.5,-88,12,18,215,wood,0,0,-.22);
+  box(1109+j*18,0,-88,17.6,3,218,j%2?'#ad7040':'#965737');
  }
  for(const z of [-211,36]){
   post(903,82,z,22,165,22,wood);lamp(903,164,z,1.5);
-  part('ring',896,116,z,43,43,45,gold,0,Math.PI/2);
+  for(const h of [25,68,140,157])post(903,h,z,25,6,25,gold);
+  part('ring',890,116,z,43,43,45,gold,0,Math.PI/2);
   for(let j=0;j<13;j++)part('ring',912+j*10,105-j*7,z,17,14,19,char,0,j%2?.55:-.55);
  }
  if(!city.port)at(885,-88,-Math.PI/2,()=>label('Tidewatch  ·  Winch broken',0,111,2,182));
@@ -342,8 +369,6 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
  for(const {x,z} of city.plots){
   const y=window.BFBellbridge.height(z);
   box(x,y+8,z,137,16,118,stone);box(x,y+16,z,126,6,107,'#53825d');
-  planted.push({x,z,y:y+17,h:217,variant:1});
-  for(let j=0;j<25;j++)flowers.push({name:j%4?'flower_redA':'flower_yellowA',x:x+(rand(x,j)-.5)*118,z:z+(rand(j,z)-.5)*104,y:y+17,h:16+j%11});
  }
  // Rows of half-timbered homes climb the far bank. Leave sightlines to the river and docks.
  for(let i=0;i<13;i++){
@@ -354,11 +379,6 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
  for(let j=0;j<8;j++){
   house(-1310-rand(35,j)*147,-72,-975+j*275,214,285+rand(3,j)*188,243,j%2?'#934530':slate);
   planted.push({x:-1170,z:-937+j*261,y:-54,h:287,variant:j%2});
- }
- for(let j=0;j<29;j++){
-  const a=tau*j/29,h=600+rand(j,18)*931;
-  part('tip',Math.cos(a)*4090,h*.5-152,Math.sin(a)*3450,1450,h,1340,j%3?'#7b929a':'#849ba8');
-  if(h>1010)part('tip',Math.cos(a)*4090,h*.9-150,Math.sin(a)*3450,300,h*.21,280,'#f9efe4');
  }
  // Gatehouses shelter each route. Their aprons use the material and colours of the road ahead.
  for(const g of gates){
@@ -430,11 +450,14 @@ export function buildCity(root,owned,city,label,at,planted,flowers,gates){
   box(1282,-34,z,17,107,18,wood,.7);
  }
  // Market bunting on two high tension wires, with deliberate gaps above the player's view.
- for(const z of [-200])for(let j=0;j<34;j++){
-  const x=-630+j*38,y=225+Math.pow(x/630,2)*52;
+ for(const z of [-184,307])for(let j=0;j<34;j++){
+  const x=-630+j*38,y=209+Math.pow(x/630,2)*72;
   box(x,y,z,39,1.5,2,wood,0,0,x*.000265);
-  if(j%2===0)box(x,y-13,z,16,22,2,['#c83f27','#ffc775','#3c8197'][j%3],0,0,.075);
+  if(j%2===0)part('flag',x,y-15,z,25,31,3,['#ca3921','#ffb425','#00919d','#ffe4a2','#295197'][j%5],0,0,Math.PI);
  }
  finish();
- return ()=>{if(!window.__BF3.meta.reduceMotion)wheel.rotation.x=-performance.now()*.00048};
+ return (t,p)=>{
+  focus.set(p.x,(p.y||0)+41,p.z);
+  if(!window.__BF3.meta.reduceMotion)wheel.rotation.x=-t*.48;
+ };
 }

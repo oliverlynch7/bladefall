@@ -233,6 +233,8 @@ export function syncMobs(scene,dt,camera){
 const actorFrustum=new THREE.Frustum(),actorProjection=new THREE.Matrix4(),actorSphere=new THREE.Sphere();
 function syncMobsInner(scene,dt,camera){
   const w=window.__BF_WORLD?.();if(!w?.enemies)return false;
+  const game=window.__BF3;
+  const eye=game?.meta?.camMode==='fps'&&game.mode==='play'?game.G?.eye:null;
   if(!_mobGroup){_mobGroup=new THREE.Group();_mobGroup.name='mob3d';scene.add(_mobGroup);}
   _drawn=new WeakSet();const present=new Set(w.enemies);let live=0,corpses=0,culled=0;
   if(camera)actorFrustum.setFromProjectionMatrix(actorProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -268,11 +270,12 @@ function syncMobsInner(scene,dt,camera){
     if(!rec&&!e.dead)rec=acquireMob(type,e);
     if(!rec)continue;
     if(rec.plant)unplant(rec);resetPerformance(rec);
+    const visibility=eye?window.BFRenderMotion.eyeVisibility(eye,e):1;
     if(e.dead){
       if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}
       rec.death-=dt;if(rec.death<=0||corpses>=12){release(rec);continue;}
       const cue=deathPresentation(rec.death);
-      for(const m of rec.materials){m.opacity=cue.opacity;m.depthWrite=false;m.color.set(0xffffff);m.emissive.set(0xff2020);m.emissiveIntensity=cue.flash*1.5;}
+      for(const m of rec.materials){m.opacity=cue.opacity*visibility;m.depthWrite=false;m.color.set(0xffffff);m.emissive.set(0xff2020);m.emissiveIntensity=cue.flash*1.5;}
       rec.mixer.update(dt);
       if(e.boss){
         const k=1-rec.death/.78;
@@ -326,6 +329,7 @@ function syncMobsInner(scene,dt,camera){
        m.emissive.lerp(castLight.set(m.userData.focus?'#ffc579':'#9849f9'),.56);
        m.emissiveIntensity=m.userData.focus?1.3:.45;
       }
+      if(visibility<1){m.opacity*=visibility;if(visibility===0)m.depthWrite=false;}
       if(acting.strength>.01||acting.down&&e.boss){
        const light=acting.strength*(m.userData.focus?.64:.065)+(e.boss&&acting.down&&m.userData.focus?.28:0);
        m.emissive.lerp(castLight.set(hue),light);m.emissiveIntensity+=light;

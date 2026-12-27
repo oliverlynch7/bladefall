@@ -24,5 +24,20 @@
   return ()=>Object.assign(p,now);
  }
  function follow(base,dt){return 1-Math.pow(1-base,Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:1/60))*60);}
- const api={capture,begin,follow};root.BFRenderMotion=api;if(typeof module!=='undefined')module.exports=api;
+ // Soften only the actor crossing the eye. Fade the whole silhouette
+ // together so the rear of a helmet never shows through its visor.
+ function eyeVisibility(eye,e,shield=false){
+  if(!eye||!e)return 1;
+  const h=e.h||38,r=e.r||14;
+  const offset=shield?r+5:0;
+  const dx=eye.x-e.x-(shield?Math.sin(e.shieldYaw)*offset:0);
+  const dz=eye.z-e.z-(shield?Math.cos(e.shieldYaw)*offset:0);
+  const dy=Math.max(0,Math.abs(eye.y-(e.y||0)-h*.5)-h*(shield ? .33 : .4));
+  const d2=dx*dx+dy*dy+dz*dz;
+  const inner=shield?8:Math.min(12,r*.35),outer=shield?38:Math.min(48,r+21);
+  if(!(d2<outer*outer))return 1;
+  const t=Math.max(0,(Math.sqrt(d2)-inner)/(outer-inner));
+  return t*t*(3-2*t);
+ }
+ const api={capture,begin,follow,eyeVisibility};root.BFRenderMotion=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

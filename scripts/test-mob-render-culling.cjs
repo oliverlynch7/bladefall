@@ -11,6 +11,27 @@ tick();ok(created===0,'offscreen actors do not allocate rigs');ok(context._drawn
 context.inFrame=true;tick();const r=actors.get(e);ok(r.root.visible&&created===1&&updates===1,'entering view allocates and animates');
 context.inFrame=false;tick();ok(!r.root.visible&&r.suspended,'leaving view hides existing rig');ok(updates===1,'hidden mixer does not advance');
 e.x=100;e.phase='Windup';tick();ok(r.root.visible&&!r.suspended&&stops===1,'close combat remains visible outside frustum');ok(r.cur==='Windup','return resumes current attack tell');
+// Walk the camera through a guarded actor. The mixer, facing and combat
+// state must survive, including after switching out of first person.
+const lens=require('../public/3d/render-motion.js');
+const actor=Object.freeze({x:0,y:0,z:0,h:65,r:17,shieldYaw:0});
+const eye=z=>({x:0,y:42,z});
+const opacity=z=>lens.eyeVisibility(eye(z),actor);
+ok(opacity(0)===0&&opacity(48)===1,'clear overlap and solid distant opponent');
+ok(opacity(20)>0&&opacity(20)<.5,'crossing retains a partial silhouette');
+ok(Array.from({length:48},(_,n)=>opacity(n+1)>=opacity(n)&&opacity(n+1)-opacity(n)<.05).every(Boolean),'smooth approach and recovery');
+ok(lens.eyeVisibility({x:0,y:130,z:0},actor)===1,'no fade on a different floor');
+ok(lens.eyeVisibility(eye(22),actor,true)===0&&lens.eyeVisibility(eye(-22),actor,true)===1,'guard marker uses its own position');
+const game=context.window.__BF3;
+context.window.BFRenderMotion=lens;game.mode='play';game.meta.camMode='fps';game.G.eye=eye(12);
+const color={copy(){return this},multiply(){return this},lerp(){return this}};
+const mat={color,emissive:color,userData:{baseEmissiveIntensity:0}};
+r.materials=[mat];Object.assign(e,actor);const prior=JSON.stringify(e);
+tick();ok(mat.opacity===opacity(12)&&r.cur==='Windup','near camera preserves the attack');
+game.meta.camMode='shoulder';tick();ok(mat.opacity===1&&mat.depthWrite,'shoulder restores solid material');
+game.meta.camMode='fps';game.G.eye=eye(0);tick();ok(mat.opacity===0&&!mat.depthWrite,'fully crossed foe leaves no depth mask');
+game.meta.camMode='far';tick();ok(mat.opacity===1&&mat.depthWrite&&JSON.stringify(e)===prior,'overhead restores visibility with no gameplay changes');
+r.materials=[];
 e.x=1500;tick();e.dead=true;tick();ok(r.wasDead,'hidden death still receives cleanup');for(let i=0;i<60;i++)tick();ok(!actors.has(e),'corpse removed after lifetime');
 const e2={x:1600,z:0,h:500};world.enemies=[e2];context.inFrame=true;tick();ok(context.actorSphere.radius===1250,'boss bounds include tall silhouettes and weapons');
 context.inFrame=false;context.syncMobsInner({},.016);ok(actors.get(e2).root.visible,'callers without camera preserve visibility');

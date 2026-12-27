@@ -4666,3 +4666,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Give first-person players a clear approach to the Keep descent and soften short grounded steps during drawing. Jumps and movement simulation stay unchanged.
 - Separate narrow touch actions from progress bars, map and interaction labels. Touch controls keep their implicit pointer capture. Mouse clicks still engage shoulder and first-person look.
 - Verified staged walks along both stair routes from the landing, older save reload, touch actions, desktop mouse capture, camera, campaign and equipment regressions. No save format change.
+
+### 2.478.1 · First-person close combat
+
+- Soften an enemy as it passes through the first-person camera. Preserve the guard pose and attack animation, including when returning to shoulder or overhead. Combat and saves are unchanged.
+- Remove the duplicate white guard plate from the rigged Sentinel and Siege Knight. Other guards keep their facing marker, which fades near the eye.
+- Checked staged crossings, 60 moving views across ten scenes, enemy facing and boss attack tests, camera resets and a pre-update Mage save in the local build.

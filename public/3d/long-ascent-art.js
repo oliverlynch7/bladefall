@@ -13,10 +13,11 @@ export function buildLongAscent(scene,w){
  }
  // Keep the masonry ribs on the camera's far side of the shaft. The near-side
  // ribs otherwise cut across the player and the catch gates on both north turns.
- for(let i=0;i<20;i++){const a=i*Math.PI/10,x=Math.sin(a)*770,z=Math.cos(a)*770;
+ const inner=window.BFLongAscent.shaftRadius-72;
+ for(let i=0;i<20;i++){const a=i*Math.PI/10,x=Math.sin(a)*inner,z=Math.cos(a)*inner;
   if(z<80)continue;
   part(new T.BoxGeometry(42,2200,48),0,x,950,z).rotation.y=a;
-  for(let turn=0;turn<2;turn++){const y=i/20*1000+turn*1000-38;part(new T.BoxGeometry(45,38,310),0,Math.sin(a)*915,y,Math.cos(a)*915).rotation.y=a;}
+  for(let turn=0;turn<2;turn++){const y=i/20*1000+turn*1000-38;part(new T.BoxGeometry(45,38,154),0,Math.sin(a)*(inner+50),y,Math.cos(a)*(inner+50)).rotation.y=a;}
  }
  // Low room walls keep the workers and service puzzles visible from the play camera.
  for(const [cx,cz,y,width]of [[1390,-480,250,470],[-1420,-520,750,580],[-1650,535,1800,440]]){

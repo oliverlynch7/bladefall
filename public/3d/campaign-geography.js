@@ -2,7 +2,7 @@
  * Walls, foundations and floors are gameplay data, not a cosmetic backdrop.
  * Never extend a floor through a named puzzle gap or a lower occupied storey. */
 (function(root){'use strict';
-const REV=2476;
+const REV=2478;
 const colors={outskirts:['#698447','#b0a277'],hollow:['#9d7453','#d7b783'],keep:['#656e70','#aaa086'],frost:['#91b1c4','#d9e9e8'],ember:['#57585b','#a98864'],abyss:['#607c85','#c8bf9a'],palace:['#c6d4d9','#e9cc82'],castle:['#777784','#c2af86']};
 function apply(G,zone){
  if(!G||G.hub||G.trial||G.side||G.delve||G.endless||G.arena||G.bonusActive||G.devBriar||G.devKeep||G.bossRush||G.voyage||!colors[zone]||G.geography?.revision===REV)return false;
@@ -274,7 +274,7 @@ function apply(G,zone){
    hazard('castle-moat',{x:0,z:-3290,w:1700,d:760});route('Siege quarters → drawbridge → royal gate',[[0,610],[-780,-1050],[0,-2780],[0,-3840],[0,-5040],[0,-5590]]);
   }else if(a===1){
    // Support the spiral from its inner masonry drum; no fill through another storey.
-   for(const [i,p]of (root.BFLongAscent?.path||[]).entries())if(i%12===0){const angle=i/120*Math.PI*2;model('tower-rib-'+i,'buttress',Math.sin(angle)*705,Math.cos(angle)*705,Math.max(-140,p[2]-430),110,520,125,{rot:angle});}
+   for(const [i,p]of (root.BFLongAscent?.path||[]).entries())if(i%12===0){const angle=i/120*Math.PI*2,r=root.BFLongAscent.shaftRadius;model('tower-rib-'+i,'buttress',Math.sin(angle)*r,Math.cos(angle)*r,Math.max(-140,p[2]-430),110,520,125,{rot:angle});}
    // Large side rooms look built into the tower, not tacked-on floating squares.
    rect('linen-annex',1400,-185,250,590,730,310,{west:[[-30,380]],east:[[-250,390]]});
    rect('worker-annex',-1300,-180,750,800,800,360,{east:[[-180,920]],south:[[-1300,430],[-940,320]]});

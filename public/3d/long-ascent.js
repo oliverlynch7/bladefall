@@ -18,6 +18,9 @@ function point(t){
  const u=Math.min(32,Math.max(0,t*16)),i=Math.min(31,Math.floor(u)),a=wings[i],b=wings[i+1];
  return [0,1].map(k=>Math.round(a[k]+(b[k]-a[k])*(u-i))).concat(Math.round(stairHeight(t)/10)*10);
 }
+// The closest catch landing comes within 575 units of centre. Allow for
+// the full buttress footprint and the hero around the inside of both flights.
+const shaftRadius=448;
 const path=Array.from({length:241},(_,i)=>point(i/120));
  const gaps=[135,143,219,225];
  const anchors={entry:point(0),service:point(.25),cells:point(.75),lower:point(.5),upper:point(1.5),memorial:point(1.75),summit:point(2)};
@@ -49,6 +52,9 @@ function build({G,plat,spawn}){
  for(const [x,z,y,w,d]of vaultSteps)plat(x,z,y,w,d,{slab:18,checkpoint:true,vaultRack:true});
  plat(1690,-460,220,410,210,{slab:20,ascentCatch:true});
   const wall=(p,w,d,h,tag)=>G.walls.push({x:p[0],z:p[1],y0:p[2],w,d,h,c:'#494851',courtWall:true,ascentTag:tag});
+ // A low parapet on the open shaft side of the arrival platform. Overhead
+ // movement is world-relative, so forward must also be safe here.
+ wall([0,705,0],576,26,62,'foot');
  wall([-1490,-150,750],24,330,180,'cells');G.walls.at(-1).invisible=true;wall([1640,-240,250],28,230,170,'vault');G.walls.at(-1).invisible=true;wall([0,1170,2000],760,35,360,'summit');G.walls.at(-1).invisible=true;
  // Match the detailed linen wall's broken bay; the central gap is the rack approach.
  G.walls.push({x:1255,z:-480,y0:250,w:201,d:28,h:201,courtWall:true,invisible:true});
@@ -61,7 +67,7 @@ function build({G,plat,spawn}){
  const part=(name,p,w,h,d,c)=>G.deco.push({portalPart:name,x:p[0],y0:p[2],z:p[1],w,h,d,c:c||'#5f5b67'});
   // Keep the tall shaft supports behind the play camera's usual southward view.
   // A full inner ring hid the hero and the stair catches on the north flights.
-  for(let i=0;i<24;i++){const a=i*TAU/24,x=Math.sin(a)*650,z=Math.cos(a)*650;if(z<80)continue;part('pillar',[x,z,970],60,2100,65,'#363b48');for(let j=0;j<5;j++)part('cap',[x,z,j*480],120,28,120,'#79727b');}
+  for(let i=0;i<24;i++){const a=i*TAU/24,x=Math.sin(a)*shaftRadius,z=Math.cos(a)*shaftRadius;if(z<80)continue;part('pillar',[x,z,970],60,2100,65,'#363b48');for(let j=0;j<5;j++)part('cap',[x,z,j*480],120,28,120,'#79727b');}
  for(let i=0;i<path.length;i+=6){const p=path[i],a=i/120*TAU,xx=p[0]+Math.sin(a)*128,zz=p[1]+Math.cos(a)*128;part('pillar',[xx,zz,p[2]+62],18,124,18,'#807582');part('glow',[xx,zz,p[2]+130],12,20,12,'#e8b97c');}
  for(let i=0;i<path.length;i+=12){const p=path[i];part('cap',[p[0],p[1],p[2]+1.6],65,2,30,'#a5927c');}
  // The lower living quarters are warm, occupied and cramped; upper records are cold and abandoned.
@@ -74,10 +80,13 @@ function build({G,plat,spawn}){
  G.ascentWorkers=[{id:'ascent_worker_a',x:-1570,z:-300,y:750},{id:'ascent_worker_b',x:-1570,z:-80,y:750}];
  G.storyNpcs=[{id:'miles',name:'Miles',x:1420,z:-170,y:250}];
  const o=(k,label,p,kind='wheel',more={})=>({key:'la.'+k,label,x:p[0],z:p[1],y:p[2],kind,...more});
- G.storyObjects=[o('notice','Read the stair notice',[110,900,0],'book'),o('lower','Release the lower stair catch',[-350,-1190,500]),o('upper','Release the upper stair catch',[350,-1190,1500]),o('cells','Open the worker cells',[-1400,-250,750],'wheel',{blockedLabel:'Defeat the cell guards first'}),o('vault.note','Read the service-vault note',[1250,-355,250],'book'),o('vault.brake','Pull the high service brake',[1910,-345,460],'brake',{blockedLabel:'Free the workers before releasing the service brake',blockedText:'The worker-cell lock still holds the vault cable. Free them, then climb the broken rack above the linen room.'}),o('orders','Read the King’s urgent order',[-120,-970,1500],'book'),o('memorial.note','Read the old workers’ names',[-1630,440,1800],'book'),o('summit','Open the throne doors',[0,1090,2000],'wheel',{blockedLabel:'Release both stair catches and defeat the throne guards first'})];
+ G.storyObjects=[o('notice','Read the stair notice',[-100,817,0],'book'),o('lower','Release the lower stair catch',[-350,-1190,500]),o('upper','Release the upper stair catch',[350,-1190,1500]),o('cells','Open the worker cells',[-1400,-250,750],'wheel',{blockedLabel:'Defeat the cell guards first'}),o('vault.note','Read the service-vault note',[1250,-355,250],'book'),o('vault.brake','Pull the high service brake',[1910,-345,460],'brake',{blockedLabel:'Free the workers before releasing the service brake',blockedText:'The worker-cell lock still holds the vault cable. Free them, then climb the broken rack above the linen room.'}),o('orders','Read the King’s urgent order',[-120,-970,1500],'book'),o('memorial.note','Read the old workers’ names',[-1630,440,1800],'book'),o('summit','Open the throne doors',[0,1090,2000],'wheel',{blockedLabel:'Release both stair catches and defeat the throne guards first'})];
  G.healpads=[{x:-170,z:900,y:0,r:35,charge:1,_acc:0},{x:1340,z:50,y:250,r:34,charge:1,_acc:0},{x:-1130,z:80,y:750,r:34,charge:1,_acc:0},{x:180,z:940,y:1000,r:34,charge:1,_acc:0},{x:120,z:-1090,y:1500,r:34,charge:1,_acc:0},{x:-200,z:980,y:2000,r:36,charge:1,_acc:0}];
  for(const [t,types,guard]of [[.20,['grunt','caster']],[.45,['siegeknight','royalarcanist']],[.75,['grunt','caster','grunt'],'cells'],[.92,['royalarcanist','grunt']],[1.25,['grunt','caster']],[1.45,['siegeknight','caster']],[1.93,['siegeknight','royalarcanist','grunt'],'summit']]){const p=point(t);floor(p,320,320);types.forEach((type,i)=>{const e=spawn(type,p[0]+(i-1)*75,p[1],false);const y=G.obstacles.reduce((v,o)=>Math.abs(e.x-o.x)<o.w/2&&Math.abs(e.z-o.z)<o.d/2&&o.h<=p[2]+100?Math.max(v,o.h):v,p[2]);Object.assign(e,{y,sx:e.x,sz:e.z,ascentGuard:guard||'landing',authoredStorey:true});});}
- G.bounds={minX:-2150,maxX:2200,minZ:-1600,maxZ:1650};G.progressEnd=1200;G.startPos={x:0,z:880,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:1260,y:2000};G.goalPos={...G.portalPos};floor([0,1250,2000],420,300);Object.assign(G.p,{...G.startPos,vy:0});
+ G.bounds={minX:-2150,maxX:2200,minZ:-1600,maxZ:1650};G.progressEnd=1200;G.startPos={x:0,z:1018,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:1260,y:2000};G.goalPos={...G.portalPos};floor([0,1250,2000],420,300);Object.assign(G.p,{...G.startPos,vy:0});
+ const [tx,tz]=wings[1];
+ G.p.yaw=G.camYaw=Math.atan2(tx-G.p.x,tz-G.p.z);
+ G.camPitch=.13;
 }
  function sync({G,state:s,openWay,toast}){if(s.notes["la.notice"])s.notes["la.notice"].text="Each stair catch opens the bars on the next flight. Both are needed to reach the throne doors. Two upper flights have broken steps; jump the gaps and use the ledges below if you fall.";if(s.notes["la.lower"])s.notes["la.lower"].text="The lower bars have pulled back. Continue up the spiral to the next catch.";if(s.notes["la.upper"])s.notes["la.upper"].text="The upper bars have pulled back. Continue toward the throne doors.";if(s.notes["la.vault"])s.notes["la.vault"].text=f(s,'vault.open')?'The high service brake has pulled back the vault bars. The shard is behind them.':'The cell lock holds the vault cable. Free the workers, then climb the broken rack above the linen room to reach its high brake. The lower shelf catches a missed jump.';
   for(const gate of stairGates){const open=f(s,gate.id);if(G.ascent.gateSeen[gate.id]===null)G.ascent.gateSeen[gate.id]=open;else if(open&&!G.ascent.gateSeen[gate.id]){G.ascent.gateSeen[gate.id]=true;G.ascent.gateAt[gate.id]=G.time||0;toast?.((gate.id==='lower'?'Lower':'Upper')+' stair bars retract.');}}
@@ -114,5 +123,5 @@ function shards(s){return [...(f(s,'vault.open')?[{id:'CD-03',x:1850,z:90,y:250}
  if(!f(s,'summit')){for(let i=-5;i<=5;i++)bx(i*65,2180,1170,25,360,20,'#716676');for(const y of [2080,2290])bx(0,y,1170,740,22,26,'#a19187');}
  if(G.ascent.lift)for(const [x,y]of [[1420,250],[1420,1250]]){bx(x,y+3,-170,155,6,120,'#a08763');bx(x,y+60,-110,8,115,8,'#b5a07f');}if(G.ascent.ride)bx(G.p.x,G.p.y-6,G.p.z,160,12,130,'#9d825d');
 }
-const api={point,path,gaps,anchors,build,status,quest,available,visualKey,ready,sync,ride,tick,shards,draw};root.BFLongAscent=api;if(typeof module!=='undefined')module.exports=api;
+const api={point,path,shaftRadius,gaps,anchors,build,status,quest,available,visualKey,ready,sync,ride,tick,shards,draw};root.BFLongAscent=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

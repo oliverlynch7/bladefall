@@ -4659,3 +4659,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - Pinned destinations use sightlines down Bellbridge streets. Follow the marker around the mill, through the market and past the bell, then approach the lift, train, ships and muster from the boarding side.
 - Checked the seven story transitions with simulated walking controls in the game, plus 238 start and destination pairs across the city’s progression states. Retained existing gate unlocks and return positions.
+
+### 2.478.0 · A clear first step
+
+- Face the first flight on arrival at the Long Ascent. The Bell Stair stays open beside it. A parapet protects the tower foot, and the stone ribs sit inside the shaft.
+- Give first-person players a clear approach to the Keep descent and soften short grounded steps during drawing. Jumps and movement simulation stay unchanged.
+- Separate narrow touch actions from progress bars, map and interaction labels. Touch controls keep their implicit pointer capture. Mouse clicks still engage shoulder and first-person look.
+- Verified staged walks along both stair routes from the landing, older save reload, touch actions, desktop mouse capture, camera, campaign and equipment regressions. No save format change.

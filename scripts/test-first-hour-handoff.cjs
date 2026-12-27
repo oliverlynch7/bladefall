@@ -9,3 +9,26 @@ const a=s.indexOf("  const portrait=document.getElementById('hudportraitimg')"),
 let grabbed=0;const lock={meta:{camMode:'shoulder'},mode:'play',BFGuidedTutorial:{blocksPointerLock:false},_edOpen:()=>false,document:{},canvas:{requestPointerLock:()=>{grabbed++;}},showGameUI(){}};vm.createContext(lock);vm.runInContext(s.slice(s.indexOf('function acquireCameraLock('),s.indexOf("window.addEventListener('pointerdown',acquireCameraLock",s.indexOf('function acquireCameraLock('))),lock);
 for(const tag of ['button','a','input','select','textarea','summary']){lock.acquireCameraLock({target:{closest:selector=>selector.split(',').includes(tag)?{}:null}});assert.equal(grabbed,0,'Interactive '+tag+' must not lose its click to camera capture');}lock.acquireCameraLock({target:{closest:()=>null}});assert.equal(grabbed,1,'World clicks retain mouse camera control');
 console.log('Tutorial retry preserves progress and clears stale text; portrait follows class; menu controls do not steal the mouse while world clicks still capture the camera.');
+
+lock.matchMedia=()=>({matches:true});
+lock.acquireCameraLock();
+assert.equal(grabbed,1,'No automatic mouse acquisition on a touch display');
+lock.document.pointerLockElement=lock.canvas;
+lock.document.exitPointerLock=()=>{lock.document.pointerLockElement=null};
+lock.acquireCameraLock({pointerType:'touch'});
+assert(!lock.document.pointerLockElement);
+lock.matchMedia=()=>({matches:false});
+lock.acquireCameraLock();
+assert.equal(grabbed,1,'Hybrid display respects last touch after travel');
+lock.acquireCameraLock({pointerType:'mouse',target:{closest:()=>null}});
+assert.equal(grabbed,2,'Mouse click reclaims free look');
+vm.runInContext(s.slice(s.indexOf('function captureControl('),s.indexOf('function bindBtn(')),lock);
+let count=0;
+const button={hasPointerCapture:id=>id===7,setPointerCapture:()=>count++};
+lock.captureControl(button,{pointerId:7});
+assert.equal(count,0,'Keep implicit capture');
+lock.captureControl(button,{pointerId:8});
+assert.equal(count,1,'Claim an uncaptured pointer');
+lock.document.pointerLockElement=lock.canvas;
+lock.captureControl(button,{pointerId:9});
+assert.equal(count,1,'Explicit capture is invalid under pointer lock');

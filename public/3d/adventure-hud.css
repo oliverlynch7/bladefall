@@ -183,3 +183,49 @@ body.adventure-hud{--hud-edge:#76958b;--hud-panel:#12252eed;--hud-gold:#efd794;-
 .boss-opening[hidden]{display:none!important}.boss-opening[data-state="open"]{border-color:#a8e9b6;background:#163d32ed;color:#d4ffcf;box-shadow:0 0 10px #a8edb425}.boss-opening[data-state="transition"]{border-color:#b7b5e3;color:#e0dcff;background:#2d2942ed}
 .boss-opening-time{font-variant-numeric:tabular-nums;letter-spacing:0}.boss-opening-time:not(:empty){border-left:1px solid #ffffff45;padding-left:7px}
 @media(max-width:899px),(pointer:coarse){.boss-opening{font-size:10px;padding:3px 6px;gap:4px}}
+
+/* Compact controls share one baseline above both progress bars. Keep the
+   interaction label in the free space over the bag, off the skill buttons. */
+@media(max-width:899px),(pointer:coarse){
+ body.adventure-hud{--touch-base:calc(44px + env(safe-area-inset-bottom));--touch-edge:max(9px,env(safe-area-inset-right))}
+ .adventure-hud #hudprogress{bottom:calc(4px + env(safe-area-inset-bottom))}
+ .adventure-hud #inventoryDock{bottom:var(--touch-base);width:min(188px,calc(100vw - 164px - var(--touch-edge)))}
+ .adventure-hud #hudbag{height:46px;padding:4px 7px}
+ .adventure-hud .bag-tools{flex-wrap:nowrap;gap:3px;margin-top:4px}
+ .adventure-hud .bag-tools button{height:30px;padding:3px 5px;flex:1 1 auto;line-height:1.12}
+ .adventure-hud .bag-tools .hud-key{display:none}
+ .adventure-hud #bDodge,.adventure-hud #bJump{width:58px;height:58px;right:calc(var(--touch-edge) + 80px)}
+ .adventure-hud #bDodge{bottom:var(--touch-base)}
+ .adventure-hud #bJump{bottom:calc(var(--touch-base) + 66px)}
+ .adventure-hud #bAttack{width:72px;height:72px;right:var(--touch-edge);bottom:var(--touch-base)}
+ .adventure-hud #bInteract{width:72px;height:46px;right:var(--touch-edge);bottom:calc(var(--touch-base) + 78px);border-radius:12px}
+ .adventure-hud #controls .btn.skl,.adventure-hud #bGuard{bottom:calc(var(--touch-base) + 132px);width:46px;height:46px;border-radius:8px}
+ .adventure-hud #controls .btn.skl::after{display:none}
+ .adventure-hud #bSk3{right:var(--touch-edge)}
+ .adventure-hud #bSk2{right:calc(var(--touch-edge) + 52px)}
+ .adventure-hud #bSk1{right:calc(var(--touch-edge) + 104px)}
+ .adventure-hud #bSk0{right:calc(var(--touch-edge) + 156px)}
+ .adventure-hud #bGuard{right:calc(var(--touch-edge) + 208px);font-size:10px}
+ .adventure-hud #bAuto{right:calc(var(--touch-edge) + 260px);bottom:calc(var(--touch-base) + 132px);width:44px;height:46px;white-space:normal;line-height:1.1}
+ .adventure-hud #bPing{right:var(--touch-edge);bottom:calc(var(--touch-base) + 185px)}
+ .adventure-hud #interactprompt:not(.hide){top:auto!important;bottom:calc(var(--touch-base) + 84px)!important;left:12px!important;transform:none;width:min(370px,calc(100vw - 164px - var(--touch-edge)));min-width:0;max-width:none;min-height:42px;max-height:44px;overflow-y:auto;padding:4px 7px;gap:6px;font:700 12px/1.2 system-ui}
+ .adventure-hud #interactprompt .interact-detail.generic{display:none}
+ .adventure-hud #interactprompt .k{padding:1px 4px;min-width:24px;min-height:26px;font-size:11px}
+ .adventure-hud #interactprompt .interact-copy{overflow-wrap:anywhere}
+}
+@media(pointer:coarse),(max-width:380px){
+ .adventure-hud #interactprompt .k{display:none}
+}
+
+@media(max-width:899px),(pointer:coarse){
+ .adventure-hud #bAuto .togkey{display:none}
+ .adventure-hud #hudprogress{height:32px;padding:0;margin:0}
+ .adventure-hud :is(#bAttack,#bDodge){bottom:calc(var(--touch-base) + 3px)}
+}
+@media(max-height:470px) and (max-width:899px),(max-height:470px) and (pointer:coarse){
+ .adventure-hud #localMap{top:9px!important;right:12px!important;width:clamp(70px,23vh,94px)!important;height:clamp(70px,23vh,94px)!important}
+ .adventure-hud #mapCaption{right:6px;top:calc(clamp(70px,23vh,94px) + 15px)!important;width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .adventure-hud #pausebtn{top:12px!important;right:126px!important}
+ .adventure-hud #bPing{right:calc(var(--touch-edge) + 123px);top:62px;bottom:auto}
+ .adventure-hud #interactprompt:not(.hide){width:min(255px,calc(100vw - 164px - var(--touch-edge)))}
+}

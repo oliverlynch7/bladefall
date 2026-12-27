@@ -89,7 +89,10 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
     if(j%2===0)put('leaf',j===2?bloom:'#ffe19b',x+r*1.5*dx,y+r*1.78,z+r*1.5*dz,r*.39,r*.38,r*.4,a,2)
    }
   }else{
-   stone(dark,x,y+4,z,19*s,11*s,19*s,rnd()*4);
+   // Preserve the random sequence when a verge crosses the spawn lane.
+   const angle=rnd()*4,start=g.startPos;
+   if(start&&Math.abs(x-start.x)<82&&Math.abs(z-start.z)<235)return;
+   stone(dark,x,y+4,z,19*s,11*s,19*s,angle);
    for(let j=-1;j<=1;j++)put('gem',j===0?fire:trim,x+10*j*s,y+12*s,z,6*s,(j?15:26)*s,6*s,[j*.3,0,j*-.35],j?0:1)
   }
  }

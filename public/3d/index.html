@@ -1083,7 +1083,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 #dragonFlight[hidden]{display:none}#dragonFlight strong{display:block;font-size:15px}#dragonFlight progress{display:block;width:100%;height:12px;margin:7px 0;accent-color:#f7c15b}#dragonFlight small{display:block;color:#d3e6e5;margin:5px 0;line-height:1.5}#dragonFlight button{border:1px solid #d9b46e;border-radius:6px;background:#e3b659;color:#1d2025;padding:6px 12px;cursor:pointer;font-weight:bold}
 </style>
 <link rel="stylesheet" href="./bag-menu.css?v=2445">
-<link rel="stylesheet" href="./adventure-hud.css?v=2340">
+<link rel="stylesheet" href="./adventure-hud.css?v=2478">
 <script src="./treasure.js?v=2449"></script>
 <script src="./adventure-hud.js?v=2444"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
@@ -1208,7 +1208,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./hub-dialogue.css?v=2428">
 <script src="./voice-content.js?v=2421k"></script>
 <script src="./dialogue-speech.js?v=2081-2033"></script>
-<script src="./render-motion.js?v=2304"></script>
+<script src="./render-motion.js?v=2478"></script>
 <script src="./quest-panels.js?v=2365"></script>
 <script src="./npc-performance.js?v=2421h"></script>
 <script src="./hub-dialogue.js?v=2428"></script>
@@ -1239,7 +1239,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./campaign-geography.js?v=2476"></script>
+<script src="./campaign-geography.js?v=2478"></script>
 <script src="./campaign-district-data.js?v=2357"></script>
 <script src="./campaign-districts.js?v=2357"></script>
 <script src="./campaign-patrols.js?v=2360"></script>
@@ -1269,7 +1269,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./command-road.js?v=2472"></script>
 <script src="./castle-gates.js?v=2472"></script>
 <script src="./last-hall.js?v=2473"></script>
-<script src="./long-ascent.js?v=2473"></script>
+<script src="./long-ascent.js?v=2478"></script>
 <script src="./final-king.js?v=2473"></script>
 <script src="./return-adventures.js?v=2356"></script>
 <script src="./return-visits.js?v=2356"></script>
@@ -1350,7 +1350,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.477.0-streets';
+const VERSION3D='2.478.0-sightlines';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -11140,13 +11140,19 @@ function spawnEnemy(type,x,z,isBoss){
 const input={left:false,right:false,up:false,down:false,jump:false,attack:false,guard:false,dodge:false,jumpEdge:false,dodgeEdge:false,jx:0,jz:0};
 function moveX(){const digital=(input.right?1:0)-(input.left?1:0);return input.right||input.left?digital:Math.max(-1,Math.min(1,Number(input.jx)||0));}
 function moveZ(){const digital=(input.down?1:0)-(input.up?1:0);return input.down||input.up?digital:Math.max(-1,Math.min(1,Number(input.jz)||0));}
+function captureControl(el,e){
+  // Touch already has implicit capture. Explicit capture while the mouse is
+  // locked throws in Chromium, including on laptops with both inputs.
+  if(document.pointerLockElement||el.hasPointerCapture?.(e.pointerId))return;
+  el.setPointerCapture?.(e.pointerId);
+}
 function bindBtn(id,key){
   const el=document.getElementById(id); let heldId=null;
   const set=v=>{ el.classList.toggle('pressed',v);
     if(key==='jump'){ if(v&&!input.jump) input.jumpEdge=true; input.jump=v; }
     else if(key==='dodge'){ if(v&&!input.dodge) input.dodgeEdge=true; input.dodge=v; }
     else {if(key==='attack'&&v&&!input.attack)input.attackEdge=true;input[key]=v;} };
-  el.addEventListener('pointerdown',e=>{ if(heldId!==null) return; e.preventDefault(); initAudio(); heldId=e.pointerId; set(true); el.setPointerCapture&&el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerdown',e=>{ if(heldId!==null) return; e.preventDefault(); initAudio(); heldId=e.pointerId; set(true); captureControl(el,e); });
   const rel=e=>{ if(e.pointerId!==heldId) return; e.preventDefault&&e.preventDefault(); heldId=null; set(false); };
   el.addEventListener('pointerup',rel); el.addEventListener('pointercancel',rel); el.addEventListener('lostpointercapture',rel);
   el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -11162,7 +11168,7 @@ for(let i=0;i<4;i++){ const b=document.getElementById('bSk'+i); if(b) b.addEvent
   zone.addEventListener('pointerdown',e=>{ if(pid!==null) return; if(e.pointerType&&e.pointerType!=='touch') return;   // touch-only: never spawn the joystick for a mouse/desktop pointer
     e.preventDefault(); initAudio(); pid=e.pointerId; ox=e.clientX; oy=e.clientY;
     joy.style.display='block'; joy.style.left=(ox-zone.getBoundingClientRect().left-52)+'px'; joy.style.top=(oy-zone.getBoundingClientRect().top-52)+'px';
-    setKnob(0,0); zone.setPointerCapture&&zone.setPointerCapture(e.pointerId); });
+    setKnob(0,0); captureControl(zone,e); });
   zone.addEventListener('pointermove',e=>{ if(e.pointerId!==pid) return; e.preventDefault();
     let dx=e.clientX-ox, dy=e.clientY-oy; const m=Math.hypot(dx,dy); if(m>R){ dx*=R/m; dy*=R/m; }
     setKnob(dx,dy); const dead=0.18;
@@ -11432,7 +11438,14 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // Shoulder and first person share one click-to-look path. A browser may deny
 // pointer lock, omit the API, or leave the request pending while prompting.
 function acquireCameraLock(event){
-  if(event?.pointerType && event.pointerType!=='mouse') return;
+  if(event?.pointerType){
+    cameraPointer=event.pointerType;
+    if(cameraPointer!=='mouse'){
+      if(document.pointerLockElement===canvas)document.exitPointerLock();
+      return;
+    }
+  }
+  if(!event&&(cameraPointer?cameraPointer!=='mouse':globalThis.matchMedia?.('(pointer:coarse)').matches))return;
   if(!mouseCameraActive()||document.pointerLockElement) return;
   if(event){
     if(cameraControlTarget(event.target)){ freeMouseLook=null; return; }
@@ -11449,7 +11462,7 @@ function cameraControlTarget(target){
 function mouseCameraActive(){
   return mode==='play'&&(meta.camMode==='shoulder'||meta.camMode==='fps')&&!_edOpen();
 }
-let freeMouseLook=null;
+let freeMouseLook=null,cameraPointer='';
 window.addEventListener('pointerdown',acquireCameraLock,true);
 window.addEventListener('focus',()=>{ if(mode==='play'){ showGameUI(true); hudUpdate(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&mode==='play'){ showGameUI(true); hudUpdate(); } });
@@ -11501,7 +11514,7 @@ window.addEventListener('pointermove',e=>{
   if(!cameraControlTarget(e.target))applyCameraLook(dx,dy,0.0032,0.0026);
 },true);
 (function(){ const zone=document.getElementById('lookzone'); if(!zone) return; let pid=null,lx=0,ly=0;
-  zone.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'||pid!==null||meta.camMode==='far'||!G) return; e.preventDefault(); pid=e.pointerId; lx=e.clientX; ly=e.clientY; zone.setPointerCapture&&zone.setPointerCapture(e.pointerId); }); // mouse uses pointer-lock; drag is touch-only
+  zone.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'||pid!==null||meta.camMode==='far'||!G) return; e.preventDefault(); pid=e.pointerId; lx=e.clientX; ly=e.clientY; captureControl(zone,e); }); // mouse uses pointer-lock; drag is touch-only
   zone.addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!G) return; e.preventDefault(); const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
     applyCameraLook(dx,dy,0.006,0.005); });
   const end=e=>{ if(e.pointerId===pid) pid=null; };
@@ -21755,13 +21768,14 @@ function updateInteractPrompt(){
  const pr=document.getElementById('interactprompt'),btn=document.getElementById('bInteract');
  const it=G?.interact&&mode==='play'&&!window.BF_LOADING?.active?G.interact:null;
  if(!it){pr?.classList.add('hide');btn?.classList.add('hide');return;}
- if(btn&&btn.textContent!==(it.button||'TALK'))btn.textContent=it.button||'TALK';
+ const action=it.button||(G.frontier&&!it.anchorNpc?'USE':'TALK');
+ if(btn&&btn.textContent!==action)btn.textContent=action;
  btn?.classList.remove('hide');if(!pr)return;
  pr.classList.toggle('crossing',!!it.button);
  const quest=G.hub&&it.anchorNpc&&returnHubInfo(it.anchorNpc),badge=quest?.fresh?'<span class="npcquest" aria-hidden="true">!</span>':'';
  const detail=quest?.fresh?(quest.status==='ready'?'Quest ready to turn in':'Quest available'):it.service||'Press the key or click to interact';
  const key=controlHint('interact');
- const html=badge+'<span class="k">'+htmlSafe(key)+'</span><span class="interact-copy"><span>'+htmlSafe(it.label)+'</span><small class="interact-detail">'+htmlSafe(detail)+'</small></span>';
+ const html=badge+'<span class="k">'+htmlSafe(key)+'</span><span class="interact-copy"><span>'+htmlSafe(it.label)+'</span><small class="interact-detail'+(!quest?.fresh&&!it.service?' generic':'')+'">'+htmlSafe(detail)+'</small></span>';
  if(pr._labelHTML!==html){pr._labelHTML=html;pr.innerHTML=html;pr.setAttribute('aria-label',it.label+' · '+key+(quest?.fresh?' · '+detail:''));}
  pr.classList.remove('hide');
 }
@@ -26421,7 +26435,7 @@ function frame(ts){
    // Paint the travel curtain before a synchronous scene build blocks the main thread.
    if(window.BF_LOADING?.paintCurtain?.()){acc=0;requestAnimationFrame(frame);return;}
    updateSparringHud();
-  renderDelta=dt;const restoreMotion=BFRenderMotion.begin(G,acc/DT,mode==='play'&&!backgroundMenuMode&&!BF_LOADING.active&&!BFPortalTravel.blocking);
+  renderDelta=dt;const restoreMotion=BFRenderMotion.begin(G,acc/DT,mode==='play'&&!backgroundMenuMode&&!BF_LOADING.active&&!BFPortalTravel.blocking,meta.camMode==='fps'?dt:null);
   try{
   PostFX.begin();                     // render the scene into an offscreen texture (for bloom)
   render((G?G.time:ts/1000));
@@ -27398,7 +27412,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./mob3d.js?v=2469":"./mob3d.js?v=2471","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2465","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2471","./mob3d.js?v=2418f":"./mob3d.js?v=2471","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2471","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2471","./mob3d.js?v=2216":"./mob3d.js?v=2471","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2471","./mob3d.js?v=2311":"./mob3d.js?v=2471","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
+<script type="importmap">{"imports":{"./mob3d.js?v=2469":"./mob3d.js?v=2471","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2465","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2478","./district-art.js?v=2455":"./district-art.js?v=2478","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2471","./mob3d.js?v=2418f":"./mob3d.js?v=2471","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2471","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2471","./mob3d.js?v=2216":"./mob3d.js?v=2471","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2471","./mob3d.js?v=2311":"./mob3d.js?v=2471","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

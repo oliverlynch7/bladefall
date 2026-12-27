@@ -1,8 +1,9 @@
 /* Render the latest fixed-step movement smoothly without changing simulation or packets. */
 (function(root){'use strict';
- let previous=null;
+ let previous=null,step=null;
  function capture(world){const p=world?.p;previous=p?{world,p,x:p.x,y:p.y,z:p.z,yaw:p.yaw,warp:p.warpSerial||0}:null;}
- function begin(world,alpha,enabled=true){
+ function begin(world,alpha,enabled=true,eyeDt=null){
+  const last=step;step=null;
   const p=world?.p,old=previous;
   if(!enabled||!p||old?.world!==world||old.p!==p||p.dead||p.downed||p.sitting||(p.warpSerial||0)!==old.warp)return ()=>{};
   const now={x:p.x,y:p.y,z:p.z,yaw:p.yaw};
@@ -10,6 +11,16 @@
   const a=Math.max(0,Math.min(1,Number.isFinite(alpha)?alpha:1));
   p.x=old.x+(now.x-old.x)*a;p.y=old.y+(now.y-old.y)*a;p.z=old.z+(now.z-old.z)*a;
   p.yaw=old.yaw+Math.atan2(Math.sin(now.yaw-old.yaw),Math.cos(now.yaw-old.yaw))*a;
+  // Move the eye and weapon together over steps. Only filter the rendered
+  // height on foot, never aim, jumping, landings, teleports or simulation.
+  if(eyeDt!=null&&p.onGround&&!p.vy&&!p.climb&&!p.dragonRide&&!p.spectating){
+   const y=p.y;
+   if(last?.p===p&&last.world===world&&last.warp===old.warp&&Math.abs(y-last.y)<=14&&Math.hypot(p.x-last.x,p.z-last.z)<32){
+    const offset=Math.max(-12,Math.min(12,last.eye-y));
+    p.y+=offset*(1-follow(.30,eyeDt));
+   }
+   step={world,p,x:p.x,z:p.z,warp:old.warp,y,eye:p.y};
+  }
   return ()=>Object.assign(p,now);
  }
  function follow(base,dt){return 1-Math.pow(1-base,Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:1/60))*60);}

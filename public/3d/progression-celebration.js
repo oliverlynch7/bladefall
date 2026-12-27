@@ -27,6 +27,7 @@ function notify(kind,world,info={}){
  const detail=el('p','progress-detail',info.detail||''),secondary=el('p','progress-secondary');copy.append(label,title,detail,secondary);card.append(crest(kind,info.cid),copy,el('span','progress-card-shine'));host.append(card);
  const flare=el('div','progress-flare '+kind);flare.setAttribute('aria-hidden','true');flare.dataset.family=t.family;variable(flare,'--progress',kind==='player'?'#ffd17f':t.color);for(let i=0;i<3;i++)flare.append(el('i','progress-world-ring'));for(let i=0;i<10;i++){const s=el('b','progress-spark');variable(s,'--i',i);flare.append(s);}host.append(flare);
  const tier=kind==='class'?milestone(info):0;if(tier)modelCard(card,info.cid,tier);
+ if(root.BFFieldFocus?.busy(world)){card.hidden=true;flare.hidden=true;}
  events[kind]={world,player:world.p,card,flare,copy,title,detail,secondary,info,tier,elapsed:0,last:now()};lastWorld=world;
  const p=events.player,c=events.class;if(p&&c&&p.world===c.world&&Math.abs(p.last-c.last)<1200){c.card.classList.add('combined');c.secondary.textContent='Character Level '+p.info.value+' · '+(p.info.detail||'');p.card.hidden=true;c.companion=p;}
 }
@@ -75,7 +76,7 @@ function flight(info){const target=Number.isInteger(info.slot)?document.getEleme
  const n=el('span','progress-flight');variable(n,'--progress',theme(info.cid).color);if(info.art)n.innerHTML=info.art;else n.textContent='✦';host.append(n);const start=info.from||{x:root.innerWidth*.5,y:root.innerHeight*.42};const anim=n.animate?.([{left:start.x+'px',top:start.y+'px',opacity:1,transform:'translate(-50%,-50%) scale(1.3)'},{left:(rect.left+rect.width/2)+'px',top:(rect.top+rect.height/2)+'px',opacity:0,transform:'translate(-50%,-50%) scale(.55)'}],{duration:650,easing:'cubic-bezier(.35,0,.2,1)'});if(anim)anim.onfinish=()=>n.remove();else n.remove();}
 function clear(){clock.clear();for(const clean of transfers)clean();transfers.clear();host?.querySelectorAll?.('.progress-flight')?.forEach(n=>{n.getAnimations?.().forEach(a=>a.cancel());n.remove();});for(const k of Object.keys(events))removeEvent(k);learnQueue=[];soundQueue.clear();handoff=null;choice=null;slotLights.forEach(s=>s.node?.classList.remove(s.cls));slotLights=[];lastWorld=null;}
 function tick(world,mode,project,opts={}){
- document.body.classList.toggle('progress-reduced',!!opts.reduceMotion);const hidden=!!opts.hidden||!!root.BF_LOADING?.active;
+ document.body.classList.toggle('progress-reduced',!!opts.reduceMotion);const hidden=!!opts.hidden||!!root.BF_LOADING?.active||!!opts.blocked&&mode==='play';
  const previousChoice=choice;clock.tick(hidden||mode!=='play');if(choice&&choice!==previousChoice)mode='upgrade';const alive=!!world?.p&&!world.p.dead&&!world.p.downed&&world.p.hp>0;
  if(lastWorld&&lastWorld!==world||!alive||mode==='title'||mode==='dead'){clear();return;}
  const time=now();for(const [k,s]of soundQueue)if(s.world!==world||s.player!==world.p||opts.hidden)soundQueue.delete(k);
@@ -92,5 +93,5 @@ function tick(world,mode,project,opts={}){
   if(e.elapsed>(e.tier?4400:kind==='player'?3000:kind==='learned'?2400:3200)&&!clock.active)removeEvent(kind);
  }
 }
-const api={createClock,theme,notify,beforeChoice,awardSound,paintBar,previewKind,drawIllustration,enhanceChoice,choiceKey,selected,learned,clear,tick,get active(){return clock.active;}};root.BFProgressCelebration=api;if(typeof module!=='undefined')module.exports=api;
+const api={createClock,theme,notify,beforeChoice,awardSound,paintBar,previewKind,drawIllustration,enhanceChoice,choiceKey,selected,learned,clear,tick,get presenting(){return clock.active||!!events.class||!!events.player||!!events.learned},get active(){return clock.active;}};root.BFProgressCelebration=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -85,12 +85,12 @@ const plans={
  ],
  '7.1':[
   ['first-landing','The first pair only sees the player once they reach its landing.',500,[['grunt',819,290,'guard'],['caster',894,290,'caster']]],
-  ['lower-bars','The knight and caster own the lower-bars landing, not the floor below.',500,[['siegeknight',215,-894,'guard'],['royalarcanist',290,-894,'caster'],['grunt',160,-854,'runner']]],
+  ['lower-bars','The knight and caster defend the first barred landing.',500,[['siegeknight',237,-940,'guard'],['royalarcanist',312,-940,'caster']]],
   ['cells','Cell guards remain on the prisoner landing.',500,[['grunt',-1015,0,'guard'],['caster',-940,0,'caster'],['grunt',-865,0,'runner']]],
-  ['middle-landing','The midpoint guard screens its arcanist.',500,[['royalarcanist',-528,824,'caster'],['grunt',-453,824,'guard']]],
+  ['middle-landing','The midpoint guard screens its arcanist.',500,[['royalarcanist',-589,1030,'caster'],['grunt',-514,1030,'guard']]],
   ['upper-east','The upper east pair stays on its own storey.',500,[['grunt',865,0,'guard'],['caster',940,0,'caster']]],
-  ['upper-bars','The second knight and caster defend the upper bars.',500,[['siegeknight',215,-894,'guard'],['caster',290,-894,'caster']]],
-  ['summit','The final formation defends the summit, independently of lower-storey fights.',540,[['siegeknight',-475,851,'guard'],['royalarcanist',-400,851,'caster'],['grunt',-325,851,'runner']]]
+  ['upper-bars','The second knight and caster defend the upper bars.',500,[['siegeknight',205,-940,'guard'],['caster',280,-940,'caster']]],
+  ['summit','The final formation defends the summit, independently of lower-storey fights.',540,[['siegeknight',-641,1031,'guard'],['royalarcanist',-566,1031,'caster'],['grunt',-491,1031,'runner']]]
  ]
 };
 function active(G){return root.BFCampaignElites?.active(G)??(!!G&&G.zone>=0&&G.zone<8&&G.area>=0&&G.area<=1&&!['hub','trial','escape','bossRush','endless','delve','arena','bonusActive','sprintFun','sparringRoom','side','devBriar','devKeep'].some(k=>G[k]));}
@@ -102,7 +102,8 @@ function install(G,api={}){
  for(const [id,intent,leash,rows]of plans[report.id]||[]){
   const group={id,intent,members:[]};report.groups.push(group);
   for(const [type,x,z,job,nx,nz]of rows){
-   const e=G.enemies.filter(q=>!used.has(q)&&q.type===type&&Math.hypot((q.sx??q.x)-x,(q.sz??q.z)-z)<145).sort((a,b)=>Math.hypot((a.sx??a.x)-x,(a.sz??a.z)-z)-Math.hypot((b.sx??b.x)-x,(b.sz??b.z)-z))[0];
+   const floorBand=id==='lower-bars'?500:id==='upper-bars'?1500:null;
+   const e=G.enemies.filter(q=>!used.has(q)&&q.type===type&&(floorBand===null||Math.abs(q.y-floorBand)<90)&&Math.hypot((q.sx??q.x)-x,(q.sz??q.z)-z)<145).sort((a,b)=>Math.hypot((a.sx??a.x)-x,(a.sz??a.z)-z)-Math.hypot((b.sx??b.x)-x,(b.sz??b.z)-z))[0];
    if(!e){report.unmatched.push({group:id,type,x,z});continue;}used.add(e);
    e.encounter=id;e.encJob=job;group.members.push(e.mid);
    // Ordinary soldiers get authored jobs before the telegraph system replaces random roles.
@@ -128,7 +129,7 @@ function reinstate(e,slot){if(slot.encounter)e.encounter=slot.encounter;for(cons
 function canWake(G,e,players,clear){
  if(!active(G)||!managed(e))return true;
  if(e.hp<e.maxHp)return true; // Valid ranged/skill hits must always provoke a response.
- return players.some(p=>p&&p.hp>0&&!p.dead&&!p.downed&&Math.abs((p.y||0)-(e.y||0))<110&&Math.hypot(p.x-e.x,p.z-e.z)<640&&clear(e,p));
+ return players.some(p=>p&&p.hp>0&&!p.dead&&!p.downed&&Math.abs((p.y||0)-(e.y||0))<110&&Math.hypot(p.x-e.x,p.z-e.z)<640&&clear(e,p)&&!root.BFSiege?.hidden(G,e,p));
 }
 function retreat(G,e,players,dt,move){
  if(!active(G)||!managed(e))return false;

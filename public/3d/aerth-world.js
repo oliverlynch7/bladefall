@@ -1058,14 +1058,57 @@ function traces(g,zone){
 }
 const hypot2=Math.hypot;
 
+// One reusable strip follows the shore breaker. Roll the lip over the face,
+ // taper the ends and keep the foam attached to the same moving edge.
+let breaker;
+function surf(scene,g){
+ const s=g?._siege,f=s?.wave;
+ if(breaker)breaker.visible=false;
+ if(!f||f.t>=f.life||s.run!==g.expedition||g.voyage||s.run.active)return;
+ const cols=72,rows=11,n=cols*rows;
+ if(!breaker){
+  const geo=new T.BufferGeometry(),index=[],position=new T.BufferAttribute(new Float32Array(n*3),3),colors=new T.BufferAttribute(new Float32Array(n*3),3);
+  const palette=['#207080','#236982','#1b6b87','#278e9e','#34aabe','#59cddb','#c6fffb','#e2ffff','#95eceb','#42bcc9','#237a93'];
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+   const v=i*rows+j;
+   color.set(palette[j]).multiplyScalar(.91+.12*sin(i*.5+j*.9));
+   colors.setXYZ(v,color.r,color.g,color.b);
+   if(i&&j)index.push(v-rows-1,v-1,v,v-rows-1,v,v-rows);
+  }
+  geo.setIndex(index);geo.setAttribute('position',position.setUsage(T.DynamicDrawUsage));geo.setAttribute('color',colors);
+  breaker=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+  breaker.name='Storm Coast • curling breaker';breaker.frustumCulled=false;
+ }
+ if(breaker.parent!==scene)scene.add(breaker);
+ breaker.visible=true;breaker.position.set(f.x,f.y,f.z);
+ const pos=breaker.geometry.attributes.position;
+ for(let i=0;i<cols;i++){
+  const u=i/(cols-1)*2-1,k=clamp((1-abs(u))*5.8)*min(1,f.t*2,(f.life-f.t)*3);
+  const a=u*9+time*3.1,b=u*19-time*2.6;
+  const h=(71+sin(a)*10+cos(b)*7)*k,z=cos(a)*7+sin(b)*3;
+  const lip=8*sin(b)+4*cos(a*2);
+  const profile=[[-141,0],[-95,.21],[-60,.51],[-35,.72],[-8,.9],[7,.98],[21,1],[33+lip,.91],[39+lip,.72],[36+lip,.56],[24+lip*.5,.01]];
+  for(let j=0;j<rows;j++){
+   const q=profile[j];pos.setXYZ(i*rows+j,u*238,1.4+h*q[1],q[0]+z);
+  }
+  if(i%2===0&&k>.3){
+   const v=(time*1.56+i*.439)%1;
+   dab(glint,i%4?'#c7fffe':'#8fd8eb',f.x+u*238,f.y+(1-v*v)*h+9+sin(i)*4,f.z+34+lip+z+v*25,2+v,4,3);
+   dab(haze,'#d0f5f8',f.x+u*238,f.y+5,f.z+48+z+lip,21,7+5*sin(b),15);
+  }
+ }
+ pos.needsUpdate=true;
+}
+
 export function syncLife(scene){
+ if(breaker)breaker.visible=false;
  const b=window.__BF3,g=b?.G,api=window.BFAerth;
  if(!api||!g?.p){const grade=document.getElementById('legacyLight');if(grade)grade.style.opacity=0;if(veil)veil.visible=false;if(group)group.visible=false;if(castLamp)castLamp.intensity=groundLamp.intensity=0;return}
  prepare(scene);group.visible=true;weatherPass(scene,g);
  still=document.body.classList.contains('ae-still');budget=b.meta?.quality==='low'||b.meta?.particles===false;
  const now=performance.now()*.001;time=still?0:g.time||0;
- lamps(scene,g);actors(g,api);paintJourney(scene,g,time);
+ lamps(scene,g);actors(g,api);paintJourney(scene,g,time);surf(scene,g);
  if(!still&&!budget)for(let i=api.events.length-1;i>=max(0,api.events.length-16);i--){const f=api.events[i];if(f.g===g)impact(f,now-f.at)}
- if(g._wild&&g._wild.scene===g.enemies&&!g.hub)seasons(g,g._wild);bladeScene(g);homeEffects(g,time);teamwork(g,time);signatureArt(g);traces(g,api.zone);welcomeEffects(g,{glint,stone,dab,line},still,budget);aftermath(g,api);window.BFFieldLife?.draw(g,{dab,line,stone,wood,haze,glint,water},still,budget);arena(g);drops(g,time);life(g,api.zone);
+ if(g._wild&&g._wild.scene===g.enemies&&!g.hub)seasons(g,g._wild);bladeScene(g);homeEffects(g,time);teamwork(g,time);signatureArt(g);traces(g,api.zone);welcomeEffects(g,{glint,stone,dab,line},still,budget);aftermath(g,api);window.BFSiegeArt?.draw(g,{dab,line,stone,wood,haze,glint,round},still,budget);window.BFFieldLife?.draw(g,{dab,line,stone,wood,haze,glint,water},still,budget);arena(g);drops(g,time);life(g,api.zone);
  for(const m of group.children){m.visible=!!m.count;if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
 }

@@ -70,7 +70,9 @@ function finish(g,title,color='#f3d394'){
  award(g,'Area cleared',title,[stageKills+' defeated',evades?evades+' perfect dodges':'',Math.floor(secs/60)+'m '+secs%60+'s'].filter(Boolean).join('   ·   '),color,.8);
 }
 function award(g,tag,title,note,color,delay=0){
- if(!g||!title||queue.length>=4)return;
+ if(!g||!title)return;
+ queue=queue.filter(q=>q.g===g&&q.title!==title);
+ if(queue.length>=8)queue.shift();
  queue.push({g,tag,title,note,color,show:now()+delay});
 }
 function wreck(g,point,color='#daaa72'){
@@ -265,6 +267,11 @@ function frame(g,live,mp,meta,zone){
   }
  }
  const gift=$('aerthGift');
+ const blocked=shot||root.BFFieldFocus?.busy(g)||root.BFProgressCelebration?.presenting;
+ if(blocked){
+  if(!gift.hidden&&time<giftUntil&&gift._current?.g===g)queue.unshift(gift._current);
+  gift.hidden=true;giftUntil=0;return;
+ }
  if(time>giftUntil){
   gift.hidden=true;
   if(!shot&&queue.length&&queue[0].show<=time){
@@ -272,7 +279,7 @@ function frame(g,live,mp,meta,zone){
    // notice queued until the first-visit line has finished fading.
    const card=$('storycard');
    if(g._arrivalLine||card?.classList.contains('show')||(card?.textContent&&Number(root.getComputedStyle(card).opacity)>.03))return;
-   const q=queue.shift();if(q.g===g){mark(g,q.tag,q.title,q.note,q.color);giftUntil=time+3.05}
+   const q=queue.shift();if(q.g===g){gift._current=q;mark(g,q.tag,q.title,q.note,q.color);giftUntil=time+3.05}
   }
  }else gift.hidden=!!shot;
 }

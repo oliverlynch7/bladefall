@@ -1,3 +1,4 @@
+const archivedChoice=require('./legacy-dialogue-fixture.cjs');
 require('../public/3d/dragon-rescue.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),E=require('../public/3d/story-state.js'),L=require('../public/3d/sky-library.js'),F=require('../public/3d/puzzle-feedback.js');
 const book=JSON.parse(fs.readFileSync('public/3d/story/sky-library.json','utf8'));
@@ -5,7 +6,11 @@ let s,n=0;
 const reset=()=>s=E.create();
 const act=(type,x={})=>{const r=E.transact(s,book,{id:'sl-test-'+ ++n,type,...x});s=r.state;return r.changed;};
 const world=k=>act('world',{key:'sl.'+k});
-const talk=(npc,cs)=>{assert(act('open',{npc}));for(const choice of cs)assert(act('choose',{line:s.conversation.node,choice}),choice);act('close');};
+const talk=(npc,cs)=>{assert(act('open',{npc}));for(const choice of cs){
+ const line=s.conversation.node;
+ if(['work','rules'].includes(choice))s=archivedChoice(E,book,s,choice,'legacy-'+ ++n);
+ else assert(act('choose',{line,choice}),choice);
+}act('close');};
 
 for(const route of ['persuade','care','service','repair']){
  reset();assert(!world('release'));

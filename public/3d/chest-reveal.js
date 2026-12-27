@@ -16,7 +16,7 @@ function equipStatus(a){
  if(a.usage&&!a.equipped)a.usage.textContent=state.allowed?'Ready to equip':state.reason;
 }
 function quickEquip(){
- const a=active;if(!a)return false;
+ const a=active;if(!a||a.held)return false;
  // Consume this action during the reel too: it cannot equip an older legacy pickup.
  if(a.phase!=='summary'||!a.bagged||a.equipped||a.equipping)return true;
  if(!a.equipState?.().allowed){equipStatus(a);return true;}
@@ -52,7 +52,10 @@ function finish(){
 function ticks(a){
  if(active!==a)return;
  const now=performance.now(),dt=document.hidden||a.wasHidden?0:Math.max(0,now-a.lastFrame);a.lastFrame=now;a.wasHidden=document.hidden;
- if(!document.hidden){
+ // Chests are credited in openChest. Pause only the reel and its input window.
+ a.held=!!window.BFFieldFocus?.danger(window.__BF3?.G);
+ a.root.style.visibility=a.held?'hidden':'';
+ if(!document.hidden&&!a.held){
   a.elapsed+=dt;
   if(a.phase==='rolling'){
    const progress=1-Math.pow(1-Math.min(1,a.elapsed/timings.roll),3);
@@ -81,5 +84,5 @@ function show(data){
 }
 document.addEventListener('visibilitychange',()=>{if(active){active.lastFrame=performance.now();active.wasHidden=document.hidden;}});
 window.addEventListener('resize',()=>{if(active&&active.phase!=='rolling')active.reel.style.transform='translateX('+center(active)+'px)';});
-window.BFChestReveal={show,close,timings,clear(){queue=[];close();},skip,quickEquip,motionReduced,get active(){return !!active;}};
+window.BFChestReveal={show,close,timings,clear(){queue=[];close();},skip,quickEquip,motionReduced,get active(){return !!active&&!active.held;}};
 })();

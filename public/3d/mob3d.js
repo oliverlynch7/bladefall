@@ -197,7 +197,11 @@ function syncMobsInner(scene,dt,camera){
   if(camera)actorFrustum.setFromProjectionMatrix(actorProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   // Ordinary corpses are removed by gameplay in the same tick as the kill. Keep only
   // their presentation record long enough to finish the death, without restoring an enemy.
+  // Apparitions use the same actors and windups without entering combat, targeting or drops.
+  const apparitions=window.BFSiege?.actors(window.__BF3?.G);
+  if(apparitions)for(const a of apparitions)present.add(a);
   const foes=w.enemies.concat([..._actors.keys()].filter(e=>e.dead&&!present.has(e)));
+  if(apparitions)foes.push(...apparitions);
   for(const e of foes){
     if(!e||e.bot)continue;
     const type=appearance(e,w),cast=MOB_CAST[type];if(!cast)continue;
@@ -274,6 +278,12 @@ function syncMobsInner(scene,dt,camera){
       m.color.copy(m.userData.baseColor).multiply(e.slowT>0?MOB_TINTS.slow:(MOB_TINTS[e.briarRole]||MOB_TINTS.normal));
       m.emissive.copy(m.userData.baseEmissive).lerp(MOB_TINTS.normal,hit*hit);
       m.emissiveIntensity=m.userData.baseEmissiveIntensity+hit*hit*.48;
+      if(e.projection){
+       m.opacity=e.alpha;m.depthWrite=false;
+       m.color.lerp(castLight.set('#402460'),.43);
+       m.emissive.lerp(castLight.set(m.userData.focus?'#ffc579':'#9849f9'),.56);
+       m.emissiveIntensity=m.userData.focus?1.3:.45;
+      }
       if(acting.strength>.01||acting.down&&e.boss){
        const light=acting.strength*(m.userData.focus?.64:.065)+(e.boss&&acting.down&&m.userData.focus?.28:0);
        m.emissive.lerp(castLight.set(hue),light);m.emissiveIntensity+=light;

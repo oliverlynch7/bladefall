@@ -4420,3 +4420,12 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - The Hollow Marksman changes firing positions, chooses range-specific shots and can lose a drawn shot to a flank. Arrows strike real barricades. Follow her from the west perch using the gold winch or climb the east trail.
 - The Abyss King commits to charges, reacts to distance and cover, loses ward strength to counters and can hit his own escort. Falling blades punish standing still late in his awakened form. Keep the existing story, plunge, charge and finale.
 - Retain entrance shots and let phase effects play without stopping combat. Checked staged boss rooms in muted Chrome, normal mouse attacks on the two featured bosses, the cable, pillar crashes, friendly fire, story transitions, the Hydra rescue and a legacy save.
+
+### 2026-12-26 / 2.440.0-under-siege / The campaign roads
+
+- Escape falling rafters and spreading fire, ambush searchers from the ferns and turn the Hollow Marksman's shots against her escort. Drop fire baskets and cages on the Keep garrison.
+- Shelter from Frostfell gusts or bait a patrol onto cracking ice. Jump molten iron and open steam valves. Jump the breaker at the Storm Coast dive or ride it to the Sunken Fleet. Draw lightning away from the cliff path.
+- Fight in the light of Sunspire mirrors, bank pages for a silencing strike and cross the Duskmoor watchlight. The King's orders rally nearby soldiers. Falling masonry can stagger defenders on the same landing.
+- Interrupt wounded scouts before they call an ally. Match tower squads to their actual floors. The host controls patrols in party play. The new environmental sequences and apparitions use solo campaign expeditions.
+- Apply rewards immediately. Defer arrival cards, Road stories, chest reveals, rank announcements and earned choices when another event needs the screen. Keep the controls available through windups and crossings.
+- Added scripted checks for both approaches in all eight regions and overlapping events. Fresh character rescue, jumping the breaker and loading an older Mage were checked separately in muted Chrome. These are assisted checks. Full campaign balance and online co-op remain separate.

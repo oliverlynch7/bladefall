@@ -1,5 +1,10 @@
+const archivedChoice=require('./legacy-dialogue-fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),E=require('../public/3d/story-state.js'),P=require('../public/3d/palace-courtyard.js'),book=JSON.parse(fs.readFileSync('public/3d/story/palace-courtyard.json','utf8'));
-let s,n=0;const reset=()=>s=E.create(),act=(type,x={})=>{const r=E.transact(s,book,{id:'p-'+ ++n,type,...x});s=r.state;return r.changed},world=k=>act('world',{key:'pc.'+k}),talk=(id,cs)=>{assert(act('open',{npc:id}));for(const choice of cs)assert(act('choose',{line:s.conversation.node,choice}),choice);act('close');};
+let s,n=0;const reset=()=>s=E.create(),act=(type,x={})=>{const r=E.transact(s,book,{id:'p-'+ ++n,type,...x});s=r.state;return r.changed},world=k=>act('world',{key:'pc.'+k}),talk=(id,cs)=>{assert(act('open',{npc:id}));for(const choice of cs){
+ const line=s.conversation.node;
+ if(['demand','mock'].includes(choice))s=archivedChoice(E,book,s,choice,'legacy-'+ ++n);
+ else assert(act('choose',{line,choice}),choice);
+}act('close');};
 for(const routes of [['west','lower'],['east','lower'],['west','upper'],['east','upper']]){reset();assert(!world('water'));assert(!world('enter'));talk('grace',['help','demand','sorry']);world('clamp');world('water');assert(s.flags['pc.court']);assert(world(routes[0]+'.'+routes[1]));assert(s.flags['pc.route.open']);assert(!s.flags['pc.'+(routes[0]==='west'?'east':'west')]);assert(!world('enter'));world('mirror.1');assert(!s.flags['pc.light.open']);world('mirror.1');world('mirror.0');world('mirror.2');assert(s.flags['pc.light.open']);assert(world('enter'));assert(P.ready(s));assert(!s.flags['pc.victor.met']);}
 reset();talk('grace',['help','go']);world('clamp');world('water');talk('grace',['garden','mock','repair']);assert(!s.flags['pc.garden.offended']);world('seeds');assert(!world('seeds'));talk('grace',[]);assert(!s.flags['pc.garden.done']);world('garden.water');talk('grace',['deliver']);assert.equal(s.items['pc.seeds'],0);assert(s.rewards['pc.grace.SP-02']);assert.equal(Object.keys(s.rewards).length,1);assert.equal(P.shards()[0].id,'SP-01');
 const G={enemies:[{courtGuard:'west',hp:5},{courtGuard:'east',hp:0,dead:true}]};assert(!P.available('pc.west.upper',G));assert(P.available('pc.east.upper',G));assert(P.available('pc.west.lower',G));

@@ -1092,6 +1092,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./teamwork.js?v=2418f"></script>
 <script src="./soundscape.js?v=2418f"></script>
 <link rel="stylesheet" href="./homecoming.css?v=2448">
+<link rel="stylesheet" href="./guild.css?v=2462">
 <link rel="stylesheet" href="./road-legacy.css?v=2419h">
 <script src="./race-echo.js?v=2419h"></script>
 <link rel="stylesheet" href="./tides.css?v=2420u">
@@ -1309,7 +1310,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
 <script src="./frontier.js?v=2461"></script>
-<script src="./homecoming.js?v=2456"></script>
+<script src="./homecoming.js?v=2462"></script>
+<script src="./guild.js?v=2462"></script>
 <script src="./guided-tutorial.js?v=2461"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
@@ -1331,7 +1333,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.461.0-windlass';
+const VERSION3D='2.462.0-guild';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1394,7 +1396,7 @@ const GLOBAL_FIELDS=['nativeResolution','showFps','readingSize','objectiveArrows
   'totalKills','bossKills','kingKills','tyrantKills','magicBossKills','rangedBossKills','legendaryFound','flawlessStages','maxLevel',
   'beatNormal','beatHardcore','beatHitless','jetpack','diff','cosmetics','cosEquipped','zonesCleared','elitesKilled','secretsFound','musicOn','musicVol','sfxVol','progressPlayerSound','progressClassSound','combatDetailAudio','actionDetailAudio',
   'introSeen','zoneSeen','shadeSeen','endlessBest','sprintBest','sprintBests','dmgNumbers','originSeen','keybinds','controller','padOff','shakeOff','motionTrails','reduceMotion','bossRushBest','bossRushBestBrutal','bossRushCleared','arcadeOwned'];
-const MODE_FIELDS=['frontier','bellbridge','fieldBook','starterPractice','campaignLootDeals','riftWelcomeSeen','chestRecords','classLooks','hubDialogue','returnVisits','riftOpen','riftHallStory','riftShards','campaignNgHp','campaignNgDmg','gold','run','ngPlus','bestStage','lastNgHp','lastNgDmg','stash','descent','perks','perkV2','classId','classes','hero','bank','zoneMax','zoneDone','classUnlocked','trialsDone','sideFound','sideDone','socks','bagSlots','hubUpgrades','petOwned','petActive','petNames','petTrain','petLabel','heroName','gender','skinTone','eyeShape','faceAdjust','eyeColor','mouthStyle','browStyle','hairStyle','hairColor','optionalDone','optionalProgress','iansShards','iansComplete','masterSeal','masterSealSeen','companionWhistle','secretSense'];
+const MODE_FIELDS=['guildJobs','frontier','bellbridge','fieldBook','starterPractice','campaignLootDeals','riftWelcomeSeen','chestRecords','classLooks','hubDialogue','returnVisits','riftOpen','riftHallStory','riftShards','campaignNgHp','campaignNgDmg','gold','run','ngPlus','bestStage','lastNgHp','lastNgDmg','stash','descent','perks','perkV2','classId','classes','hero','bank','zoneMax','zoneDone','classUnlocked','trialsDone','sideFound','sideDone','socks','bagSlots','hubUpgrades','petOwned','petActive','petNames','petTrain','petLabel','heroName','gender','skinTone','eyeShape','faceAdjust','eyeColor','mouthStyle','browStyle','hairStyle','hairColor','optionalDone','optionalProgress','iansShards','iansComplete','masterSeal','masterSealSeen','companionWhistle','secretSense'];
 let _g=loadJSON(GKEY);
 if(!_g){ // migrate: prefer the old single 3D save, else the 2D save, so skins/achievements carry over
   let old=SLOT===0?loadJSON(SAVE_KEY_OLD):{};
@@ -1410,7 +1412,7 @@ const meta=Object.assign({
   beatNormal:false,beatHardcore:false,beatHitless:false,jetpack:true,diff:'normal',cosmetics:{},cosEquipped:{cape:null,trail:null,glow:null},
   zonesCleared:0,elitesKilled:0,secretsFound:0,introSeen:false,zoneSeen:{},shadeSeen:{},arcadeOwned:false,
   gold:0,ngPlus:0,bestStage:0,lastNgHp:1,lastNgDmg:1,run:null,stash:[],descent:0,perks:{},perkV2:true,classId:'warrior',classes:{},endlessBest:0,
-  frontier:null,riftOpen:[],riftHallStory:null,riftShards:[],hero:null,bank:null,zoneMax:0,zoneDone:{},classUnlocked:{},trialsDone:{},sideFound:{},sideDone:{},iansShards:[],iansComplete:false,masterSeal:false,masterSealSeen:false,companionWhistle:false,socks:false,bagSlots:0,hubUpgrades:{},
+  guildJobs:[],frontier:null,riftOpen:[],riftHallStory:null,riftShards:[],hero:null,bank:null,zoneMax:0,zoneDone:{},classUnlocked:{},trialsDone:{},sideFound:{},sideDone:{},iansShards:[],iansComplete:false,masterSeal:false,masterSealSeen:false,companionWhistle:false,socks:false,bagSlots:0,hubUpgrades:{},
   petOwned:[],petActive:null,petNames:{},petTrain:{},petLabel:true,heroName:'',eyeColor:'#8fd0ff',hairStyle:'short',hairColor:'#3a2a1c',optionalDone:{},optionalProgress:{}
 },_g);
 // One-time: over-the-shoulder is the new default camera. Flip saves still on the old 'far' default
@@ -1479,6 +1481,7 @@ function loadMode(m){ MODE=m; const mv=loadJSON(MKEY(m))||{};
   meta.riftOpen=BFRiftHall.normalize(mv.riftOpen);meta.riftHallStory=BFStoryState.restore(mv.riftHallStory);
   meta.sideFound=mv.sideFound&&typeof mv.sideFound==='object'?mv.sideFound:{};
   meta.frontier=BFFrontier.restore(mv.frontier);
+  meta.guildJobs=Array.isArray(mv.guildJobs)?mv.guildJobs.slice(0,6):[];
   meta.sideDone=mv.sideDone&&typeof mv.sideDone==='object'?mv.sideDone:{};
   // pets (migrates old saves cleanly — no pet fields => an empty Pet Yard)
   meta.petOwned=Array.isArray(mv.petOwned)?mv.petOwned.filter(id=>PETS[id]):[];
@@ -1499,7 +1502,7 @@ function loadMode(m){ MODE=m; const mv=loadJSON(MKEY(m))||{};
   if(!CLASSES[meta.classId]){meta.classId='warrior';meta.classUnlocked.warrior=true;}
   migrateClassEquipment();
 }
-function wipeMode(m){ meta.frontier=null;meta.bellbridge=false;meta.fieldBook=window.BFDeeds?.read();meta.starterPractice=null;meta.campaignLootDeals=0;meta.riftWelcomeSeen=false;meta.chestRecords={}; try{localStorage.removeItem(MKEY(m));}catch(e){} meta.gold=0; meta.run=null; meta.ngPlus=0; meta.bestStage=0; meta.lastNgHp=1; meta.lastNgDmg=1; meta.stash=[]; meta.descent=0; meta.perks={}; meta.perkV2=true; meta.classes={}; meta.hero=null; meta.bank=null; meta.zoneMax=0; meta.zoneDone={}; meta.socks=false; meta.bagSlots=0; refreshBagCap(); meta.hubUpgrades={}; meta.hubDialogue={};meta.returnVisits={}; meta.petOwned=[]; meta.petActive=null; meta.petNames={}; meta.petTrain={}; meta.petLabel=true; meta.heroName='';
+function wipeMode(m){ meta.guildJobs=[];meta.frontier=null;meta.bellbridge=false;meta.fieldBook=window.BFDeeds?.read();meta.starterPractice=null;meta.campaignLootDeals=0;meta.riftWelcomeSeen=false;meta.chestRecords={}; try{localStorage.removeItem(MKEY(m));}catch(e){} meta.gold=0; meta.run=null; meta.ngPlus=0; meta.bestStage=0; meta.lastNgHp=1; meta.lastNgDmg=1; meta.stash=[]; meta.descent=0; meta.perks={}; meta.perkV2=true; meta.classes={}; meta.hero=null; meta.bank=null; meta.zoneMax=0; meta.zoneDone={}; meta.socks=false; meta.bagSlots=0; refreshBagCap(); meta.hubUpgrades={}; meta.hubDialogue={};meta.returnVisits={}; meta.petOwned=[]; meta.petActive=null; meta.petNames={}; meta.petTrain={}; meta.petLabel=true; meta.heroName='';
   // permadeath wipes the RUN (gold/gear/progress) but KEEPS the classes you earned — dying never
   // forces you back through a class trial you already beat.
   if(!Object.keys(meta.classUnlocked||{}).length){ meta.classUnlocked={}; meta.trialsDone={}; }
@@ -1821,6 +1824,7 @@ function musicSting(key){                             // one-shot over the top o
 }
 function musicForScene(){
  if(mode==='title'||(mode==='menu'&&openPauseSettingsV2.fromTitle===true&&document.querySelector('.game-options')))return musicPlay('title_theme');
+ if(G?.hubArt?.guild&&G.guildTune)return musicPlay(G.guildTune);
  if(G?.kingFinal){const k={ian:'ian_spirit',charge:'void_charge',cut:'void_cut',restored:'restoration',home:'restoration',collapse:'void_arrival'}[G.boss.akStage];if(k)return musicPlay(BFMusicScore.cues[k].track);}
  if(G?.marbleArena&&G.storyState?.flags['mc.defeated'])return musicPlay('stony_whispers_of_the_keep');
  const c=G?.storyState?.conversation;
@@ -6426,27 +6430,27 @@ const frontierKit={
  winIsles(){
   const bonus=awardGold(335);meta.hero=snapOf(G.p);bankNow();checkCosmetics();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('My ship! Take her pennant. Meet me at the bow for the express home.','Rook · +'+bonus+'g');
+  SFX.win();frontierKit.tell('My ship! Take her pennant. Meet me at the bow for the express home.','Rook · +1 Guild Seal · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  winMarsh(){
   const bonus=awardGold(310);meta.hero=snapOf(G.p);bankNow();checkCosmetics();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('We found the letters! Take the boat behind the chapel. Your Marsh Lantern glow is in the Wardrobe.','Postmaster Ina · +'+bonus+'g');
+  SFX.win();frontierKit.tell('We found the letters! Take the boat behind the chapel. Your Marsh Lantern glow is in the Wardrobe.','Postmaster Ina · +1 Guild Seal · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  winAbbey(){
   const bonus=awardGold(185);
   meta.hero=snapOf(G.p);bankNow();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('Nell and Bram are safe. Our hospice is open again.','Novice Linn · +'+bonus+'g');
+  SFX.win();frontierKit.tell('Nell and Bram are safe. Our hospice is open again.','Novice Linn · +1 Guild Seal · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  win(){
   const bonus=awardGold(420);
   meta.hero=snapOf(G.p);bankNow();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('The ship lantern now lights Bellbridge. Take the ferry at the north quay.','Admiral defeated · +'+bonus+'g');
+  SFX.win();frontierKit.tell('The ship lantern now lights Bellbridge. Take the ferry at the north quay.','Admiral defeated · +1 Guild Seal · +'+bonus+'g');
   questUpdate();hudUpdate();
  }
 };
@@ -6892,6 +6896,7 @@ function zoneClear(){
   meta.hero=snapOf(G.p); meta.bank=null; meta.run=null;        // everything banks — new save point
   if(isCampaignAdventure())window.BFDeeds?.earn(G,meta,'clear');
   BFRoadStories.remember(G,meta.fieldBook);
+  const newSeals=G.zone<7&&!meta.ngPlus&&!meta.zoneDone[Z.id]&&!(meta.zoneMax>G.zone)?2:0;
   G._cityNews=!meta.zoneDone[Z.id]&&meta.bellbridge?BFBellbridge.news[G.zone]:null;
   meta.zoneDone[Z.id]=true;
   meta.zoneMax=Math.max(meta.zoneMax||0, Math.min(ZONES.length-1, G.zone+1));
@@ -6905,7 +6910,7 @@ function zoneClear(){
     openHub();
     if(G?.hubArt?.city){
       BFGuidedTutorial.stop();
-      BFHomecoming.arrive(G,zone,bonus,found);
+      BFHomecoming.arrive(G,zone,bonus,found,newSeals);
       G._cityNews=BFBellbridge.news[zone];
       return;
     }
@@ -6921,6 +6926,7 @@ function showClearReward(Z,bonus,found){
       <div class="vsrow"><span>Clear reward</span><b style="color:#ffd24a">+${bonus}g</b></div>
       <div class="vsrow"><span>Progress banked</span><b>Level ${G.p.level}</b></div>
       <div class="vsrow"><span>Now open</span><b>${NZ.icon} ${NZ.name}</b></div></div>
+    ${newSeals?'<p class="hint">+2 Guild Seals · Rebuild Bellbridge at the Waystone</p>':''}
     ${G._cityNews?'<p class="ovsub" style="max-width:510px;margin:14px auto;color:#ffe1a0">'+G._cityNews+'</p>':''}
     ${found?BFLegendMenu.button(meta,found):""}${fieldOffer((G.homecoming?.zone??G.zone)+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
   bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer((G.homecoming?.zone??G.zone)+2);document.getElementById('hubBtn').onclick=G.hub?wsResume:openHub;
@@ -17884,6 +17890,7 @@ function updateWorld(dt){
   if(!backgroundMenuMode)BFHomecoming.step(G,dt,meta,tone,noise);
   if(G?.bellbridgeVisit||G?.hubArt?.city)BFBellbridge.tick(G,dt,toast);
   if(G?.hubArt?.city&&!backgroundMenuMode&&!BFPortalTravel.blocking&&!BF_LOADING.active){
+   if(G.hubArt.guild)G.hubArt.guild.clock+=dt;
    const out=BFDepartures.crossing(G);
    if(out){G.p.vx=G.p.vz=0;openGateEntry(out);return;}
   }
@@ -20430,6 +20437,9 @@ function rebuildWaystationSanctum(){
   G.hubArt={version:2,lamps:[],sideIcons:ZONES.map(Z=>Z.side?.id||'thornwood')};
   BFBellbridge.build(G,meta);
   G.hubArt.city.crew=BFTransit.muster(G,meta);
+  G.hubArt.guild=BFGuild.town(meta);
+  G.walls.push(BFGuild.footprint(BFGuild.desk));
+  for(const j of BFGuild.jobs)if(G.hubArt.guild.built.includes(j.id))G.walls.push(BFGuild.footprint(j));
   if(BFSpringfall.unlocked(meta))G.hubArt.westMill={...BFSpringfall.mill,flow:BFSpringfall.record(meta).water};
   if(BFIsles.unlocked(meta)&&G.hubArt.city?.port)G.hubArt.packetBoat={...BFIsles.dock,won:BFIsles.record(meta).won};
   if(BFMarsh.unlocked(meta)&&G.hubArt.city?.port)G.hubArt.mailBoat={...BFMarsh.dock,won:BFMarsh.record(meta).won};
@@ -21406,6 +21416,7 @@ function updateInteract(){
     for(const n of G.hubNpcs) if(!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas')))consider(n.x,n.z,110,()=>({anchorNpc:n,x:n.x,z:n.z,y:(n.y||0)+(n.direct?155:142),service:n.role||'',label:(hubGateLocked(n)?(n.name+' — clear a zone first'):(n.verb||('Talk to '+n.name))),act:hubGateLocked(n)?(()=>toast('The '+n.name+' is an optional trial, and harder than the road. Clear a zone first.')):n.direct?n.open:()=>openNpcTalk(n)}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(0,30,100,()=>({x:0,z:30,y:92,label:'Use the Waystone · Heal & travel',act:activateHubWaystone}));
     if(G.hubArt?.city){
+     BFGuild.options(G,consider,()=>guildBoard(),j=>guildService(j));
      const rail=G.hubArt.city.foreman;
      if(rail)consider(rail.x,rail.z,82,()=>({x:rail.x,y:157,z:rail.z,label:'Foreman Bram · Emberdeep',service:'Freight train to the Iron Halls',button:'TRAIN',act:()=>openGateEntry(G.gates.find(q=>q.zi===4&&!q.side))}));
      const {x,z}=BFDepartures.board;
@@ -21619,6 +21630,89 @@ function hubNpcFacing(n,x,z){
   n._yaw+=delta*0.11;
   return n._yaw;
 }
+function guildBoard(back=wsResume,picked=null){
+ const town=G,c=town?.hubArt?.guild;
+ if(!c||!town.hub||beforeBellbridge())return;
+ beginPause();mode='menu';showGameUI(false);
+ const html=BFGuild.html(meta,picked);
+ showOverlayHTML(html);
+ const card=document.querySelector('.guild-card');
+ card.querySelector('#backBtn').onclick=back;
+ const cancel=card.querySelector('#guildCancel');
+ if(cancel)cancel.onclick=()=>guildBoard(back);
+ for(const btn of card.querySelectorAll('[data-guild-id]')){
+  const id=btn.dataset.guildId,j=BFGuild.jobs.find(j=>j.id===id);
+  if(id===picked)btn.closest('article').scrollIntoView({block:'nearest'});
+  btn.onclick=()=>{
+   if(!card.isConnected||G!==town||town.hubArt?.guild!==c||btn.disabled)return;
+   if(c.built.includes(id))return guildService(j,()=>guildBoard(back));
+   if(!picked||picked!==id)return guildBoard(back,id);
+   if(!saveGenerationCurrent()||!MODE||IN_ARENA)return toast('Reopen this character to build.');
+   const saved=meta.guildJobs,prior=c.built;
+   if(!BFGuild.commission(meta,c,id))return guildBoard(back);
+   window.__saveStatus={ok:false};persist();
+   if(!window.__saveStatus?.ok){
+    meta.guildJobs=saved;c.built=prior;delete c.work[id];
+    toast('Could not save the order. You kept your seals.');return;
+   }
+   town.walls.push(BFGuild.footprint(j));
+   const pos={x:j.x,y:0,z:j.z+73};
+   Object.assign(town.p,pos,{onGround:true,vx:0,vy:0,vz:0,yaw:Math.PI});
+   town.p.warpSerial=(town.p.warpSerial||0)+1;town.lastSafe={...pos};
+   Object.assign(town.cam,pos);town.camYaw=Math.PI;town._cameraBoom=null;
+   if(town.homecoming)town.homecoming.cut=true;
+   wsResume();
+   noise({dur:.085,vol:.05});tone({f0:1180,f1:550,dur:.28,vol:.09,type:'triangle'});
+   burst(j.x,56,j.z,'#efcd70',13);
+   toast(j.title+' · Crew hired · '+BFGuild.ledger(meta).left+' seals left');
+  };
+ }
+}
+function guildService(j,back=wsResume){
+ const town=G,c=town?.hubArt?.guild;
+ if(!c||!c.built.includes(j.id))return;
+ if(j.id==='balcony'){wsResume();return enterSparringRoom()}
+ beginPause();mode='menu';showGameUI(false);
+ const rows=[],add=(label,go)=>rows.push({label,go}),again=()=>guildService(j,back);
+ if(j.id==='garden'){
+  add('Rest by the river',()=>{
+   town.p.hp=effMaxHp(town.p);town.p.mana=town.p.maxMana;
+   meta.hero=snapOf(town.p);persist();wsResume();SFX.pickup();
+   toast(c.patients?'Nell and Bram have brought cuttings from the abbey.':'Health and mana restored.');
+  });
+  add('Take the mill path · Springfall Abbey',BFSpringfall.unlocked(meta)?()=>abbeyOffer(again):null);
+ }else if(j.id==='workshop'){
+  add('Compare and equip gear',()=>openBag(again));
+  add('Combine equipment at the forge',c.smith?()=>openForge(again):null);
+ }else if(j.id==='charts'){
+  for(const [id,name] of Object.entries(BFGuild.regions)){
+   const book={drowned:frontierOffer,abbey:abbeyOffer,marsh:mailOffer,isles:packetOffer}[id];
+   const unlocked=id==='drowned'||(id==='abbey'?BFSpringfall:BFMarsh).unlocked(meta);
+   add(name+(meta.frontier?.[id]?.won?' · Cleared':unlocked?' · Set out':id==='abbey'?' · Clear Hollow Pass':' · Clear Emberdeep'),unlocked?()=>book(again):null);
+  }
+ }else if(j.id==='market'){
+  add('Quartermaster · Equipment',()=>openShop(again));
+  add('Treasure chests',()=>openChestShop(again));
+ }else if(j.id==='stage'){
+  for(const [i,key] of [[0,'wayfarers_hearth_loop'],[1,'village_vigil'],[3,'stony_whispers_of_the_keep'],[4,'hearthfire_in_the_frost']]){
+   if(i>meta.zoneMax&&!meta.ngPlus)continue;
+   add(BFMusicScore.tracks[key].title,()=>{town.guildTune=key;wsResume();if(!musicOK())toast('Music is off in settings.')});
+  }
+ }
+ const hint=j.id==='stage'?'Choose the music for this visit to Bellbridge.':j.id==='garden'?
+  (c.patients?'Nell and Bram have planted their first abbey cuttings.':'Rest here. The path to Springfall opens after Hollow Pass.'):j.desc;
+ showOverlayHTML(`<div class="card guild-card">
+  <p class="ovkicker">Bellbridge · ${j.place}</p><h2 class="ovh">${j.title}</h2><p class="ovsub">${hint}</p>
+  ${rows.map((r,i)=>'<button class="bigbtn" data-service="'+i+'" '+(r.go?'':'disabled')+'>'+String(r.label).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</button>').join('')}
+  <button class="bigbtn ghost" id="guildOther">Other city projects</button>
+  <button class="bigbtn ghost" id="backBtn">Back</button></div>`);
+ const card=document.querySelector('.guild-card');
+ card.querySelector('#backBtn').onclick=back;
+ card.querySelector('#guildOther').onclick=()=>guildBoard();
+ for(const b of card.querySelectorAll('[data-service]'))b.onclick=()=>{
+  if(G===town&&card.isConnected&&c.built.includes(j.id))rows[+b.dataset.service].go?.();
+ };
+}
 function openHubMenu(){
   if(beforeBellbridge())return openHub();
   mode='menu'; musicPlay('hub');
@@ -21631,6 +21725,7 @@ function openHubMenu(){
     <p class="ovsub">${curDiff().icon} ${curDiff().name} · ${C.icon} ${C.disp} rank ${cs.rank}${cs.sub?' · '+cs.sub:''} · Level ${hero?hero.level:1} · <b style="color:#ffd24a">${meta.gold}g</b></p>
     <p class="hint" style="margin:0 0 8px">${isPermadeath()?'<b style="color:var(--danger)">⚠ '+curDiff().name+': death erases this save entirely.</b>':'Your progress is safe here. XP, class upgrades, gold and completed hub requests stay saved. Clear the part to secure new gear and Rift Shards.'}</p>
     ${G?.homecoming&&G.homecoming.zone<7?'<button class="bigbtn ghost" id="clearDetails">Victory rewards &amp; equipment</button>':''}
+    ${G?.hubArt?.guild?'<button class="bigbtn ghost" id="guildBtn">'+BFGuild.label(meta)+'</button>':''}
     <div class="sect">Main Levels</div><div class="destgrid">${mainRows}</div>
     <div class="sect">Optional journeys</div><div class="destgrid">${navCard('',destinationArt(ZONES[5].id),BFFrontier.name,'Bellbridge · East quay<br>'+(BFFrontier.record(meta).won?'Lantern ferry restored':'Fixed danger · Emberdeep gear advised'),'destcard side','id="ferryListing"')}${BFSpringfall.unlocked(meta)?navCard('',destinationArt(ZONES[0].id),BFSpringfall.name,'Bellbridge · West mill<br>'+(BFSpringfall.record(meta).won?'Hospice restored':'Assist the wounded'),'destcard side','id="abbeyListing"'):''}${BFMarsh.unlocked(meta)?navCard('',destinationArt(ZONES[1].id),BFMarsh.name,'Tidewatch · East mail landing<br>'+(BFMarsh.record(meta).won?'Mail service restored':'Match the lantern calls'),'destcard side','id="mailListing"'):''}${BFIsles.unlocked(meta)?navCard('',destinationArt(ZONES[6].id),BFIsles.name,'Tidewatch · North pier<br>'+(BFIsles.record(meta).won?'Express restored':'Rebuild the glider ferries'),'destcard side','id="packetListing"'):''}</div>
     <div class="sect">Trial Chambers</div><div class="destgrid trialgrid">${chamberRows||'<p class="hint">Discover Trial Chambers while exploring the Main Levels.</p>'}</div>
@@ -21639,6 +21734,8 @@ function openHubMenu(){
     <button class="bigbtn ghost" id="credBtn2">Credits</button>
     <button class="bigbtn ghost" id="titleBtn">Title Screen</button></div>`);
   document.getElementById('riseBtn').onclick=wsResume;
+  const guildBtn=document.getElementById('guildBtn');
+  if(guildBtn)guildBtn.onclick=()=>guildBoard(openHubMenu);
   const packetCard=document.getElementById('packetListing');
   if(packetCard)packetCard.onclick=()=>packetOffer(openHubMenu);
   const mailCard=document.getElementById('mailListing');
@@ -26983,7 +27080,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2461"></script>
+<script type="module" src="./hero3d.js?v=2462"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

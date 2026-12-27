@@ -1,4 +1,5 @@
 import {buildKingdom,buildFerry} from './frontier-art.js?v=2443';
+import {buildGuild} from './guild-art.js?v=2462';
 import {buildIsles,buildPacket} from './isles-art.js?v=2461';
 import {buildMarsh,buildMail} from './marsh-art.js?v=2460';
 import {buildAbbey,buildMiller} from './springfall-art.js?v=2443';
@@ -2131,7 +2132,7 @@ export function syncWorld(scene){
   // Re-entering an identical layout replaces route ownership. Rebind the scenery
   // so the fallback renderer never draws a second copy of the same district.
   const liveScene=window.__BF3?.G;
-  if(sig === WORLD3D.built && liveScene===activeScene && liveScene?.crossroads===activeRoute){ group?.userData.cityTick?.();if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
+  if(sig === WORLD3D.built && liveScene===activeScene && liveScene?.crossroads===activeRoute){ group?.userData.cityTick?.();group?.userData.guildTick?.(world);if(world.trialLook)group?.userData.sightline?.(world);districtTick?.(world);updateCampaignCraft(world);updateGeographyArt(world);updateStorm(world);updateCoastHigh(world);updateOutskirts(world);updateHubArt(world,performance.now()/1000);updateHollow(world);updateKeep(world);updateFrost(world);updateDeep(world);updateMarbleOrb(world);updateFinalKing(world); return true; }
   WORLD3D.ready = false; // Loading must wait for this scene, not the previous scene.
   const customPortal=wantsPortal(world);
   if(customPortal&&!portalReady(world)){loadPortal(world);return false;}
@@ -2158,6 +2159,7 @@ export function syncWorld(scene){
     buildWorld(scene, world);
     installCityRoad(group,liveScene);
     if(group&&world.hubArt?.westMill)buildMiller(group,world.hubArt.westMill);
+    if(group&&world.hubArt?.guild)buildGuild(group,world.hubArt.guild);
     if(group&&world.hubArt?.packetBoat)buildPacket(group,world.hubArt.packetBoat);
     if(group&&world.hubArt?.mailBoat)buildMail(group,world.hubArt.mailBoat);
     if(group&&world.hubArt?.eastQuay)buildFerry(group,world.hubArt.eastQuay);

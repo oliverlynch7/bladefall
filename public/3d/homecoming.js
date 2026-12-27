@@ -20,9 +20,9 @@ window.BFHomecoming=(()=>{
  function chime(tone){
   for(const [f0,dur,vol] of [[158,3.1,.042],[317,2.45,.038],[379,1.9,.025],[623,1.2,.018],[855,.8,.012],[1340,.25,.013]])tone({f0,dur,vol});
  }
- function arrive(g,zone,bonus,found){
+ function arrive(g,zone,bonus,found,seals=0){
   if(!g?.hubArt?.city)return;
-  g.homecoming={zone,bonus,found,elapsed:0,x:g.p.x,z:g.p.z};
+  g.homecoming={zone,bonus,found,seals,elapsed:0,x:g.p.x,z:g.p.z};
  }
  function hide(){panel?.remove();panel=null}
  function show(s){
@@ -30,7 +30,7 @@ window.BFHomecoming=(()=>{
   const [title,line]=scenes[s.zone];
   panel=document.createElement('aside');
   panel.id='homecoming';panel.role='status';
-  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
+  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.seals?'  ·  +2 Guild Seals at the Waystone':'')+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
    const el=document.createElement(tag);el.textContent=text;panel.append(el);
   }
   document.body.append(panel);

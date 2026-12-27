@@ -1,0 +1,23 @@
+#ovcard:has(.guild-card){width:min(950px,96vw);max-width:950px}
+#ovcard .guild-card{width:100%;max-width:none;--brass:#f5c071;--cream:#fff0cc;text-align:left;padding:clamp(14px,2vw,28px)}
+.guild-ledger,.guild-job header,.guild-card footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.guild-ledger .ovh{font-size:clamp(21px,2vw,30px);margin:0;text-align:left}
+.guild-ledger strong,.guild-job strong{display:inline-flex;align-items:center;gap:5px;color:var(--brass);font-variant-numeric:tabular-nums}
+.guild-seal{height:1.7em;width:1.7em;vertical-align:middle;filter:drop-shadow(0 2px 3px #120c08aa)}
+.guild-intro,.guild-card footer span{font-size:13px;color:#d5dfe9;line-height:1.5}
+.guild-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guild-job{background:linear-gradient(115deg,#273243,#161e2b);border:1px solid #46536a;border-radius:10px;display:flex;flex-direction:column;padding:12px 16px;box-shadow:inset 0 1px #ffffff0a}
+.guild-job:nth-child(2n+1){background:linear-gradient(130deg,#253940,#182331)}
+.guild-job h3{font:700 clamp(15px,1.3vw,19px) Georgia,serif;color:var(--cream);margin:0}
+.guild-job small{font-size:10px;letter-spacing:.11em;color:var(--brass);text-transform:uppercase}
+.guild-job p{font-size:13px;color:#d5dfea;line-height:1.38;margin:6px 0 10px}
+#ovcard .guild-job button.bigbtn{padding:7px 10px;font-size:13px;min-height:36px;width:100%;margin:auto 0 0}
+#ovcard .guild-job button[disabled]{opacity:.72;color:#bac3cd}
+.guild-job.finished{border-color:#367872}.guild-job.finished strong{color:#8fe4d7}
+.guild-job.picked{border-color:#f7c36f;background:linear-gradient(115deg,#3c3025,#242939)}
+.guild-cancel{background:none;border:none;margin:6px 0 0;cursor:pointer;color:#e7dbbc;padding:5px}
+.guild-card footer{margin-top:12px}
+#ovcard .guild-card footer .bigbtn{width:auto;min-width:120px;margin:0}
+@media(max-width:650px){.guild-rows{grid-template-columns:1fr}.guild-job{padding:12px}.guild-ledger{margin-top:6px}.guild-job h3{font-size:17px}}
+.guild-card .guild-ledger{padding-right:50px}
+@media(max-width:650px){.guild-card .guild-ledger{justify-content:flex-start}}

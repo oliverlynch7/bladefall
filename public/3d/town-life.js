@@ -126,7 +126,7 @@ function create(scene,g,city){
   }
   // Banners for rescued districts. Each successive victory adds a new house color.
   for(let i=0;i<=level;i++){
-   const x=(i%2?1:-1)*(271+Math.floor(i/2)*63),z=-402;
+   const x=(i%2?1:-1)*(272+Math.floor(i/2)*96),z=-637;
    part(root,box,'#714737',x,66,z,4,130,4);
    part(root,cone,'#ffc766',x,139,z,9,17,9);
    part(root,box,['#18609a','#aa3921','#337e65','#6292c1','#db631b','#228e95','#db8e20','#643b96'][i],x,107,z,43,53,2);
@@ -189,6 +189,17 @@ function create(scene,g,city){
    person('roadcook',-250,115,-1.1,false,{chat:chat?1:0,expression:'j'});
    if(chat&&!hello)speak(t%40<20?'Fresh loaves today?':'Two for the watch, please.',a,76,b);
    if(t%24>18&&!bubble.visible)speak('Warm from the oven!',-250,76,115);
+  }
+  const orders=g.hubArt?.guild;
+  if(orders){
+   const site=window.BFGuild.jobs.find(j=>j.id===orders.built.at(-1)&&window.BFGuild.rise(orders,j.id)<1);
+   if(site){
+    const x=site.x+42,z=site.z+39;
+    person('iron_worker2',x,z,-2.68,false,{work:window.BFHomecoming.hammer(t)},'guild-worker');
+    if(!low)person('roadmason',site.x-41,z,2.82,false,{mend:.5},'guild-mason');
+   }
+   if(orders.patients&&orders.built.includes('garden')&&Math.hypot(g.p.x+711,g.p.z+590)<145&&t%16<4&&!bubble.visible)
+    speak('Nell, the abbey cuttings took!',-698,121,-590);
   }
   if(!city.watch)person('roadmason',-87,-524,PI,false,{work:window.BFHomecoming.hammer(t)});
   else{

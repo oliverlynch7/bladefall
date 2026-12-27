@@ -4558,3 +4558,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - After Emberdeep, take the offshore packet from Rook at the north pier of Tidewatch. Mend the glider ferry, turn the blue sail into the crosswind and swing from the kite loft onto the Windlass. A missed crossing returns you to a safe landing.
 - Captain Sable fires through masts and charges with a cutlass. Cut the ballast lines to tip her deck, shift cover and unbalance her. Reclaim the ship for Rook’s express home and a wearable Windlass Pennant.
 - More room to turn the wardrobe preview and compare capes on wide screens.
+
+### 2.462.0 · Builders’ Guild
+
+- Use the Waystone or visit the desk just west of it to spend Guild Seals. The first seven chapters award two per first clear, starting at the Brute. The four optional regions award one each. Previous victories count.
+- Build a practice balcony, garden, workshop, chart room, evening market and concert square along the river. Choose any order and watch the crew at each site. Former abbey patients come to visit.
+- Existing forge access, departures and purchased upgrades stay independent. The full city costs 18 seals. Replaying an area never pays another seal.

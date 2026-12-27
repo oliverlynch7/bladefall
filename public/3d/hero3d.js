@@ -1,5 +1,5 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
-import {syncTown} from './town-life.js?v=2438';
+import {syncTown} from './town-life.js?v=2462';
 import {syncLife} from './aerth-world.js?v=2432';
 import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2450';
 import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2450';
@@ -51,7 +51,7 @@ import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
-import { WORLD3D, syncWorld } from './world3d.js?v=2461';
+import { WORLD3D, syncWorld } from './world3d.js?v=2462';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 

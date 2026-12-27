@@ -4701,3 +4701,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - The large quest card opens the journal, including illustrated supplies, longer clues, a controls reference and the Bellbridge tour. New players can move while learning. The bag separates equipping and selling and previews suggested upgrades. Chest reveals pause during interruptions.
 - Find optional games across the south bridge. The main road has a single level entry screen. Campaign exits use lanterns, gates, docks and rails. New approach sections and graded paths keep existing quest and save progress.
 - Nine companions have new articulated models. The smaller Mimic returns. More visible healing crosses, clearer quest props, a lifted grain crate and ground-specific footsteps make interactions easier to read.
+
+## 2026-12-27 · Rooms and crossings · 2.482.0-crossings
+
+- Changed the floor plans of 166 campaign rooms and 63 side rooms. Repositioned side-adventure landmarks, roads and encounters. Existing story order, gate logic and quest IDs remain intact.
+- Rebuilt the 42-map field atlas from in-game geometry, including new route notes for the seven regular side adventures. The Castle Gates drain platform retains its original footprint to protect the moving mechanism.

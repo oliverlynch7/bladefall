@@ -35,7 +35,14 @@ async root=>{
      let next;
      for(let tick=0;tick<2400;tick++){
       if(Math.hypot(p.x-goal.x,p.z-goal.z)<93&&Math.abs(p.y-goal.y)<62){input.jx=input.jz=0;return}
-      if(tick%6===0)next=BFExpedition.guide(g,goal);
+      // Stay on shore during the optional breaker. The service latch is
+      // beyond a mechanical bridge that must first be turned toward the sun.
+      if(i===10&&g._siege?.wave&&Math.abs(p.z-g._siege.wave.z)<110&&p.onGround)input.jumpEdge=true;
+      const gallery=i===13&&p.z>650&&name==='sl.maintenance';
+      if(gallery&&Math.hypot(p.x,p.z-1520)<45&&!g.library.dial.n&&!g.library.dial.t){
+       b.updateInteract();b.doInteract();
+      }
+      if(tick%6===0)next=gallery?BFGallery.guide(g):BFExpedition.guide(g,goal);
       const dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz)||1;
       g.camYaw=Math.PI;input.jx=dx/d;input.jz=dz/d;b.update(1/45);
      }

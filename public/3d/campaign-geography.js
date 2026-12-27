@@ -67,8 +67,30 @@ function apply(G,zone){
   };
   if(a===0){
    // The millrace is an actual channel, not a line cut through an endless abyss.
-   for(const [id,x,z,w,d]of [['village-and-fields',-90,-470,5830,2880],['mill-south-bank',-70,-3150,5100,1670],['gate-hill-foot',-250,-4350,2070,780]])floor(id,x,z,0,w,d);
-   wooded('farm-edge',[[-3090,1120],[2910,1120],[2910,-2290],[2540,-2290],[2540,-3990],[840,-3990],[840,-4820],[-1290,-4820],[-1290,-3990],[-3090,-3990]]);
+   // The upper valley opens in stages. Use the same banks to author
+   // both the ground and the tree line, leaving the millrace itself open.
+   const banks=[
+    // south edge, north edge, west edge, east edge, ground id
+    [1030,690,-1460,960,'croft-shelf'],
+    [690,425,-1320,1670,'village-green'],
+    [425,40,-1700,1870,'granary-front'],
+    [40,-175,-2170,2180,'farm-cut'],
+    [-175,-475,-2780,2420,'garden-road'],
+    [-475,-1910,-3010,2840,'village-and-fields'],
+    [-2315,-2800,-2700,2470,'mill-south-bank'],
+    [-2800,-3200,-2330,2020,'wooded-rise'],
+    [-3200,-3640,-1880,1660,'wagon-hill'],
+    [-3640,-3985,-1500,1270,'cart-lane'],
+    [-3985,-4740,-1290,785,'gate-hill-foot']
+   ];
+   for(const [s,n,w,e,id] of banks)floor(id,(w+e)/2,(s+n)/2,0,e-w,s-n);
+   const east=[],west=[];
+   for(const [j,[s,n,w,e]]of banks.entries()){
+    const top=j===0?s+70:s,bottom=j===banks.length-1?n-70:(j===5?-2315:n);
+    east.push([e+57,top],[e+57,bottom]);
+    west.push([w-57,top],[w-57,bottom])
+   }
+   wooded('farm-edge',east.concat(west.reverse()));
    // The gate can be approached directly from the fields or by the raised
    // switchback. The west edge used to drop below the wagon, out of reach.
    const yard=(id,x,z,y,w,d)=>{

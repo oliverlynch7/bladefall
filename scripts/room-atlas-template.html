@@ -37,7 +37,7 @@ aside .label{margin:18px 0 7px}aside div:first-child{margin:0}
 @media(max-width:950px){main{grid-template-columns:204px 1fr}aside{grid-column:1/-1;overflow:visible}section,nav{height:78vh}header small{display:none}h2{font-size:24px}}
 @media(max-width:620px){main{display:flex;flex-direction:column;height:auto}nav{height:120px;flex:none}section{height:80vh;flex:none}footer{padding:8px}footer small{display:none}#key{gap:8px}h2{font-size:21px}.heading{padding:12px}header{padding:13px 12px}}
 </style>
-<header><h1><b>✧</b> BLADEFALL</h1><span>Field atlas</span><small>42 maps &nbsp; / &nbsp; v2.421 &nbsp; / &nbsp; Aerth</small></header>
+<header><h1><b>✧</b> BLADEFALL</h1><span>Field atlas</span><small>42 maps &nbsp; / &nbsp; v2.482 &nbsp; / &nbsp; Aerth</small></header>
 <main><nav><select id="filter" aria-label="Map type"><option value="">All maps</option><option>Campaign</option><option>Side</option><option>Boss</option><option>Trial</option></select><div id="index"></div></nav>
 <section>
 <div class="heading"><div><div class="label" id="kicker"></div><h2 id="name"></h2></div><div style="white-space:nowrap"><button id="prev" aria-label="Previous">‹</button> <button id="next" aria-label="Next">›</button></div></div>
@@ -64,7 +64,7 @@ function show(i){
  document.documentElement.style.setProperty('--accent',c);
  $('name').textContent=title(m);$('kicker').textContent=m.kind+'  /  '+m.region;
  $('hint').textContent='';
- const intro=m.kind==='Campaign'?m.journey:m.kind==='Boss'?bosses[m.i]:m.kind==='Trial'?'Solid lanes connect every chamber. Dotted lines mark the optional jumps. The entry and exit depend on the class.':'Follow the main route or take a branch to the higher rooms. The markers show local objectives.';
+ const intro=m.journey?m.journey:m.kind==='Boss'?bosses[m.i]:m.kind==='Trial'?'Solid lanes connect every chamber. Dotted lines mark the optional jumps. The entry and exit depend on the class.':'Follow the main route or take a branch to the higher rooms. The markers show local objectives.';
  const entries=m.rooms.map((r,j)=>'<button data-room="'+j+'"><b>'+String(j+1).padStart(2,'0')+'</b>'+esc(r[0])+'</button>').join('');
  $('detail').innerHTML='<div class="label">Field notes</div><p>'+intro+'</p>'+(m.protected?'<details><summary>Protected spaces</summary><p>'+esc(m.protected)+'</p></details>':'')+(entries?'<div class="label">Rooms &nbsp; / &nbsp; '+m.rooms.length+'</div>'+entries:'')+'<div class="label">Map source</div><p>Opening geometry from the local game. Moving platforms, locked doors and scripted transitions can change during play. Routes are a guide. Floors on different levels can overlap.</p>';
  $('detail').scrollTop=0;list();render();

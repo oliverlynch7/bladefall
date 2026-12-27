@@ -19,12 +19,12 @@ const roads=[
 ];
 // These are planted/wooded ground, not tempting empty lawns. No destination is removed.
 const banks=[
- {id:'southwest',x:-1990,z:560,w:1980,d:960,h:260},
- {id:'southeast',x:2250,z:690,w:1170,d:700,h:250},
- {id:'westHomeFields',x:-1950,z:-180,w:1440,d:300,h:185},
- {id:'eastHomeFields',x:2190,z:-20,w:1020,d:500,h:205},
- {id:'westernWood',x:-2510,z:-3370,w:760,d:1020,h:310},
- {id:'easternWood',x:2090,z:-3450,w:690,d:890,h:300}
+ {id:'southwest',x:-1250,z:330,w:420,d:430,h:170},
+ {id:'southeast',x:1310,z:583,w:475,d:136,h:125},
+ {id:'westHomeFields',x:-1660,z:-202,w:790,d:235,h:175},
+ {id:'eastHomeFields',x:1935,z:-135,w:370,d:276,h:170},
+ {id:'westernWood',x:-1645,z:-3230,w:343,d:590,h:242},
+ {id:'easternWood',x:1415,z:-3410,w:345,d:365,h:217}
 ];
 const fences=[
  {id:'westFieldNorth',a:[-300,-600],b:[-300,-840],height:92},

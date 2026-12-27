@@ -280,6 +280,37 @@ ROOM_JOURNEYS = [
 ]
 
 
+# U-2482. Keep the original narrative stops and elevations while changing the
+# ground between them. Draw the same routes and protected mechanics on the map.
+ROOM_TOPOLOGY = [
+    'Leave the wooded croft between two low banks. The valley opens west toward the orchards and east toward the granary, then narrows again above the mill crossing.',
+    'The trail pinches at the roots. An open crescent below the platforms makes space to flank the camp.',
+    'Walk out on broken spurs and double back along the opposite rim to the bridge.',
+    'A thin lip above the cells leads to staggered yards with sheltered recesses.',
+    'The ramparts narrow to arrow positions and open into a stepped breach.',
+    'Move between the paired cell wings on thin necks of stone. Keep the lift shaft open.',
+    'Shelters sit in snow bowls. Exposed spurs face across the avalanche run.',
+    'Two halves of the crystal seam frame the walk to the open sluice.',
+    'Wide unloading bays taper to the cart rails, with a turning pocket by the press.',
+    'Flank the long casting floor along a series of bays. Stay clear of the hot channels.',
+    'Follow the hook of the strand. The foredeck narrows to the rudder while the hatch stays below.',
+    'Land on narrow headlands, then turn inland through the sheltered grotto.',
+    'Concentric terraces widen at the fountain and reach toward the lock gardens.',
+    'The turning gallery opens to a fan of stacks. Cross the reading hall or descend to the service walk.',
+    'Offset yards expand to a pair of battlements at the alarm court.',
+    'The spiral alternates narrow stair landings and broad refuges above the memorial.'
+]
+SIDE_TOPOLOGY = [
+    'A western hunt loops high above the east pools. A traverse leads from the snare to the wallow.',
+    'Follow the raised bells or double back through the low weir. Cross at the dry canal.',
+    'Visit the sick ward and witness stand on two returns from the registry spine.',
+    'Long switchbacks surround the central spring. The outer shelf connects intake to reservoir.',
+    'Cross between the pouring arm and anvil. The exposed return skirts the quenching tower.',
+    'Descend along the west cemetery or climb the choir road. Return to the crossing of souls.',
+    'The two arms meet at the coffer. The high eastern lens feeds the path to the prism lock.'
+]
+
+
 def build_room_atlas(capture):
     """Refresh the standalone field atlas from a local capture. No server at review time."""
     pages = json.loads(Path(capture).read_text(encoding='utf-8'))
@@ -288,8 +319,10 @@ def build_room_atlas(capture):
     assert len(campaign) == len(ROOM_JOURNEYS) == len(PLANS)
     for i, m in enumerate(campaign):
         assert m['i'] == i // 2, m['title']
-        m['journey'] = ROOM_JOURNEYS[i]
+        m['journey'] = ROOM_TOPOLOGY[i] + ' ' + ROOM_JOURNEYS[i]
         m['protected'] = PLANS[i]['protect']
+    for i, m in enumerate(p for p in pages if p['kind'] == 'Side'):
+        m['journey'] = SIDE_TOPOLOGY[i]
     for kind, count in [('Campaign', 167), ('Side', 63), ('Trial', 142)]:
         assert sum(len(m['rooms']) for m in pages if m['kind'] == kind) == count
     assert all(m['floors'] for m in pages)
@@ -374,7 +407,7 @@ def approach_plan(capture):
         heights = ' → '.join(str(t[2] if len(t)>2 else 0) for t in path)
         page.append(f'</svg><p>{heights}</p>{escape(plan["idea"])}<p><small>Preserve • {escape(str(plan["protect"]))}</small></p></article>')
     page.append('<article><h2>Side adventure crossings</h2>Keep both ends of each terrace road at the existing room lips. Slope the intervening treads only where they overlap. Preserve gaps, quest perches, return branches and guardian doors. Place quest objects at the destination on each approach, above the actual deck.</article>')
-    (OUT / 'approaches.html').write_text('\\n'.join(page) + '</main>\\n', encoding='utf-8')
+    (OUT / 'approaches.html').write_text('\n'.join(page) + '</main>\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

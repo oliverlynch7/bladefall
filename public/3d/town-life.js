@@ -181,7 +181,7 @@ function create(scene,g,city){
   if(!said&&near&&now>4&&!arrival){said=true;heard=now}
   const hello=now-heard<3.6;
   person('roadbaker',x,z,hello?Math.atan2(g.p.x-x,g.p.z-z):yaw,walk&&!reduce,{chat:hello?1:0,expression:'h'});
-  if(hello)speak(window.BFHomecoming.thanks[level],x,78,z);
+  if(hello)speak(window.__BF3?.meta?.fieldBook?.returned?.includes('roadbaker')?'You got my family out. First loaf’s yours!':window.BFHomecoming.thanks[level],x,78,z);
   const [a,b,r,m]=route(trader,t+3,44);
   const chat=!m&&b===130;
   person('roadtrader',a,b,chat?1.9:r,m&&!reduce,{chat:chat?1:0});

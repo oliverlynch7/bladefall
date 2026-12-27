@@ -50,7 +50,7 @@ window.BFHomeRescue=(()=>{
   const n=r.father,p=g.p,prev=r.step,remaining=live(r);
   n.walking=false;
   // Thomas guides the descent and waits by the bend until the attackers fall.
-  if(r.elapsed>.46&&r.step<path.length&&!(r.step===5&&remaining.length)&&(p.x>=n.x||Math.hypot(p.x-n.x,p.z-n.z)<400)){
+  if(r.elapsed>.46&&r.step<path.length&&!(r.step===5&&remaining.length)&&(g.bakery?.open||p.x>=n.x||Math.hypot(p.x-n.x,p.z-n.z)<400)){
    const [x,z,y]=path[r.step],dx=x-n.x,dz=z-n.z,d=Math.hypot(dx,dz),f=Math.min(1,dt*186/Math.max(1,d));
    n.walking=true;n._yaw=Math.atan2(dx,dz);
    n.x+=dx*f;n.z+=dz*f;n.y+=(y-n.y)*f;

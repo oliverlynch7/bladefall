@@ -32,7 +32,7 @@ const trophies=[
 ];
 const clamp=(n,m)=>Math.min(m,Math.max(0,Number.isFinite(n)?Math.floor(n):0));
 function read(raw){
- const data={legends:root.BFLegends?.read(raw?.legends),returned:['bethBrother','walter','ellis'].filter(id=>Array.isArray(raw?.returned)&&raw.returned.includes(id)),traces:[...new Set(Array.isArray(raw?.traces)?raw.traces.filter(n=>Number.isInteger(n)&&n>=0&&n<32):[])],road:root.BFRoad?.read(raw?.road),refuge:root.BFRefuge?.read(raw?.refuge),attire:root.BFAttire?.read(raw?.attire),paths:{},relics:[],secrets:Array.from(new Set(Array.isArray(raw?.secrets)?raw.secrets.filter(i=>Number.isInteger(i)&&i>=0&&i<8):[])),golden:clamp(raw?.golden,9999)};
+ const data={legends:root.BFLegends?.read(raw?.legends),returned:['bethBrother','walter','ellis','roadbaker'].filter(id=>Array.isArray(raw?.returned)&&raw.returned.includes(id)),traces:[...new Set(Array.isArray(raw?.traces)?raw.traces.filter(n=>Number.isInteger(n)&&n>=0&&n<32):[])],road:root.BFRoad?.read(raw?.road),refuge:root.BFRefuge?.read(raw?.refuge),attire:root.BFAttire?.read(raw?.attire),paths:{},relics:[],secrets:Array.from(new Set(Array.isArray(raw?.secrets)?raw.secrets.filter(i=>Number.isInteger(i)&&i>=0&&i<8):[])),golden:clamp(raw?.golden,9999)};
  for(const [id,q] of Object.entries(quests)){
   const s=raw?.paths?.[id];
   if(s)data.paths[id]={first:clamp(s.first,q[4]),second:clamp(s.second,3),cleared:!!s.cleared};

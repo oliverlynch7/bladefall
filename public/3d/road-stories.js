@@ -24,6 +24,9 @@
  const home=[['beth.rescued','bethBrother',0],['kd.free','walter',4],['ic.free','ellis',6]];
  function remember(g,book){
   if(!book||!g.storyState?.flags)return;
+  if(g.zone===0&&g.storyState.flags['event.home.awning']){
+   book.returned||=[];if(!book.returned.includes('roadbaker'))book.returned.push('roadbaker');
+  }
   for(const [flag,id,i] of home)if(g.zone===(i>>1)&&g.storyState.flags[flag]){
    book.returned||=[];if(!book.returned.includes(id))book.returned.push(id);
   }

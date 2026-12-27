@@ -148,7 +148,7 @@ export function homefields(scene,root,w,st){
  box(bark,328,109,-220,16,12,138);
  for(let i=0;i<9;i++)box(i%2?red:cream,311,118,-276+i*14,56,5,14,[0,0,.21]);
  box(cream,325,150,-220,5,52,46);box(red,321,150,-220,5,36,10);box(red,320,150,-220,5,10,32);
- cross(-296,83,289);cross(440,144,-106);
+ cross(-353,108,289);cross(440,144,-106);
  for(let i=0;i<9;i++)box(i%2?red:cream,376+i*16,119,-98,16,4,42,[.24,0,0]);
  for(const v of w.deco.filter(o=>o.kind==='craft'&&o.model==='cottage')){
   shadow(v.x,v.z,v.w*1.8,v.d*1.8);

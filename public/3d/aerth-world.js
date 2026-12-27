@@ -18,7 +18,7 @@ function prepare(scene){
   round=batch(new T.CylinderGeometry(1,1,2,14),new T.MeshLambertMaterial(),110);
   water=batch(new T.CylinderGeometry(1,1,1,27),new T.MeshStandardMaterial({roughness:.19,metalness:.22}),36);
   stone=batch(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true,roughness:.82}),720);
-  wood=batch(new T.BoxGeometry(2,2,2),new T.MeshLambertMaterial(),260);
+  wood=batch(new T.BoxGeometry(2,2,2),new T.MeshLambertMaterial(),440);
   glint=batch(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({toneMapped:false}),680);
   haze=batch(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({transparent:true,opacity:.19,depthWrite:false}),110);
  }
@@ -267,7 +267,12 @@ function arena(g){
    }
    for(let i=0;i<4;i++)dab(wood,'#c69c55',x-46+i*31,59,z,14,17,35,0,.03*i);
    dab(wood,'#5e3930',x,36,z,76,7,43);
-   for(let i=0;i<10;i++)dab(stone,i%3?'#ba4224':'#df8930',x+sin(i*13)*50,79+i%4,z+cos(i*7)*24,7,7,7);
+   if(q.id==='last-cart'){
+    for(let i=-2;i<=2;i++)dab(wood,i?'#ffdfaa':'#ba3724',x+i*26,78,z,12,9,36);
+    dab(wood,'#ba3724',x,58,z+49,15,22,2);
+    dab(wood,'#ffedcd',x,58,z+52,4,13,2);
+    dab(wood,'#ffedcd',x,58,z+53,11,4,2);
+   }else for(let i=0;i<10;i++)dab(stone,i%3?'#ba4224':'#df8930',x+sin(i*13)*50,79+i%4,z+cos(i*7)*24,7,7,7);
   }else{
    for(let j=0;j<3;j++)dab(wood,['#575d54','#777968','#97957c'][j],x,j*27+14,z,w/2-j*5,13,d/2-j*3,0,.027*j);
    for(const sign of [-1,1]){

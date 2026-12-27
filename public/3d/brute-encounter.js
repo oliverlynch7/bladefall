@@ -3,7 +3,7 @@
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
 const fields=['bruteOrchard','bruteState','bruteStaggers','bruteClock','bruteTurns','bruteWaves','bruteWaveWarn','bruteWaveSide','windT','windMax','teleX','teleZ','lunge','slamW','staggerT','phase','yaw'];
 const CHARGE_SPEED=620,CHARGE_TIME=1.05;
-function impactAt(e,x,z,props){return props.find(p=>Math.abs(x-p.x)<p.w/2+e.r&&Math.abs(z-p.z)<p.d/2+e.r);}
+function impactAt(e,x,z,props){return props.find((p,i)=>!(p.id==='last-cart'&&(e.bruteBreaks&(1<<i)))&&Math.abs(x-p.x)<p.w/2+e.r&&Math.abs(z-p.z)<p.d/2+e.r);}
 // Preview the same swept body and first blocking prop as the real charge. Small
 // steps match step()'s collision resolution (at most 10 units), including corners.
 function chargePreview(e,props=[],walkable){

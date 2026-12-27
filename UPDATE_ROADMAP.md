@@ -4577,3 +4577,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Look for your chosen Ally east of the Waystone, beside the flowering tree. Speak with them before a journey and again when you bring them home safely.
 - Eighteen original performances. Recruits react to their own combat situations with a shared cooldown. Mouths and expressions follow the recording.
 - The NPC volume and recorded voice controls apply. Captions stay available when muted. Checked dialogue, quiet mode, return tracking, warning cooldowns and decoding in Chrome.
+
+### 2.465.0 · Baker’s Row and the last cart
+
+- Free Thomas, then lower the striped awning for May’s family or stay on the road. Both routes lead back to the first fight and Mara’s beds. May remembers the rescue in Bellbridge.
+- Take the clean dressings west through the orchard, or turn the waterwheel outside the south door and float them home. The wounded sit up after Mara treats them.
+- Free the wagon to the left of the last gate before opening it. Look for its red stripe on the Brute’s road. It can stop one charge.
+- Two assisted runs from character creation through the Brute, with and without the detours. Also checked a pre-update character, both supply routes, checkpoint state and cart impacts at four update rates.

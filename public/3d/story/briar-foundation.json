@@ -1272,6 +1272,21 @@
         }
       ]
     },
+    "home.awning": {
+      "once": true,
+      "when": [],
+      "effects": [{"type":"note","id":"home.awning","region":"outskirts","title":"Baker’s Row","text":"May got her family over the wall. The striped awning is a way back to the beds."}]
+    },
+    "home.tailrace": {
+      "once": true,
+      "when": [{"item":"dressings"},{"flag":"mara.healing","is":false}],
+      "effects": [{"type":"note","id":"home.tailrace","region":"outskirts","title":"Down the mill race","text":"The linen is on its way to Mara. She still needs three tangle roots from the west garden."}]
+    },
+    "home.cart": {
+      "once": true,
+      "when": [{"flag":"briar.bridge","is":true},{"flag":"briar.depart","is":false}],
+      "effects": [{"type":"note","id":"home.cart","region":"outskirts","title":"The last cart","text":"Open the wagon gate to send the cart ahead. Draw the Brute into it outside Bellbridge."}]
+    },
     "briar.dressings": {
       "once": true,
       "when": [],

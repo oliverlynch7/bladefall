@@ -1,6 +1,7 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
-import {syncTown} from './town-life.js?v=2462';
+import {syncTown} from './town-life.js?v=2465';
+import {syncBakery} from './bakers-row-art.js?v=2465';
 import {syncLife} from './aerth-world.js?v=2432';
 import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2450';
 import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2450';
@@ -2180,7 +2181,7 @@ export function drawHero3D(p, t, firstPass=true){
       if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
-      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);}
+      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);}
       syncRiftShards(scene);
       if(!p._portrait){syncCampaignRest(scene);syncCampaignObjects(scene,dt);}
   syncProjectiles(scene);

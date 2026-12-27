@@ -1081,6 +1081,14 @@
         }
       ]
     },
+    "cg.signal": {
+      "once": true,
+      "when": [{"flag":"cg.entry","is":true}],
+      "effects": [
+        {"type":"flag","id":"cg.signal","value":true},
+        {"type":"note","id":"cg.signal","region":"castle","title":"Silence on the causeway","text":"The signal mast fell before the Legion could turn its columns back. The road to the tower is open."}
+      ]
+    },
     "cg.break": {
       "once": true,
       "when": [

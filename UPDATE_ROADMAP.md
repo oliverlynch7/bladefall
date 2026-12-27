@@ -4624,3 +4624,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 ### 2.471.1 · West garden steps
 
 - The waterworks island rises to the garden now. A sidestep off the walkway can no longer leave a checkpoint on a floor underneath the west patio.
+
+### 2.472.0 · The west standard
+
+- Take the papers, helmet and coat to Roland and pass Cross's inspection to draw off the reserve. The direct assault and challenge bell still work.
+- Follow the Legion onto a new causeway and bring down its signal mast. The pale inlay leads back to the south arch between the barricades. Rescued crews can hold the east stair.
+- Moved the matching coat clear of the sloping rampart.

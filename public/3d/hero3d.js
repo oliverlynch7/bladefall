@@ -1,6 +1,7 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
 import {syncTown} from './town-life.js?v=2465';
+import {syncCommandRoad} from './command-road-art.js?v=2472';
 import {syncNave} from './nave-art.js?v=2471';
 import {syncGallery} from './gallery-art.js?v=2471';
 import {syncPilotage} from './pilot-art.js?v=2470';
@@ -2189,7 +2190,7 @@ export function drawHero3D(p, t, firstPass=true){
       if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
-      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);syncShift(scene,window.__BF3?.G,dt,cam);syncPilotage(scene,window.__BF3?.G,dt);syncGallery(scene,window.__BF3?.G,dt);syncNave(scene,window.__BF3?.G,dt);}
+      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);syncShift(scene,window.__BF3?.G,dt,cam);syncPilotage(scene,window.__BF3?.G,dt);syncGallery(scene,window.__BF3?.G,dt);syncNave(scene,window.__BF3?.G,dt);syncCommandRoad(scene,window.__BF3?.G,dt);}
       syncRiftShards(scene);
       if(!p._portrait){syncCampaignRest(scene);syncCampaignObjects(scene,dt);}
   syncProjectiles(scene);

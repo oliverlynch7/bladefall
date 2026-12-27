@@ -65,7 +65,9 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   else armor(.14,'MOLTEN PLATING','Turn a cooling valve to split the armor');
  }
  else if(e.marbleGuardian){
-  if(e.mcExposed>0)armor(2,'REFLECTED','The deflected hammer shattered a seal',e.mcExposed);
+  if(e.mcBrace>0&&!e.mcCracked)armor(1,'THE BROKEN NAVE',G.marbleArena?.nave?.rider?'Jump between the ivory grips':G.p.z>1670&&e.mcAge<14&&!G.storyState?.flags?.['mc.scholars']?'Shield the scholars on either roof':'Climb west or take the middle stairs');
+  else if(e.mcCracked&&e.mcExposed>7)armor(2,'CROWN SPLIT','Aim for the broken seal',e.mcExposed);
+  else if(e.mcExposed>0)armor(2,'REFLECTED','The deflected hammer shattered a seal',e.mcExposed);
   else if(e.mcFractures>0)armor(Math.min(1.35,.52+e.mcFractures*.28),'BROKEN SEALS','Each reflected blow deepens the cracks');
   else armor(.12,'SEALED MARBLE','Face a screen toward the hammer and shelter behind it');
  }
@@ -88,6 +90,7 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   else if(broken)armor(Math.min(1,.64+.12*(e.akCounters||1)),'WEAKENED WARD','His ward stays cracked for this form');
   else armor(e.phase===2? .32:.4,'ROYAL WARD',e.phase===2?'Leap over the wave or catch his beam on a pillar':'Lead his rush or beam into a pillar');
  }
+ if(e.mcBrace>0&&e.untargetable){r.factor=0;r.transition=true;return r;}
  if(r.hint&&(e.untargetable||r.floor&&e.hp<=Math.ceil(e.maxHp*r.floor))){
   r.factor=0;r.transition=true;r.seconds=0;r.label=e.marksmanCrossing?'CROSSING':'REINFORCEMENTS';
   r.hint=e.marksmanCrossing?'Follow her cable from the west perch or take the east trail':'The royal guard is entering the hall';
@@ -139,7 +142,7 @@ function cue(G,e,keys={}){
  if(e.fallenDuel){if(e.fallState==='feint')return out('Feint — wait for the real sweep');if(e.fallState==='thrust')return out('Sidestep or strike as his arm snaps forward');if(e.fallState==='sweep')return out('Sweep — '+dodge+' to move behind the blade');if(e.fallState==='stagger')return out('Blade caught — attack now',true);if(e.fallState==='recover')return out('Advance before he regains his footing');}
  if(e.frostOfficer){const threats=(G.enemies||[]).filter(q=>q.frostOfficer&&live(q)&&['wind','strike'].includes(q.offState));const t=threats.find(q=>q.offState==='strike')||threats[0];if(t)return out(t.frostOfficer==='shield'?'Shield wave — '+jump+' to jump':t.frostOfficer==='spear'?'Spear rush — sidestep the lane':'Ice rising — keep moving');return out('Use the ramps to split the officers; flank the shield');}
  if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Reach a cooling valve while it recovers');}
- if(e.marbleGuardian){if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
+ if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
  if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Head resting — strike the pale joint':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Jaws open — move sideways');}
  if(e.finalKing){
   if(!['fight1','fight2'].includes(e.akStage))return null;

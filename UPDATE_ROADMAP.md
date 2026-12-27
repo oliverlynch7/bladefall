@@ -4614,3 +4614,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Signal the tall and forked markers above the sailcloth lookout, or cast the lifeline by the dry rope and bring the stranded crew back on foot. A rescued pilot helps protect the hull.
 - Trim the sail with Interact as gusts change. At the repair stop, the new helmsman can switch between the sheltered sea cave and the patrolled headland.
 - A wreck in ordinary play sends a skiff back to shelter. Take a spare cutter for the lost sailing leg. Cleared boarding fights stay cleared. Permadeath keeps its original stakes.
+
+### 2.471.0 · The turning gallery and the broken nave
+
+- Follow Ione’s sun and moon engravings. Turn the gallery under your feet to cross to the Sky Library or follow either side to the hidden atlas.
+- Shelter the scholars under a blue awning for a healing spring, or cross the rising street straight to the protective screens.
+- Take the west roofs to the hand that broke the nave. Jump between plates, brace against the shake and split the crown to open the armor. A missed brace costs a grip. The orb is still reachable by either tactic.

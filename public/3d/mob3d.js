@@ -13,6 +13,47 @@ import { loadModelAnyExt } from './loadmodel.js?v=1981s';
 // This renderer never changes combat state. Props still use the shared kit loader
 // below; unknown enemies retain the legacy rendering fallback.
 const castLight=new THREE.Color();
+// Preserve the animated attack clips when the guardian leaves the nave.
+// Restore translations too, including before the pool reassigns this actor.
+function unplant(rec){
+ if(!rec.plant)return;
+ for(const [b,p,q] of rec.plant){b.position.copy(p);b.quaternion.copy(q)}
+ rec.plant=null;
+}
+function plant(rec,e){
+ const a=e.mcBrace,b=rec.acting.bones;
+ if(!a||!b.forearmL||!window.BFNave)return;
+ const P=window.BFNave.pose(e),{size}=window.BFNave;
+ rec.plant=[];
+ const joint=(name,xyz,x=0,z=0)=>{
+  const j=b[name];if(!j)return;
+  rec.plant.push([j,j.position.clone(),j.quaternion.clone()]);
+  if(xyz)j.position.lerp(new THREE.Vector3(...xyz),a);
+  j.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,0,z)),a);
+ };
+ const h=P.hips.map(v=>v/size);
+ // The body and boots counter-move. A planted sole does not slide with
+ // the pelvis, and the separate gold plate sits in the same shoulder frame.
+ joint('root',[0,0,0]);
+ joint('body',[h[0],.4+h[1],h[2]]);
+ joint('armL',[-.29,.28,0],P.reach);
+ joint('forearmL',[-.025,-.15,.0175],P.pitch-P.reach);
+ joint('head',[0,.37,0],P.shake*.1-.07);
+ joint('armR',[.29,.28,0],P.curl*.23-.18,.16+P.curl*.56);
+ joint('forearmR',[.025,-.15,.0175],-.49-P.curl*.32);
+ for(let i=0;i<2;i++){
+  const foot=P.foot(i),s=i?'R':'L';
+  joint('leg'+s,null,-foot[1]/104);
+  const shin=b['shin'+s];if(!shin)continue;
+  const v=new THREE.Vector3((i?1:-1)*.005+(foot[0]-P.hips[0])/size,
+   -.135+(foot[1]-P.hips[1]-808*(1-P.rise))/size,(foot[2]-P.hips[2])/size);
+  v.applyAxisAngle(new THREE.Vector3(1,0,0),foot[1]/104);
+  joint('shin'+s,v.toArray(),foot[1]/104);
+ }
+ rec.root.position.y=THREE.MathUtils.lerp(rec.root.position.y,0,a);
+ rec.root.scale.lerp(new THREE.Vector3(size,size,size),a);
+ rec.root.rotation.x*=1-a;rec.root.rotation.z*=1-a;
+}
 const MOB_CAST = Object.fromEntries(["grunt", "flyer", "emberling", "frostling", "toxling", "shadeling", "sparkling", "goblin", "bones", "slime", "slimelet", "caster", "charger", "mimic", "dustjackal", "cragspitter", "galewisp", "thornboar", "sporeback", "sentinel", "revenant", "dummy", "bosscrystal", "frostshell", "frostlobber", "magmaskit", "embertotem", "blinkstalker", "voidtether", "sunpriest", "marblestatue", "siegeknight", "royalarcanist", "brute", "warden", "archer", "sorcerer", "colossus", "king", "tyrant", "marblecolossus"].map(type => [type, {file:'enemy-assets/'+(articulatedTypes.has(type)?'articulated/':'')+(['archer','brute','warden'].includes(type)?type+'-v1980':type)}]));
 MOB_CAST['officer-shield']={file:'enemy-assets/officers/shield'};MOB_CAST['officer-spear']={file:'enemy-assets/officers/spear'};
 for(const type of ['prison_pike','prison_guard','prison_hound','prison_vessel','prison_bell','prison_maw','prison_unbound'])MOB_CAST[type]={file:'enemy-assets/upgraded/'+type+'-v2142'};
@@ -173,7 +214,7 @@ function play(rec,name,duration){
   a.reset().setEffectiveTimeScale(duration ? a.getClip().duration/Math.max(.08,duration) : 1).setEffectiveWeight(1).fadeIn(blend).play();rec.cur=name;
 }
 function release(rec){
-  resetPerformance(rec);_actors.delete(rec.enemy);rec.enemy=null;rec.root.visible=false;rec.mixer.stopAllAction();
+  if(rec.plant)unplant(rec);resetPerformance(rec);_actors.delete(rec.enemy);rec.enemy=null;rec.root.visible=false;rec.mixer.stopAllAction();
 }
 function disposeActor(rec){
   rec.mixer.stopAllAction();rec.mixer.uncacheRoot(rec.root);rec.root.traverse(o=>{if(o.userData.ownedDetail)o.geometry.dispose()});rec.root.removeFromParent();
@@ -226,7 +267,7 @@ function syncMobsInner(scene,dt,camera){
     }
     if(!rec&&!e.dead)rec=acquireMob(type,e);
     if(!rec)continue;
-    resetPerformance(rec);
+    if(rec.plant)unplant(rec);resetPerformance(rec);
     if(e.dead){
       if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}
       rec.death-=dt;if(rec.death<=0||corpses>=12){release(rec);continue;}
@@ -315,6 +356,7 @@ function syncMobsInner(scene,dt,camera){
     if(rec.cur==='Move'&&rec.actions.Move)rec.actions.Move.setEffectiveTimeScale(Math.max(.65,Math.min(1.7,speed/(e.speed||60))));
     rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;
     rec.mixer.update(animDt);act(rec,e,window.__BF3?.meta?.reduceMotion);
+    if(e.marbleGuardian&&e.mcBrace)plant(rec,e);
     if(e.stride)window.BFEnemyStride.pose(rec,e,speed,window.__BF3?.meta?.reduceMotion);
     rec.animateDetail?.(performance.now()/1000);
     if(e.bruteOrchard||e.marbleGuardian||e.furnaceColossus||e.frostOfficer||e.finalKing)window.BFField?.joints.set(e,rec.acting.bones);

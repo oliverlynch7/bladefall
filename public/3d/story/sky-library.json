@@ -1220,6 +1220,62 @@
           "text": "The dragon accepts your help. Finish Sky Library and enter the guardian hall to keep your new companion. Then select Sunspire Dragon at the Beastkeeper. Leaving or dying before that loses this rescue."
         }
       ]
+    },
+    "sl.rotate": {
+      "once": false,
+      "effects": [
+        {
+          "type": "item",
+          "id": "sl.dial",
+          "amount": 1
+        }
+      ]
+    },
+    "sl.call.east": {
+      "once": false,
+      "effects": [
+        {
+          "type": "item",
+          "id": "sl.dial",
+          "amount": 1
+        }
+      ]
+    },
+    "sl.call.west": {
+      "once": false,
+      "effects": [
+        {
+          "type": "item",
+          "id": "sl.dial",
+          "amount": 1
+        }
+      ]
+    },
+    "sl.call.north": {
+      "once": false,
+      "effects": [
+        {
+          "type": "item",
+          "id": "sl.dial",
+          "amount": 1
+        }
+      ]
+    },
+    "sl.atlas": {
+      "once": true,
+      "effects": [
+        {
+          "type": "flag",
+          "id": "sl.atlas"
+        },
+        {
+          "type": "note",
+          "id": "sl.atlas",
+          "region": "palace",
+          "title": "Ione’s brass atlas",
+          "text": "The giant braces its left hand against the broken nave. Climb the pale grips toward the crown and hold on when its fingers curl. A turned screen can still break the hammer’s blow."
+        }
+      ]
     }
   },
   "dialoguePolicy": 1

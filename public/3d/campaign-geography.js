@@ -154,7 +154,7 @@ function apply(G,zone){
    floor('guardian-gallery',0,-4550,400,1150,1630);floor('archive-wing',1320,-4630,400,1210,1160);
    floor('display-wing',-1330,-4000,440,1030,720);floor('hidden-study',-1500,-4650,480,650,640);
    // Each annex opening is aligned with the route that actually enters it.
-   rect('vestibule',0,-110,120,1240,1350,600,{north:[[0,590]],west:[[-600,440]]});
+   rect('vestibule',0,-110,120,1240,1350,600,{south:[[0,415]],north:[[0,590]],west:[[-600,440]]});
    rect('keeper-hall',0,-1240,200,1070,800,650,{south:[[0,600]],north:[[0,760]],east:[[-1350,470]]});
    rect('records-wing',1130,-1900,320,860,1020,650,{north:[[1130,420]],south:[[1130,470]],west:[[-2410,300]]});
    rect('reading-nave',0,-2800,300,1320,1320,760,{south:[[0,830],[-630,280],[980,440]],north:[[0,820]],west:[[-3260,440],[-2350,480]],east:[[-3200,450],[-2450,440]]});
@@ -185,7 +185,7 @@ function apply(G,zone){
    hazard('folding-shelf-gallery',{x:2060,z:-4140,w:840,d:800});hazard('nesting-terraces',{x:-3060,z:-3630,w:1800,d:1500});
    route('Library central nave',[[0,430],[0,-1250],[0,-2500],[0,-3250],[0,-3900],[0,-5260]]);
   }else{
-   rect('guardian-hall',0,0,0,2150,2220,1000,{north:[[0,870]]});rect('orb-sanctuary',0,-1690,220,1080,830,700,{south:[[0,860]]});arch('guardian-hall-vault',0,700,0,2040,960);
+   rect('guardian-hall',0,0,0,2150,2220,1000,{south:[[-200,1010]],north:[[0,870]]});rect('orb-sanctuary',0,-1690,220,1080,830,700,{south:[[0,860]]});arch('guardian-hall-vault',0,700,0,2040,960);
   }
  }
  if(zone==='hollow'){

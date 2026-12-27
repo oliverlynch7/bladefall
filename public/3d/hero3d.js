@@ -1,6 +1,8 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
 import {syncTown} from './town-life.js?v=2465';
+import {syncNave} from './nave-art.js?v=2471';
+import {syncGallery} from './gallery-art.js?v=2471';
 import {syncPilotage} from './pilot-art.js?v=2470';
 import {syncShift} from './shift-art.js?v=2469';
 import {syncWhiteout} from './whiteout-art.js?v=2468';
@@ -60,7 +62,7 @@ import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
 import { WORLD3D, syncWorld } from './world3d.js?v=2462';
-import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2469';
+import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2471';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
 const ASSETS = '../slice3d/assets/';       // shared with the slice; not duplicated
@@ -2187,7 +2189,7 @@ export function drawHero3D(p, t, firstPass=true){
       if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
-      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);syncShift(scene,window.__BF3?.G,dt,cam);syncPilotage(scene,window.__BF3?.G,dt);}
+      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);syncShift(scene,window.__BF3?.G,dt,cam);syncPilotage(scene,window.__BF3?.G,dt);syncGallery(scene,window.__BF3?.G,dt);syncNave(scene,window.__BF3?.G,dt);}
       syncRiftShards(scene);
       if(!p._portrait){syncCampaignRest(scene);syncCampaignObjects(scene,dt);}
   syncProjectiles(scene);
@@ -2302,7 +2304,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(!firstPass)scene.background=null;
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
-    const fp=_isLocal&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
+    const fp=_isLocal&&!window.__BF3?.G?.marbleArena?.nave?.rider&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
     if(fp&&p.climb&&wrap.visible){hidden.push(wrap);wrap.visible=false;}
     const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;

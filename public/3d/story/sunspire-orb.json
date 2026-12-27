@@ -256,6 +256,18 @@
         }
       ]
     },
+    "mc.shade.west": {
+      "once": true,
+      "effects": [{"type":"flag","id":"mc.scholars","value":true}]
+    },
+    "mc.shade.east": {
+      "once": true,
+      "effects": [{"type":"flag","id":"mc.scholars","value":true}]
+    },
+    "mc.crown": {
+      "once": true,
+      "effects": [{"type":"flag","id":"mc.crown","value":true}]
+    },
     "mc.guide": {
       "once": true,
       "effects": [

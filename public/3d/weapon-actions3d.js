@@ -30,8 +30,13 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  let supportError=0;
  if(profile?.kind==='bow'||profile?.kind==='crossbow'){
   const cross=profile.kind==='crossbow';
-  const draw=cross?(charging?1:1-Math.sin(Math.PI*phase)):Math.min(1,(s.draw||0)/.19);
-  aimBow(root,grip,body,draw,draw*.045,cross?charging||phase<.22||phase>.85:draw>.01);
+  const spec=window.BFArchery?.kit(p.weapon),delay=action?.charged?.042:action?.running?spec?.run:spec?.delay;
+  const loose=spec?delay/spec.action:.23;
+  const tension=Math.min(1,(s.draw||0)/.19);
+  const drawn=charging||phase<loose;
+  const draw=cross?(drawn?1:Math.max(0,Math.min(1,(phase-.47)*2.45))):
+    charging?tension:Math.min(1,Math.max(0,(loose+.10-phase)/.10))*(action?.charged?1:.78);
+  aimBow(root,grip,body,draw,draw*.045,drawn||cross&&phase>.88);
   supportError=grip.userData.supportError||0
  }else if(profile?.name==='Scythe'){
   reapHold(root,grip,body,'throw',charging?.23:phase);supportError=grip.userData.supportError||0

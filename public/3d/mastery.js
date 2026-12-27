@@ -4,7 +4,7 @@
 const paths={
  mage:['Mix two elements','Hit the same enemy with different elements within 5s. Alternate basic attacks and spells. Ice slows, fire splashes and lightning chains.','Widen the reaction and restore 6 mana.'],
  reaper:['Spend a soul','Fallen foes leave souls. Reap or charge a scythe throw to spend up to three on a stronger hit that heals you.','Spend souls for a brief shield as well.'],
- ranger:['Land a perfect draw','Release a bow when the gold glint flashes. With auto-attack or another weapon, hit just after dodging. A precise hit deals extra damage.','Precision also shortens your dodge recovery.'],
+ ranger:['Land a perfect draw','Release a longbow when the gold glint flashes. With auto-attack or another weapon, hit just after dodging. A precise hit deals extra damage.','Precision also shortens your dodge recovery.'],
  warrior:['Land a riposte','Dodge an incoming blow, then counter within two seconds for a crushing hit.','The counter shields you.'],
  paladin:['Invoke sanctuary','Follow a successful skill with a close strike to restore health.','Gain a ward and mend a nearby pet.'],
  berserker:['Unleash fury','Land three rapid hits below 80% life, or five at full strength. The last one restores health.','Extend fury through longer pauses.'],
@@ -60,7 +60,7 @@ function decide(g,m,e,el,shot){
  const school=spell?(el&&el!==p.weapon?.el?el:(p.weapon?.el==='ice'?'fire':'ice')):(el||p.weapon?.el||'lightning');
  const switched=s.target&&s.target!==e,paired=gap<2&&(switched||spell!==s.spell);
  const quick=now-s.dodge<1.45,dodged=now-s.evade<2,near=d<=165;
- const perfect=shot?.precision||quick&&(m.autoAttack||p.weapon?.art!=='bow');
+ const perfect=shot?.precision||quick&&(m.autoAttack||p.weapon?.art!=='bow'||p.weapon?.arche==='shortbow');
  let trigger=false,scale=1;
  switch(id){
   case 'mage':trigger=s.target===e&&gap<5&&s.school!==school;break;

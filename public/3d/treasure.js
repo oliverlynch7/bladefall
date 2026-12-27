@@ -16,6 +16,7 @@ window.BFTreasures=(()=>{
   great:[2,'The Unbarred Door','The edge bears the teeth of a broken portcullis.'],
   hammer:[4,'Last Ember','Its maker quenched it in the ashes of a fallen foundry.'],
   axe:[0,'Orchard King','A woodcutter carried it the night the trees burned.'],
+  shortbow:[1,'Redwing','A courier carried it over the flooded roofs of the old harbor.'],
   bow:[1,'Ternflight','Once drawn by the lookout who spotted the first black sails.'],
   crossbow:[2,'The Lockmaker','Its maker hid the key to his cell inside the trigger.'],
   javelin:[5,'Saltwake','Brought up in a net, point first, after the great storm.'],

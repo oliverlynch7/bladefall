@@ -10,7 +10,8 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  grip.name='WeaponPalmGrip';grip.position.fromArray(palm.right);grip.rotation.z=Math.PI/2;
  grip.userData={_weap:true,inkWeapon:true,gripProfile:profile};
  if(profile.kind==='bow'){
-  profile.stringHalf=.68+tier*.026;profile.stringX=-.24;
+  profile.stringHalf=w.arche==='shortbow'?.53+tier*.018:.735+tier*.026;
+  profile.stringX=w.arche==='shortbow'?-.197:-.24;
   const string=new T.Line(new T.BufferGeometry().setFromPoints([-1,0,1].map(s=>new T.Vector3(profile.stringX,s*profile.stringHalf,0))),new T.LineBasicMaterial({color:'#ffe2a8'}));
   string.name='BowString';string.userData={_weap:true,signaturePart:true};grip.add(string)
  }
@@ -79,8 +80,16 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  shaft(-.13,.13);const string=grip.getObjectByName('BowString');
  for(const s of sides){
  const tx=profile.stringX,ty=profile.stringHalf;
- const points=[[0,.08],[.12,.26],[.075,.46],[tx,ty],[0,.41],[.022,.27],[-.04,.15]];
- blade(points.map(([x,y])=>[x,y*s]),iron);shard(gold,.055,s*.29,.048,.21,s*.12,.036);shard(gem,.077,s*.35,.04,.12,s*.32,.075);shard(edge,0,s*.49,.026,.17,s*1.11)
+ if(w.arche==='shortbow'){
+  blade([[0,.09],[.148,.215],[.12,.33],[-.065,ty-.08],[tx,ty],[-.07,ty-.148],[.035,.285],[-.04,.16]].map(([x,y])=>[x,s*y]),iron);
+  shard(gold,.07,s*.24,.052,.133,s*.23,.034);shard(gem,.085,s*.265,.032,.071,s*.22,.07);
+  shard(edge,-.075,s*(ty-.096),.026,.127,-s*.98);
+ }else{
+  const points=[[0,.08],[.12,.26],[.075,.46],[tx,ty],[0,.41],[.022,.27],[-.04,.15]];
+  blade(points.map(([x,y])=>[x,y*s]),iron);
+  shard(gold,.055,s*.29,.048,.21,s*.12,.036);shard(gem,.077,s*.35,.04,.12,s*.32,.075);shard(edge,0,s*.49,.026,.17,s*1.11);
+  shard(gold,tx+.064,s*(ty-.058),.025,.145,-s*.85);
+ }
  }
   const arrow=new T.Group();arrow.name='NockedArrow';grip.add(arrow);
   const attach=(g,m,x,y,z)=>{const n=add(g,m,x,y,z);arrow.add(n);return n};

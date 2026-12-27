@@ -18,7 +18,7 @@ const styles={
 };
 // Transient input timing belongs to the current attempt, never to a save.
 const controls=new WeakMap();
-function resetControls(g){if(g){controls.delete(g);if(g.p){cancelDraw(g.p);root.BFSteel?.relax(g.p)}}}
+function resetControls(g){if(g){controls.delete(g);if(g.p){cancelDraw(g.p);root.BFSteel?.relax(g.p);root.BFArchery?.cancel(g.p)}}}
 function readControls(g,p,input,dt,locked){
  if(locked||p.dead||p.downed||p.dragonRide||p.sitting||p.recoverT>0){
    resetControls(g);return false;
@@ -72,6 +72,9 @@ function pattern(w,trained=true,auto=false){
 }
 function handling(w,trained=true,auto=false,bind='C'){
  const key=bind==='—'?'Assign Guard':bind;
+ if(w.arche==='shortbow')return 'Hold for quick arrows · Fire mid-jump · Run for a faster shot';
+ if(w.arche==='bow')return (auto?'Turn off auto for a long draw':'Hold to draw, release to pierce')+' · Fire from the ground · Dodge to lower';
+ if(w.arche==='crossbow')return 'Three bolts per volley · Ground only · Dodge while reloading';
  if(w.arche==='sword'&&trained)return 'Tap twice or hold to sweep · Run for a diagonal cut · '+key+' to guard';
  if(w.arche==='rapier'&&trained)return 'Hold to thrust · Run to lunge · '+key+' for a brief point guard';
  if(w.arche==='great'&&trained)return (auto?'Turn off auto for charge':'Hold to plant, release to cleave')+' · Run for an overhead · '+key+' to brace';

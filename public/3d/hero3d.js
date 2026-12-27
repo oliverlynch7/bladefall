@@ -1,9 +1,9 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncTown} from './town-life.js?v=2438';
 import {syncLife} from './aerth-world.js?v=2432';
-import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2448';
-import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2448';
-import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2448';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2449';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2449';
+import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2449';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
 import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2435';
 import {syncInspectionMirror} from './hub-mirror3d.js?v=2342';
@@ -11,7 +11,7 @@ const inspectionBackdrop=new THREE.Color(0x0e0d12);
 import {syncArenaArt} from './arena-art.js?v=2274';
 import {warmSceneGeometry} from './render-warmup3d.js?v=2234b';
 import {chessBlocksBoard} from './chess-visibility3d.js?v=2226e';
-import {weaponOnly} from './first-person-appearance3d.js?v=2435';
+import {weaponOnly} from './first-person-appearance3d.js?v=2449';
 import { pauseAppearance } from './pause-appearance3d.js?v=2212';
 import {syncCampaignObjects} from './campaign-object3d.js?v=2319';
 import {syncCampaignRest} from './campaign-rest3d.js?v=2183b';
@@ -2247,7 +2247,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
     const fp=_isLocal&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
-    const restoreFirstPerson=fp?weaponOnly(wrap):null;
+    const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;
     const restoreMount=mountView?hideRiddenDragon(window.__BF3?.G?.pet):null;
     const fadedActors=[],chessView=!!window.BFSocial?.camera(),chessTable=window.BFSocial?.table;
@@ -2261,7 +2261,7 @@ export function drawHero3D(p, t, firstPass=true){
     }
     if(chessView){fadeChessActor(wrap);const thomas=window.BFSocial?.npcPose('thomas'),citizens=scene.getObjectByName('Waystation citizens');if(thomas&&citizens)for(const actor of citizens.children)if(Math.hypot(actor.position.x-thomas.x,actor.position.z-thomas.z)<2)fadeChessActor(actor);}
     const restorePause=p.pausedSafe?pauseAppearance(wrap):null;
-    window.__BF_MIRROR_CHARACTER=()=>{restoreFirstPerson?.();return ()=>{if(fp)weaponOnly(wrap);};};
+    window.__BF_MIRROR_CHARACTER=()=>{restoreFirstPerson?.();return ()=>{if(fp)weaponOnly(wrap,cam);};};
     try{renderer.render(scene, cam);}finally{window.__BF_MIRROR_CHARACTER=null;restoreMount?.();restorePause?.();for(const [n,m]of fadedActors)n.material=m;restoreFirstPerson?.();for(const child of hidden)child.visible=true;scene.background=bg;scene.fog=fog;}
     const preparing=window.BF_LOADING?.active&&window.BF_LOADING.resourcesReady;
     const artPending=preparing?((window.__mob3d?.().pending?.length||0)+(window.__companionStats?.pending||0)+(window.__npcArtStats?.pending||0)):0;

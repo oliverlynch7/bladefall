@@ -4482,3 +4482,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Guard with C if available, a custom binding or the touch button. The rapier has a short point guard, the longsword covers the front and the greatsword can brace as it winds up. Dodge and camera bindings are unchanged.
 - Eligible classes can select a style at the Quartermaster. Healers without a suitable weapon now start with an Abbey scepter and have matching shop stock.
 - Checked three-target rows, misses, walls, guards and a heavy stagger in staged Sparring Hall simulations. Checked guard poses in the renderer and a purchase, pin, equip and reload on a copied older save. Unit checks covered 36 facing angles and boss protection.
+
+### 2.449.0 · Archery
+
+- The Ranger’s Cracked Shortbow now fires on the move and in the air. Longbows draw on the ground and reward distance and timing. A dodge lets down a draw. Crossbows fire three bolts with one hit per target and keep their reload through a dodge.
+- Choose a bow at the Quartermaster. A one-time adjustment preserves existing longbow grades, bonuses and pins. Shortbows can trigger Ranger precision after dodging. First person keeps the hands and weapon together below the aim line.
+- Checked three lanes, point blank, running fire, jumps, draw cancellation and thin cover with staged targets. Checked all three camera views, an old save, shop purchase and reload. Timing and collision tests cover five update rates and 180 trajectories.

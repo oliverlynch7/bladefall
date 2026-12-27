@@ -25,6 +25,14 @@ const x={camMode:'fps'},y={camMode:'fps'};C.wheel(x,16);C.wheel(y,1,1);ok(x.fpsF
  }
  staff.name='Ink sword';const restoreOther=weaponOnly(rig);
  ok(palm.quaternion.equals(carry),'first-person framing stays local to the staff');restoreOther();
+ const view=new Three.PerspectiveCamera(75,1.6,.1,800);
+ for(const kind of ['bow','crossbow']){
+  palm.userData.gripProfile={kind};rig.position.set(100,60,-180);
+  const original=rig.position.clone();
+  const restore=weaponOnly(rig,view);
+  ok(rig.position.x>100&&rig.position.y<60&&rig.position.z<-180,kind+' opens the center of the view');
+  restore();ok(original.equals(rig.position)&&palm.quaternion.equals(carry),kind+' restores the world and grip');
+ }
  const game=fs.readFileSync('public/3d/index.html','utf8');for(const m of game.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!/\bsrc\s*=|type=["'](?:module|importmap)/.test(m[1])&&m[2].trim())new vm.Script(m[2]);
  ok(game.includes("'shoulderZoom','overheadZoom'"),'zoom saved in global preferences');ok(game.includes("e.target!==canvas&&document.pointerLockElement!==canvas"),'wheel leaves menu scrolling alone');
  console.log(`${checks} camera and local appearance regression checks passed.`);

@@ -14,3 +14,7 @@
 .ally-card button.bigbtn{width:100%;display:block;margin:0 auto}#allyBack{width:50%;margin-top:13px}
 #journalAllies{background:#162532;border:1px solid #ad9364;border-radius:6px;padding:9px 15px;color:#ffdb9f;font:600 15px Georgia;cursor:pointer}
 @media(max-width:630px){.ally-body{grid-template-columns:1fr;gap:8px}.ally-body nav{grid-template-columns:repeat(2,1fr)}.ally-entry{padding:8px;gap:6px}.ally-entry svg{width:22px}.ally-entry em,.ally-entry small{display:none}.ally-entry b{font-size:15px}.ally-body h3{font-size:25px}.ally-body section{padding:11px 14px}.ally-card header p:not(.ovsub){font-size:13px;margin-bottom:8px}}
+
+#allyLine{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(144px,23vh,248px);z-index:40;max-width:min(570px,78vw);width:max-content;box-sizing:border-box;border-radius:6px;padding:.53em 1.1em;background:#07121eee;box-shadow:0 2px 13px #0a111866;border-block:1px solid #eedda652;pointer-events:none;text-align:center;font:500 clamp(15px,1.2vw,22px)/1.44 Georgia;color:#fff8e9}
+#allyLine strong{margin-right:.65em;font-size:.96em}
+@media(max-width:650px){#allyLine{bottom:auto;top:26%;font-size:15px;max-width:88vw}}

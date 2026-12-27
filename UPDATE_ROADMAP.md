@@ -4571,3 +4571,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Free Bren from the western camp in Black Woods and silence the signal. Protect the abbey patients to meet Nell Reed. Look for Tess’s maps near the north cages once the prisoners reach shelter.
 - Bring the shift out of the Great Furnace for Orin, cut Kit Vale free in the wreck cave on Thunder Cliffs or save the Sky Library records for Sela. Each travels with signature gear, their own combat timing and a reason to help.
 - Checked isolated saves, boss retries, a dive, a two-client local party and staged encounters. Companion tuning and travel distances still benefit from longer playtests.
+
+### 2.464.0 · Company at the Waystone
+
+- Look for your chosen Ally east of the Waystone, beside the flowering tree. Speak with them before a journey and again when you bring them home safely.
+- Eighteen original performances. Recruits react to their own combat situations with a shared cooldown. Mouths and expressions follow the recording.
+- The NPC volume and recorded voice controls apply. Captions stay available when muted. Checked dialogue, quiet mode, return tracking, warning cooldowns and decoding in Chrome.

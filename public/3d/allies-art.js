@@ -101,10 +101,10 @@ function syncPost(scene,g,dt){
  if(post.actor)post.actor.tick(dt,{expression:v.prop==='watch'?'f':'w',reduce:b.meta.reduceMotion});
  if(post.gem&&!b.meta.reduceMotion)post.gem.rotation.y=g.time*1.35;
 }
-let view;
+let view,guest;
 function pose(actor,a,dt,reduce){
  const j=actor.joints,root=actor.root,h=BFAllies.people[a.id];
- actor.tick(dt,{moving:a.walking,expression:a.hurt?'w':a.aim?'f':null,reduce});
+ actor.tick(dt,{moving:a.walking,voice:BFAllyLines.face(window.__BF3.G,a.id),expression:a.hurt?'w':a.aim?'f':null,reduce});
  root.position.set(a.x,a.y+.72,a.z);
  const fall=Math.min(1,(a.fall||0)*2.8);
  root.rotation.set(-fall*1.48,a.yaw||0,0,'YXZ');
@@ -139,6 +139,15 @@ function pose(actor,a,dt,reduce){
 }
 export function syncAllies(scene,g,dt){
  syncPost(scene,g,dt);
+ const b=window.__BF3,person=!b.MP.active&&BFAllyLines.meeting(g,b.meta);
+ if(guest&&(guest.root.parent!==scene||person?.id!==guest.profile.id)){
+  guest.dispose();guest=null;
+ }
+ if(person){
+  if(!guest){guest=rig(person.id);guest.root.scale.setScalar(60*guest.profile.height/guest.nativeH);scene.add(guest.root)}
+  const near=Math.hypot(person.x-g.p.x,person.z-g.p.z)<156;
+  pose(guest,{...person,yaw:near?Math.atan2(g.p.x-person.x,g.p.z-person.z):-.88,walking:false,pose:0,wind:0},dt,b.meta.reduceMotion);
+ }
  const a=g?.ally;
  if(view&&(view.a!==a||view.actor.root.parent!==scene||a.fall>2)){
   view.actor.dispose();view.beam?.geometry.dispose();view.beam?.material.dispose();view.beam?.removeFromParent();view=null;

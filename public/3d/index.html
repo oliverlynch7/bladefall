@@ -1093,7 +1093,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./soundscape.js?v=2418f"></script>
 <link rel="stylesheet" href="./homecoming.css?v=2448">
 <link rel="stylesheet" href="./guild.css?v=2462">
-<link rel="stylesheet" href="./allies.css?v=2463">
+<link rel="stylesheet" href="./allies.css?v=2464">
 <link rel="stylesheet" href="./road-legacy.css?v=2419h">
 <script src="./race-echo.js?v=2419h"></script>
 <link rel="stylesheet" href="./tides.css?v=2420u">
@@ -1313,7 +1313,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./frontier.js?v=2461"></script>
 <script src="./homecoming.js?v=2462"></script>
 <script src="./guild.js?v=2462"></script>
-<script src="./allies.js?v=2463"></script>
+<script src="./allies.js?v=2464"></script>
+<script src="./company-lines.js?v=2464"></script>
 <script src="./guided-tutorial.js?v=2461"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
@@ -1335,7 +1336,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.463.0-company';
+const VERSION3D='2.464.0-campfire';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6411,6 +6412,7 @@ function frontierReturn(){
  const abbey=scene.frontierId==='abbey',marsh=scene.frontierId==='marsh',isles=scene.frontierId==='isles';
  portalTraverse(()=>{
   if(G!==scene||scene.p.dead)return;
+  if(scene.frontier?.state?.won)BFAllyLines.returned(scene,meta,MP.active);
   meta.hero=snapOf(scene.p);meta.bank=null;persist();openHub();
   if(G?.hubArt?.city){
    const spawn=isles?{x:BFIsles.dock.x,y:0,z:BFIsles.dock.z+139}:marsh?{x:BFMarsh.dock.x-133,y:0,z:BFMarsh.dock.z+69}:abbey?{x:-357,z:138,y:0}:{x:BFFrontier.dock.x-119,z:BFFrontier.dock.z-65,y:0};
@@ -6901,7 +6903,7 @@ function zoneClear(){
   if(MP.active&&MP.isHost)for(const c of MP.conns)try{c.send({t:'campaignClear',zone:G.zone,rseed:G.runSeed});}catch(e){}
   const Z=curZone();
   meta.hero=snapOf(G.p); meta.bank=null; meta.run=null;        // everything banks — new save point
-  if(isCampaignAdventure())window.BFDeeds?.earn(G,meta,'clear');
+  if(isCampaignAdventure()){BFAllyLines.returned(G,meta,MP.active);window.BFDeeds?.earn(G,meta,'clear');}
   BFRoadStories.remember(G,meta.fieldBook);
   const newSeals=G.zone<7&&!meta.ngPlus&&!meta.zoneDone[Z.id]&&!(meta.zoneMax>G.zone)?2:0;
   G._cityNews=!meta.zoneDone[Z.id]&&meta.bellbridge?BFBellbridge.news[G.zone]:null;
@@ -21467,6 +21469,10 @@ function updateInteract(){
    if(MP.active)toast(t.text);else openJournal('road-'+t.key);
   });
   if(!it&&(G.frontier||G.hubArt?.city))it=frontierRules(G).interact(G,frontierKit)||(!G.frontier&&(BFSpringfall.interact(G,frontierKit)||BFMarsh.interact(G,frontierKit)||BFIsles.interact(G,frontierKit)));
+  if(!it&&!MP.active&&G.hub){
+   const q=BFAllyLines.where(G,meta);
+   if(q)it={...q,act:()=>{if(q.act())persist()}};
+  }
   if(!it&&!MP.active&&isCampaignAdventure()&&G.area===1&&(G.zone<=1||G.zone===5))it=BFAllies.rescue(G,meta,allyKit());
   G.interact=it; updateInteractPrompt();
 }
@@ -21693,7 +21699,7 @@ function allyBoard(back,pick){
  const h=BFAllies.people[focus],o=BFAllies.offer(g,meta,focus,MP.active),n=BFAllies.power(g,focus);
  const hp=focus===t?.id&&t.hp!=null?Math.ceil(t.hp)+' / ':'';
  beginPause();mode='menu';showGameUI(false);
- showOverlayHTML('<div class="card ally-card"><header><p class="ovsub">BELLBRIDGE &nbsp; / &nbsp; COMPANY BOOK</p><h2 class="ovh">Adventuring Allies</h2><p>One Ally per solo trip. Your pet travels separately. A fallen Ally rests until your next outing.</p></header><div class="ally-body"><nav>'+rows+'</nav><section style="--hue:'+h.color+'"><small>'+h.role+'</small><h3>'+h.name+'</h3><strong>'+h.gear+'</strong><p>'+h.style+'</p><div class="ally-stats"><span>'+hp+n.hp+' HP</span><span>'+n.damage+' hit</span><span>'+h.cycle.toFixed(2)+'s</span></div><div class="ally-note">'+(o.why||'Signature gear stays with '+h.name.split(' ')[0]+'.')+'</div>'+(o.act?'<button class="bigbtn" id="allyChoose">'+o.act+'</button>':'')+'</section></div><button class="bigbtn ghost" id="allyBack">Back</button></div>');
+ showOverlayHTML('<div class="card ally-card"><header><p class="ovsub">BELLBRIDGE &nbsp; / &nbsp; COMPANY BOOK</p><h2 class="ovh">Adventuring Allies</h2><p>One Ally per solo trip. Your pet travels separately. A fallen Ally rests until your next outing.</p></header><div class="ally-body"><nav>'+rows+'</nav><section style="--hue:'+h.color+'"><small>'+h.role+'</small><h3>'+h.name+'</h3><strong>'+h.gear+'</strong><p>'+h.style+'</p><div class="ally-stats"><span>'+hp+n.hp+' HP</span><span>'+n.damage+' hit</span><span>'+h.cycle.toFixed(2)+'s</span></div><div class="ally-note">'+(o.why||(g.hub&&selected===focus?'Meet east of the Waystone for a chat.':'Signature gear stays with '+h.name.split(' ')[0]+'.'))+'</div>'+(o.act?'<button class="bigbtn" id="allyChoose">'+o.act+'</button>':'')+'</section></div><button class="bigbtn ghost" id="allyBack">Back</button></div>');
  const card=document.querySelector('.ally-card');
  for(const el of card.querySelectorAll('[data-ally]'))el.onclick=()=>{if(G===g)allyBoard(back,el.dataset.ally)};
  card.querySelector('#allyBack').onclick=back;
@@ -26157,6 +26163,7 @@ function frame(ts){
   const _vf0=performance.now(); VOXMET.frame++; VOXMET.submitted=0; VOXMET.drawCalls=0; VOXMET.assemblies=0; VOXMET.culled=0; VOXMET.lod[0]=VOXMET.lod[1]=VOXMET.lod[2]=0;
   ensureSize();
   if(!lastT) lastT=ts; let dt=(ts-lastT)/1000; lastT=ts; if(dt>0.05) dt=0.05;
+  BFAllyLines.tick(G,meta,mode==='play'&&!MP.active&&!gameAudioPaused&&!window.BF_LOADING?.active&&!window.BFHubDialogue?.active&&!window.BFPortalTravel?.blocking);
   window.BFNarration?.tick();musicMixUpdate();journalNoticeSync();if(G?.expedition?.active?.battle||document.getElementById("convoyHud"))convoyHud();BFJournalNotice.tick(dt,mode==='play'&&!window.BF_LOADING?.active);BFAdventureHud.tick(dt,mode==='play'&&!window.BF_LOADING?.active,G);
   if(mode!=='play'||!window.HERO3D?.on){const restHint=document.getElementById('campaignRestHint');if(restHint)restHint.hidden=true;}
   window.BF_LOADING?.tick(G,mode);
@@ -27160,7 +27167,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2463"></script>
+<script type="module" src="./hero3d.js?v=2464"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

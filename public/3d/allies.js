@@ -20,7 +20,7 @@ const ids=Object.keys(people),known=id=>ids.includes(id),dist=(a,b)=>Math.hypot(
 const dedup=v=>ids.filter(id=>Array.isArray(v)&&v.includes(id));
 function read(old){
  const t=old?.trip,joined=dedup(old?.joined),met=dedup(old?.met);
- const b={joined,met,road:old?.road===true,selected:joined.includes(old?.selected)?old.selected:'',trip:null};
+ const b={joined,met,talk:dedup(old?.talk),home:dedup(old?.home),road:old?.road===true,selected:joined.includes(old?.selected)?old.selected:'',trip:null};
  if(t&&typeof t.where==='string'){
   const id=joined.includes(t.id)?t.id:'',hp=Number.isFinite(t.hp)?Math.max(0,t.hp):null;
   b.trip={where:t.where,id,hp,fallen:!!id&&(!!t.fallen||hp===0),party:t.party===true};
@@ -217,7 +217,7 @@ function special(g,a,api,dt,help){
    if(a.mend){a.skill=3;a.mend=0}
    return clearStep(api,a,p)&&approach(a,p,api,dt,215,26);
   }
-  a.yaw=Math.atan2(p.x-a.x,p.z-a.z);a.mend=(a.mend||0)+dt;
+  a.yaw=Math.atan2(p.x-a.x,p.z-a.z);if(!a.mend)a.warning=g.time+.35;a.mend=(a.mend||0)+dt;
   if(a.mend>=.83){a.mend=0;a.flare=.64;a.skill=21;api.mend(p,Math.ceil(cap*.12))}
   return true;
  }
@@ -236,7 +236,7 @@ function special(g,a,api,dt,help){
    a.yaw=Math.atan2(-x,-z);a.flare=.3;
    if(e.chargeT>0&&dist(e,a)<e.r+47){
     e.windT=0;e.chargeT=0;e.stunT=.86;e.atkTimer=Math.max(2.3,e.atkTimer||0);
-    a.skill=7.5;a.flare=.66;a.cd=.65;api.flash(a,'Braced');
+    a.warning=g.time+.35;a.skill=7.5;a.flare=.66;a.cd=.65;api.flash(a,'Braced');
    }
    return true;
   }
@@ -246,14 +246,14 @@ function special(g,a,api,dt,help){
   if(caster){
    a.yaw=Math.atan2(caster.x-a.x,caster.z-a.z);
    caster.shotW=0;caster.shotAim=null;caster.shootT=Math.max(1.6,caster.shootT||0);caster.stunT=.36;
-   a.skill=9;a.flare=.76;a.shot={x:caster.x,y:caster.y+caster.h*.64,z:caster.z};a.pose=.28;
+   a.warning=g.time+.35;a.skill=9;a.flare=.76;a.shot={x:caster.x,y:caster.y+caster.h*.64,z:caster.z};a.pose=.28;
    api.flash(caster,'Silenced');return true;
   }
  }
  const e=a.aim;
  if(!e)return false;
  if(k==='kit'){
-  if(pressure(g,e,128)>=3){a.flank=false;a.cd=Math.max(.65,a.cd);return retreat(g,a,e,api,dt)}
+  if(pressure(g,e,128)>=3){a.warning=g.time+.35;a.flank=false;a.cd=Math.max(.65,a.cd);return retreat(g,a,e,api,dt)}
   if(!a.skill&&!e.boss&&dist(e,a)<134&&pressure(g,e,150)===1){
    const yaw=e.yaw||0,dx=Math.sin(yaw),dz=Math.cos(yaw),r=e.r+32;
    const side=(a.x-e.x)*dz-(a.z-e.z)*dx>0?1:-1;
@@ -274,11 +274,11 @@ function skillHit(g,a,e,n,api){
   a.flank=null;
  }
  if(a.id==='tess'&&!a.skill&&!e.boss&&a.y+2>=e.y&&dist(a,e)>100&&(e.speed>=88||e.kind==='charger'||e.kind==='goblin')){
-  e.slowT=Math.max(e.slowT||0,a.y>e.y+9?3.45:1.65);a.skill=5.5;a.flare=.5;api.flash(e,'Snared');
+  e.slowT=Math.max(e.slowT||0,a.y>e.y+9?3.45:1.65);a.warning=g.time+.35;a.skill=5.5;a.flare=.5;api.flash(e,'Snared');
  }
  if(a.id==='orin'&&!a.skill&&!e.boss&&!e.ceKind&&!e.prisonFoe&&(e.guardBraced||e.guardPlanted||e.elite||api.armored(e))){
   e.meleeW=0;e.meleeActive=0;e.stunT=Math.max(e.stunT||0,1.05);
-  a.exposed=1.04;a.skill=6.5;a.flare=.54;api.flash(e,'Staggered');
+  a.warning=g.time+.35;a.exposed=1.04;a.skill=6.5;a.flare=.54;api.flash(e,'Staggered');
  }
  return n;
 }

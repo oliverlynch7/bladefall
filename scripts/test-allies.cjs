@@ -13,7 +13,7 @@ function setup(id='bren'){
  function foe(q={}){const a=g.ally,e={x:a.x,z:a.z+35,y:0,r:12,h:42,kind:'grunt',active:true,hp:200,speed:95,...q};g.enemies.push(e);return e}
  return {p,m,g,tick,foe,a:g.ally,api};
 }
-assert.deepEqual(A.read(null),{joined:[],met:[],road:false,trip:null,selected:''});
+assert.deepEqual(A.read(null),{joined:[],met:[],talk:[],home:[],road:false,trip:null,selected:''});
 assert.deepEqual(A.read({joined:['kit','kit','bad'],selected:'bad'}).joined,['kit']);
 {
  const m={allyBook:A.read()},g={hub:true};

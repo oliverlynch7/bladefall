@@ -1,5 +1,5 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
-import {syncAllies} from './allies-art.js?v=2463';
+import {syncAllies} from './allies-art.js?v=2464';
 import {syncTown} from './town-life.js?v=2462';
 import {syncLife} from './aerth-world.js?v=2432';
 import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2450';

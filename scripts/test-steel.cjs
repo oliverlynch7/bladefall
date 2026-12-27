@@ -37,3 +37,22 @@ S.point(p,sword,0,3,false);assert(!p.cutHand.back);
 assert.equal(S.aim(p,point,{x:20,z:0},0,false),0);
 assert.equal(S.kit({arche:'iansblade',art:'sword'}),null);
 console.log('Three swords, 36 directions, narrow lane, both flanks, roll-off, guard poses, boss resistance and legacy relic passed.');
+
+const caster={weapon:{art:'staff'},charging:true,maxHp:100,shieldHp:20};
+for(const chargeAmt of [.1,.22,.56,.92,.94]){
+ caster.chargeAmt=chargeAmt;S.focus(caster);
+ assert.equal(caster.focusWard,chargeAmt>=.22&&chargeAmt<=.92);
+}
+caster.chargeAmt=.5;S.focus(caster);
+for(const by of [{},{src:{},unblockable:true},{projectile:true,reflected:true}])assert.equal(S.absorb(caster,70,by),0);
+assert.equal(S.absorb(caster,70,{src:{}}),12);
+S.focus(caster);assert.equal(S.absorb(caster,70,{src:{}}),0);
+assert.equal(caster.shieldHp,20);
+caster.charging=false;S.focus(caster);caster.charging=true;S.focus(caster);
+assert.equal(S.absorb(caster,10,{projectile:true}),5);
+const blade={art:'spellblade',arche:'runeblade'};
+S.point(p,blade,0,5,false);
+assert(S.nextEdge(p,blade,5.5));assert(!S.nextEdge(p,{...blade},5.5));assert(!S.nextEdge(p,blade,6));
+S.point(p,blade,0,5.5,false);
+assert(!S.nextEdge(p,blade,6));assert.equal(S.kit(blade).duration,.28);
+console.log('Staff ward windows, cap, recharge and alternating spellblade edge passed.');

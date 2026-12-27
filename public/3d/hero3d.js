@@ -1,9 +1,9 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncTown} from './town-life.js?v=2438';
 import {syncLife} from './aerth-world.js?v=2432';
-import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2449';
-import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2449';
-import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2449';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2450';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2450';
+import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2450';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
 import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2435';
 import {syncInspectionMirror} from './hub-mirror3d.js?v=2342';
@@ -24,7 +24,7 @@ import {syncCosmetics,disposeCosmetics,cosmeticStats} from './cosmetic3d.js?v=22
 import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2435';
 import {syncRiftShards} from './rift-shard3d.js?v=1997';
 import {syncNpcs} from './npc3d.js?v=2438';
-import {syncProjectiles} from './projectile3d.js?v=2408c';
+import {syncProjectiles} from './projectile3d.js?v=2450';
 import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.js?v=2259';
 /* ─────────────────────────────────────────────────────────────────────────────
    BLADEFALL — 3D HERO LAYER  (proof that the renderer can be swapped)

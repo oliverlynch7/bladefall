@@ -81,6 +81,6 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  const serial=action?.serial??p.swingId??0;
  let trace=a.weaponTrace;if(!trace||trace.key!==key||trace.serial!==serial||charging)trace=a.weaponTrace={key,serial,history:[]};
  if(!charging&&dt>0){trace.history.push(tip.toArray());if(trace.history.length>9)trace.history.shift();}
- api.publish(id,{key,serial,tip:tip.toArray(),history:trace.history,x:p.x||0,y:p.y||0,z:p.z||0,yaw:p.yaw||0,charge:charging?amount:null,color:({fire:'#ff914a',ice:'#8fe5ff',void:'#bd95f2',arcane:'#cdb0ff',holy:'#fff0ad',poison:'#b6e47b'})[p.weapon?.el]||'#edcb86',time:(a.weaponVisualTime=(a.weaponVisualTime||0)+Math.max(0,dt||0))});
+ api.publish(id,{key,serial,tip:tip.toArray(),history:trace.history,x:p.x||0,y:p.y||0,z:p.z||0,yaw:p.yaw||0,charge:charging?amount:null,ward:!!p.focusWard,color:({fire:'#ff914a',ice:'#8fe5ff',void:'#bd95f2',arcane:'#cdb0ff',holy:'#fff0ad',poison:'#b6e47b'})[p.weapon?.el]||'#edcb86',time:(a.weaponVisualTime=(a.weaponVisualTime||0)+Math.max(0,dt||0))});
  s.supportError=supportError;s.actualTip=tip.toArray();if(a.local)window.HERO3D.weaponAction={key,phase:s.q,charging,supportError};return s;
 }

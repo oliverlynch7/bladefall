@@ -1104,9 +1104,9 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
 <script src="./campaign-siege.js?v=2440"></script>
 <script src="./siege-art.js?v=2440"></script>
-<script src="./steel.js?v=2448"></script>
+<script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2449"></script>
-<script src="./fieldcraft.js?v=2449"></script>
+<script src="./fieldcraft.js?v=2450"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
@@ -1269,7 +1269,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
 <script src="./party-navigation.js?v=2436"></script>
-<script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2449"></script>
+<script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
 <script src="./hostile-art.js?v=2415c"></script>
@@ -1307,7 +1307,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.449.0-archery';
+const VERSION3D='2.450.0-spellweaving';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -13090,8 +13090,10 @@ function playerAttack(cdMul,running=false){
   const t=w.intrinsic==='pyromancer'?aimedSkillTarget(p,w.range):
     w.cls==='ranged'?aimedSkillTarget(p,w.proj.range*1.1,shootsOnTap(w)):aimTarget(p,w,(w.range+40)*1.6);
   if(BFSteel.kit(w)){
-    p.yaw=BFSteel.aim(p,w,t,playerAimYaw(p),running);
+    const project=classFamilyOk(w)&&BFSteel.nextEdge(p,w,G.time)&&!running;
+    if(!project)p.yaw=BFSteel.aim(p,w,t,playerAimYaw(p),running);
     BFSteel.point(p,w,p.yaw,G.time,running);
+    if(project)p.basicActionKind='edge';
   }else if(!running&&t&&!shootsOnTap(w)&&w.intrinsic!=='pyromancer')p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
   if(w.intrinsic==='pyromancer'){palmFlame(p,w,0);return;}
   /* BLESSED BLADE (paladin r9 b): "Your oath can be sworn at any range — mark without closing."
@@ -13117,6 +13119,17 @@ function playerAttack(cdMul,running=false){
   if(w.cls==='ranged' && classFamilyOk(w)){
     if(w.arche==='javelin'){ stabHit(p,w,running?105:82,1.25); return; }                                              // javelin tap = a short spear stab (hold = the thrown lance)
     if(w.arche==='knives'){ stabHit(p,w,running?74:54,1); return; }  // dagger tap always remains a short melee strike
+  }
+  if(p.basicActionKind==='edge'){
+    BFField.swing(p,false,true);p.atkTimer=.24;p.swingCombo=-1;
+    const range=330,t=projectileAimTarget(p,range),yaw=shotBearing(p,t),speed=620;
+    const el=w.el||'arcane',d=t?Math.max(1,dXZ(t.x,t.z,p.x,p.z)):0;
+    const origin=p.y+24;
+    G.projectiles.push({owner:'player',startX:p.x,startZ:p.z,x:p.x,y:origin,z:p.z,
+      vx:speed*Math.sin(yaw),vz:speed*Math.cos(yaw),vy:t?((t.y+t.h*.5)-origin)*speed/Math.max(46,d):0,
+      shape:'spellEdge',traced:true,el,color:elementColor(el)||'#b69cf9',glow:1,size:14,
+      dmg:w.dmg*effPower(p)*offclassMul(p)*classStyleMul(p)*1.08,kb:Math.round(w.kb*.64),life:range/speed,hitSet:[],pierce:1});
+    SFX.magic(el);return;
   }
   if(BFArchery.kit(w)){BFArchery.draw(p,w,running);return;}
   // Ranger is a MIXED-STYLE attacker: with a ranged weapon and an enemy in your face,
@@ -13174,7 +13187,7 @@ function chargeRelease(p,w,amt){ if(partyChannel||p.dead||p.downed||p.hp<=0)retu
     case 'javelin': throwJavelin(p,w,amt); break;      // javelin: heavy thrown lance
     case 'scythethrow': throwScythe(p,w,amt); break;   // scythe: hurl the spinning scythe (ranged), it boomerangs back
     case 'powershot': BFArchery.draw(p,w,false,amt); break;  // longbow: a piercing power arrow
-    case 'spellsweep': spellSweep(p,w,amt); break;     // spellblade: a wide magic sweep that stacks its affinity
+    case 'spellsweep': p.cutHand=null;spellSweep(p,w,amt); break;     // spellblade: a wide magic sweep that stacks its affinity
     default: fireCharged(p,w,amt);                      // fallback elemental blast
   }
   legendEvent("charge");
@@ -13240,7 +13253,7 @@ function fireChargedBolt(p,w,amt){ w=mageSpell(w);const pr=w.proj||{}, t=project
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
   const dmg=w.dmg*effPower(p)*(1.4+amt*2.6)*offclassMul(p)*classStyleMul(p);
   G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
-    size:(pr.size||9)*(1+amt*1.3),color:pr.color,shape:pr.shape,glow:1,dmg,kb:(w.kb||150)+120,pierce:(pr.pierce||0)+1,el:w.el,life:(pr.range||400)*1.5/sp,hitSet:[],desig:true});
+    traced:true,startX:p.x,startZ:p.z,size:(pr.size||9)*(1+amt*.67),color:pr.color,shape:pr.shape,glow:1,dmg,kb:(w.kb||150)+120,pierce:(pr.pierce||0)+(amt>=.75?2:1),el:w.el,life:Math.max((pr.range||400)*1.5,440+amt*320)/sp,hitSet:[],desig:true});
   SFX.magic(w.el); G.shake=Math.min(G.shake+4+amt*5,13); p.atkTimer=0.2; burst(p.x+Math.sin(releaseYaw)*20,oy,p.z+Math.cos(releaseYaw)*20,pr.color||'#c9a6ff',9); }
 function hurlAxe(p,w,amt){ const t=projectileAimTarget(p,700); const releaseYaw=shotBearing(p,t);
   const sp=660, oy=p.y+24, ox=p.x+Math.sin(releaseYaw)*18, oz=p.z+Math.cos(releaseYaw)*18;
@@ -13259,7 +13272,7 @@ function fireChargedBow(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,1
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.1,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt; }
   const dmg=w.dmg*effPower(p)*(1.2+amt*1.9)*(1+amt*Math.min(.32,t?dXZ(t.x,t.z,p.x,p.z)/2100:0))*offclassMul(p)*classStyleMul(p);
   G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx,vy,vz,gravity:0,
-    fletched:true,startX:p.x,startZ:p.z,precision:window.BFArts?.precision(amt),desig:true,size:(pr.size||5)+3+amt*5,color:'#ffe9a8',shape:'lance',glow:1,trail:'#ffe9a8',dmg,kb:(w.kb||110)+180,pierce:99,el:w.el,life:(pr.range||1150)*1.2/sp,hitSet:[]});
+    traced:true,startX:p.x,startZ:p.z,precision:window.BFArts?.precision(amt),desig:true,size:(pr.size||5)+3+amt*5,color:'#ffe9a8',shape:'lance',glow:1,trail:'#ffe9a8',dmg,kb:(w.kb||110)+180,pierce:99,el:w.el,life:(pr.range||1150)*1.2/sp,hitSet:[]});
   SFX.shoot(); burst(p.x+Math.sin(releaseYaw)*18,oy,p.z+Math.cos(releaseYaw)*18,'#ffe9a8',12); skillRing(p.x,p.z,'#ffe9a8','#e8c060',56); G.shake=Math.min(G.shake+3+amt*5,12); p.atkTimer=0.24; }
 // spellblade charged SPELL SWEEP — a wide arc of the blade's affinity: less raw damage than a
 // greatsword's spin, MAGIC damage, and it stacks the spellblade's element twice (its signature).
@@ -13327,7 +13340,7 @@ function looseArrow(p,shot){
     if(w.arche==='crossbow')playFx('xbowclick',.7);
   }finally{if(audio)MP.sendSound(window.BFCoopAudio.end(audio));}
 }
-function resolveArrow(pr,dt){
+function resolveTracedShot(pr,dt){
   const path=BFArchery.trace(G,pr,dt,combatTargets()),end={x:pr.x,y:pr.y,z:pr.z};
   const designated=G._desig,critical=G._crit;
   try{
@@ -13373,11 +13386,11 @@ function fireProjectile(p,w,target){
                   && w.arche==='flintlock') ? 99 : (pr.pierce||0);
   const count=pr.count||1,spread=pr.spread||0;
   // The bolts share one receipt per enemy, even when a large target covers all lanes.
-  const fletched=!!BFArchery.kit(w),volley=w.arche==='crossbow'?[]:null;
+  const traced=!!BFArchery.kit(w)||w.art==='staff'||w.art==='wand',volley=w.arche==='crossbow'?[]:null;
   for(let i=0;i<count;i++){ const a=(count>1?(i-(count-1)/2)*spread:0), ca=Math.cos(a), sa=Math.sin(a);
     G.projectiles.push({owner:'player',x:p.x+Math.sin(releaseYaw)*16,y:oy,z:p.z+Math.cos(releaseYaw)*16,vx:vx*ca-vz*sa,vy,vz:vx*sa+vz*ca,
       gravity:pr.gravity||0,size:pr.size,color:pr.color,shape:pr.shape,glow:pr.glow||0,
-      dmg,kb:w.kb,pierce,el:w.el,life:(pr.range||760)/pr.speed,fletched,startX:p.x,startZ:p.z,hitSet:volley||[],seek,seekTarget:seek?target:null,pcrit:crit>1}); }
+      dmg,kb:w.kb,pierce,el:w.el,life:(pr.range||760)/pr.speed,traced,startX:p.x,startZ:p.z,hitSet:volley||[],seek,seekTarget:seek?target:null,pcrit:crit>1}); }
 }
 /* ---------------- Class skills: execution (Phase 1) ---------------- */
 function skillRing(x,z,col,col2,maxR){ if(G._artCast){ G._artCast.rings.push({x,z,r:maxR||150}); return; } (G.shockwaves=G.shockwaves||[]).push({x,z,r:18,maxR:maxR||150,dmg:0,life:0,spd:420,hitPlayer:true,col,col2}); }
@@ -15759,6 +15772,8 @@ function hurtPlayer(dmg,sx,sz,by){
   }
   if(!by?.reflected&&p.reflectT>0){ for(const e of combatTargets()){ if(!e.dead&&dXZ(e.x,e.z,p.x,p.z)<200) hitEnemy(e,dmg*1.5,p,120,0,null,window.BFCombatDetailSfx?.timer(p,'reflectT')); } }   // Last Stand throws it back
   if(isCampaignAdventure())dmg*=BFFieldGear.incoming(BFFieldGear.grade(p.gear?.chest),G.zone+1);
+  const ward=BFSteel.absorb(p,dmg,by);
+  if(ward){dmg-=ward;burst(p.x,p.y+26,p.z,'#8adeff',7);addText(p.x,p.y+p.h+16,p.z,'WARD  '+Math.round(ward),'#b8f5ff',true);}
   if(p.shieldHp>0){ const a=Math.min(p.shieldHp,dmg); p.shieldHp-=a; dmg-=a;   // Barrier soaks it
     burst(p.x,p.y+30,p.z,'#c9a6ff',6); if(p.shieldHp<=0) p.shieldT=0; if(dmg<=0){ p.invuln=0.5; hudUpdate(); return; } }
   dmg=Math.max(1,Math.round(dmg*(1-defenseR(p))));
@@ -17736,6 +17751,7 @@ function updateWorld(dt){
   let moveSpd=220*effSpeed(p); let mx=moveX(), mz=moveZ();if(G.voyage&&BFShipCrossing.current(G.voyage).kind==='steer'&&G.voyage.helm===briarId()){mx=0;mz=0;}   // `let`: the Thornwild hazard scales it below
   p.castPlantT=Math.max(0,(p.castPlantT||0)-dt);
   if(input.guard&&BFSteel.kit(p.weapon))moveSpd*=.48;
+  if(p.charging&&p.weapon?.art==='staff')moveSpd*=.56;
   if(p.castPlantT>0&&p.dodgeTimer<=0){mx=0;mz=0;p.vx=0;p.vz=0;}
   if(p.downed){ mx=0; mz=0; input.jumpEdge=false; input.dodgeEdge=false; input.attack=false; p.charging=false; p.attackHeld=false;   // co-op: a downed player is locked out until revived
     // The rescue card and fallen pose describe this state without per-frame floating text.
@@ -17931,6 +17947,7 @@ function updateWorld(dt){
   const locked=BFSteel.guard(p,input,dt,disabled)||disabled;
   BFWeaponActions.guard(p);
   const action=BFField.intent(G,p,input,dt,mx,mz,BFField.pattern(_w,classFamilyOk(_w),meta.autoAttack),locked);
+  BFSteel.focus(p);
   if(action?.charge){
     chargeRelease(p,_w,action.charge);
     p.atkCd=Math.max(p.atkCd,.42,_w.cd/effAtkSpeed(p));p.atkCdMax=p.atkCd;
@@ -18323,7 +18340,7 @@ function updateWorld(dt){
     }
     if(pr.trail && Math.random()<0.75) G.particles.push({x:pr.x,y:pr.y,z:pr.z,vx:0,vy:6,vz:0,life:0.26,color:pr.trail,sz:Math.max(2,pr.size*0.35)});   // skill-projectile comet trail
     if(pr.visual){ /* peer visual copy — travels + renders + can stop at walls, but never deals or takes damage */ }
-    else if(pr.fletched&&pr.owner==='player'){resolveArrow(pr,dt);continue;}
+    else if(pr.traced&&pr.owner==='player'){resolveTracedShot(pr,dt);continue;}
     else if(pr.owner==='player'){
       G._desig=!!pr.desig; G._crit=!!pr.pcrit;             // charged bolts / thrown scythe spend Rune Marks + rupture Corruption; crit shots shout their number
       for(const e of combatTargets()){ if(e.dead||!e.active||pr.hitSet.indexOf(e)>=0) continue;
@@ -21782,7 +21799,7 @@ function openShop(back,selected){
       <div style="flex:1;min-width:0"><div class="gn">${P.name} <span style="color:${maxed?'#ffd24a':'var(--muted)'}">Lv ${Math.min(lv,P.max)}/${P.max}${maxed?' · MAX':''}</span></div>
         <div class="gd">Current: <b style="color:var(--good)">${P.unit(cur)}</b>${maxed?'':` · Next: ${P.unit(next)}`}<br><span style="color:#ffd24a">Rank 10 capstone: ${cap}</span></div></div>
       <button class="bigbtn buybtn" data-id="${id}" style="width:auto;margin:0;padding:9px 14px;font-size:13px;${maxed?'opacity:.35':(afford?'':'opacity:.5')}" ${maxed||!afford?'disabled':''}>${maxed?'Maxed':'Buy · '+cost+'g'}</button></div>`; }).join('');  const cid=meta.classId, CC=CLASSES[cid]||CLASSES.warrior;
-  const choices=[...new Set([SHOPWEAP[cid],'sword','rapier','great','shortbow','bow','crossbow'])].filter(a=>DROP_ARCHES.includes(a)&&CC.family.includes(ARCHES[a].art));
+  const choices=[...new Set([SHOPWEAP[cid],'sword','rapier','great','shortbow','bow','crossbow','firestaff','frostwand','runeblade'])].filter(a=>DROP_ARCHES.includes(a)&&CC.family.includes(ARCHES[a].art));
   const stock=choices.includes(selected)?selected:choices[0];
   const selector=choices.length>1?`<label class="menu-section-copy">Weapon <select id="shopStyle" style="background:#142335;color:#ffe2ab;border:1px solid #856539;border-radius:6px;padding:5px 13px;font:inherit">${choices.map(a=>`<option value="${a}" ${a===stock?'selected':''}>${ARCHES[a].disp}</option>`).join('')}</select></label>`:'';
   const wrows=(['monk','reaper','pyromancer'].includes(cid)?[]:['common','uncommon','rare','epic']).map(rid=>{ const w=shopWeapon(cid,rid,stock), cost=shopWeapCost(rid), afford=meta.gold>=cost;
@@ -25367,6 +25384,10 @@ function drawProjectile3(pr,t){
     box(s*1.7,s*1.7,s*1.7, c, tint(c,'#000',0.45));                     // iron ball body
     box(s*1.15,s*1.15,s*1.15, tint(c,'#fff',0.10), c);                  // inner shading
     box(s*0.55,s*0.6,s*0.55, tint(c,'#fff',0.4), c); }                  // top glint highlight
+  else if(pr.shape==='spellEdge'){
+    rotY(Math.atan2(pr.vx,pr.vz));
+    for(let i=-4;i<=4;i++){pushM();mv(i*4,i*.82,-i*i*.54);rotY(i*.21);box(5,1.4,3,pr.color,pr.color);popM();}
+  }
   else if(pr.shape==='lance'){ const c=pr.color;    // Deadeye: a long bright piercing lance (clearly a skill, not an arrow)
     box(2.4,2.4,pr.size*2.6, c, c); pushM(); mv(0,0,pr.size*1.5); box(4.4,4.4,pr.size*0.9, tint(c,'#fff',0.4), c); popM();
     box(1,1,pr.size*3.2, '#ffffff', c); }
@@ -26573,7 +26594,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2449"></script>
+<script type="module" src="./hero3d.js?v=2450"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

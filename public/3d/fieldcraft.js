@@ -72,6 +72,9 @@ function pattern(w,trained=true,auto=false){
 }
 function handling(w,trained=true,auto=false,bind='C'){
  const key=bind==='—'?'Assign Guard':bind;
+ if(w.art==='spellblade'&&trained)return 'Tap to cut, tap again for a flying edge · '+(auto?'': 'Hold to sweep · ')+key+' for a brief guard';
+ if(w.art==='staff'&&trained&&!auto)return 'Tap to cast · Hold for a brief ward, release to pierce a line · Run for a faster shot';
+ if(w.art==='wand'&&trained)return 'Hold to cast on the move · '+(w.proj?.seek?'Seeking shots':'Run for a faster shot');
  if(w.arche==='shortbow')return 'Hold for quick arrows · Fire mid-jump · Run for a faster shot';
  if(w.arche==='bow')return (auto?'Turn off auto for a long draw':'Hold to draw, release to pierce')+' · Fire from the ground · Dodge to lower';
  if(w.arche==='crossbow')return 'Three bolts per volley · Ground only · Dodge while reloading';

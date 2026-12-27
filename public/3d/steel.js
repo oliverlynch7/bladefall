@@ -1,12 +1,13 @@
 // Sword handling. The collision loop still owns target selection, cover and damage.
 (function(root){
 'use strict';
+const spell={shape:'arc',reach:75,arc:2.52,advance:23,guard:'Guard',cone:.64,duration:.28,recover:.68};
 const weapons={
  sword:{shape:'arc',reach:78,arc:2.85,advance:23,guard:'Guard',cone:.48,duration:Infinity,recover:.58},
  rapier:{shape:'thrust',reach:126,width:9,advance:34,guard:'Point guard',cone:.91,duration:.32,recover:.46},
  great:{shape:'arc',reach:91,arc:2.38,advance:25,guard:'Brace',cone:.35,duration:.65,recover:.92}
 };
-function kit(w){return w&&Object.hasOwn(weapons,w.arche)?weapons[w.arche]:null}
+function kit(w){return w?.art==='spellblade'?spell:w&&Object.hasOwn(weapons,w.arche)?weapons[w.arche]:null}
 function shape(w,base,run){
  const m=kit(w)||base;
  if(!run)return m;
@@ -19,10 +20,13 @@ function touches(m,x,z,yaw,r){
  const d=Math.hypot(x,z);
  return d<=m.reach+r&&along>=d*Math.cos(m.arc*.5);
 }
+function nextEdge(p,w,now){
+ return w.art==='spellblade'&&p.cutHand?.weapon===w&&now<p.cutHand.until&&!p.cutHand.back;
+}
 function point(p,w,yaw,now,running){
  const k=kit(w);
  if(!k)return;
- const linked=!running&&w.arche==='sword'&&p.cutHand?.weapon===w&&now<p.cutHand.until;
+ const linked=!running&&(w.arche==='sword'||w.art==='spellblade')&&p.cutHand?.weapon===w&&now<p.cutHand.until;
  p.cutHand={weapon:w,until:now+Math.max(.72,(p.atkCd||0)+.32),back:linked&&!p.cutHand.back};
  p.cutYaw=yaw;p.cutId=p.swingId;
  if(w.arche==='great'){
@@ -35,6 +39,16 @@ function aim(p,w,t,yaw,running){
  if(w.arche==='rapier'||!t)return yaw;
  const a=Math.atan2(t.x-p.x,t.z-p.z),gap=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));
  return Math.abs(gap)>1.41?yaw:yaw+Math.max(-.22,Math.min(.22,gap));
+}
+function focus(p){
+ if(p.weapon?.art!=='staff'||!p.charging){p.focusWard=false;p.wardSpent=false;return;}
+ p.focusWard=!p.wardSpent&&p.chargeAmt>=.22&&p.chargeAmt<=.92;
+}
+function absorb(p,dmg,by){
+ if(!(p.focusWard&&p.charging&&p.weapon?.art==='staff'&&(by?.src||by?.pvp||by?.projectile))||
+    by.unblockable||by.reflected||dmg<=1)return 0;
+ p.focusWard=false;p.wardSpent=true;
+ return Math.min(dmg*.5,(p.maxHp||100)*.12);
 }
 function relax(p){if(p.weaponAction?.guarding)p.weaponAction=null;p.weaponGuard=false;p.guardAge=0;p.guardHeld=false;p.bracedYaw=null;}
 function guard(p,input,dt,locked){
@@ -77,6 +91,6 @@ function stagger(e,now,time,protectedPhase=false){
  e.stunT=Math.max(e.stunT||0,duration);
  return duration;
 }
-const api={kit,shape,touches,point,aim,guard,relax,intercept,stagger};
+const api={kit,nextEdge,focus,absorb,shape,touches,point,aim,guard,relax,intercept,stagger};
 root.BFSteel=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

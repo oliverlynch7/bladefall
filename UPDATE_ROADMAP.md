@@ -4488,3 +4488,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - The Ranger’s Cracked Shortbow now fires on the move and in the air. Longbows draw on the ground and reward distance and timing. A dodge lets down a draw. Crossbows fire three bolts with one hit per target and keep their reload through a dodge.
 - Choose a bow at the Quartermaster. A one-time adjustment preserves existing longbow grades, bonuses and pins. Shortbows can trigger Ranger precision after dodging. First person keeps the hands and weapon together below the aim line.
 - Checked three lanes, point blank, running fire, jumps, draw cancellation and thin cover with staged targets. Checked all three camera views, an old save, shop purchase and reload. Timing and collision tests cover five update rates and 180 trajectories.
+
+### 2.450.0 · Mage weapons
+
+- Holding a staff slows movement but briefly wards one hit. Release a full charge to pierce a line. Wands repeat at full movement speed.
+- Spellblades alternate a close cut and a flying edge. Hold for the sweep or use the brief guard. Projectiles check the full path to the target.
+- Try the three styles at the Quartermaster. Wand and scepter silhouettes now read at inventory scale.

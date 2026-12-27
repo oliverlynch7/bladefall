@@ -71,11 +71,31 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
    for(const x of [-.15,.15])add(new T.BoxGeometry(.03,.2,.36),gold,x,.28)
   }
   add(new T.TorusGeometry(.19,.018,6,32),gold,0,.53);shard(gem,0,.53,.134,.19)
+ }else if(art==='wand'){
+  const scepter=w.arche==='arcaneorb'||w.arche==='holyscepter';
+  const h=scepter?.68:.59;
+  shaft(-.186,.26,.027);shard(gold,0,-.18,.046,.084);
+  add(new T.CylinderGeometry(.021,.046,.35,10),iron,0,.39);
+  for(const s of sides){
+   const arc=new T.CatmullRomCurve3([new T.Vector3(0,.39,0),new T.Vector3(.065*s,.525,0),new T.Vector3((scepter?.145:.096)*s,h,0),new T.Vector3((scepter?.094:.055)*s,h+.126,0)]);
+   add(new T.TubeGeometry(arc,14,.014,6,false),gold,0,0);
+  }
+  if(scepter){
+   add(new T.SphereGeometry(.105,18,12),gem,0,h);
+   if(w.arche==='arcaneorb'){
+    const iris=add(new T.SphereGeometry(.064,16,12),iron,0,h,.067);iris.scale.x=.52;
+    shard(edge,0,h+.02,.015,.054,0,.129);
+   }else for(const s of sides)shard(edge,.135*s,h+.018,.034,.174,-s*.51);
+   shard(gold,0,h+.16,.041,.097);
+  }else{
+   shard(gem,0,h+.054,.053,.215);
+   for(const s of sides)shard(edge,s*.06,h-.03,.022,.104,-s*.42);
+  }
+  profile.length=h+.26;
  }else if(id==='mage'){
  shaft(-.71,1.02);shard(gold,0,-.71,.051,.12);
  for(const s of sides){shard(gold,s*.123,1.1,.059,.25,-s*.55);shard(edge,s*.18,1.28,.032,.17,s*.27)}
  add(new T.TorusGeometry(.226,.016,7,40),gold,0,1.33);shard(gem,0,1.34,.1,.2);shard(edge,0,1.61,.042,.11)
-  if(art==='wand')root.scale.set(.68,.52,.68)
  }else if(id==='ranger'){
  shaft(-.13,.13);const string=grip.getObjectByName('BowString');
  for(const s of sides){
@@ -120,7 +140,7 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  // Small, recognizable motifs live above the hand and inside the weapon's
  // existing reach. The pose, bow string and second hand remain on the same rig.
  if(history){
-  const h=art==='great'?.67:art==='staff'||art==='wand'?1.25:art==='hammer'?.75:art==='bow'?.4:art==='javelin'?1.06:.52;
+  const h=art==='great'?.67:art==='wand'?.52:art==='staff'?1.25:art==='hammer'?.75:art==='bow'?.4:art==='javelin'?1.06:.52;
   const z=art==='hammer'?.18:.105,mark=history.mark;
   if(art==='bow'){
    for(const s of sides)for(let j=0;j<3;j++)shard(j===0?gold:gem,.12+j*.022,s*(.24+j*.109),.03,.103,-s*.64,.07);

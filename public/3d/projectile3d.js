@@ -34,7 +34,7 @@ function contact(world,time,low){
 }
 let drawn=new WeakSet();const thrown=new Map();
 const colors={mage:'#ae87ff',pyromancer:'#ff762c',necromancer:'#80dcac',warlock:'#bc5bcb',chronomancer:'#f1c475',stormcaller:'#70d9ff',paladin:'#ffe5a0',reaper:'#b18ae4',ninja:'#d96879',ranger:'#a9dda0',pirate:'#e6b76c',skylancer:'#a4e5f5'};
-const supported=new Set(['orb','runeorb','fireball','glob','light','spark','shard','lance','arrow','bolt','cannonball']);
+const supported=new Set(['orb','runeorb','fireball','glob','light','spark','shard','lance','arrow','bolt','cannonball','spellEdge']);
 const throws=new Set(['axe','scythespin','javelin','dagger']);
 function part(kind,pr,x,y,z,sx,sy,sz,color,roll=0,yaw=0){
  const b=batches[kind];if(b.n>=CAP)return;
@@ -74,7 +74,14 @@ export function syncProjectiles(scene){
    }
    if(skill&&!isArrow&&!isStar)part('ring',pr,0,0,-s*.65,s*1.14,s*1.14,s*.35,bright,time*4,.38)
   }
-  if(isStar){for(let k=0;k<4;k++)part('gem',pr,0,0,0,s*.34,s*.16,s*1.5,k%2?bright:'#c5d4df',0,time*16+k*Math.PI/2);}
+  if(shape==='spellEdge'){
+   for(let i=-5;i<=5;i++){
+    const u=i/5,w=1-Math.abs(u)*.72;
+    part('gem',pr,i*3.6,i*1.05,-11*u*u,3.82,w*1.9,3.1*w,c,.27,.95*u);
+    if(!low)part('gem',pr,i*3.6,i*1.05,1.7-11*u*u,3.8,w*.78,1.25*w,'#fff7e1',.27,.95*u);
+   }
+  }
+  else if(isStar){for(let k=0;k<4;k++)part('gem',pr,0,0,0,s*.34,s*.16,s*1.5,k%2?bright:'#c5d4df',0,time*16+k*Math.PI/2);}
   else if(isArrow){
    part('bar',pr,0,0,-3,.94,.94,23,'#edb354');
    part('gem',pr,0,0,9,2.8,2.8,5.6,skill?bright:'#75ffb4');

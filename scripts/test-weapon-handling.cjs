@@ -30,7 +30,7 @@ for(const hz of [20,30,60,90,144]){
 const w={art:'staff',chg:'bolt',cls:'ranged'};
 assert.equal(f.pattern(w),'charge');assert.equal(f.pattern(w,false),'repeat');
 assert.equal(f.pattern(w,true,true),'repeat');
-assert.match(f.handling(w),/heavy bolt/);
+assert.match(f.handling(w),/brief ward.*pierce a line/);
 for(const reason of ['dodge','menu','swap','lock','release']){
  const {p,g,i,tick,advance}=sim(60,w);
  advance(.45);advance(.8,190,true);assert(p.charging);

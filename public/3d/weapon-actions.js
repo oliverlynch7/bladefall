@@ -19,7 +19,7 @@ const rows={
  javelin:{name:'Javelin · forward spear thrust',duration:.34,tip:1.5,support:true,keys:[[0,-.17,1.22,.35,0,.18,.98,-.15,0],[.18,-.25,1.25,.26,0,.12,1,-.23,-.03],[.42,-.10,1.31,.72,0,.04,1,.18,.12],[.64,-.12,1.27,.62,0,.1,1,.12,.07],[1,-.15,1.18,.30,0,.25,.97,0,0]]},
  flintlock:{name:'Flintlock · sighted shot and kick',duration:.44,tip:0,keys:[[0,-.4,1.45,.52,0,1,0,-.1,0],[.17,-.4,1.50,.63,0,1,0,-.13,0],[.34,-.42,1.58,.49,0,.96,-.28,-.19,-.05],[.65,-.4,1.48,.58,0,1,0,-.1,0],[1,-.4,1.28,.35,0,1,0,0,0]]},
  staff:{name:'Staff · focus and channel',duration:.42,tip:1.1,keys:[[0,-.40,1.18,.36,-.12,.8,.6,-.1,0],[.20,-.46,1.24,.30,-.15,.93,.34,-.2,-.06],[.44,-.32,1.38,.64,.05,.45,.89,.16,.09],[.68,-.30,1.31,.55,.05,.55,.83,.12,.05],[1,-.40,1.16,.3,0,.84,.54,0,0]]},
- wand:{name:'Wand · precise wrist casting',duration:.24,tip:.62,keys:[[0,-.4,1.32,.34,-.15,.7,.7,-.08,0],[.18,-.43,1.39,.29,-.3,.9,.3,-.13,-.02],[.43,-.34,1.39,.67,.02,.12,.99,.10,.04],[.65,-.34,1.36,.57,.08,.25,.97,.08,.02],[1,-.4,1.26,.30,0,.75,.66,0,0]]},
+ wand:{name:'Wand · precise wrist casting',duration:.24,tip:.78,keys:[[0,-.4,1.32,.34,-.15,.7,.7,-.08,0],[.18,-.43,1.39,.29,-.3,.9,.3,-.13,-.02],[.43,-.34,1.39,.67,.02,.12,.99,.10,.04],[.65,-.34,1.36,.57,.08,.25,.97,.08,.02],[1,-.4,1.26,.30,0,.75,.66,0,0]]},
  fist:{name:'Unarmed · alternating guarded punches',duration:.25,tip:0,keys:[[0,-.31,1.44,.31,0,.2,1,-.15,0],[.18,-.36,1.43,.26,0,.12,1,-.22,-.03],[.40,-.20,1.45,.85,0,.04,1,.20,.10],[.63,-.24,1.43,.65,0,.08,1,.15,.05],[1,-.31,1.40,.34,0,.3,.95,0,0]]},
  palm:{name:'Pyromancer · palm flame burst',duration:.34,tip:0,keys:[[0,-.37,1.35,.32,0,.5,1,-.16,0],[.18,-.44,1.31,.22,0,.7,.7,-.22,-.05],[.41,-.27,1.40,.77,0,0,1,.18,.10],[.65,-.30,1.39,.62,0,.15,1,.12,.05],[1,-.37,1.34,.32,0,.5,1,0,0]]}
 };
@@ -27,7 +27,7 @@ rows.bash={name:'Close-range weapon bash',duration:.28,tip:.45,keys:[[0,-.32,1.2
 const throws=new Set(['hurl','daggerthrow','javelin','scythethrow']);
 function key(w,charged=false){if(w?.arche==='rapier')return 'rapier';if(w?.intrinsic==='pyromancer')return 'palm';if(w?.intrinsic==='pirate'&&charged)return 'saber';return w?.arche==='saber'?'saber':w?.art==='scepter'?'wand':w?.art||'fist';}
 function valid(a){if(!a||!rows[a.key]||![a.serial,a.remaining,a.duration].every(Number.isFinite)||a.duration<.1||a.duration>.9||a.remaining<0)return null;return {key:a.key,serial:Math.max(0,Math.min(1e12,a.serial)),guarding:!!a.guarding,running:!!a.running,charged:!!a.charged,amount:clamp(a.amount),alt:a.alt===1?1:0,thrown:!!a.thrown,duration:a.duration,remaining:Math.min(a.duration,a.remaining)};}
-function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=root.BFArchery?.kit(p.weapon)?.action||(charged?Math.max(.42,r.duration):r.duration);p.weaponAction={key:k,serial:++actionSerial,running:!charged&&p.basicActionKind==='run',charged:!!charged,amount:clamp(amount),alt:k==='sword'&&p.cutHand?Number(p.cutHand.back):(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
+function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=root.BFArchery?.kit(p.weapon)?.action||(charged?Math.max(.42,r.duration):r.duration);p.weaponAction={key:k,serial:++actionSerial,running:!charged&&p.basicActionKind==='run',charged:!!charged,amount:clamp(amount),alt:(k==='sword'||k==='spellblade')&&p.cutHand?Number(p.cutHand.back):(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
 function guard(p){
  if(!p.weaponGuard||p.charging){if(p.weaponAction?.guarding)p.weaponAction=null;return;}
  const k=key(p.weapon);
@@ -72,6 +72,13 @@ function sample(k,q,charged=false,alt=0,hold=null,running=false,guarding=false){
 const frames=new Map();function publish(id,data){frames.set(id,{...data,stamp:Date.now()});if(frames.size>16)frames.delete(frames.keys().next().value);}function frame(id){const f=frames.get(id);return f&&Date.now()-f.stamp<220?f:null;}
 // These cues share the existing bounded ribbon/glow batch, no per-charge meshes or materials.
 function chargeRender(d){for(const [id]of frames){const f=frame(id);if(!f||f.charge==null||f.charge<=0)continue;d.pushM();d.mv(f.x,f.y,f.z);d.rotY(f.yaw);const c=f.color||'#e8c47a',a=.35+.5*f.charge,at=f.tip.map(v=>v*20),full=f.charge>=.98,segments=d.detail>=40?32:20;
+ if(f.ward){
+  for(const s of [-1,1]){
+    const chain=[],width=[];
+    for(let i=0;i<=9;i++){const a=i/9;chain.push([s*(3+15*Math.sin(a*2.85)),12+27*a,12+6*Math.cos(a*2)]);width.push(.22+Math.sin(a*Math.PI)*.84);}
+    d.trail(chain,width,'#a9eeff',.74);
+  }
+ }
  // Partial crescent becomes a complete, brighter ring at full charge. It does not grow into the face.
  for(let i=0;i<segments;i++){const u=i/segments,v=(i+1)/segments;if(u>f.charge)break;const angle=u*Math.PI*2-Math.PI/2,next=Math.min(v,f.charge)*Math.PI*2-Math.PI/2,r=5.2;d.line([at[0]+Math.cos(angle)*r,at[1]+Math.sin(angle)*r,at[2]],[at[0]+Math.cos(next)*r,at[1]+Math.sin(next)*r,at[2]],full?1.2:.7,full?'#fff2c2':c,a);d.line([at[0]+Math.cos(angle)*r,at[1],at[2]+Math.sin(angle)*r],[at[0]+Math.cos(next)*r,at[1],at[2]+Math.sin(next)*r],.55,c,a*.4);}
  if(['staff','wand','palm','spellblade','scythe'].includes(f.key)){for(let j=0;j<2;j++){const pts=[],widths=[];for(let i=0;i<=12;i++){const u=i/12,ang=u*4.5+f.time*3+j*Math.PI,r=(1-u)*(8+f.charge*3);pts.push([at[0]+Math.cos(ang)*r,at[1]+(u-.5)*9,at[2]+Math.sin(ang)*r]);widths.push(.15+.7*u);}d.trail(pts,widths,c,a*.48);}d.glow(at,1.4+f.charge*1.3,c,a*.7);}

@@ -7,6 +7,11 @@ assert.deepEqual(bag.list(rows,{...view,category:'weapons',slot:'weapon',readyOn
 assert.equal(bag.list(rows,{...view,category:'weapons',weaponType:'magic'},api)[0].entry,rows[3]);
 for(const slot of ['helmet','chest','legs','ring','amulet'])for(const r of bag.list(rows,{...view,slot},api))assert.equal(r.item.slot,slot);
 assert.equal(bag.list([],view,api).length,0);assert.deepEqual(bag.list(rows,{...view,sort:'recent'},api).map(r=>r.index),[5,4,3,2,1,0]);
+const key=bag.searchKey({weapon:{name:'Winter Song',rarity:'rare',affixes:[{label:'Critical chance'}]}},['Wand','Magic','Frost','T3']);
+for(const query of ['  SONG  wand','MAGIC rare','winter crit','Frost T3','   '])assert(bag.matches(key,query));
+for(const query of ['winter staff','rare fire','<input>'])assert(!bag.matches(key,query));
+assert(bag.matches(bag.searchKey(rows[1],['Head']),'armor head'));
+assert(bag.matches(bag.searchKey(rows[2]),'ring jewelry'));
 const source=fs.readFileSync('public/3d/index.html','utf8'),part=source.slice(source.indexOf('const COMPANION_WHISTLE_COST='),source.indexOf('function openFieldCompanions('));
 let saved=0;const c={meta:{gold:10000,petOwned:['a','b'],petActive:'a'},G:{hub:true,p:{}},PETS:{a:{},b:{}},persist(){saved++;},toast(){},SFX:{pickup(){}},hudUpdate(){},spawnPet(){c.G.pet={id:c.meta.petActive,hp:100,maxHp:100,atkT:1,healT:2};}};vm.createContext(c);vm.runInContext(part,c);
 assert(!c.fieldEquipCompanion('b'));const world=c.G;assert(c.buyCompanionWhistle());assert.equal(c.meta.gold,2500);assert(c.meta.companionWhistle);assert(!c.buyCompanionWhistle());assert.equal(c.meta.gold,2500);assert(!c.buyCompanionWhistle({hub:true}));

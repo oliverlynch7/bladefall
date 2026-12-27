@@ -1069,7 +1069,7 @@ body.reading-large .card p,body.reading-large .bodesc,body.reading-large .sdesc,
 body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.dragon-riding #bSk2,body.dragon-riding #bSk3{opacity:.4;filter:grayscale(.8)}
 #dragonFlight[hidden]{display:none}#dragonFlight strong{display:block;font-size:15px}#dragonFlight progress{display:block;width:100%;height:12px;margin:7px 0;accent-color:#f7c15b}#dragonFlight small{display:block;color:#d3e6e5;margin:5px 0;line-height:1.5}#dragonFlight button{border:1px solid #d9b46e;border-radius:6px;background:#e3b659;color:#1d2025;padding:6px 12px;cursor:pointer;font-weight:bold}
 </style>
-<link rel="stylesheet" href="./bag-menu.css?v=2352">
+<link rel="stylesheet" href="./bag-menu.css?v=2441">
 <link rel="stylesheet" href="./adventure-hud.css?v=2340">
 <script src="./treasure.js?v=2438"></script>
 <script src="./adventure-hud.js?v=2438"></script>
@@ -1261,7 +1261,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./story-authority.js?v=2325"></script>
 <script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2362b"></script>
 <script src="./campaign-journey.js?v=2421g"></script>
-<script src="./bag-browser.js?v=2238"></script>
+<script src="./bag-browser.js?v=2441"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
 <script src="./party-navigation.js?v=2436"></script>
 <script src="./skill-motion.js?v=2404d"></script><script src="./weapon-actions.js?v=2333d"></script>
@@ -1299,7 +1299,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.440.0-under-siege';
+const VERSION3D='2.441.0-quick-equip';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -5680,7 +5680,7 @@ function openBag(back,keepOpen=false){
   if(!keepOpen)_bagView={category:'all',weaponType:'all',slot:null,readyOnly:false};
   migrateClassEquipment();
   mode='menu';
-  menuTip('tip_bag','your <b>equipment bag</b>. Click a slot to find replacements, or browse the tabs. A full bag leaves gear on the ground unless you enable Auto-sell.');
+  menuTip('tip_bag','Choose a slot for gear you can wear. Press <b>/</b> to search, then <b>Enter</b> to equip a single available match.');
   const bagWorld=G,HR=bagEquipmentActor();   // live actor; saved snapshots may refresh while the bag is open
   const bagLevelOk=item=>!item?.rarity||(HR?.level||1)>=rarityReq(item.rarity);
   const ready=(entry,item)=>bagLevelOk(item)&&(!entry.weapon||classFamilyOk(normWeapon(checkpointClone(item)))&&!monkBlocksWeapons(item));
@@ -5693,10 +5693,15 @@ function openBag(back,keepOpen=false){
   const compare=(entry,item)=>{const current=currentItem(entry),value=entry.weapon?'dmg':entry.armor?'defense':null;
     if(value){const amount=o=>(Number(o?.[value])||0)+(value==='defense'?(o?.affixes||[]).filter(a=>a.stat==='def').reduce((n,a)=>n+(Number(a.val)||0),0):0),before=amount(current),after=amount(item),diff=+(after-before).toFixed(1),unit=value==='dmg'?'damage / hit':'defense';return `<span class="bagcompare ${diff>0?'better':diff<0?'worse':''}">${before} → <b>${after} ${unit}</b> (${diff>0?'+':''}${diff})</span>${entry.weapon?`<span class="gd">Attack every ${item.cd}s${current?.cd?' · equipped '+current.cd+'s':''}</span>`:''}`;}
     return `<span class="gd">Equipped: ${htmlSafe(current?.name||'Empty')}${current?.affixes?.length?' · '+htmlSafe(current.affixes.map(a=>a.label).join(', ')):''}</span>`;};
+  const searchKeys=order.map(({entry,item})=>BFBagBrowser.searchKey(entry,[RARITY[item.rarity]?.name,fieldLabel(item),
+    ...(entry.weapon?[weapFamily(item),damageTypeId(item),item.el&&affName(item.el)]:[slotLabel(item.slot)])]));
+  const last=_bagView.last,returned=last?.entry,prior=BFBagBrowser.item(returned);
+  const canReturn=prior&&meta.stash.includes(returned)&&ready(returned,prior)&&currentItem(returned)===last.worn;
+  const feedback=last&&currentItem(last.selected)===last.worn?`<div class="bagchange"><span role="status">Equipped · ${htmlSafe(last.worn.name)}</span>${canReturn?`<button class="bagclear" id="bagReturn">Switch back · ${htmlSafe(prior.name)}</button>`:''}</div>`:'';
   const rows=order.map(({entry:it,index:i,item:o})=>{const w=it.weapon,off=!!w&&(!classFamilyOk(normWeapon(checkpointClone(w)))||monkBlocksWeapons(w)),locked=!bagLevelOk(o),rc=RARITY[o.rarity]?.color||'#aab3c7';
     const info=w?weapInfoLine(w):(o.affixes||[]).map(a=>a.label).join(' · ');
     return `<article class="gearrow bagitem" style="--spine:${rc}"><img class="bagav" src="${itemAv(o)}" alt=""><div class="bagitemcopy"><div class="gn" style="color:${rc}">${htmlSafe(o.name)}${fieldLabel(o)}${fieldComparison(o,currentItem(it))}${w?.up?' +'+w.up:''}</div><div class="gd">${RARITY[o.rarity]?.name||''} · ${w?(info||weapFamily(w)):slotLabel(o.slot)+(info?' · '+htmlSafe(info):'')}</div>${compare(it,o)}${window.BFArts?.detail(o,HR)?`<div class="gd" style="color:#eabd7e">${htmlSafe(window.BFArts.detail(o,HR))}</div>`:''}${off?'<span class="bagrestriction">For another class</span>':locked?`<span class="bagrestriction">Unlocks at character level ${rarityReq(o.rarity)}</span>`:''}</div><div class="bagitemactions">${(w&&!w.intrinsic||it.armor||it.trinket)?'<button class="ae-look" data-ae-look="'+i+'">Compare</button>':''}<button class="bigbtn buybtn" data-eq="${i}" ${off||locked?'disabled':''}>${off?'Other class':locked?'Lv '+rarityReq(o.rarity):'Equip'}</button><button class="bagSell" data-sl="${i}" aria-label="Sell ${htmlSafe(o.name)} for ${itemGold(o)} gold">Sell · ${itemGold(o).toLocaleString()} G</button></div></article>`;
-  }).join('')||`<div class="bagempty"><b>${_bagView.slot?'No ready replacements':counts.all?'No items in this category':'Your bag is empty'}</b><p>${_bagView.slot?(_bagView.slot==='weapon'&&HR?.weapon?.intrinsic?'Your class uses a built-in weapon. Change classes to use other weapons.':'Try turning off Ready to equip only or choose another slot.'):'Open chests to find equipment. Every category stays available here.'}</p></div>`;
+  }).join('')||`<div class="bagempty"><b>${_bagView.readyOnly?'No ready replacements':counts.all?'No items match these filters':'Your bag is empty'}</b><p>${_bagView.slot?(_bagView.slot==='weapon'&&HR?.weapon?.intrinsic?'Your class uses a built-in weapon. Change classes to use other weapons.':'Choose another slot or clear the filters.'):counts.all?'Clear the filters to see everything.':'Open chests to find equipment.'}</p></div>`;
   const browseTitle=_bagView.slot?(_bagView.slot==='weapon'?'Weapon':slotLabel(_bagView.slot))+' replacements':'Your inventory';
   const eq=HR||{weapon:null,gear:{}};
   const slotRow=(id,label,item)=>{ const col=item&&item.rarity?RARITY[item.rarity].color:'#6e778b', fallback=id==='weapon'?`<span class="ico ico-damage ico-damage-physical"></span>`:slotIcon(id);
@@ -5708,23 +5713,37 @@ function openBag(back,keepOpen=false){
   const doll=`${eq.weapon&&!eq.weapon.intrinsic?'<button class="ae-look" data-ae-look="worn">Inspect weapon</button>':''}<canvas id="bagDollCanvas" class="bagdoll3d" width="440" height="760"></canvas><div class="bagdollhint">drag to rotate</div>`;
   showOverlayHTML(`<div class="card bagmenu"><header class="bagheader"><div><p class="ovkicker">Your equipment</p><h2 class="ovh">Bag &amp; Equipment</h2></div>${BFLegendMenu.button(meta)}<div class="bagcapacity"><b>${meta.stash.length} / ${STASH_CAP}</b> bag slots · <span>${meta.gold.toLocaleString()}g</span></div></header>
     <div class="baglayout"><aside class="bagequip">${doll}<div class="bagequiphead"><span>Click a slot to find replacements</span><b>${htmlSafe(heroName)} · ${C.disp} · Level ${eq.level||1}</b></div><div class="bagslots">${equipped}</div></aside>
-    <section class="baginventory"><nav class="bagtabs" aria-label="Bag categories">${tabs}</nav>${subTabs}<div class="bagbrowsehead"><b>${browseTitle} <span>(${order.length})</span></b><button class="bagclear" id="bagClear" ${_bagView.slot?'':'hidden'}>Clear slot filter</button></div>
-    <div class="bagtools"><label><input type="checkbox" id="bagReady" ${_bagView.readyOnly?'checked':''}> Ready to equip only</label><button class="bagclear" id="sortBtn">${_bagSort==='rarity'?'Highest rarity first':'Newest first'} ⇅</button></div><div class="achlist" id="bagItems">${rows}</div>
+    <section class="baginventory"><nav class="bagtabs" aria-label="Bag categories">${tabs}</nav>${subTabs}<div class="bagbrowsehead"><b>${browseTitle} <span id="bagCount" aria-live="polite">(${order.length})</span></b><input type="search" id="bagSearch" aria-label="Search gear by name, type, rarity or trait" aria-controls="bagItems" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Search gear   /" title="Press / to find gear. Enter equips the only available match."><button class="bagclear" id="bagClear" hidden>Clear all</button></div>
+    <div class="bagtools"><label><input type="checkbox" id="bagReady" ${_bagView.readyOnly?'checked':''}> Ready to equip only</label><button class="bagclear" id="sortBtn">${_bagSort==='rarity'?'Highest rarity first':'Newest first'} ⇅</button></div>${feedback}<div class="achlist" id="bagItems">${rows}<div class="bagempty" id="bagNoResults" hidden><b>${feedback?'No other matches in your bag':'No matching gear'}</b><p>Try another search or clear all filters.</p></div></div>
     <div class="bagsale"><label><input id="bagAutoSell" type="checkbox" ${meta.autoSellEquipment===true?'checked':''}> Auto-sell pickups</label><span>${meta.autoSellEquipment===true?'Picked-up gear becomes gold.':'Full bag? Gear stays on the ground.'}</span></div></section></div>
     <div class="bagfoot"><button class="bigbtn ghost" id="backBtn">Close · ${htmlSafe(controlKey('bag'))} / Q</button><button class="bigbtn ghost" id="gearInspect">Inspect Character</button>${HR?.weapon&&!HR.weapon.intrinsic?'<button class="bagclear" id="unequipBtn">Use class default weapon</button>':''}</div></div>`);
   bindLegends(()=>openBag(back,true));setupBagDoll(HR);
+  BFBagBrowser.bindSearch(document.querySelector('#ovcard .baginventory'),_bagView,searchKeys);
   document.getElementById('bagItems').scrollTop=previousScroll;
   document.getElementById('bagAutoSell').onchange=e=>{setAutoSell(e.target.checked);openBag(back,true);};
   document.querySelectorAll('[data-bagcat]').forEach(b=>b.onclick=()=>{document.getElementById('bagItems').scrollTop=0;_bagView={category:b.dataset.bagcat,weaponType:'all',slot:null,readyOnly:false};openBag(back,true);});
   document.querySelectorAll('[data-bagtype]').forEach(b=>b.onclick=()=>{document.getElementById('bagItems').scrollTop=0;_bagView.weaponType=b.dataset.bagtype;openBag(back,true);});
-  document.querySelectorAll('[data-bagslot]').forEach(b=>b.onclick=()=>{const slot=b.dataset.bagslot;document.getElementById('bagItems').scrollTop=0;_bagView={category:slot==='weapon'?'weapons':'armor',weaponType:'all',slot,readyOnly:true};_bagSort='rarity';openBag(back,true);});
+  document.querySelectorAll('[data-bagslot]').forEach(b=>b.onclick=()=>{const slot=b.dataset.bagslot;document.getElementById('bagItems').scrollTop=0;_bagView={category:slot==='weapon'?'weapons':'armor',weaponType:'all',slot,readyOnly:true};_bagSort='rarity';openBag(back,true);
+    if(matchMedia('(max-width:760px)').matches)queueMicrotask(()=>document.querySelector('#ovcard .baginventory')?.scrollIntoView({block:'start'}));});
   document.getElementById('bagReady').onchange=e=>{document.getElementById('bagItems').scrollTop=0;_bagView.readyOnly=e.target.checked;openBag(back,true);};
-  document.getElementById('bagClear').onclick=()=>{document.getElementById('bagItems').scrollTop=0;_bagView.slot=null;_bagView.readyOnly=false;openBag(back,true);};
+  document.getElementById('bagClear').onclick=()=>{document.getElementById('bagItems').scrollTop=0;_bagView={category:'all',weaponType:'all',slot:null,readyOnly:false};openBag(back,true);};
   document.getElementById('bagCompanion').onclick=()=>{if(meta.companionWhistle)openFieldCompanions(()=>openBag(back,true));};
   document.getElementById('sortBtn').onclick=()=>{ document.getElementById('bagItems').scrollTop=0;_bagSort=_bagSort==='rarity'?'recent':'rarity'; openBag(back,true); };
+  // Only offer the actual item put back into the stash by this transaction.
+  // Starter weapons never produce a copy. Switching back uses the same guards.
+  const equip=entry=>{
+    const old=currentItem(entry);
+    if(!equipBagItem(entry,bagWorld))return;
+    const tail=meta.stash.at(-1);
+    _bagView.last={selected:entry,worn:currentItem(entry),entry:old&&BFBagBrowser.item(tail)===old?tail:null};
+    openBag(back,true);
+  };
+  if(canReturn)document.getElementById('bagReturn').onclick=()=>{
+    if(currentItem(returned)===last.worn)equip(returned);
+  };
   document.querySelectorAll('[data-eq]').forEach(b=>{
     const entry=meta.stash[+b.dataset.eq];
-    b.onclick=()=>{if(equipBagItem(entry,bagWorld))openBag(back,true);};
+    b.onclick=()=>equip(entry);
   });
   document.querySelectorAll('[data-sl]').forEach(b=>{const entry=meta.stash[+b.dataset.sl];b.onclick=()=>{const i=meta.stash.indexOf(entry);if(G!==bagWorld||i<0)return;const item=BFBagBrowser.item(entry);if(!item)return;const g=sellItem(item);meta.stash.splice(i,1);persist();if(G?.escape)BFPrisonRun.checkpoint();toast('Sold · +'+g+'g');openBag(back,true);};});
   { const ub=document.getElementById('unequipBtn'); if(ub) ub.onclick=()=>{ if(G!==bagWorld)return;const HR=bagEquipmentActor();if(!HR)return;
@@ -10775,10 +10794,16 @@ window.addEventListener('keydown',e=>{
   }
   if(keyAction(e.code)==='fullscreen'&&!BFMenuKeys.typing(e.target)){e.preventDefault();if(!e.repeat)toggleFullscreen();return;}
   if(mode==='npc'||mode==='hubtour')return;
+  if(mode==='menu'&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!BFMenuKeys.typing(e.target)&&!keyAction(e.code)){
+    const search=document.querySelector('#ovcard #bagSearch');
+    if(search){e.preventDefault();search.focus();search.select();return;}
+  }
   if(mode==='menu'&&document.querySelector('#ovcard .bagmenu')&&keyAction(e.code)==='bag'&&!BFMenuKeys.typing(e.target)){e.preventDefault();if(!e.repeat)document.querySelector('#ovcard #backBtn')?.click();return;}
   if(!e.repeat&&!e.target?.matches?.('input,textarea,select')&&!e.target?.isContentEditable&&classTutorialAction(e.code==='Escape'?'cancel':keyAction(e.code))){e.preventDefault();e.stopImmediatePropagation();return;}
   if(mode==='journal'){ const typing=e.target?.matches?.('input,textarea,select')||e.target?.isContentEditable;if(e.code==='Escape'||!typing&&keyAction(e.code)==='journal'){e.preventDefault();if(!e.repeat)closeJournal();}return;}
   if(mode==='story'){ if(e.code==='Escape'){ e.preventDefault(); if(story._skip) story._skip(); } else if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); const v=document.getElementById('storyveil'); if(v) v.click(); } return; }
+  // A populated search box consumes Escape before the next press closes the bag.
+  if(mode==='menu'&&e.code==='Escape'&&e.target?.id==='bagSearch'&&e.target.value)return;
   if(e.code==='Escape'||keyAction(e.code)==='pause'&&['play','pause'].includes(mode)&&!BFMenuKeys.typing(e.target)){ e.preventDefault();if(e.repeat)return;
     if(mode==='studio'){ exitStudio(); return; }
     if(mode==='mirror'){ if(mirrorPanelMode){ mirrorPanelMode=null; buildMirrorPanel(); } else exitMirror(); return; }

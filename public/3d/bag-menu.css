@@ -9,3 +9,59 @@
 @media(max-width:1000px){.bagmenu .baglayout{grid-template-columns:minmax(350px,.85fr) minmax(0,1fr);gap:10px}.bagmenu .bagslotname{font-size:10px}.bagtab{font-size:11px;padding:5px}.bagmenu .bagitem .bagav{width:38px;height:38px}}
 @media(max-width:760px){.bagmenu{padding:12px!important}.bagmenu .baglayout{grid-template-columns:1fr}.bagmenu .bagequip{min-height:400px}.bagmenu .bagslots{width:45%;max-width:none;top:62px;gap:4px}.bagmenu .bagslot{min-height:41px;grid-template-columns:29px minmax(0,1fr);padding:4px}.bagmenu .bagslotimg,.bagmenu .bagslotempty{width:28px;height:28px}.bagmenu .bagdoll3d{height:330px;top:60px}.bagmenu .baginventory .achlist{max-height:48vh!important}.bagcapacity{font-size:10px}.bagmenu .ovh{font-size:20px}.bagmenu .bagfoot{justify-content:flex-start}.bagmenu .bagfoot .bigbtn{flex:1}.whistleOffer{flex-wrap:wrap}}
 @media(min-width:761px){.bagmenu .baglayout{height:min(510px,calc(95dvh - 180px));min-height:400px}.bagmenu .bagequip{min-height:0;height:100%}.bagmenu .baginventory{height:100%;min-height:0}.bagmenu .baginventory .achlist{min-height:0;max-height:none!important}.bagmenu .bagslots{gap:5px}.bagmenu .bagslot{min-height:49px}.bagmenu .bagdoll3d{height:calc(100% - 90px);max-height:420px}}
+
+/* Keep search in the filter bar, leaving the item list room on short screens. */
+.bagmenu .bagbrowsehead{padding:7px 10px;flex-wrap:wrap}
+.bagmenu .bagbrowsehead b{margin-right:auto}
+.bagmenu .bagbrowsehead .bagclear{white-space:nowrap}
+#ovcard .bagmenu #bagSearch{flex:1 1 132px;min-width:105px;max-width:250px;box-sizing:border-box;min-height:32px;margin:0;padding:5px 10px;font:13px system-ui;color:#ffedc9;background:#09121b;border:1px solid #526070;border-radius:7px;color-scheme:dark}
+#bagSearch::placeholder{color:#afbdcc}
+#ovcard .bagmenu #bagSearch:focus{outline:1px solid #e8bf76;border-color:#e8bf76}
+#ovcard .bagmenu .baginventory [hidden]{display:none!important}
+.bagmenu .bagchange{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 10px;background:#102c2b;border-block:1px solid #345350;color:#a7e6c3;font:600 12px system-ui}
+.bagmenu .bagchange :is(span,button){white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bagmenu .bagchange button{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.bagmenu .bagchange{align-items:stretch;flex-direction:column;gap:0}.bagmenu .bagchange button{text-align:left;padding-left:0}.bagmenu .bagbrowsehead b{font-size:12px}}
+
+#bagItems{container-type:inline-size}
+#bagItems .bagitemactions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#bagItems .bagitemactions button{min-width:0;min-height:36px;padding:5px 4px;margin:0;font:700 12px system-ui;white-space:normal}
+#bagItems .bagitemactions .buybtn:not(:disabled){background:linear-gradient(#ffe6a9,#dbad63);border:1px solid #ffdb95;color:#221606;text-shadow:none}
+#bagItems .bagitemactions .buybtn:hover:not(:disabled){filter:brightness(1.1)}
+#bagItems .bagitemactions .bagSell{background:transparent;border:1px solid transparent;color:#e1c299}
+#bagItems .bagitemactions .bagSell:hover{border-color:#ab8258;background:#3a2822}
+@container(min-width:455px){
+ #bagItems .bagitem{grid-template-columns:46px minmax(0,1fr) 115px;align-items:center}
+ #bagItems .bagitemactions{grid-column:auto;grid-template-columns:1fr;gap:3px}
+ #bagItems .bagitemactions .buybtn{grid-row:1}
+ #bagItems .bagitemactions button{min-height:32px}
+}
+
+#ovcard .bagmenu .ae-look[data-ae-look=worn]{right:12px;left:auto;transform:none}
+#ovcard .bagmenu .bagequiphead{right:145px}
+#ovcard .bagmenu .bagempty{padding:20px 8px}
+@media(max-width:1000px){
+ #ovcard .bagmenu .bagequiphead span{display:none}
+ #ovcard .bagmenu .bagequiphead b{font-size:13px}
+ #ovcard .bagmenu .bagbrowsehead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+ #ovcard .bagmenu .bagbrowsehead b{font-size:12px}
+ #ovcard .bagmenu .bagbrowsehead #bagClear{grid-column:2;grid-row:1;min-height:20px;padding:0 5px}
+ #ovcard .bagmenu #bagSearch{width:100%;max-width:none;grid-row:2;grid-column:1/-1}
+ #ovcard .bagmenu .bagtypes .bagtab{min-height:32px}
+ #ovcard .bagmenu .bagtools{padding-bottom:4px}
+ #ovcard .bagmenu .bagtools button,#ovcard .bagmenu .bagchange button{min-height:30px}
+ #ovcard .bagmenu .bagsale{padding:6px 10px}
+}
+@media(max-width:600px){
+ #ovcard .bagmenu .bagheader{display:flex;flex-wrap:wrap;padding-right:0;gap:4px 10px}
+ #ovcard .bagmenu .bagheader>div:first-child{flex-basis:100%;padding-right:44px}
+ #ovcard .bagmenu .ovkicker{display:none}
+ #ovcard .bagmenu #openReliquary{font-size:12px!important;margin:0!important;padding:5px!important;min-width:min(100%,148px);max-width:100%;justify-self:start}
+ #ovcard .bagmenu .bagcapacity{white-space:nowrap}
+ #ovcard .bagmenu .bagcapacity b{font-size:13px}
+ #ovcard .bagmenu .bagitemactions button{min-height:44px}
+ #ovcard .bagmenu .bagtab{white-space:normal}
+ #ovcard .bagmenu .bagfoot{flex-wrap:wrap}
+ #ovcard .bagmenu .bagfoot .bigbtn{flex:1 1 110px;font-size:12px;padding:5px}
+ #ovcard .bagmenu .bagfoot #unequipBtn{flex-basis:100%}
+}

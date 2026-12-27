@@ -11,5 +11,46 @@ function list(stash,view,api){
   return !view.readyOnly||api.ready(r.entry,r.item);
  }).sort((a,b)=>view.sort==='recent'?b.index-a.index:(api.tier(b.item)-api.tier(a.item))||b.index-a.index);
 }
-const api={item,list};root.BFBagBrowser=api;if(typeof module!=='undefined')module.exports=api;
+// Search the already filtered rows in place. Keep their original equip/sell
+// handlers and the character preview alive throughout typing.
+function searchKey(entry,labels=[]){
+ const gear=item(entry);
+ return [gear.name,gear.rarity,gear.slot,entry.weapon?'weapon':entry.armor?'armor':'jewelry',
+  ...(gear.affixes||[]).map(a=>a.label),...labels].filter(Boolean).join(' ').toLowerCase();
+}
+function matches(key,query){
+ return query.toLowerCase().trim().split(/\s+/).every(word=>key.includes(word));
+}
+function bindSearch(panel,view,keys){
+ const input=panel.querySelector('#bagSearch'),list=panel.querySelector('#bagItems'),
+  count=panel.querySelector('#bagCount'),empty=panel.querySelector('#bagNoResults'),
+  rows=[...list.querySelectorAll('.bagitem')],reset=panel.querySelector('#bagClear');
+ function filter(){
+  view.query=input.value;
+  let total=0;
+  rows.forEach((row,i)=>{
+   row.hidden=!matches(keys[i],view.query);
+   if(!row.hidden)total++;
+  });
+  count.textContent='('+total+')';
+  empty.hidden=!!total||!rows.length;
+  reset.hidden=!(view.query||view.slot||view.readyOnly||view.weaponType!=='all'||view.category!=='all');
+ }
+ input.value=view.query||'';
+ filter();
+ input.oninput=()=>{filter();list.scrollTop=0;};
+ input.onkeydown=e=>{
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Escape'&&input.value){
+   e.preventDefault();e.stopPropagation();input.value='';input.oninput();return;
+  }
+  if(e.key!=='Enter'&&e.key!=='ArrowDown')return;
+  e.preventDefault();e.stopPropagation();
+  if(e.repeat)return;
+  const choices=list.querySelectorAll('.bagitem:not([hidden]) [data-eq]:enabled');
+  if(e.key==='Enter'&&input.value.trim()&&choices.length===1)choices[0].click();
+  else choices[0]?.focus();
+ };
+}
+const api={item,list,searchKey,matches,bindSearch};root.BFBagBrowser=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

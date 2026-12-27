@@ -4429,3 +4429,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Interrupt wounded scouts before they call an ally. Match tower squads to their actual floors. The host controls patrols in party play. The new environmental sequences and apparitions use solo campaign expeditions.
 - Apply rewards immediately. Defer arrival cards, Road stories, chest reveals, rank announcements and earned choices when another event needs the screen. Keep the controls available through windups and crossings.
 - Added scripted checks for both approaches in all eight regions and overlapping events. Fresh character rescue, jumping the breaker and loading an older Mage were checked separately in muted Chrome. These are assisted checks. Full campaign balance and online co-op remain separate.
+
+## 2.441.0 · Quick equip · 2026-12-26
+
+- Search the bag with / and combine gear names, families, rarity, slot, tier or traits. Enter equips the only eligible match. Use the down arrow to choose among several.
+- Switch back to the piece just returned to the bag. The shortcut uses the same eligibility and inventory checks as Equip. Improved narrow layouts and kept capacity and save data unchanged.
+- Added filter checks and a staged browser journey in harness/ux/bag.js. Tested a pre-update Mage separately with a full bag, repeated swaps, locked equipment, sale and keyboard navigation.

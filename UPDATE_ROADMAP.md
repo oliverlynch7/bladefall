@@ -4449,3 +4449,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Redirect the spring, ride a waterwheel lift, escort two wounded travelers over the infirmary roofs and help Novice Linn reopen the hospice. Returning visitors can climb the mill stairs.
 - Against Engineer Orren, release the spillway from the west or break his footing at close range. Restored the pinned hook damage bonus for the Drowned Kingdom.
 - Checked the old Mage save, loaded the rooftop rescue from a fresh page, walked the return path and tested all three starter classes against Orren. Browser checks stage progression, equipment and positioning, assist non-boss combat and use regular attacks in the duel.
+
+## 2.444.0 · Keepers of the spring · 2026-12-26
+
+- Recover five distinct Healer Rift Shards in Springfall Abbey. Each shrine saves its own receipt. The Journal and Drillmaster show what remains, and the fifth unlocks the class without changing your equipped gear or altering the eight campaign trials.
+- Healers use wands, staves and Mage exploration techniques. Choose between focused and shared healing, two wards, two Radiant strikes and two refuges. Useful healing and consumed protection build up to three sparks. Repeated ticks, extra targets and empty shields grant no extra sparks.
+- Three class appearances, custom gestures and effects, a new portrait and support cues. The skill preview now includes 144 skill variants. Repeated weapon stuns have a recovery window on the two optional bosses.
+- Verified in isolated, muted browser sessions. The five pickups and encounters used prepared positions and gear. Both rank paths cast successfully, all 144 motion profiles passed playback checks, and two local WebRTC clients exchanged healing, wards and refuge casts. In a stationary test with a rare Frost Wand, the Healer dealt 69.8% of matched Mage basic DPS and took 10% less damage before rounding. Player timing and public matchmaking remain separate checks.

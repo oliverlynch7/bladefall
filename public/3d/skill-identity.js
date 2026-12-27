@@ -51,6 +51,37 @@ root.BF_SKILL_IDENTITY=function(pr,c){
  const shuriken=(x,y,z,rr=17,color=col)=>at(x,y,z,()=>{pushM();rotX(Math.PI/2);rotY(q*16);S('star',[rr,2,rr],'#bdc7d5',fade*.8,1);for(let k=0;k<4;k++){pushM();rotY(k*Math.PI/2);path([[0,0,rr*.12],[-rr*.18,0,rr*.32],[0,0,rr],[rr*.23,0,rr*.30],[0,0,rr*.12]],rr<16?1.2:2,color);popM();}circle(rr*.13,0,hot,.8);popM();});
  // Every case below is authored for one current skill; class names do not select a generic motif.
  switch(pr.id){
+ case 'hl_mend':
+  for(let j=0;j<3;j++){
+   const t=j*TAU/3+v*2,x=22*Math.sin(t),y=14+40*v+j*4,z=22*Math.cos(t);
+   L([x-5,y,z],[x+5,y,z],2.6,hot);L([x,y-5,z],[x,y+5,z],2.6,hot);G([x,y,z],8,col,fade*.55);
+  }
+  break;
+ case 'hl_echo':
+  for(const s of [-1,1]){
+   curve(t=>[s*34*t,24+40*Math.sin(t*Math.PI)*v,22*t],2.6,col);
+   G([s*34*v,24+38*Math.sin(v*Math.PI),22*v],11,hot);
+  }
+  break;
+ case 'hl_shelter':
+  shield(0,25,22+8*v,1.12,col);
+  upright(31,29,26,hot,-1.25,1.25);break;
+ case 'hl_cloak':
+  for(const s of [-1,1]){shield(s*24*v,29,17,.68,col);curve(t=>[s*t*27,57-23*t,8+7*t],2,hot)}
+  break;
+ case 'hl_radiant':
+  for(let j=0;j<6;j++){const t=j*TAU/6+q;L([18*Math.sin(t)*(1-v),33+18*Math.cos(t)*(1-v),10],[0,33,38],2.5,hot)}
+  orb(0,33,37,7,white);break;
+ case 'hl_line':
+  for(const s of [-1,1])curve(t=>[s*6*Math.sin(t*TAU*2),31+6*Math.cos(t*TAU),20+t*96*v],2.8,col);
+  L([0,31,15],[0,31,28+85*v],3,white);break;
+ case 'hl_sanctuary':
+  for(let j=0;j<6;j++){const t=j*TAU/6;
+   curve(u=>[Math.sin(t)*47*u,4+55*Math.sin(u*Math.PI)*v,Math.cos(t)*47*u],2.5,j%2?col:hot)}
+  break;
+ case 'hl_march':
+  for(const s of [-1,1])for(let j=0;j<3;j++)curve(t=>[s*(6+31*t),16+j*8+v*38*t,6-33*t*t],2.6,j%2?hot:col);
+  break;
  // Warrior: steel follows the equipped swing; defense, charge and shockwave have different spaces.
  case 'w_cleave':sweep(53,26,-1.2+q,1.3+q,col,6);sparks(6,45,24,hot,4);break;
  case 'w_bash':shield(-8,21,25+24*v,.85);for(let j=0;j<4;j++)L([(j-1.5)*10,20,0],[(j-1.5)*10,20,35*v],2);G([0,30,45],12,hot);break;

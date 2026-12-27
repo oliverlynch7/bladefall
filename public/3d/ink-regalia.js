@@ -1,4 +1,4 @@
-import {mastery} from './ink-mastery.js?v=2408c';
+import {mastery} from './ink-mastery.js?v=2444';
 export function regalia(cls,tier,parts){
  const {armor:A,silk:B,gold:G,jewel:J,leather:L,silver:W,deep:D,oval:o,crystal:d,path:p,taper:t,loop,arc,gear,crest,group,surface}=parts;
  const royal=tier===2;
@@ -26,6 +26,13 @@ export function regalia(cls,tier,parts){
   const n=royal?3:2;
   both(s=>{
    switch(cls){
+    case 'healer':
+     for(let j=0;j<n;j++){
+      const x=s*(10+j*2.6);
+      t(j===1?W:G,[[x,89,8-j*4],[x+s*1.4,94+j*1.5,6-j*4],[x+s*2,99+j*2,1-j*4]],1.65);
+     }
+     d(J,s*12,88,10,2,4,s*.21);
+     if(royal)d(G,s*4,96,12,2.3,8,s*.35);break;
     case 'warrior':
      for(let i=0;i<n;i++)d(i===1?G:A,s*(10+i*3),92+i*2,6,3,7+i,-s*.34);
      if(royal)d(G,13*s,81,5,2.8,8,-s*.15);break;
@@ -79,6 +86,13 @@ export function regalia(cls,tier,parts){
    // Fitted shoulder emblems and mantle edging.
    const gem=(m,x,y,w,h,a)=>d(m,x*s,y,-5,w,h,-s*a);
    switch(cls){
+    case 'healer':{
+     const wing=(u,v)=>[s*(11+u*16+v*4),70-14*v-8*u*u+6*Math.sin(Math.PI*v),-5+16*Math.sin(v*Math.PI*.8)];
+     surface(A,wing,10,12);
+     for(const side of [0,1])p(G,[wing(side,0),wing(side,.5),wing(side,1)],.8);
+     for(let j=0;j<5;j++)d(j%2?G:W,s*(15+j*3),64-j*1.65,9,2.35,6,-s*.6);
+     break;
+    }
     case 'mage':
      for(let j=0;j<3;j++){gem(j===1?J:A,18+j*4,70-j*3,3.7,12-j,.28+j*.28);gem(W,18+j*4,70-j*3,1,8,.28+j*.28)}
      break;
@@ -117,7 +131,7 @@ export function regalia(cls,tier,parts){
     case 'stormcaller':
      for(let i=0;i<2;i++)p(i?G:J,[[12*s,62,-8],[26*s,76-i*8,-8],[20*s,76-i*8,-8],[30*s,85-i*8,-8]],1.15);break;
    }
-   if(['mage','pyromancer','warlock','necromancer','reaper','stormcaller','chronomancer','monk'].includes(cls)){
+   if(['healer','mage','pyromancer','warlock','necromancer','reaper','stormcaller','chronomancer','monk'].includes(cls)){
     const stole=(u,v)=>[s*(4+u*5+v*6),44-v*29+5*v**5*Math.abs(u-.5),11+v*7-u*1.1];
     surface(A,stole,6,8);
     for(const u of [0,1])p(G,[stole(u,0),stole(u,.5),stole(u,1)],.42);
@@ -133,7 +147,7 @@ export function regalia(cls,tier,parts){
    d(J,s*16,31,-18,2,4)
   });
   // Inlaid front panels are kept inside the leg envelope on short tunics.
-  const tall=['mage','warlock','stormcaller','pyromancer','reaper','chronomancer','necromancer','monk'].includes(cls);
+  const tall=['healer','mage','warlock','stormcaller','pyromancer','reaper','chronomancer','necromancer','monk'].includes(cls);
   if(tall)both(s=>{
    p(G,[[s*5,42,10],[s*7,30,14],[s*12,17,16],[s*16,12,14]],.57);
    for(let i=0;i<(royal?4:2);i++)d(i%2?G:J,s*(7+2*i),31-5*i,14+i*.65,1.35,3.1,-s*.36)

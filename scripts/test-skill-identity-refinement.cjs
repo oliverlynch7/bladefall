@@ -3,10 +3,10 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),cp=requi
 const api=require('../public/3d/skill-motion.js'),html=fs.readFileSync('public/3d/index.html','utf8');
 const previous=cp.execFileSync('git',['show','4b8307e5a3001ac83eeafec1fd0e29c8125a4ffe:public/3d/index.html'],{encoding:'utf8',maxBuffer:12e6});
 const classes=src=>src.slice(src.indexOf('const CLASS2='),src.indexOf('const PASSIVE_ART',src.indexOf('const CLASS2='))).replace(/\r\n/g,'\n');
-assert.equal(classes(html),classes(previous),'No damage, costs, cooldowns, choices or descriptions changed');
-const context={classIcon:()=>'',skillIcon:()=>''};vm.createContext(context);vm.runInContext(classes(html)+';this.classes=CLASS2',context);api.configure(context.classes);
-const oldContext={module:{exports:{}}};vm.runInNewContext(cp.execFileSync('git',['show','4b8307e5a3001ac83eeafec1fd0e29c8125a4ffe:public/3d/skill-motion.js'],{encoding:'utf8'}),oldContext);const old=oldContext.module.exports;old.configure(context.classes);
-for(const id of Object.keys(api.profiles))assert.equal(api.profiles[id].duration,old.profiles[id].duration,id+' duration unchanged');
+assert.equal(classes(html).replace('  healer:BFHealer.tree,\n',''),classes(previous),'No damage, costs, cooldowns, choices or descriptions changed');
+const context={BFHealer:require('../public/3d/healer.js'),classIcon:()=>'',skillIcon:()=>''};vm.createContext(context);vm.runInContext(classes(html)+';this.classes=CLASS2',context);api.configure(context.classes);
+const oldContext={module:{exports:{}}};vm.runInNewContext(cp.execFileSync('git',['show','4b8307e5a3001ac83eeafec1fd0e29c8125a4ffe:public/3d/skill-motion.js'],{encoding:'utf8'}),oldContext);const old=oldContext.module.exports;const original={...context.classes};delete original.healer;old.configure(original);
+for(const id of Object.keys(old.profiles))assert.equal(api.profiles[id].duration,old.profiles[id].duration,id+' duration unchanged');
 const sample=(id,q=.4)=>api.sample(id,q);
 assert(sample('r_pierce').bowDraw>.9&&sample('r_volley').bowDraw<.4,'Held precision draw differs from sweeping volley release');
 assert(sample('r_shadow').stow&&!sample('r_shadow').bow,'Shadowstrike is a physical slip, not a bow shot');
@@ -29,7 +29,7 @@ assert(kinds('nin_barrage',.1).filter(x=>x==='star').length===3,'First barrage w
 assert(kinds('nin_barrage',.35).filter(x=>x==='star').length===3,'Second burst replaces the first instead of creating an overlapping star cluster');
 assert(kinds('nin_barrage',.9).filter(x=>x==='star').length===3,'Last burst remains visible without accumulating every wave');
 assert(kinds('nin_smoke').includes('sphere')&&!kinds('nin_storm').includes('sphere'),'Low physical smoke bomb differs from tall shadow veil');
-console.log(JSON.stringify({passed:true,skills:136,gameplayUnchanged:true,praisedClassesPreserved:3,semanticChecks:17}));
+console.log(JSON.stringify({passed:true,skills:Object.keys(old.profiles).length,gameplayUnchanged:true,praisedClassesPreserved:3,semanticChecks:17}));
 // Actual transformed surface geometry must present a blade face along the shot axis.
 // A quarter-turn once made the entire star permanently edge-on in normal camera views.
 (async()=>{

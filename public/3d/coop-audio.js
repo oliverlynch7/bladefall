@@ -30,7 +30,7 @@ function end(ticket){
 }
 function bind(sfx){for(const name of methods){const fn=sfx[name];if(typeof fn!=='function'||fn._coopAudio)continue;const wrapped=function(...args){add([name,args[0]]);depth++;try{return fn.apply(this,args);}finally{depth--;}};wrapped._coopAudio=true;sfx[name]=wrapped;}}
 function file(key,volume){add(['file',key,volume==null?1:volume]);}
-function fallbackRecipe(cid){const el={mage:'arcane',pyromancer:'fire',stormcaller:'storm',warlock:'void',necromancer:'poison',chronomancer:'arcane',reaper:'void',paladin:'holy'}[cid];return el?[['magic',el]]:[['slash']];}
+function fallbackRecipe(cid){const el={healer:'holy',mage:'arcane',pyromancer:'fire',stormcaller:'storm',warlock:'void',necromancer:'poison',chronomancer:'arcane',reaper:'void',paladin:'holy'}[cid];return el?[['magic',el]]:[['slash']];}
 function volume(listener,speaker){if(!listener||!speaker)return 0;const coords=[listener.x,listener.y||0,listener.z,speaker.tx??speaker.x,speaker.ty??speaker.y??0,speaker.tz??speaker.z];if(!coords.every(Number.isFinite))return 0;const d=Math.hypot(coords[0]-coords[3],(coords[1]-coords[4])*.75,coords[2]-coords[5]);return .55*Math.max(0,Math.min(1,(1600-d)/1340));}
 function withGain(level,fn){const before=gain;gain=Number.isFinite(level)?Math.max(0,Math.min(.55,level)):0;try{return fn();}finally{gain=before;}}
 function play(cues,level,sfx,playFile){

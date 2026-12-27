@@ -35,7 +35,7 @@
   const el=$('riftShardHud');if(!el)return;el.hidden=!visible||!progress;if(el.hidden)return;
   const count=Math.min(5,Math.max(0,(Number(progress.banked)||0)+(Number(progress.pending)||0))),text=count+' / 5';
   const value=el.querySelector('[data-shard-count]');if(value.textContent!==text)value.textContent=text;
-  el.classList.toggle('ready',!!progress.ready);el.title=progress.ready?'Your class trial is ready in the Rift Hall.':progress.pending?'Clear this part to secure newly found shards.':'Find five matching shards to open a class trial.';
+  el.classList.toggle('ready',!!progress.ready);el.title=progress.classId==='healer'?(progress.ready?'Healer is available at the Drillmaster.':'Find the five Healer shards at Springfall Abbey.'):progress.ready?'Your class trial is ready in the Rift Hall.':progress.pending?'Clear this part to secure newly found shards.':'Find five matching shards to open a class trial.';
  }
  function paint(d){
   const o=d.item,old=d.equipped,rar=d.rarity||{};

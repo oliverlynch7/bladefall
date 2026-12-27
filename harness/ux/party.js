@@ -149,6 +149,37 @@ async function test(host, guest, url) {
   console.log('Two clients joined on local WebRTC');
   await host.evaluate(() => __BF3.enterZone(0));
   await scene(0);
+  // Two HP owners, a controlled wound and the game's actual exchange.
+  if(process.argv.includes('--healer')){
+   await both(p=>p.evaluate(isHost=>{
+    const b=__BF3,g=b.G,p=g.p;
+    Object.assign(p,{x:isHost?0:40,y:0,z:isHost?10:60,yaw:isHost?.64:-2.5,invuln:0,mana:500,dead:false,downed:false});
+    b.meta.classUnlocked.healer=true;b.trainerEquipClass('healer');
+    const s=b.classState('healer');s.rank=8;
+    for(let i=2;i<=8;i++)s.ch[i]=BFHealer.tree['r'+i].a.id;
+    b.skillbarUpdate();p.hp=b.effMaxHp(p);
+    window.hit=()=>{p.hp-=37;BFHealer.harm(g,p,37,{})};
+    window.cast=i=>{b.useSkill(i);return [p.skillCd[i],p.mana,p.combatPose?.skill,b.mode]};
+   },p===host));
+   await guest.evaluate(()=>window.hit());await sync();
+   const read=()=>both(p=>p.evaluate(()=>{const g=__BF3.G;return [Math.round(g.p.hp),g.care?.sparks||0,g.care?.wards.size||0,g.care?.zones.size||0,Object.values(__BF3.MP.peers)[0]?.motion?.pose?.skill]}));
+   const start=await read();
+   console.log('Host mend',await host.evaluate(()=>cast(0)),start);await sync();
+   const mended=await read();console.log('After Mend',mended);
+   assert.equal(mended[1][4],'hl_mend');assert(mended[1][0]>start[1][0]);assert.equal(mended[0][1],1);
+   await host.evaluate(()=>window.hit());await sync();
+   console.log('Guest mend',await guest.evaluate(()=>cast(0)));await sync();
+   const healed=await read();assert.equal(healed[1][1],1);assert(healed[0][0]>start[0][0]-37);
+   console.log('Guest ward',await guest.evaluate(()=>cast(1)));await sync();
+   assert.equal((await read())[0][2],1);
+   await host.evaluate(()=>{const b=__BF3,g=b.G;g.p.invuln=0;b.hurtPlayer(50,120,80,{type:'grunt',x:120,z:80})});
+   await sync();const soaked=await read();console.log('Ward consumed',soaked);
+   assert.equal(soaked[0][2],0);assert.equal(soaked[1][1],2);
+   console.log('Sanctuary',await host.evaluate(()=>cast(3)));await sync();
+   assert.equal((await read())[1][3],1);
+   assert.deepEqual(errors,[]);console.log('Real local RTC · paired Healers, targeted heals both ways, shield receipt, Sanctuary passed.');
+   return;
+  }
   const id = await guest.evaluate(() => __BF3.MP.myId);
   await guest.evaluate(() => {
     __BF3.MP.goDown();

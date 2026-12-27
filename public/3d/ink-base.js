@@ -23,6 +23,7 @@ export function shapeInk(g,joint,region){
  }
 }
 const colors={
+ healer:'ffebc5 13776e edbe69 a2ffdf 53302f 8b5745 b57454',
  warrior:'53729c 9b2331 ecb959 66eeff 472638 994539 da9064',
  ranger:'226053 183f39 c59450 99ff85 763522 d06a30 bb724b',
  paladin:'d9eaff 2746a1 eab54c fff69f f1bf5d fff1bd a86145',
@@ -61,6 +62,11 @@ export function inkDetails(cls,{armor:A,silk:B,gold:G,jewel:J,hair:H,strand:S,sk
  function mask(m){o(m,0,75,9,11.7,5.7,6);p(G,[[-10,79,12],[0,76,15],[10,79,12]],.53)}
  function head(){
   switch(cls){
+  case 'healer':
+   o(A,0,92,-2,14.5,8,14);loop(B,0,90,0,14.5,14,1.65);
+   both(s=>{t(A,[[s*11.8,91,3],[s*14.7,85,-2],[s*14,72,-6]],2.6);
+    p(G,[[s*12,89,6],[s*8,89,12],[0,88.5,14.2]],.6);d(J,s*13,79,6,1.2,2.5)});
+   d(G,0,91,14.7,2.3,3.6);d(J,0,91,15.4,1.5,2.5);break;
   case 'warrior':
    loop(G,0,89,0,13.7,13.8,1.4);d(J,0,89,15,2.5,3.4);
    both(s=>{o(A,s*13,86,0,3,6,6);for(let j=0;j<3;j++)feather(s*13,85+j*3,-j*2,s,j===1?G:W,.66)});break;
@@ -108,7 +114,11 @@ export function inkDetails(cls,{armor:A,silk:B,gold:G,jewel:J,hair:H,strand:S,sk
  }
 
 function body(){
-  if(cls==='ranger'){
+  if(cls==='healer'){
+   o(L,-7,41,-13,8,6,3);o(A,-7,43,-15,8,3.5,1.7);
+   for(const x of [-12,-8])p(W,[[x,40,-13],[x,49,-13]],1.75);
+   d(J,-7,41,-16,1.6,2.3);
+  }else if(cls==='ranger'){
    o(L,0,50,-16,6,17,6,-.44);
    for(let i=0;i<4;i++){p(G,[[-7+i*2,52,-16],[-16+i*2,73,-17]],.58);d(B,-16+i*2,73,-17,1.8,5,.44)}
   }else if(cls==='chronomancer'){
@@ -167,7 +177,10 @@ function shoulder(s){
   }else if(cls==='chronomancer')gear(x,61,10,4,8)
  }
  function chest(){
-  if(['warrior','paladin','skylancer'].includes(cls)){
+  if(cls==='healer'){
+   both(s=>{p(B,[[s*11,66,5],[s*7,58,11],[s*7,35,13]],2.1);p(G,[[s*10,65,6],[s*5,58,12],[s*5,35,14]],.42)});
+   p(G,[[0,61,12],[0,49,13]],1.5);p(G,[[-5,56,13],[5,56,13]],1.51);d(J,0,56,14,1.2,2);
+  }else if(['warrior','paladin','skylancer'].includes(cls)){
    both(s=>{for(let i=0;i<3;i++)t(i===2?G:W,[[s*2,58-i,11],[s*8,59-i*1.6,10],[s*14,66-i*2,7]],1.25)});
    d(G,0,51,11,2,5)
   }else if(['ranger','pirate','beastmaster','berserker','ninja'].includes(cls)){

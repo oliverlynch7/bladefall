@@ -136,6 +136,18 @@ export function mastery(cls,{armor:A,silk:B,gold:G,jewel:J,leather:L,silver:W,de
      d(G,0,-27,0,1.6,4)
     })
    });break;
+  case 'healer':
+   both(s=>{
+    // Layered lobes sit behind the upper arms. Gold ribs turn toward
+    // the shoulders so the wand can rise independently in front.
+    for(let j=0;j<5;j++){
+     const petal=(u,v)=>[s*(9+v*(15+j*2.5)+Math.sin(Math.PI*v)*(u-.5)*9),56-j*3+v*(30-j*10)+Math.sin(Math.PI*v)*8,-14-j*.68-v*6+Math.sin(Math.PI*u)*2];
+     surface(j%2?C:A,petal,7,13);
+     for(const side of [0,1])edge(G,v=>petal(side,v),.52);
+     edge(J,v=>petal(.5,v),.56);d(J,...petal(.5,.85),1.65,2.6,-s*.5);
+    }
+   });
+   d(G,0,53,-18,6,11);d(J,0,54,-20,4,8);break;
   case 'paladin':
    both(s=>{
     // Enamel kite shields with raised sunbursts and crown points.

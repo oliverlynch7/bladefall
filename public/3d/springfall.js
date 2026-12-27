@@ -9,6 +9,22 @@ const lift=pt(0,83),top=128,ward=pt(15,-218,top),threshold=pt(0,-1012,top),
  wheel=pt(-333,-1490,top),home=pt(0,-1895,top);
 const path=[ward,pt(366,-218,top),pt(366,-704,top),pt(0,-704,top),pt(0,-966,top)];
 const unlocked=m=>m.zoneMax>=2||!!m.zoneDone?.hollow;
+// These shrines belong to the optional journey, outside the eight campaign
+// frames. Their receipts use the same per-mode ledger as the mainland.
+const shrines=[
+ ['Millrace',-277,311,0],['Infirmary roof',437,-281,128],['Cloister',226,-1235,128],
+ ['Miller’s garden',-716,632,0],['Herb dispensary',-486,-663,128]
+].map(([label,x,z,y],i)=>({id:'SA-0'+(i+1),label,x,z,y}));
+const missing=m=>shrines.filter(o=>!m.riftShards?.includes(o.id));
+function collect(m,id){
+ if(!shrines.some(o=>o.id===id))return;
+ const shards=root.BFRiftShards,result=shards.collect(m.riftShards,null,id);
+ if(result.outcome!=='found')return;
+ m.riftShards=shards.bank(m.riftShards,result.pending);
+ const left=missing(m),learned=!left.length&&!m.classUnlocked.healer;
+ if(learned)m.classUnlocked.healer=true;
+ return {learned,left};
+}
 function restore(s){
  const won=s?.won===true,safe=won||s?.safe===true,water=safe||s?.water===true;
  return {west:water||s?.west===true,water,safe,won};
@@ -197,7 +213,7 @@ function defend(g,e,dt,speed,api){
    if(dist(e,f.aim)>77||!api.clear(e,f.aim))return;
    if(f.aim===p)api.hurt(e.dmg,e.x,e.z,e);
    else if(!patient.rest){
-    patient.hp-=26;api.burst(patient.x,top+25,patient.z,'#f9ad70',5);
+    patient.hp-=api.tend?api.tend(patient,26,e):26;api.burst(patient.x,top+25,patient.z,'#f9ad70',5);
     if(patient.hp<=0){patient.hp=0;patient.rest=3;api.tell('I have them. Keep the soldiers off us.','Linn')}
    }
    return;
@@ -271,7 +287,7 @@ function fallback(g,box){
  if(r.tide)box(0,top+3,wheel.z,850,6,208,'#5adddf');
  if(r.jet)for(let i=0;i<710;i+=21)box(r.jet.x+r.jet.dx*i,top+35,r.jet.z+r.jet.dz*i,24,16,24,'#75e3fe');
 }
-const api={build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
+const api={shrines,missing,collect,build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
 root.BFSpringfall=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

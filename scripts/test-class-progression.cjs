@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('public/3d/index.html','utf8');
 const fn=name=>{const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+10);assert(start>=0&&end>start,name);return source.slice(start,end);};
-const ctx={classIcon:id=>id,meta:{classId:'warrior',classes:{}},CLASS2_CHOICE_RANKS:[2,3,4,5,6,7,8,9]};
+const ctx={BFHealer:require('../public/3d/healer.js'),classIcon:id=>id,meta:{classId:'warrior',classes:{}},CLASS2_CHOICE_RANKS:[2,3,4,5,6,7,8,9]};
 ctx.classState=id=>ctx.meta.classes[id]||(ctx.meta.classes[id]={rank:1,xp:0,ch:{}});
 vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf('const CLASS2='),source.indexOf('const PASSIVE_ART='))+'\nthis.definitions=CLASS2;'+['c2def','c2ch','c2Passive','c2SkillOfSlot','c2CurSkills','c2NextChoice'].map(fn).join('\n'),ctx);

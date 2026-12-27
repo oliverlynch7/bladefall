@@ -1,7 +1,7 @@
 import {pattern} from './finery.js?v=2418f';
 import {PALMS} from './weapon-grips.js?v=2435';
-import {shapeInk,inkDetails} from './ink-base.js?v=2414b';
-import {regalia} from './ink-regalia.js?v=2408c';
+import {shapeInk,inkDetails} from './ink-base.js?v=2444';
+import {regalia} from './ink-regalia.js?v=2444';
 import {artDirection} from './mage-art.js?v=4';
 import * as T from './three.module.js';
 import {mergeGeometries} from './jsm/utils/BufferGeometryUtils.js';
@@ -41,7 +41,7 @@ function build(node,cls,tier,style,uncovered,female,worn,etch){
  const classic=style==='ink';
  if(classic)style='comic';
  const art=(classic||mage)&&artDirection(style);
- const robed=mage||classic&&['warlock','stormcaller','pyromancer','reaper','chronomancer','necromancer','monk'].includes(cls);
+ const robed=mage||classic&&['healer','warlock','stormcaller','pyromancer','reaper','chronomancer','necromancer','monk'].includes(cls);
  let joint,region='',part;
  if(art)for(const m of r.materials)art.finish(m,[silk,armor,deep].includes(m)?'cloth':m===gold?'gold':m===skin?'skin':[iris,sclera,ink].includes(m)?'eye':'other');
  const outline=art?.ink?new T.MeshBasicMaterial({color:style==='comic'?0x100a20:0x171438,side:T.BackSide}):null;

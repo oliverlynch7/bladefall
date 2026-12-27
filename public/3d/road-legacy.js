@@ -173,7 +173,7 @@ function interact(g,api){
 // Attack styles plus secondary weapon disciplines. Exploration never depends on the equipped item.
 const families={
  warrior:['warrior'],ranger:['ranger'],mage:['mage'],berserker:['warrior'],monk:['warrior'],
- pyromancer:['mage'],stormcaller:['mage'],chronomancer:['mage'],necromancer:['mage'],
+ healer:['mage'],pyromancer:['mage'],stormcaller:['mage'],chronomancer:['mage'],necromancer:['mage'],
  beastmaster:['ranger'],skylancer:['ranger'],
  paladin:['warrior','mage'],reaper:['warrior','mage'],warlock:['mage','ranger'],
  ninja:['warrior','ranger'],bladedancer:['warrior','ranger'],pirate:['ranger','warrior']

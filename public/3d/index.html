@@ -7,7 +7,7 @@
 <script src="./companion-sfx.js?v=2326"></script>
 <script src="./rich-sfx-data.js?v=2327"></script>
 <script src="./rich-sfx.js?v=2327"></script>
-<script src="./coop-audio.js?v=2327"></script>
+<script src="./coop-audio.js?v=2444"></script>
 <script src="./enemy-warning-sfx.js?v=2277"></script>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2437"></script><script src="./narration.js?v=2437"></script>
@@ -1072,7 +1072,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./bag-menu.css?v=2441">
 <link rel="stylesheet" href="./adventure-hud.css?v=2340">
 <script src="./treasure.js?v=2438"></script>
-<script src="./adventure-hud.js?v=2438"></script>
+<script src="./adventure-hud.js?v=2444"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
 <script src="./excursions.js?v=2436"></script>
@@ -1087,7 +1087,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./expeditions.js?v=2436"></script>
-<script src="./road-legacy.js?v=2420u"></script>
+<script src="./road-legacy.js?v=2444"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
 <script src="./hearth.js?v=2434"></script>
@@ -1192,7 +1192,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./face-options.js?v=2411d"></script>
 <script src="./stylist.js?v=2435"></script>
 <script src="./character-stats.js?v=2434"></script>
-<script src="./class-looks.js?v=2408c"></script>
+<script src="./class-looks.js?v=2444"></script>
 <link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2435"></script>
 <script src="./emotes.js?v=2225"></script>
 <script src="./camera-occlusion.js?v=2427"></script>
@@ -1203,7 +1203,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./enemy-health.js?v=2217"></script>
 <script src="./rift-welcome.js?v=2234"></script>
 <script src="./currency-feedback.js?v=2311"></script>
-<script src="./rift-shards.js?v=2300"></script>
+<script src="./rift-shards.js?v=2444"></script>
 <script src="./abyssal-heart.js?v=2353"></script>
 <script src="./trial-themes.js?v=2315"></script>
 <script src="./rift-hall.js?v=2076"></script>
@@ -1259,14 +1259,14 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./fallen-encounter.js?v=2421k"></script>
 <script src="./frost-officers.js?v=2421k"></script>
 <script src="./story-authority.js?v=2325"></script>
-<script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2362b"></script>
+<script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2444"></script>
 <script src="./campaign-journey.js?v=2421g"></script>
 <script src="./bag-browser.js?v=2441"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
 <script src="./party-navigation.js?v=2436"></script>
-<script src="./skill-motion.js?v=2404d"></script><script src="./weapon-actions.js?v=2333d"></script>
+<script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2333d"></script>
 <script src="./reaper-combo.js?v=2355"></script>
-<script src="./combat-art.js?v=2404b"></script>
+<script src="./combat-art.js?v=2444"></script>
 <script src="./hostile-art.js?v=2415c"></script>
 <link rel="stylesheet" href="./chest-reveal.css?v=2438">
 <script src="./chest-rules.js?v=2311"></script>
@@ -1277,7 +1277,8 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
 <script src="./bellbridge.js?v=2438"></script>
-<script src="./springfall.js?v=2443"></script>
+<script src="./healer.js?v=2444"></script>
+<script src="./springfall.js?v=2444"></script>
 <script src="./frontier.js?v=2443"></script>
 <script src="./homecoming.js?v=2438"></script>
 <script src="./guided-tutorial.js?v=2443"></script>
@@ -1301,7 +1302,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.443.0-springfall-abbey';
+const VERSION3D='2.444.0-abbey-healer';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -2178,7 +2179,7 @@ function canWield(o){ return !o||!o.rarity||heroLevel()>=rarityReq(o.rarity); }
 // The rarity tier pip (1-5): an unmistakable numeric badge in the item's rarity color.
 function rarityIcon(rid){ return RARITY[rid]?`<span class="ico ico-rarity ico-rarity-${rid}" title="${RARITY[rid].name}" aria-label="${RARITY[rid].name}"></span>`:''; }
 function eventIcon(name){ return name?`<span class="ico ico-event ico-${name}" aria-hidden="true"></span>`:''; }
-function classIcon(id){ return eventIcon('class-'+id); }
+function classIcon(id){ if(id==='healer')return BFHealer.tree.icon;return eventIcon('class-'+id); }
 function skillIcon(id){ return eventIcon('skill-'+id); }
 function actionIcon(id){ return id?`<span class="ico ico-action ico-action-${id}" aria-hidden="true"></span>`:''; }
 function statIcon(id){ return id?`<span class="ico ico-stat ico-stat-${id}" aria-hidden="true"></span>`:''; }
@@ -2437,11 +2438,12 @@ const CLASSES={
       {id:'bst_mend',n:'Mend the Pack',icon:skillIcon('beastmaster-mend-the-pack'),cd:14,rank:6,d:'Restore your companion and yourself over time'},
       {id:'bst_apex',n:'Apex Unleashed',icon:skillIcon('beastmaster-apex-unleashed'),cd:22,rank:8,d:'Unleash your companion at peak strength'}]}
 };
+CLASSES.healer={disp:'Healer',icon:classIcon('healer'),attackStyle:'mage',earned:true,family:['staff','wand'],subs:[],skills:[]};
 // Broad access families; attack geometry remains specific to each weapon.
 const WEAPON_GROUPS={martial:['sword','great','axe','hammer'],ranged:['bow','cross','dagger','javelin'],magic:['staff','wand','spellblade']};
-const CLASS_GROUPS={pyromancer:[],warrior:['martial'],berserker:['martial'],paladin:['martial','magic'],ninja:['martial','ranged'],ranger:['ranged'],pirate:['martial','ranged'],mage:['magic'],necromancer:['magic'],chronomancer:['magic'],stormcaller:['magic'],warlock:['magic','ranged'],skylancer:['ranged'],bladedancer:['martial','ranged'],beastmaster:['ranged'],monk:[],reaper:[]};
+const CLASS_GROUPS={healer:['magic'],pyromancer:[],warrior:['martial'],berserker:['martial'],paladin:['martial','magic'],ninja:['martial','ranged'],ranger:['ranged'],pirate:['martial','ranged'],mage:['magic'],necromancer:['magic'],chronomancer:['magic'],stormcaller:['magic'],warlock:['magic','ranged'],skylancer:['ranged'],bladedancer:['martial','ranged'],beastmaster:['ranged'],monk:[],reaper:[]};
 for(const [id,C] of Object.entries(CLASSES)) C.family=[...new Set((CLASS_GROUPS[id]||[]).flatMap(g=>WEAPON_GROUPS[g]))];
-CLASSES.pyromancer.family=['palmfire']; CLASSES.monk.family=['fist']; CLASSES.reaper.family=['scythe']; CLASSES.pirate.family.push('flintlock');
+CLASSES.healer.family=['staff','wand']; CLASSES.pyromancer.family=['palmfire']; CLASSES.monk.family=['fist']; CLASSES.reaper.family=['scythe']; CLASSES.pirate.family.push('flintlock');
 const CLASSIDS=Object.keys(CLASSES);
 const STARTERS=CLASSIDS.filter(c=>!CLASSES[c].earned);
 /* HOW THE THREE STARTERS ACTUALLY PLAY.
@@ -2474,6 +2476,7 @@ const STARTER_FEEL = {
    subclass kit until they're converted (then the legacy path is removed).
    ============================================================================ */
 const CLASS2={
+  healer:BFHealer.tree,
 pyromancer:{
   "disp": "Pyromancer",
   "icon": classIcon('pyromancer'),
@@ -2889,9 +2892,9 @@ const PASSIVE_ART={
   bst_scent:'beastmaster-blood-scent',bst_wildkeeper:'beastmaster-wildkeeper',bst_authority:'beastmaster-alphas-authority',bst_handler:'beastmaster-master-handler',
   bst_innate:'beastmaster-bonded-companion',bst_cap:'beastmaster-one-pack'
 };
-function passiveIcon(id){ const file=PASSIVE_ART[id]; return file?`<img class="passiveart" src="icons/passives/passive-${file}.png?v=${VERSION3D}" alt="" aria-hidden="true">`:'✦'; }
-const C2_INNATE_ICON={pyromancer:'py_innate',warrior:'w_battle_ready',ranger:'r_clear_aim',mage:'m_attunement',reaper:'x_hunger',paladin:'pal_holy_warrior',necromancer:'necro_innate',ninja:'nin_innate',berserker:'bsk_innate',pirate:'pir_innate',chronomancer:'chr_innate',monk:'mon_innate',stormcaller:'st_innate',warlock:'war_innate',skylancer:'sky_innate',bladedancer:'bd_innate',beastmaster:'bst_innate'};
-const C2_CAP_ICON={pyromancer:'py_cap',warrior:'w_unbroken',ranger:'r_perfect_hunt',mage:'m_archmage',reaper:'x_avatar',paladin:'pal_avatar',necromancer:'necro_cap',ninja:'nin_cap',berserker:'bsk_cap',pirate:'pir_cap',chronomancer:'chr_cap',monk:'mon_cap',stormcaller:'st_cap',warlock:'war_cap',skylancer:'sky_cap',bladedancer:'bd_cap',beastmaster:'bst_cap'};
+function passiveIcon(id){if(id?.startsWith('hl_'))return BFHealer.icon(id); const file=PASSIVE_ART[id]; return file?`<img class="passiveart" src="icons/passives/passive-${file}.png?v=${VERSION3D}" alt="" aria-hidden="true">`:'✦'; }
+const C2_INNATE_ICON={healer:'hl_innate',pyromancer:'py_innate',warrior:'w_battle_ready',ranger:'r_clear_aim',mage:'m_attunement',reaper:'x_hunger',paladin:'pal_holy_warrior',necromancer:'necro_innate',ninja:'nin_innate',berserker:'bsk_innate',pirate:'pir_innate',chronomancer:'chr_innate',monk:'mon_innate',stormcaller:'st_innate',warlock:'war_innate',skylancer:'sky_innate',bladedancer:'bd_innate',beastmaster:'bst_innate'};
+const C2_CAP_ICON={healer:'hl_cap',pyromancer:'py_cap',warrior:'w_unbroken',ranger:'r_perfect_hunt',mage:'m_archmage',reaper:'x_avatar',paladin:'pal_avatar',necromancer:'necro_cap',ninja:'nin_cap',berserker:'bsk_cap',pirate:'pir_cap',chronomancer:'chr_cap',monk:'mon_cap',stormcaller:'st_cap',warlock:'war_cap',skylancer:'sky_cap',bladedancer:'bd_cap',beastmaster:'bst_cap'};
 const CLASS2_CHOICE_RANKS=[2,3,4,5,6,7,8,9];   // the ranks that present a 1-of-2 choice
 /* Trials: a starter's is a themed tutorial (skippable — it teaches, it doesn't gate).
    An earned class's trial is a real fight hidden in a side zone and must be won. */
@@ -4393,7 +4396,7 @@ function openJournal(focusId){
     const [title,progress]=frontierRules(G).objective(G);
     main.push({title,progress});
   }
-  const optional=G.frontier?frontierRules(G).tasks(G):discoveredOptionalTasks(),active=main.filter(q=>!q.done),finished=main.concat(optional).filter(q=>q.done);
+  const optional=G.frontierId==='abbey'?[...BFSpringfall.tasks(G),...BFSpringfall.shrines.map(s=>({title:'Healer shard · '+s.label,done:meta.riftShards.includes(s.id)}))]:G.frontier?frontierRules(G).tasks(G):discoveredOptionalTasks(),active=main.filter(q=>!q.done),finished=main.concat(optional).filter(q=>q.done);
   const notes=Object.entries(state.notes).map(([id,n],i)=>({id,...n,sort:n.order||i})).concat(BFRoadStories.notes(meta.fieldBook,ZONES)).sort((a,b)=>b.sort-a.sort);
   const current=notes.filter(n=>n.region===region.id&&(n.part==null||n.part===G.area));
   if(typeof focusId!=='string'&&state.notes[BFJournalNotice.queue.current?.id])focusId=BFJournalNotice.queue.current.id;
@@ -4541,7 +4544,7 @@ function secretSenseUpdate(){const el=document.getElementById('secretsense');if(
  el.style.top=(rect?(alongside?rect.top+10:rect.bottom+10):180)+'px';el.style.left=(alongside?rect.right+12:12)+'px';el.style.transform='none';
 }
 function riftShardHudUpdate(){
- const region=G&&isCampaignAdventure()&&!G.bonusActive&&BFRiftShards.regions[G.zone];
+ const region=G?.frontierId==='abbey'?BFRiftShards.abbey:G&&isCampaignAdventure()&&!G.bonusActive&&BFRiftShards.regions[G.zone];
  BFAdventureHud.shards(region?BFRiftShards.progress(meta.riftShards,G.pendingRiftShards,region.id):null,mode==='play'&&questTrackerAllowed()&&!window.BF_LOADING?.active);
 }
 function questUpdate(){
@@ -5351,6 +5354,7 @@ const CLASS_MANA={
   stormcaller:{pool:1.15, regen:1.00, cost:1.05},   // caster, but leaner than pure mage (lightning is spammy)
   warrior:    {pool:0.75, regen:1.15, cost:0.85},
   ranger:     {pool:0.90, regen:1.10, cost:0.95},
+  healer:     {pool:1.17, regen:.94, cost:1.00},
   mage:       {pool:1.30, regen:0.85, cost:1.20},
   reaper:     {pool:1.00, regen:1.10, cost:1.00},
   paladin:    {pool:1.00, regen:1.00, cost:1.05},
@@ -5466,7 +5470,7 @@ function effCdr(p){ let v=(isCampaignAdventure()&&p.gear?.helmet ? .01*BFFieldGe
   if(meta.classId==='stormcaller'&&c2def('stormcaller')){if(classState('stormcaller').rank>=10)v+=.10;}
   if(meta.classId==='pyromancer'){if(c2Passive('py_flow'))v+=.10;if(classState('pyromancer').rank>=10)v+=.08;}
   return Math.min(0.5,v); }
-function defenseR(p){ if(isGod(p)) return 0.85; return 1-(1-Math.min(0.5,(p.armorMods?p.armorMods.defense:0)+(p.stats.defense||0)+BFCharacterStats.value(p,'defense')*.005+(meta.classId==='warrior'?.02:0)))*(meta.classId==='pyromancer'&&c2Passive('py_guard')?.9:1); }
+function defenseR(p){ if(isGod(p)) return 0.85; return 1-(1-Math.min(0.5,(p.armorMods?p.armorMods.defense:0)+(p.stats.defense||0)+BFCharacterStats.value(p,'defense')*.005+(meta.classId==='warrior'?.02:0)))*(meta.classId==='healer'||meta.classId==='pyromancer'&&c2Passive('py_guard')?.9:1); }
 function totalDefense(p){ let t=0; if(p.gear) for(const s of SLOTIDS){ if(p.gear[s]) t+=p.gear[s].defense; } return t; }
 function bestGearRarity(p){ let best=-1,bc='#333'; if(p.gear) for(const s of SLOTIDS){ const a=p.gear[s]; if(a&&RARITY[a.rarity].tier>best){ best=RARITY[a.rarity].tier; bc=a.color; } } return bc; }
 /* ARMOR RATING (0-100) — a gear-completeness score, NOT damage reduction (that stays defenseR, capped 0.5).
@@ -6073,7 +6077,7 @@ function loadArea(){
   clearWorldTexts();
   if(G?.rescue){BFGuidedTutorial.stop();G.rescue=null;}
   if(!G||G.hub)return;
-  G._siege=null;G.rooms421=null;G.expedition=null;G._road=G._footing=G._lastSlip=null;G._footingAt=0;
+  G.care=null;G._siege=null;G.rooms421=null;G.expedition=null;G._road=G._footing=G._lastSlip=null;G._footingAt=0;
   G._brittle=null;G._assist=null;G._flare=null;G._nextAssist=0;G._kick=null;G._impactHold=0;G._tracks=null;
   cancelPortalWarp();
   BFChestReveal.clear();
@@ -6187,6 +6191,7 @@ function frontierReturn(){
 const frontierKit={
  abbey:()=>abbeyOffer(),board:()=>frontierOffer(),leave:frontierReturn,move:moveGroundEnemy,clear:enemyMeleeClear,
  hurt:hurtPlayer,burst,sound:playFx,
+ tend(a,n,e){const k=healerKit();n=BFHealer.absorb(G,k,a,n,e);BFHealer.harm(G,a,n,e);return n},
  bell(){tone({f0:660,dur:.65,vol:.12});tone({f0:1743,dur:.33,vol:.04});},
  spawn(type,x,z,y,hp,dmg){
   const e=spawnEnemy(type,x,z,true);
@@ -6489,7 +6494,7 @@ function abandonTrial(){if(MP.active&&G?.trialSession){if(MP.guest()){MP.hostCon
 // Authored shard placements are staged without replacing legacy trial access until complete.
 // Pending IDs stay on G, never in autosave; only a completed half commits them to meta.
 const RIFT_SHARD_HELP='Five matching Rift Shards rebuild a training rift, where you can learn a new fighting style. Complete saved sets automatically open their portals in the Waystation’s Rift Hall. Search both parts of a region: some shards are hidden, and others are rewards for helping people or solving puzzles. Finish this part to save the shards you carry. If you die or leave first, you lose only the unsaved ones. In co-op, each player must collect crystals found in the world; quest rewards go to both players.';
-function worldRiftShards(senseLocked=false){return BFCampaignDistricts.shards(G,baseWorldRiftShards(senseLocked));}
+function worldRiftShards(senseLocked=false){if(G?.frontierId==='abbey')return BFSpringfall.missing(meta);return BFCampaignDistricts.shards(G,baseWorldRiftShards(senseLocked));}
 function baseWorldRiftShards(senseLocked=false){
  const state=senseLocked?{...adventureStoryState(),flags:new Proxy({},{get:()=>true})}:adventureStoryState();
  if(G?.colossusArena)return BFFurnaceColossus.shards(G);
@@ -6512,18 +6517,29 @@ function baseWorldRiftShards(senseLocked=false){
  if(inBlackWoods())return [{id:'BR-03',x:1480,z:-1950,y:240},{id:'BR-05',x:370,z:-3390,y:0},...(state.flags['woods.tracks.open']?[{id:'BR-04',x:-2130,z:-2530,y:0}]:[])];return [];
 }
 function riftShardTaken(id){const a=BFRiftShards.pending(G?.pendingRiftShards);return a.found.includes(id)||a.echoes.includes(id);}
+function takeAbbeyShard(o){
+ const award=BFSpringfall.collect(meta,o.id);if(!award)return 'already';
+ const {learned,left}=award;
+ if(learned)classState('healer');
+ G.riftReveal={...o,start:G.time};
+ if(learned)SFX.achieve();else frontierKit.bell();
+ frontierKit.tell(learned?'Equip Healer at the Drillmaster in Bellbridge.':left.length?'Next shrine · '+left[0].label:'All five shrines restored.',
+  learned?'Class unlocked · Healer':'Springfall · '+(5-left.length)+' / 5 Rift Shards');
+ persist();questUpdate();riftShardHudUpdate();return 'found';
+}
 function takeWorldRiftShard(id){
- if(mode!=='play'||!isCampaignAdventure()||G.p.dead||G.p.downed)return 'invalid';
+ if(mode!=='play'||(!isCampaignAdventure()&&G?.frontierId!=='abbey')||G.p.dead||G.p.downed)return 'invalid';
  const o=worldRiftShards().find(o=>o.id===id),p=G.p;
  if(!o||Math.hypot(o.x-p.x,o.z-p.z)>70||Math.abs(p.y-o.y)>45)return 'invalid';
+ if(G.frontierId==='abbey')return takeAbbeyShard(o);
  const result=collectRiftShard(id);
  if(((id==='HP-05'&&G.marksmanArena)||(id==='ED-05'&&G.colossusArena))&&G.portal&&G.boss?.dead&&(result==='found'||result==='echo')){const receipt=BFRiftShards.pending(G.pendingRiftShards);secureRiftShards();G.pendingRiftShards=receipt;const cp=campaignCheckpoint();if(cp)cp.state.riftShards=checkpointClone(meta.riftShards);persist();toast('Rift Shard saved — the crossing is already won.');}
  return result;
 }
 function riftShardInteract(){
- if(!isCampaignAdventure())return null;
+ if(!isCampaignAdventure()&&G?.frontierId!=='abbey')return null;
  const p=G.p,o=worldRiftShards().find(o=>!riftShardTaken(o.id)&&Math.hypot(o.x-p.x,o.z-p.z)<68&&Math.abs(p.y-o.y)<=45);
- return o?{x:o.x,z:o.z,y:o.y+74,label:meta.riftShards.includes(o.id)?'Collect the saved shard’s gold echo':o.gift?'Take Mara’s Rift Shard':'Collect the Rift Shard',act:()=>takeWorldRiftShard(o.id)}:null;
+ return o?{x:o.x,z:o.z,y:o.y+74,label:G.frontierId==='abbey'?'Healer Rift Shard · '+o.label:meta.riftShards.includes(o.id)?'Collect the saved shard’s gold echo':o.gift?'Take Mara’s Rift Shard':'Collect the Rift Shard',act:()=>takeWorldRiftShard(o.id)}:null;
 }
 function drawRiftShardCrystal(o,t,spent=false,scale=1){
  const col=spent?'#898397':'#9e57db',light=spent?'#b4adbe':'#e1b5ff';
@@ -10146,7 +10162,7 @@ function applyEditsNow(){
 }
 function loadStageRaw(i){
   // Story actors and props belong to this stage, never the previous area or hub.
-  G._siege=null;G.rooms421=null;G.expedition=null;G.crossroads=null;G.storyNpcs=[];G.storyObjects=[];G.riftSpirit=null;
+  G.care=null;G._siege=null;G.rooms421=null;G.expedition=null;G.crossroads=null;G.storyNpcs=[];G.storyObjects=[];G.riftSpirit=null;
   G.trialLook=BFTrialThemes.get(G.trial);
   const s=G.trial?{...STAGES[i],type:'normal',boss:null}:STAGES[i]; G.stageIndex=i;
   G.gateWelcome=null; G.enemies=[]; G.pickups=[]; G.projectiles=[]; G.particles=[]; G.ambient=[]; G.portal=null; G.portalPos=null; G.boss=null; G.minions=[]; G.corpses=[]; G.lastSlainEnemy=null;
@@ -13061,6 +13077,7 @@ function playerAttack(cdMul){
 function classStyleMul(p){
   const w=p.weapon; if(!w||!classFamilyOk(w)) return 1;   // off-family already pays 0.6x; don't stack style math on it
   if(meta.classId==='warrior' && w.cls==='melee') return 1.12;
+  if(meta.classId==='healer')return BFHealer.style(p.hp,effMaxHp(p));
   if(meta.classId==='mage' && w.sch==='mag') return 1.12;
   if(meta.classId==='ranger') return w.cls==='ranged'?0.92:0.85;
   return 1;
@@ -13146,6 +13163,7 @@ function stabHit(p,w,reach,mult){ p.atkTimer=0.22; p.swingId++; SFX.slash(); { c
     if(!vOverlap(e,p)||losBlocked(p.x,p.z,e.x,e.z,p.y,e.y)) continue; hitEnemy(e,dmg,p,w.kb,ls,w.el); }
   burst(p.x+fx*reach*0.6,p.y+22,p.z+fz*reach*0.6,'#cfd6df',6); }
 function mageSpell(w){
+ if(meta.classId==='healer'&&w?.proj&&classFamilyOk(w))return {...w,proj:{...w.proj,color:'#fff2ac',shape:'runeorb',glow:1}};
  if(meta.classId!=='mage'||MP.active||!(isCampaignAdventure()||inBeginnerTrial())||!w?.el)return w;
  const el=window.BFHearth?.school(w,null,true);
  return el?{...w,el,proj:{...w.proj,color:elementColor(el),shape:el==='ice'?'lance':'fireball'}}:w;
@@ -13207,6 +13225,7 @@ function fireCharged(p,w,amt){
   SFX.magic(w.el); G.shake=Math.min(G.shake+5+amt*5,13); p.atkTimer=0.2; burst(ox,oy,oz,col,10);
 }
 function fireProjectile(p,w,target){
+  if(meta.classId==='healer')w=mageSpell(w);
   const releaseYaw=shotBearing(p,target);
   const pr=w.proj, crit=Math.random()<0.16+effCrit(p)?1.5:1, ok=classFamilyOk(w); let dmg=w.dmg*effPower(p)*crit*offclassMul(p)*classStyleMul(p);
   if(ok && w.arche==='crossbow' && target){ const d=dXZ(p.x,p.z,target.x,target.z); dmg*=(0.7+Math.max(0,1-d/620)*1.7); }   // shotgun: heavy up close, weak at range
@@ -13918,7 +13937,72 @@ SKILL_FX.bd_perfect=function(p,ok,am){p.bdParryT=c2Passive('bd_patient')?1.65:1.
 /* Per-ability mana economy. Costs reflect actual power/utility rather than bar slot:
    repeatable attacks are cheap, mobility is cheapest, control/sustain sits mid-band,
    and major immunity/burst/room-clearing effects carry the premium. */
-const SKILL_MANA={
+function healerKit(){
+ const id=MP.active?MP.myId:'solo';
+ function peers(){
+  return MP.active&&!MP.pvp?Object.values(MP.peers).filter(q=>q&&q.zone===MP.zone&&(q.area==null||q.area===G.area)&&!!q.hall===!!G.riftHall&&(q.last||0)<1.8&&!q.spectating):[];
+ }
+ const p=G.p;
+ return {id,peers,healer:meta.classId==='healer',rank:meta.classes.healer?.rank||1,has:c2Passive,
+  cap:a=>a===p?effMaxHp(p):a.hpm||a.maxHp||90,
+  note:toast,mana:n=>gainMana(p,n,false),
+  send(msg){if(!MP.active||MP.pvp)return;
+   const d={...msg,t:'springAid',by:id,scene:MP.worldStateScene()};
+   if(MP.isHost)relayAid(d);
+   else if(MP.hostConn?.open)MP.hostConn.send(d);
+  },
+  spark(n){hudUpdate();addText(p.x,p.y+p.h+16,p.z,'SPARK '+n+'/3','#fce68b',true)},
+  pulse(a,hp){burst(a.x,a.y+29,a.z,'#80f5be',7);addText(a.x,a.y+55,a.z,'+'+Math.ceil(hp),'#84ffbb');hudUpdate()},
+  block(a,n){burst(a.x,a.y+31,a.z,'#94dff8',12);addText(a.x,a.y+48,a.z,n?'BLOCK '+Math.round(n):'WARD','#aae9ff',true)},
+  signal(a,s){p.atkTimer=.26;burst(a.x,a.y+34,a.z,s==='hl_shelter'||s==='hl_cloak'?'#acdeff':'#87ffd0',16);SFX.magic('holy');playFx(s==='hl_shelter'||s==='hl_cloak'?'cast2':s==='hl_mend'||s==='hl_echo'?'cast4':'arcaneskill',.33)},
+  fire(scale,line,ok){
+   const range=line?545:800,target=projectileAimTarget(p,range),yaw=shotBearing(p,target),y=p.y+29,speed=line?1010:765;
+   const time=target?Math.max(.09,dXZ(target.x,target.z,p.x,p.z)/speed):1;
+   G.projectiles.push({owner:'player',x:p.x+Math.sin(yaw)*16,y,z:p.z+Math.cos(yaw)*16,
+    vx:target?(target.x-p.x)/time:Math.sin(yaw)*speed,vz:target?(target.z-p.z)/time:Math.cos(yaw)*speed,
+    vy:target?(target.y+target.h*.5-y)/time:0,gravity:0,size:line?13:19,color:line?'#91fff1':'#fff0a3',glow:1,trail:'#98edc3',
+    shape:line?'lance':'runeorb',dmg:(p.weapon?.dmg||10)*effPower(p)*scale*(ok?1:OFFCLASS_MUL),kb:95,pierce:line?3:0,el:'holy',life:range/speed,hitSet:[],desig:true});
+   p.atkTimer=.22;SFX.magic('holy');
+  }
+ };
+}
+function relayAid(msg,skip){
+ for(const c of MP.conns)if(c.open&&c!==skip&&(msg.to==='*'||c._pid===msg.to))try{c.send(msg)}catch{}
+}
+function receiveAid(d,c){
+ if(!MP.active||MP.pvp||!G?.p||d.scene!==MP.worldStateScene())return;
+ const by=MP.isHost?c?._pid:d.by;
+ if(!by||by===MP.myId||(!MP.peers[by])||!['cast','thanks'].includes(d.kind)||typeof d.key!=='string'||d.key.length>128)return;
+ const kit=healerKit();if(!kit.peers().includes(MP.peers[by]))return;
+ const packet={t:'springAid',kind:d.kind,key:d.key,by,to:d.to,scene:d.scene,spell:d.spell,secondary:d.secondary===true,traits:Array.isArray(d.traits)?d.traits.slice(0,4):[]};
+ if(packet.to===kit.id||packet.to==='*')BFHealer.receive(G,kit,by,packet);
+ if(MP.isHost&&packet.to!==kit.id)relayAid(packet,c);
+}
+for(const spell of BFHealer.spells)SKILL_FX[spell.id]=(p,ok)=>BFHealer.cast(G,healerKit(),spell.id,ok);
+function drawSpringAid(t){
+ if(!G.care)return;
+ const h=G.care;
+ for(const zone of h.zones.values()){
+  const y=zone.y||0;
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,dx=Math.cos(a)*zone.radius,dz=Math.sin(a)*zone.radius;
+   const height=6+2*Math.sin(t*4+i);
+   bx(zone.x+dx,y+height,zone.z+dz,3,height*1.45,3,'#fff5b3','#86ffcc',.9);
+  }
+  const x=zone.x+(zone.mobile?18:0),z=zone.z+17;
+  bx(x,y+49,z,3,98,3,'#af7d43');
+  for(let i=0;i<9;i++)bx(x+2+i*3.4,y+77+Math.sin(t*6-i*.48)*2,z+Math.sin(t*4-i*.8)*3,3.65,29,3,i===4?'#ffe89c':'#149e95','#4de0bd',.25);
+  bx(x+15,y+79,z+4,15,4,3,'#faffbe','#e4ffdf',.68);
+ }
+ for(const [a,w] of h.wards)if(w.until>G.time)for(let j=0;j<6;j++){
+  const k=t*1.6+j*Math.PI/3;bx(a.x+Math.cos(k)*27,a.y+29,a.z+Math.sin(k)*27,4,17,4,'#94eeff','#6fedff',.8);
+ }
+ if(meta.classId==='healer')for(let i=0;i<h.sparks;i++){
+  const p=G.p,k=t*1.9+i*2.094;
+  bx(p.x+Math.cos(k)*25,p.y+46+Math.sin(t*2+i)*5,p.z+Math.sin(k)*25,5,8,5,'#ffe798','#fffaba',1);
+ }
+}
+const SKILL_MANA={...BFHealer.costs,
   // Current class choices: early skills / movement-control / specialist skills / finishers.
   py_bolt:12,py_fan:16,py_blast:19,py_ward:18,py_lance:22,py_nova:24,py_inferno:33,py_sun:32,
   w_cleave:10,w_bash:14,w_charge:17,w_whirl:19,w_guard:18,w_stomp:21,w_berserk:28,w_execute:26,
@@ -13947,6 +14031,7 @@ function skillManaCost(i,s){
   /* Last Reserve: 40% lower costs below half health. */
   if(c2Passive('m_glass') && G && G.p && G.p.hp < effMaxHp(G.p)*0.5) v*=.60;
   if(meta.classId==='warrior'&&c2Passive('w_master'))v*=.9;
+  if(meta.classId==='healer'&&i<2&&c2Passive('hl_path'))v*=.75;
   if(meta.classId==='mage'){if(c2Passive('m_efficient'))v*=.85;}
   if(meta.classId==='beastmaster'&&c2Passive('bst_handler'))v*=.85;
   if(meta.classId==='pyromancer'&&c2Passive('py_mana'))v*=.85;
@@ -14082,6 +14167,7 @@ function useSkill(i){
     // A rejected cast earns no healing, shields, echoes, pet orders or cast counters.
     if(r==='refund'){p._manaRecoveryDelay=priorManaDelay;p._attuneI=priorAttune;if(soulFree)p._soulFree=1;else gainMana(p,manaSpent,false);return;}
     if(cues)MP.sendSound(cues.length?cues:window.BFCoopAudio.fallback(meta.classId));
+    if(meta.classId==='healer')hudUpdate();
     if(partyChannel)partyCancel('Skill interrupted your teleport');
     classCastCompanionOrder();artSignal('cast',i);
     if(isCampaignAdventure()&&sOn())window.BFScoring?.event(G,'cast',p,meta.classId);
@@ -14163,7 +14249,7 @@ function skillCoolPaint(p){ if(!p||!p.skillCd) return; let finished=false;
       const n=b.querySelector('.sk-cd'); if(n) n.textContent=cd.toFixed(1); if(!b.classList.contains('cooling')) b.classList.add('cooling'); }
     else if(b.classList.contains('cooling')){ b.classList.remove('cooling'); b.style.setProperty('--cdf','0'); finished=true; } }
   auxCoolPaint(p); if(finished) skillbarUpdate(); }
-const C2_ICON={py_lance:skillIcon('pyromancer-flame-lance'),py_nova:skillIcon('pyromancer-flame-ring'),py_inferno:skillIcon('pyromancer-inferno'),py_sun:skillIcon('pyromancer-sunburst'),py_bolt:skillIcon('pyromancer-firebolt'),py_fan:skillIcon('pyromancer-cinder-fan'),py_blast:skillIcon('pyromancer-backdraft'),py_ward:skillIcon('pyromancer-ember-shield'),
+const C2_ICON={...BFHealer.icons,py_lance:skillIcon('pyromancer-flame-lance'),py_nova:skillIcon('pyromancer-flame-ring'),py_inferno:skillIcon('pyromancer-inferno'),py_sun:skillIcon('pyromancer-sunburst'),py_bolt:skillIcon('pyromancer-firebolt'),py_fan:skillIcon('pyromancer-cinder-fan'),py_blast:skillIcon('pyromancer-backdraft'),py_ward:skillIcon('pyromancer-ember-shield'),
   w_cleave:skillIcon('cleave'),w_bash:skillIcon('warrior-shield-bash'),w_charge:skillIcon('charge'),w_whirl:skillIcon('warrior-whirlwind'),w_guard:skillIcon('warrior-iron-guard'),w_stomp:skillIcon('stomp'),w_berserk:skillIcon('berserk'),w_execute:skillIcon('warrior-execution'),
   r_volley:skillIcon('volley'),r_pierce:skillIcon('deadeye'),r_tumble:skillIcon('tumble'),r_shadow:skillIcon('ranger-quickshot'),r_spike:skillIcon('ranger-snare-trap'),r_smoke:skillIcon('ranger-camouflage'),r_mark:skillIcon('hunters-mark'),r_deathmark:skillIcon('ranger-rapid-fire'),
   m_bolt:skillIcon('mage-elemental-bolt'),m_beam:skillIcon('mage-elemental-beam'),m_blink:skillIcon('mage-blink'),m_nova:skillIcon('mage-nova'),m_gravity:skillIcon('mage-gravity-well'),m_barrier:skillIcon('mage-rune-barrier'),m_tempest:skillIcon('mage-arcane-tempest'),m_overload:skillIcon('mage-elemental-overload'),
@@ -15536,7 +15622,10 @@ function hurtPlayer(dmg,sx,sz,by){
   if(isCampaignAdventure())dmg*=BFFieldGear.incoming(BFFieldGear.grade(p.gear?.chest),G.zone+1);
   if(p.shieldHp>0){ const a=Math.min(p.shieldHp,dmg); p.shieldHp-=a; dmg-=a;   // Barrier soaks it
     burst(p.x,p.y+30,p.z,'#c9a6ff',6); if(p.shieldHp<=0) p.shieldT=0; if(dmg<=0){ p.invuln=0.5; hudUpdate(); return; } }
-  dmg=Math.max(1,Math.round(dmg*(1-defenseR(p)))); p.hp-=dmg; p.invuln=0.7; p.hurtFlash=0.3;if(p.hp>0)legendEvent("hurt");if(G.sparringRoom&&G.trainState)G.trainState.taken+=dmg;if(backgroundMenuMode||['pause','menu','npc','journal','inspection','chess'].includes(mode))menuDamageWarning();
+  dmg=Math.max(1,Math.round(dmg*(1-defenseR(p))));
+  if(G.care?.wards.size){dmg=BFHealer.absorb(G,healerKit(),p,dmg,by);if(dmg<=0){p.invuln=.5;hudUpdate();return}}
+  if(meta.classId==='healer'||MP.active)BFHealer.harm(G,p,dmg,by);
+  p.hp-=dmg; p.invuln=0.7; p.hurtFlash=0.3;if(p.hp>0)legendEvent("hurt");if(G.sparringRoom&&G.trainState)G.trainState.taken+=dmg;if(backgroundMenuMode||['pause','menu','npc','journal','inspection','chess'].includes(mode))menuDamageWarning();
   if(by?.src&&by.attack!=='a ranged attack')window.BF_HOSTILE_ART?.impact(G,{owner:'enemy',src:by.src,x:p.x,y:p.y+p.h*.5,z:p.z});
   /* THICK HIDE is "once per FIGHT", and this file already has a definition of a fight: pal_thick
      above rearms after five seconds without being hit. Stamped HERE, past every early return, so
@@ -16166,6 +16255,7 @@ const MP={
       else if(d.t==='pdmg'){ this.routePvp({...d,by:c._pid}); }           // host relays PvP damage to the target
       else if(d.t==='petdmg'){ this.routePetPvp(d); }      // owner-authoritative companion damage
       else if(d.t==='frag'){ this.hostScore(d.by); }        // host is the PvP scorekeeper
+      else if(d.t==='springAid'){receiveAid(d,c);}
       else if(d.t==='sound'){this.recvSound(d,c);}
       else if(d.t==='cfx'){ this.recvCombat(d,c); }         // a guest's projectiles/skill rings — render + relay to others
       else if(d.t==='mark'){ this.recvMark(d,c); }          // a guest's world ping — draw + relay to the rest of the party
@@ -16285,6 +16375,7 @@ const MP={
     else if(d.t==='pdmg'){ if(d.id===this.myId) this.takePvpDamage(d); }   // PvP: I got hit
     else if(d.t==='petdmg'){ if(d.id===this.myId) this.takePetPvpDamage(d); }
     else if(d.t==='score'){ this.showScore(d.id,d.n); }
+    else if(d.t==='springAid'){receiveAid(d);}
     else if(d.t==='sound'){this.recvSound(d);}
     else if(d.t==='cfx'){ this.recvCombat(d); }   // the host's (or a relayed guest's) projectiles/skill rings
     else if(d.t==='mark'){ this.recvMark(d); }    // somebody in the party pinged the world
@@ -17623,6 +17714,7 @@ function updateWorld(dt){
   // path-B upkeep: Guardian braces, Wizard barrier + meteors, Reaper reaping-storm
   if(p.guardT>0){ p.guardT-=dt; if(Math.random()<0.4) G.particles.push({x:p.x+(Math.random()-0.5)*24,y:p.y+10+Math.random()*30,z:p.z+(Math.random()-0.5)*24,vx:0,vy:40,vz:0,life:0.3,color:'#9fd0ff',sz:2.4}); }
   if(p.reflectT>0) p.reflectT-=dt;
+  if(G.care)BFHealer.tick(G,healerKit());
   if(p.shieldT>0){ p.shieldT-=dt; if(p.shieldT<=0) p.shieldHp=0; }
   if(p.stormT>0){ p.stormT-=dt; p.stormAcc=(p.stormAcc||0)+dt; p.atkTimer=Math.max(p.atkTimer,0.12); p.swingId+=(Math.random()<0.3?1:0);
     if(Math.random()<0.6){ const a2=Math.random()*6.283,rr=30+Math.random()*110; G.particles.push({x:p.x+Math.cos(a2)*rr,y:p.y+10+Math.random()*30,z:p.z+Math.sin(a2)*rr,vx:0,vy:20,vz:0,life:0.3,color:'#b06bff',sz:3}); }
@@ -17864,6 +17956,12 @@ function updateWorld(dt){
        respects a stun respects this. */
     if((G._freezeT||0)>0)eff=0;
     if(e.stunT>0&&e.boss&&G.area<0&&isCampaignAdventure()&&BFBossTactics.rule(G,e,p).transition)e.stunT=0;
+    // Repeated weapon stuns cannot hold a frontier boss in a vulnerable
+    // pose indefinitely. Dedicated hook pins and spillway breaks keep their timers.
+    if(G.frontier&&e.boss&&e.stunT>0){
+      if((e.stunReady||0)<=G.time){e.stunUntil=G.time+Math.min(.45,e.stunT);e.stunReady=G.time+2.7}
+      e.stunT=Math.max(0,Math.min(e.stunT,e.stunUntil-G.time));
+    }
     if(e.stunT>0){ e.stunT-=dt; eff=0; }
     if(G.frontierId==='abbey'&&(e.gear||e.raider)){
       if(e.stunT<=0&&!(G._freezeT>0))BFSpringfall.defend(G,e,dt,eff,frontierKit);
@@ -21184,11 +21282,14 @@ function sealCongrats(then){
 function trainerClassGroups(){
  const starters=['warrior','ranger','mage'].filter(id=>CLASSES[id]);
  const campaign=BFRiftShards.regions.map(r=>r.classId).filter(id=>CLASSES[id]&&!starters.includes(id)&&!CLASSES[id].shopUnlock);
- for(const id of CLASSIDS)if(!starters.includes(id)&&!campaign.includes(id)&&!CLASSES[id].shopUnlock)campaign.push(id);
+ for(const id of CLASSIDS)if(id!=='healer'&&!starters.includes(id)&&!campaign.includes(id)&&!CLASSES[id].shopUnlock)campaign.push(id);
  const charters=CLASSIDS.filter(id=>CLASSES[id].shopUnlock).sort((a,b)=>(CLASSES[a].charter||9000)-(CLASSES[b].charter||9000)||CLASSIDS.indexOf(a)-CLASSIDS.indexOf(b));
- return [{id:'starters',title:'Starter classes',detail:'Choose your first fighting style.',ids:starters},{id:'campaign',title:'Campaign classes',detail:'Find a region’s 5 Rift Shards, then win its trial in the Rift Hall. Listed in adventure order.',ids:campaign},{id:'charters',title:'Gold charters',detail:'Buy these optional classes with gold.',ids:charters}];
+ return [{id:'starters',title:'Starter classes',detail:'Choose your first fighting style.',ids:starters},{id:'campaign',title:'Campaign classes',detail:'Find a region’s 5 Rift Shards, then win its trial in the Rift Hall. Listed in adventure order.',ids:campaign},{id:'abbey',title:'Springfall Abbey',detail:'Follow the empty millrace after Hollow Pass. Five Abbey shards teach you to heal.',ids:['healer']},{id:'charters',title:'Gold charters',detail:'Buy these optional classes with gold.',ids:charters}];
 }
 function trainerClassHint(cid){
+ if(cid==='healer'){
+  const left=BFSpringfall.missing(meta);return (5-left.length)+'/5 Abbey Rift Shards'+(left.length?' · '+left[0].label:'');
+ }
  const C=CLASSES[cid];if(!C)return '';
  if(C.shopUnlock)return `Buy the <b>${C.disp} Charter</b> — <b>${(C.charter||9000).toLocaleString()}g</b>`;
  const ri=BFRiftShards.regions.findIndex(r=>r.classId===cid);
@@ -21199,7 +21300,7 @@ function openTrainer(back){
   mode='menu';
   if(masteredStarters() && !meta.masterSealSeen){ meta.masterSealSeen=true; persist(); sealCongrats(()=>openTrainer(back)); return; }   // one-time congratulation on total mastery
   menuTip('tip_trainer','the <b>Drillmaster</b>. Switch your active class, take another class\'s <b>Trial</b> to unlock it, and <b>Respec</b> — re-pick every skill and passive choice you have made, for gold. This is where you reshape your build whenever you like.');
-  const ACC={pyromancer:'#ff963d',warrior:'#e8a33d',ranger:'#7ec46a',mage:'#8fb7ff',reaper:'#c47bff',
+  const ACC={healer:'#92f5cf',pyromancer:'#ff963d',warrior:'#e8a33d',ranger:'#7ec46a',mage:'#8fb7ff',reaper:'#c47bff',
     berserker:'#ed7054',pirate:'#42c4bb',ninja:'#e85b75',bladedancer:'#5ed9cf',
     paladin:'#f5d576',monk:'#e7ae78',beastmaster:'#b4c66c',skylancer:'#78cefa',
     stormcaller:'#b39aff',warlock:'#d77aba',necromancer:'#91ce9c',chronomancer:'#59d8ca'};
@@ -22201,7 +22302,7 @@ function hudUpdate(){
   document.getElementById('xpnum').textContent=Math.floor(p.xp)+'/'+p.xpNext;
   const cs=classState(meta.classId), atMax=cs.rank>=10, need=RANK_XP(cs.rank);
   if(window.BFProgressCelebration)window.BFProgressCelebration.paintBar(document.getElementById('clsfill'),atMax?100:cs.xp/need*100,cs.rank,G,'class',meta.reduceMotion);else document.getElementById('clsfill').style.width=(atMax?100:Math.max(0,cs.xp/need*100))+'%';
-  document.getElementById('clslabel').innerHTML=curClass().icon+' '+curClass().disp.toUpperCase()+' · RANK '+cs.rank;
+  document.getElementById('clslabel').innerHTML=curClass().icon+' '+curClass().disp.toUpperCase()+' · RANK '+cs.rank+(meta.classId==='healer'?'<span style="color:#ffe595;letter-spacing:2px;margin-left:7px" title="Radiant Strike sparks">'+'◆'.repeat(G.care?.sparks||0)+'◇'.repeat(3-(G.care?.sparks||0))+'</span>':'');
   document.getElementById('clsnum').textContent=atMax?'MAX':(Math.floor(cs.xp)+'/'+need);
   const portrait=document.getElementById('hudportraitimg'),portraitClass=CLASSES[meta.classId]?meta.classId:'warrior';
   if(portrait&&portrait.dataset.classId!==portraitClass){portrait.dataset.classId=portraitClass;portrait.alt=CLASSES[portraitClass].disp+' class';portrait.onerror=()=>{portrait.onerror=null;portrait.src='icons/class-warrior.png?v='+VERSION3D;};portrait.src='icons/class-'+portraitClass+'.png?v='+VERSION3D;}
@@ -22382,7 +22483,7 @@ function drawCourse(s,t){
   if(G.fallenArena)BFFallen.draw({G,bx},t);
   if(G.colossusArena)BFFurnaceColossus.draw({G,bx,ring:dangerRing},t);
   if(G.frostOfficers)BFFrostOfficers.draw({G,bx,ring:dangerRing},t);
-  drawRiftShardDiscovery(t);
+  drawRiftShardDiscovery(t);drawSpringAid(t);
   // crumbling stepping stones (shake, drop, respawn)
   /* Deferring a crumble was necessary and NOT sufficient, which is the second half of the finding.
      The voxel slab's visible face spans y 0..1.4; world3d parks its floor tiles at y=1.45 ("just
@@ -26280,7 +26381,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2438"></script>
+<script type="module" src="./hero3d.js?v=2444"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

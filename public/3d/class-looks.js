@@ -1,6 +1,47 @@
 /* Reference-sheet wardrobe: cosmetic only; IDs and rank gates remain stable. */
 (()=>{
 const catalog={
+ "healer":[
+  {
+    "name": "Springfall Novice",
+    "rank": 1,
+    "id": "c_healer",
+    "metal": "#edbe69",
+    "cloth": "#13776e",
+    "leather": "#794533",
+    "armor": "#ffebc5",
+    "accent": "#a2ffdf",
+    "inlay": "#d8f4e6",
+    "lift": 1.12,
+    "detail": "A linen coif, cross-stitched stole and a satchel of field dressings."
+  },
+  {
+    "name": "Hospice Keeper",
+    "rank": 5,
+    "id": "c_healer_5",
+    "metal": "#e1b660",
+    "cloth": "#243c76",
+    "leather": "#54333c",
+    "armor": "#68c7c7",
+    "accent": "#edfffe",
+    "inlay": "#ebfbff",
+    "lift": 1.25,
+    "detail": "Sapphire robes and a silver crown of river reeds frame the keeper’s face."
+  },
+  {
+    "name": "Wellspring Seraph",
+    "rank": 10,
+    "id": "c_healer_10",
+    "metal": "#ffcd66",
+    "cloth": "#fff0cd",
+    "leather": "#875627",
+    "armor": "#19605b",
+    "accent": "#6bffe1",
+    "inlay": "#fff9df",
+    "lift": 1.4,
+    "detail": "Gold filigree, pearl enamel and folded wings of spring glass."
+  }
+],
  "warrior": [
   {
    "name": "Vanguard Recruit",

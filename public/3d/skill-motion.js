@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const rows={
+ healer:'ward burst guard call cast beam consecrate channel',
  warrior:'cleave bash rush spin guard slam roar execute',
  ranger:'volley aimshot backshot shadowslip settrap smoketoss sight brandspread',
  mage:'cast beam blink burst pull ward channel burst',
@@ -96,6 +97,7 @@ return accent(d,q,s);}
 // Ordered within each class by the skill tree's A/B pairs. The preview catalog
 // and co-op packets use the same native IDs. Timing is normalized to each clip.
 const accents={
+ healer:'focus:39:11 bloom:44:16 shelter:37:14 sky:48:12 snap:39:16 lance:37:14 plant:46:17 rise:59:17',
  pyromancer:'snap:34:9 sweep:44:14 repel:39:15 shelter:46:11 lance:38:13 bloom:48:14 storm:58:16 rise:55:19',
  warrior:'sweep:37:16 ram:31:14 lunge:32:12 wheel:50:11 shelter:38:10 quake:34:19 roar:51:17 chop:49:21',
  ranger:'loft:32:11 aim:47:9 recoil:31:12 sweep:33:14 plant:55:17 toss:39:13 focus:51:9 spread:44:12',
@@ -172,6 +174,7 @@ function accent(d,q,s){
 }
 
 const ids={
+ "healer":["hl_mend","hl_echo","hl_shelter","hl_cloak","hl_radiant","hl_line","hl_sanctuary","hl_march"],
  "pyromancer": [
   "py_bolt",
   "py_fan",

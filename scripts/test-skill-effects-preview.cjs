@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=fs.readFileSync('public/3d/index.html','utf8'),start=source.indexOf('const CLASS2='),end=source.indexOf('const PASSIVE_ART',start),ctx={classIcon:()=>'',skillIcon:()=>''};
+const source=fs.readFileSync('public/3d/index.html','utf8'),start=source.indexOf('const CLASS2='),end=source.indexOf('const PASSIVE_ART',start),ctx={BFHealer:require('../public/3d/healer.js'),classIcon:()=>'',skillIcon:()=>''};
 vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';this.classes=CLASS2;',ctx);
 const box={window:{}};for(const f of ['combat-art.js','skill-identity.js'])vm.runInNewContext(fs.readFileSync('public/3d/'+f,'utf8'),box);
 const api=box.window.BF_COMBAT_ART;api.configure(ctx.classes);const rows=JSON.parse(fs.readFileSync('public/3d/skill-motion-catalog.json','utf8'));let strokes=0;

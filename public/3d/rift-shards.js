@@ -11,7 +11,11 @@
   {id:'storm',prefix:'SC',classId:'pirate'},
   {id:'sunspire',prefix:'SP',classId:'paladin'},
   {id:'duskmoor',prefix:'CD',classId:'necromancer'}].map(Object.freeze));
- const ids=new Set(regions.flatMap(r=>[1,2,3,4,5].map(i=>r.prefix+'-0'+i)));
+ // The Hall is indexed by campaign zone. A side trip can own shards without
+ // displacing a campaign class or inventing a ninth zone.
+ const abbey=Object.freeze({id:'abbey',prefix:'SA',classId:'healer'});
+ const all=[...regions,abbey];
+ const ids=new Set(all.flatMap(r=>[1,2,3,4,5].map(i=>r.prefix+'-0'+i)));
  const valid=id=>typeof id==='string'&&ids.has(id);
  function normalize(value){return [...new Set((Array.isArray(value)?value:[]).filter(valid))].sort()}
  function pending(value){return {found:normalize(value?.found),echoes:normalize(value?.echoes)}}
@@ -22,7 +26,7 @@
   next.found.push(id);return {outcome:'found',pending:next};
  }
  function bank(saved,attempt){return normalize([...normalize(saved),...pending(attempt).found])}
- function progress(saved,attempt,region){const r=regions.find(r=>r.id===region);if(!r)return null;
+ function progress(saved,attempt,region){const r=all.find(r=>r.id===region);if(!r)return null;
   const permanent=normalize(saved).filter(id=>id.startsWith(r.prefix+'-'));
   const provisional=pending(attempt).found.filter(id=>id.startsWith(r.prefix+'-')&&!permanent.includes(id));
   return {banked:permanent.length,pending:provisional.length,total:5,ready:permanent.length===5,classId:r.classId};
@@ -49,6 +53,6 @@
   return [...targets.values()];
  }
  function nearestShard(p,targets){return targets.reduce((best,o)=>{const distance=Math.hypot(p.x-o.x,(p.y||0)-(o.y||0),p.z-o.z);return !best||distance<best.distance?{...o,distance}:best;},null);}
- const api={regions,valid,normalize,pending,collect,bank,progress,shardRewards,senseTargets,nearestShard};root.BFRiftShards=api;
+ const api={regions,abbey,valid,normalize,pending,collect,bank,progress,shardRewards,senseTargets,nearestShard};root.BFRiftShards=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

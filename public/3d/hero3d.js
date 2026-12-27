@@ -16,7 +16,7 @@ import { pauseAppearance } from './pause-appearance3d.js?v=2212';
 import {syncCampaignObjects} from './campaign-object3d.js?v=2319';
 import {syncCampaignRest} from './campaign-rest3d.js?v=2183b';
 import {syncWeaponGlow} from './weapon-glow.js?v=2245';
-import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2435';
+import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2444';
 const FACE_DETAIL_PREVIEW = new URLSearchParams(location.search).get('faceDetail')!=='0';
 import {weaponTint} from './weapon-style.js?v=2030';
 import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
@@ -288,6 +288,7 @@ const CLASS_SKINS = {
   reaper:       { id:'c_reaper',       metal:'#7a2028', leather:'#1a1418', lift:1.22 },
   ninja:        { id:'c_ninja',        metal:'#454e60', leather:'#16181f', lift:1.24 },
   // Cleric body
+  healer:       { id:'c_healer', metal:'#edbe69', leather:'#794533', cloth:'#13776e', lift:1.12 },
   paladin:      { id:'c_paladin',      metal:'#f5d889', leather:'#aa7c36', cloth:'#eee3bc', lift:1.32 },
   // Monk body
   monk:         { id:'c_monk',         metal:'#d8792a', leather:'#6a4a2c', lift:1.32 },
@@ -307,7 +308,7 @@ const CLASS_SKINS = {
 const CLASS_TO_MODEL = {
   warrior:'Warrior', berserker:'Warrior', pirate:'Warrior',
   bladedancer:'Rogue', reaper:'Rogue', ninja:'Rogue',
-  paladin:'Cleric',
+  healer:'Cleric', paladin:'Cleric',
   monk:'Monk',
   ranger:'Ranger', beastmaster:'Ranger', skylancer:'Ranger',
   pyromancer:'Wizard', mage:'Wizard', stormcaller:'Wizard', warlock:'Wizard',
@@ -1660,7 +1661,7 @@ export async function createClassDisplay(classId,tier=0,pack=false){
  const remove=[];node.traverse(o=>{if(o.userData.classLookRoot||o.userData._eye||o.userData._mouth||o.userData._weap)remove.push(o);if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});remove.forEach(o=>o.removeFromParent());
  const holder={root:node,model},face=window.__npcBuildFace(node,model,'#9bd9e8',{mouthStyle:'line',browStyle:'natural'}),mixer=new THREE.AnimationMixer(node),A={mixer,cur:null};
  paintClassBody(node,classId,false,tier?window.BFClassLooks.palette(classId,tier):null);
- const defaultArt=({ranger:'bow',beastmaster:'bow',skylancer:'javelin',mage:'staff',pyromancer:'fist',necromancer:'staff',warlock:'staff',stormcaller:'staff',chronomancer:'staff',reaper:'scythe',monk:'fist',ninja:'dagger',berserker:'axe',pirate:'flintlock'})[classId]||'sword';
+ const defaultArt=({ranger:'bow',beastmaster:'bow',skylancer:'javelin',healer:'staff',mage:'staff',pyromancer:'fist',necromancer:'staff',warlock:'staff',stormcaller:'staff',chronomancer:'staff',reaper:'scythe',monk:'fist',ninja:'dagger',berserker:'axe',pirate:'flintlock'})[classId]||'sword';
  let weapon,disposed=false,time=0,action,clipName;
  async function equip(art='class',rarity='common'){
   const a=art==='class'?defaultArt:art;weapon={art:a,rarity,rar:'common',name:'Preview weapon',...(classId==='pirate'&&art==='class'?{intrinsic:'pirate'}:classId==='pyromancer'&&art==='class'?{intrinsic:'pyromancer'}:{})};

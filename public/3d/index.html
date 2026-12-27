@@ -1351,7 +1351,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.479.0-riftlight';
+const VERSION3D='2.479.1-riftlight';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6877,8 +6877,6 @@ function drawRiftShardCrystal(o,t,spent=false,scale=1){
 function drawRiftShardDiscovery(t){
  for(const o of worldRiftShards()){
   const spent=meta.riftShards.includes(o.id),taken=riftShardTaken(o.id);
-  if(!o.gift){bx(o.x,o.y+2,o.z,62,4,62,'#66616d');bx(o.x,o.y+5,o.z,43,3,43,spent?'#797482':'#8c6aa9');
-  for(let j=0;j<5;j++){const a=j*Math.PI*2/5;pushM();mv(o.x+Math.sin(a)*25,o.y+6,o.z+Math.cos(a)*25);rotY(a);box(5,2,9,spent?'#aaa3b0':'#d9adff');popM();}}
   if(!taken&&!window.__riftShard3dDrawn?.has(o.id))drawRiftShardCrystal(o,t,spent);
  }
  const r=G?.riftReveal,age=r?G.time-r.start:99;

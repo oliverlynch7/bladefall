@@ -4686,3 +4686,7 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Baked 475 item portraits from the actual Three.js weapon rigs. The bag, equipment, treasure, forge, shop and studio share them. The build script lives in harness/weapon-portraits.js. Retained class art for unarmed attacks. Equipment now refreshes its appearance when the affinity changes.
 - Search settings for “HP numbers” to control boss and enemy values separately. Boss numbers are enabled by default, including the shared meters for officers and chains.
 - Staged browser checks covered an old Mage save, a repeated load, equipment colors, the shop and bag, buying and retaining the garden, a Springfall shard pickup, the Brute, Hollowed Officers and Sea Hydra bars, saved settings and a narrow screen. No campaign replay or new unlockable classes in this patch.\n
+### 2.479.1 · Standalone Rift Shards
+
+- Removed the two-layer base and its five floor markers from the shared world pickup drawing. The level terrain, shard glow and pickup rules are unchanged.
+- Checked Springfall’s Millrace and Hollow Canyon’s Winding Cliffs in a staged local browser run with a pre-update Mage. The first pickup banked immediately and the second remained pending as designed. Both disappeared cleanly.\n

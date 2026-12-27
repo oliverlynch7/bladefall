@@ -175,7 +175,7 @@ function cast(g,s,api){
 }
 function actors(g){
  const group=inScene(g,g?._siege)?g._siege.actors:null;
- const squad=g?.shift||g?.sortie,column=squad?.actors;
+ const squad=g?.ascent?.hall||g?.shift||g?.sortie,column=squad?.actors;
  return column?.length&&squad.scene===g.enemies?(group?.length?group.concat(column):column):group;
 }
 function stand(g,s,api){

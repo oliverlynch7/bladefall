@@ -165,11 +165,19 @@ function environmentalCounter(e,players){if(!combat(e)||e.akState!=='strike'||e.
  return success&&fracture(e);
 }
 
+// A single well-timed strike from rest carries the weight of eight taps.
+// The beat is shared, so extra players cannot multiply a pulse.
+function pulse(c){
+ const t=c.elapsed%1;
+ return c.state==='charging'&&t>=.49&&t<=.87&&c.pulse!==Math.floor(c.elapsed);
+}
 function newCharge(failures=0){return {remaining:10,presses:0,target:60,failures,state:'ready',elapsed:0,seen:{},last:{}};}
 function command(c,actor,cmd,crew){if(!c||!crew.includes(actor)||!Number.isSafeInteger(cmd.seq)||cmd.seq<=(c.seen[actor]||0))return false;c.seen[actor]=cmd.seq;
-if(cmd.type==='start'&&['ready','failed'].includes(c.state)&&actor===crew[0]){Object.assign(c,{remaining:10,presses:0,state:'charging',elapsed:0,last:{}});return true;}
+if(cmd.type==='start'&&['ready','failed'].includes(c.state)&&actor===crew[0]){Object.assign(c,{remaining:10,presses:0,state:'charging',elapsed:0,pulse:-1,last:{}});return true;}
 if(cmd.type==='skip'&&c.state==='failed'&&c.failures>=5&&actor===crew[0]){c.state='won';return true;}
-if(cmd.type!=='press'||c.state!=='charging'||c.elapsed-(c.last[actor]??-10)<.055)return false;c.last[actor]=c.elapsed;c.presses++;if(c.presses>=c.target)c.state='won';return true;}
+if(cmd.type!=='press'||c.state!=='charging'||c.elapsed-(c.last[actor]??-10)<.055)return false;const onBeat=pulse(c)&&c.elapsed-(c.last[actor]??-10)>=.4;
+ if(onBeat)c.pulse=Math.floor(c.elapsed);
+ c.last[actor]=c.elapsed;c.presses=Math.min(c.target,c.presses+(onBeat?8:1));if(c.presses>=c.target)c.state='won';return true;}
 function chargeStep(c,dt){if(c.state!=='charging')return;c.elapsed+=Math.max(0,dt);c.remaining=Math.max(0,10-c.elapsed);if(c.remaining===0){c.failures++;c.state='failed';}}
 function draw({G,bx,ring},t){
  const e=G.boss;if(!e?.finalKing||!combat(e))return;
@@ -224,5 +232,5 @@ function draw({G,bx,ring},t){
   }
  }
 }
-const api={pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
+const api={pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,pulse,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

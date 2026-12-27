@@ -474,6 +474,14 @@
         }
       ]
     },
+    "la.crossed": {
+      "once": true,
+      "when": [{"flag":"la.summit","is":true}],
+      "effects": [
+        {"type":"flag","id":"la.crossed","value":true},
+        {"type":"note","id":"la.crossed","region":"castle","title":"The command hall","text":"The King brought the floor down under his own guard. The pillars stopped the blast. His falling blades struck where I had been standing."}
+      ]
+    },
     "la.summit": {
       "once": true,
       "effects": [

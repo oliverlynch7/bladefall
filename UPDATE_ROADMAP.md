@@ -4630,3 +4630,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Take the papers, helmet and coat to Roland and pass Cross's inspection to draw off the reserve. The direct assault and challenge bell still work.
 - Follow the Legion onto a new causeway and bring down its signal mast. The pale inlay leads back to the south arch between the barricades. Rescued crews can hold the east stair.
 - Moved the matching coat clear of the sloping rampart.
+
+### 2.473.0 · The last ascent
+
+- Take cover among the King’s own guard as he tears open the command hall. Follow either aisle past the falling blades. The stair below the breach offers a way back up.
+- Strike on gold eight times to charge Ian’s Blade, or keep tapping. The duel retains its own checkpoint.
+- Local assisted Mage reached the ending from a seven-clear save on the fifth duel attempt. Separate checks covered pillar cover, the fall and return, keyboard timing and shared party beats.

@@ -37,7 +37,7 @@ function target(g){
  case '6:0':t=!f['pc.met']?npc('grace'):!f['pc.clamp']?obj('pc.clamp'):!f['pc.court']?obj('pc.water'):!f['pc.west']&&!f['pc.east']?nearest(['west','east'].flatMap(k=>['lower','upper'].map(route=>obj('pc.'+k+'.'+route)))):first([['pc.light.open','pc.mirror.note'],['pc.ready','pc.enter']]);break;
  case '6:1':t=first([['sl.access','@hugh'],['sl.ready','sl.release']]);break;
  case '7:0':t=f['cg.entry']?root.BFColumn?.target(g)||exit():f['cg.alarm']?obj('cg.release'):!f['cg.met']?npc('roland'):!f['cg.bridge.open']?obj(f['cg.catch.west']?'cg.bridge':'cg.catch.west'):!f['cg.disguise']?nearest(['coat','helmet','papers'].filter(k=>!(i['cg.'+k]>0)).map(k=>obj('cg.'+k)))||npc('roland'):npc('cross');break;
- case '7:1':t=first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
+ case '7:1':t=root.BFLastHall?.guide(g)||first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
  }
  if(g.library?.dial&&g.p.z>650){const way=root.BFGallery.guide(g);if(way)return way;}
  if(g.thunder?.landing&&Math.abs(g.p.x)>315&&g.p.z>115){

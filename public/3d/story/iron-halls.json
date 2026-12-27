@@ -802,6 +802,144 @@
           "is": true
         }
       ]
+    },
+    "ih.slip": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ih.workers.safe",
+          "is": true
+        },
+        {
+          "flag": "ih.handles",
+          "is": false
+        },
+        {
+          "flag": "ih.muster",
+          "is": false
+        },
+        {
+          "flag": "ih.signal",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ih.signal"
+        },
+        {
+          "type": "flag",
+          "id": "ih.slip"
+        }
+      ]
+    },
+    "ih.siding": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ih.workers.safe",
+          "is": true
+        },
+        {
+          "flag": "ih.handles",
+          "is": false
+        },
+        {
+          "flag": "ih.muster",
+          "is": false
+        },
+        {
+          "flag": "ih.signal",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ih.signal"
+        },
+        {
+          "type": "flag",
+          "id": "ih.siding"
+        },
+        {
+          "type": "flag",
+          "id": "ih.passed"
+        }
+      ]
+    },
+    "ih.muster": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ih.muster",
+          "is": false
+        },
+        {
+          "flag": "ih.passed",
+          "is": false
+        },
+        {
+          "flag": "ih.handles",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ih.muster"
+        }
+      ]
+    },
+    "ih.passed": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ih.slip",
+          "is": true
+        },
+        {
+          "flag": "ih.muster",
+          "is": false
+        },
+        {
+          "flag": "ih.passed",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ih.passed"
+        }
+      ]
+    },
+    "ih.cleared": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ih.muster",
+          "is": true
+        },
+        {
+          "flag": "ih.passed",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ih.passed"
+        },
+        {
+          "type": "note",
+          "region": "ember",
+          "id": "ih.muster",
+          "title": "The loading bay",
+          "text": "The muster has broken. Follow the rails to the stores for the insulated handles."
+        }
+      ]
     }
   },
   "dialoguePolicy": 1

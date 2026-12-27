@@ -16,6 +16,8 @@ const e2={x:1600,z:0,h:500};world.enemies=[e2];context.inFrame=true;tick();ok(co
 context.inFrame=false;context.syncMobsInner({},.016);ok(actors.get(e2).root.visible,'callers without camera preserve visibility');
 world.enemies=[];tick();ok(!actors.has(e2),'level enemy removal releases record');
 const hero=fs.readFileSync('public/3d/hero3d.js','utf8'),worldSource=fs.readFileSync('public/3d/world3d.js','utf8');
-ok(hero.match(/\.\/mob3d.js\?v=\d+/)[0]===worldSource.match(/\.\/mob3d.js\?v=\d+/)[0],'world cleanup uses the renderer-owned actor pool');
+const {imports}=JSON.parse(fs.readFileSync('public/3d/index.html','utf8').match(/<script type="importmap">([^<]+)/)[1]);
+const actorPool=src=>{const id=src.match(/from ['"](\.\/mob3d\.js\?v=[^'"]+)/)[1];return imports[id]||id};
+ok(actorPool(hero)===actorPool(worldSource),'world cleanup uses the renderer-owned actor pool');
 ok(hero.includes('syncMobs(scene, dt, cam)'),'renderer supplies the actual view matrices');
 console.log(`${checks} enemy presentation regression checks passed.`);

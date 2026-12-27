@@ -1,6 +1,7 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
 import {syncTown} from './town-life.js?v=2465';
+import {syncShift} from './shift-art.js?v=2469';
 import {syncWhiteout} from './whiteout-art.js?v=2468';
 import {syncSortie} from './keep-siege-art.js?v=2467';
 import {syncQuarry} from './quarry-art.js?v=2466';
@@ -58,7 +59,7 @@ import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
 import { WORLD3D, syncWorld } from './world3d.js?v=2462';
-import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
+import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2469';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
 const ASSETS = '../slice3d/assets/';       // shared with the slice; not duplicated
@@ -2185,7 +2186,7 @@ export function drawHero3D(p, t, firstPass=true){
       if(!p._portrait){syncLife(scene);syncDrops(scene,window.__BF3?.G,modelForWeapon);portraitFrame(HERO3D._wrap,window.__BF3?.G);}
       if(!p._portrait)syncCompanions(scene,dt);
       syncNpcs(scene,dt);
-      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);}
+      if(!p._portrait){syncTown(scene,window.__BF3?.G);syncAllies(scene,window.__BF3?.G,dt);syncBakery(scene,window.__BF3?.G,dt);syncSurvey(scene,window.__BF3?.G);syncQuarry(scene,window.__BF3?.G);syncSortie(scene,window.__BF3?.G,dt);syncWhiteout(scene,window.__BF3?.G,dt);syncShift(scene,window.__BF3?.G,dt,cam);}
       syncRiftShards(scene);
       if(!p._portrait){syncCampaignRest(scene);syncCampaignObjects(scene,dt);}
   syncProjectiles(scene);

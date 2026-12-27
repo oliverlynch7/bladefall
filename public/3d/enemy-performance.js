@@ -66,7 +66,7 @@ export function act(rec,e,reduce){
  const a=rec.acting,b=a.bones,w=a.strength,h=a.hit;
  const shot=window.BFAerth?.shot;
  const entrance=shot?.b===e&&!reduce;
- if(w<.001&&h<=0&&!a.down&&!entrance&&!e.guardBraced&&!e.bruteClub&&!e.mcFractures&&!e.offLoss&&!e.markScatter&&!e.fcHeat)return;
+ if(w<.001&&h<=0&&!a.down&&!entrance&&!e.guardBraced&&!e.bruteClub&&!e.mcFractures&&!e.offLoss&&!e.markScatter&&!e.fcHeat&&!e.furnaceColossus)return;
  a.scale.copy(rec.root.scale);
  for(const [bone,rest] of a.saved)rest.copy(bone.quaternion);a.applied=true;
  function turn(name,x=0,y=0,z=0){if(b[name])b[name].quaternion.multiply(q.setFromEuler(xyz.set(x,y,z)))}
@@ -119,6 +119,20 @@ export function act(rec,e,reduce){
  if(e.mcFractures){turn('armL',.12,.08,.28);turn('forearmL',.42);turn('body',0,0,-.094)}
  if(e.offLoss>0&&!a.phase){turn('head',-.22);turn('armR',-.54,0,-.24)}
  if(e.markScatter&&w){turn('body',0,.28*w,-.22*w);turn('armL',0,.22*w,.32*w)}
+ if(e.furnaceColossus&&!e.dead){
+  const force=window.BFFurnaceColossus?.load(e)||0;
+  const back=e.fcState==='wind'?smooth(1-e.fcClock/1.6):0;
+  const hit=e.fcState==='strike'?smooth((.45-e.fcClock)*7):smooth(e.fcBrace||0);
+  const twist=e.fcKind==='sweep'?.54:.19;
+  // Pull the striking arm back first. Load the other forearm, fold the
+  // knees on contact and untwist the chest as pressure leaves the deck.
+  turn('body',.31*force-.15*back,(back-hit)*twist,.16*force);
+  turn('head',-.25*force,-.13*back,-.1*force);
+  turn('armL',-.56*force,0,-.43*force);turn('forearmL',-.34*force);
+  turn('armR',-.51*back+.19*hit,.17*back,.14*back);
+  turn('forearmR',-.48*back+.23*hit);
+  for(const s of ['L','R']){turn('leg'+s,-.26*force);turn('shin'+s,.43*force)}
+ }
  if(e.fcHeat&&!a.phase){turn('armL',-.22,0,.29);turn('armR',-.22,0,-.29)}
  if(a.down&&e.boss&&!a.phase){turn('head',.11);turn('body',.06,.08,.04)}
  if(w>.01&&!reduce)turn('body',a.settle);

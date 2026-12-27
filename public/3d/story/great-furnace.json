@@ -956,6 +956,136 @@
           "amount": 1
         }
       ]
+    },
+    "gf.counter": {
+      "once": true,
+      "when": [
+        {
+          "flag": "gf.evacuated",
+          "is": true
+        },
+        {
+          "flag": "gf.route",
+          "is": true
+        },
+        {
+          "flag": "gf.writings",
+          "is": true
+        },
+        {
+          "flag": "gf.cool.open",
+          "is": true
+        },
+        {
+          "flag": "gf.counter",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "gf.counter"
+        }
+      ]
+    },
+    "gf.horn": {
+      "once": true,
+      "when": [
+        {
+          "flag": "gf.counter",
+          "is": true
+        },
+        {
+          "flag": "gf.order",
+          "is": false
+        },
+        {
+          "flag": "gf.junction",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "gf.order"
+        },
+        {
+          "type": "flag",
+          "id": "gf.horn"
+        }
+      ]
+    },
+    "gf.reverse": {
+      "once": true,
+      "when": [
+        {
+          "flag": "gf.counter",
+          "is": true
+        },
+        {
+          "flag": "gf.order",
+          "is": false
+        },
+        {
+          "flag": "gf.junction",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "gf.order"
+        },
+        {
+          "type": "flag",
+          "id": "gf.reverse"
+        }
+      ]
+    },
+    "gf.junction": {
+      "once": true,
+      "when": [
+        {
+          "flag": "gf.counter",
+          "is": true
+        },
+        {
+          "flag": "gf.junction",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "gf.junction"
+        },
+        {
+          "type": "flag",
+          "id": "gf.gantry"
+        },
+        {
+          "type": "note",
+          "region": "ember",
+          "id": "gf.junction",
+          "title": "The workers hold the junction",
+          "text": "Martin’s crew has lowered the slag gantry into the Colossus Furnace. Look for the brass bucket lever on the western walk."
+        }
+      ]
+    },
+    "fc.bucket": {
+      "once": true,
+      "when": [
+        {
+          "flag": "gf.gantry",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "fc.bucket"
+        }
+      ]
     }
   },
   "dialoguePolicy": 1

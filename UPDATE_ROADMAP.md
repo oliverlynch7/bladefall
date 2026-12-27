@@ -4602,3 +4602,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - West of the trail shelter, follow the orange splits, black cord and double bell. One roll of canvas can shelter the tents and light a healing fire, or keep the crosswind off the upper climb.
 - Join the evacuation at the spillway. A moving avalanche pursues the sled. The breaking arch opens an eastern rail behind the officers. A cleared run opens a service lift for a return lap without the chase. The ordinary exit and the officer checkpoint stay available.
 - Local checks included assisted full chapter routes from the Keep checkpoint, muted and reduced settings, keyboard steering, a fall and recovery, a checkpoint restart and a return ride after the fight. Two clients used opposite lines via local WebRTC.
+
+### 2.469.0 · Shift change
+
+- Free the workers in the Iron Halls to open the crossing. Signal the train, time the run across the spur or take on the loading bay patrol.
+- Hold the last conveyor for eighteen seconds. Smash the speaking horn to stop fresh orders or reverse the belt to break the charge.
+- Take the western gantry to turn a slag bucket on the Ember Colossus. Its weight bears down on the decks during heavy strikes. Catch the bright elbow on recovery or cool the armor with the valves.

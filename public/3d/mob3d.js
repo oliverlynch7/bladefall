@@ -1,4 +1,4 @@
-import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2432';
+import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2469';
 import {makeMimic} from './mimic3d.js?v=2339';
 import {makeStrawDummy} from './training-dummy3d.js?v=2233';
 import {officerClips} from './officer-motion.js?v=2339';

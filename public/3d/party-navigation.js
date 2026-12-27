@@ -43,6 +43,10 @@ function target(g){
   const joint=chains.find(e=>e.hydraIndex===h.head)||nearest(chains);
   if(joint)t={x:joint.x,z:joint.z,y:joint.y,navLabel:'Break the neck restraints'};
  }
+ if(g.shift&&g.zone===4&&g.area===1&&f['gf.route']&&!f['gf.junction']&&g.p.z<-6000){
+  if(!f['gf.order'])return nearest([obj('gf.horn'),obj('gf.reverse')].filter(Boolean))||exit();
+  return {x:0,z:-6440,y:260,navLabel:'Hold the conveyor'};
+ }
  // Continuing waves block these three exits until the final hostile falls.
  if(g.area<0&&g.boss?.dead&&!g.portal&&(g.bruteArena||g.marksmanArena||g.frostOfficers)){
   const a=nearest((g.enemies||[]).filter(o=>!o.dead&&o.hp>0));

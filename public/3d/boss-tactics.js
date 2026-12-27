@@ -55,8 +55,13 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   else armor(.86,'SPEAR','Sidestep the rush and follow through');
  }
  else if(e.furnaceColossus){
-  if(e.fcExposed>0)armor(2.15,'BRITTLE JOINTS','Strike the cooled joints',e.fcExposed);
-  else if(e._fcCool)armor(.72,'SPLIT PLATING',e.fcValveCd>0?'Keep hitting the split armor as it reheats':'Turn another valve to quench the joints');
+  if(e.fcHot>0&&guardSrc&&Math.sign(guardSrc.x-e.x)===(e.fcSide||-1)){
+   armor(e.fcExposed>0?2.45:2.08,'HOT ELBOW','Strike the glowing side',e.fcHot);
+  }
+  else if(e.fcExposed>0)armor(2.15,'BRITTLE JOINTS','Strike the cooled joints',e.fcExposed);
+  else if(e.fcHot>0)armor(1.42,'OPEN JOINT','Hit from the glowing side',e.fcHot);
+  else if(e.fcTipped&&e.fcSplit)armor(.96,'CRACKED PLATING','Hit the elbow after a heavy swing');
+  else if(e.fcSplit||e._fcCool)armor(.72,'SPLIT PLATING',e.fcValveCd>0?'Keep hitting the split armor as it reheats':'Turn another valve to quench the joints');
   else armor(.14,'MOLTEN PLATING','Turn a cooling valve to split the armor');
  }
  else if(e.marbleGuardian){
@@ -133,7 +138,7 @@ function cue(G,e,keys={}){
  }
  if(e.fallenDuel){if(e.fallState==='feint')return out('Feint — wait for the real sweep');if(e.fallState==='thrust')return out('Sidestep or strike as his arm snaps forward');if(e.fallState==='sweep')return out('Sweep — '+dodge+' to move behind the blade');if(e.fallState==='stagger')return out('Blade caught — attack now',true);if(e.fallState==='recover')return out('Advance before he regains his footing');}
  if(e.frostOfficer){const threats=(G.enemies||[]).filter(q=>q.frostOfficer&&live(q)&&['wind','strike'].includes(q.offState));const t=threats.find(q=>q.offState==='strike')||threats[0];if(t)return out(t.frostOfficer==='shield'?'Shield wave — '+jump+' to jump':t.frostOfficer==='spear'?'Spear rush — sidestep the lane':'Ice rising — keep moving');return out('Use the ramps to split the officers; flank the shield');}
- if(e.furnaceColossus){if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Reach a cooling valve while it recovers');}
+ if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Reach a cooling valve while it recovers');}
  if(e.marbleGuardian){if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
  if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Head resting — strike the pale joint':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Jaws open — move sideways');}
  if(e.finalKing){

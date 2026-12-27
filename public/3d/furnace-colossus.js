@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
 const paths={west:[[-400,720,0],[-830,610,74],[-852,132,120],[-790,-250,120],[-920,-650,170],[-700,-850,220],[0,-1030,220]],east:[[400,720,0],[567,465,62],[854,266,120],[790,-250,120],[594,-574,171],[700,-850,220],[0,-1030,220]],stations:[[-350,100,0],[0,300,0],[350,100,0]],rear:[[-350,100,0],[-400,-650,0],[0,-760,0],[400,-650,0],[350,100,0]]};
-const fields=['furnaceColossus','fcState','fcClock','fcKind','fcSeq','fcX','fcZ','fcY','fcDX','fcDZ','fcExposed','fcValveCd','fcVent','fcRepair','fcBeat','yaw','y','h','r','boss','kind','label','slamW','atkT'];
+const fields=['furnaceColossus','fcState','fcClock','fcKind','fcSeq','fcX','fcZ','fcY','fcDX','fcDZ','fcExposed','fcValveCd','fcVent','fcHot','fcSplit','fcBrace','fcSide','fcPour','fcTipped','fcRepair','fcBeat','yaw','y','h','r','boss','kind','label','slamW','atkT'];
 const alive=e=>e&&!e.dead&&e.hp>0;
 function build({G,seg,plat,spawn}){
  G.colossusArena={relieved:!!G.storyState?.flags['gf.pressure']};G.haz=null;G.vertical=true;G._scapeTable='FURNACE_COLOSSUS';for(const [x,z,w,d]of [[0,1040,943,460],[0,650,2100,320],[0,200,1840,580],[0,-380,2200,580],[0,-841,1780,342],[0,-1180,1070,336]])seg(x,z,w,d);
@@ -24,18 +24,74 @@ function build({G,seg,plat,spawn}){
  const e=spawn('colossus',0,-330,null);Object.assign(e,{furnaceColossus:true,boss:true,kind:'boss',h:360,r:135,y:0,sx:0,sz:-330,active:true,dropT:0,immobile:true,role:null,spec:null,home:null,label:'Ember Colossus',fcState:'recover',fcClock:2,fcSeq:0,fcExposed:0,fcValveCd:0,fcRepair:false,fcBeat:0,fcVent:!G.colossusArena.relieved});e._fcCool=G.storyState?.items['fc.cool']||0;G.boss=e;
  Object.assign(G.p,{...G.startPos,vy:0,vx:0,vz:0,onGround:true});G.camYaw=Math.PI;G.camPitch=.15;
 }
-function available(G){return alive(G.boss)&&!(G.boss.fcValveCd>0);}
+
+function rig(g){
+ const arena=g.colossusArena;
+ arena.deck=[];
+ // A triangular bearer turns under each set of three linked planks.
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const h=30+i*7;
+  const plank={x:side*(242+i*64),z:-330,w:64,d:190,kind:'plat',slab:14,h,y0:h-14,invisible:true,hotDeck:true,base:h};
+  g.obstacles.push(plank);arena.deck.push(plank);
+ }
+ if(g.storyState?.flags['gf.gantry']){
+  g.storyObjects.push({key:'fc.bucket',x:-798,y:120,z:-186,label:'Swing the slag bucket over the elbow',kind:'bucket',range:119});
+ }
+ g._obsDirty=true;
+}
+function pour(e,s){
+ if(!alive(e)||!s.flags['fc.bucket']||e.fcTipped)return;
+ e.fcTipped=true;e.fcPour=2.55;
+}
+const sat=t=>Math.min(1,Math.max(0,t));
+function load(e){
+ if(!alive(e))return 0;
+ if(e.fcPour>0&&e.fcPour<1.3)return sat((1.3-e.fcPour)*6)*sat(e.fcPour*3);
+ if(e.fcKind==='vents')return 0;
+ if(e.fcState==='wind')return .45*sat((1.37-e.fcClock)*1.4);
+ if(e.fcState==='strike')return .45+.55*sat((.45-e.fcClock)*10);
+ return sat((e.fcBrace||0)/.83);
+}
+function flex(g){
+ const arena=g.colossusArena;
+ if(!arena?.deck||!g.boss)return;
+ const e=g.boss,p=g.p,stress=load(e);
+ let carrier=null;
+ for(const plank of arena.deck){
+  const old=plank.h,toward=Math.sign(plank.x)===(e.fcSide||-1);
+  const y=plank.base-stress*(toward?1:.14)*(19-(Math.abs(plank.x)-242)*.077);
+  if(p.onGround&&Math.abs(p.y-old)<1.5&&Math.abs(p.x-plank.x)<33&&Math.abs(p.z-plank.z)<96)carrier=y;
+  plank.h=y;plank.y0=y-14;
+ }
+ if(carrier!=null)p.y=carrier;
+}
+function loadArm(e,dt,a){
+ e.fcBrace=Math.max(0,(e.fcBrace||0)-dt);
+ e.fcHot=Math.max(0,(e.fcHot||0)-dt);
+ if(!(e.fcPour>0))return;
+ const before=e.fcPour;
+ e.fcPour=Math.max(0,before-dt);
+ if(before>1.18&&e.fcPour<=1.18){
+  e.fcHot=7.5;e.fcSide=Math.cos(e.yaw||0)>=0?-1:1;e.fcBrace=.96;e.fcSplit=true;
+  e.fcState='recover';e.fcClock=3.7;e.slamW=0;e.atkT=0;
+  a.cue?.('bucket');
+ }
+}
+function available(G,key){return alive(G.boss)&&(key==='fc.bucket'?!!G.storyState?.flags['gf.gantry']&&!G.boss.fcTipped:!(G.boss.fcValveCd>0));}
 function cool(e,count,cue){if(!alive(e)||!count||count===(e._fcCool||0))return;e._fcCool=count;e.fcHeat=0;e.fcExposed=8;e.fcValveCd=14;e.fcState='recover';e.fcClock=2;e.slamW=0;cue?.('cool');}
-function step(e,dt,p,a){if(!alive(e))return;dt=Math.min(.05,Math.max(0,dt));e.fcClock=Math.max(0,e.fcClock-dt);e.fcExposed=Math.max(0,e.fcExposed-dt);e.fcValveCd=Math.max(0,e.fcValveCd-dt);e.atkT=Math.max(0,(e.atkT||0)-dt);
+function step(e,dt,p,a){if(!alive(e))return;dt=Math.min(.05,Math.max(0,dt));e.fcClock=Math.max(0,e.fcClock-dt);e.fcExposed=Math.max(0,e.fcExposed-dt);e.fcValveCd=Math.max(0,e.fcValveCd-dt);e.atkT=Math.max(0,(e.atkT||0)-dt);loadArm(e,dt,a);
  if(!e.fcRepair&&e.hp<e.maxHp*.55){e.fcRepair=true;a.repair?.();}
  // One limited crew can repair at most eight percent of maximum health in total.
  if(e.fcRepair&&(e._fcHealed||0)<e.maxHp*.08&&a.enemies.some(q=>q.furnaceRepair&&alive(q))){const d=Math.min(e.maxHp*.003*dt,e.maxHp*.08-(e._fcHealed||0));e.hp=Math.min(e.maxHp,e.hp+d);e._fcHealed=(e._fcHealed||0)+d;}
  if(e.fcClock)return;
  if(e.fcState==='recover'){
   facing.turn(e,p.x-e.x,p.z-e.z,dt);if(!facing.aligned(e,p))return;
-  e.fcBeat++;e.fcKind=e.fcBeat%3===0?'sweep':e.fcBeat%3===1?'slam':'vents';e.fcState='wind';e.fcClock=e.fcKind==='sweep'?1.8:1.5;e.fcX=p.x;e.fcZ=p.z;e.fcY=p.y;[e.fcDX,e.fcDZ]=facing.forward(e);e.slamW=e.fcClock;a.cue?.('wind');return;
+  e.fcBeat++;e.fcSide=Math.cos(e.yaw||0)>=0?-1:1;e.fcKind=e.fcBeat%3===0?'sweep':e.fcBeat%3===1?'slam':'vents';e.fcState='wind';e.fcClock=e.fcKind==='sweep'?1.8:1.5;e.fcX=p.x;e.fcZ=p.z;e.fcY=p.y;[e.fcDX,e.fcDZ]=facing.forward(e);e.slamW=e.fcClock;a.cue?.('wind');return;
  }
  if(e.fcState==='wind'){e.fcState='strike';e.fcClock=.45;e.fcSeq++;e.slamW=0;e.atkT=.45;a.cue?.('strike');return;}
+ if(e.fcKind!=='vents'){
+  e.fcBrace=.88;e.fcHot=Math.max(e.fcHot||0,e.fcKind==='sweep'?3.5:2.8);e.fcSplit=true;
+ }
  if(!e.fcExposed&&e._fcCool){
   e.fcHeat=(e.fcHeat||0)+1;
   if(e.fcHeat>=2){
@@ -52,7 +108,7 @@ function inAttack(e,p){if(!alive(e)||e.fcState!=='strike'||p.hp<=0||p.downed)ret
 }
 function shards(G){return G.boss?.dead?[{id:'ED-05',x:-990,z:-1350,y:0}]:[];}
 function draw({G,bx,ring},t){const e=G.boss;if(!e?.furnaceColossus)return;
- for(const o of G.storyObjects||[]){const ready=available(G);bx(o.x,30,o.z,60,60,55,'#555d5b');for(let j=0;j<8;j++){const a=j*Math.PI/4;bx(o.x+Math.cos(a)*29,70+Math.sin(a)*29,o.z,12,12,8,ready?'#8bdbe2':'#9b7957');}bx(o.x,70,o.z,50,6,7,'#bbd5cf');if(e.fcExposed>0){const d=Math.hypot(e.x-o.x,e.z-o.z);for(let j=0;j<8;j++){const u=j/8;bx(o.x+(e.x-o.x)*u,35+u*60,o.z+(e.z-o.z)*u,14,9,14,'#91c9cd','#b8e8e8',.55);}}}
+ for(const o of G.storyObjects||[]){if(o.kind==='bucket')continue;const ready=available(G);bx(o.x,30,o.z,60,60,55,'#555d5b');for(let j=0;j<8;j++){const a=j*Math.PI/4;bx(o.x+Math.cos(a)*29,70+Math.sin(a)*29,o.z,12,12,8,ready?'#8bdbe2':'#9b7957');}bx(o.x,70,o.z,50,6,7,'#bbd5cf');if(e.fcExposed>0){const d=Math.hypot(e.x-o.x,e.z-o.z);for(let j=0;j<8;j++){const u=j/8;bx(o.x+(e.x-o.x)*u,35+u*60,o.z+(e.z-o.z)*u,14,9,14,'#91c9cd','#b8e8e8',.55);}}}
  // Pale joint bands communicate the actual damage window on the same model.
  if(e.fcExposed>0){for(const s of [-1,1])for(let i=0;i<6;i++)bx(e.x+s*72+Math.sin(t*5+i)*12,60+(i*18+t*63)%90,e.z,8,15,8,'#b6f3ed','#94def2',.7);}
  if(alive(e)&&e.fcState==='strike'&&e.fcKind!=='sweep'){
@@ -64,5 +120,5 @@ function draw({G,bx,ring},t){const e=G.boss;if(!e?.furnaceColossus)return;
  // Victory cools the concealed pipe pocket instead of placing a shard on the main exit.
  bx(-990,52,-1270,115,100,70,e.dead?'#64868b':'#b67840');if(!e.dead)bx(-990,112,-1270,85,10,70,'#ec9b43','#ec9b43',.5);
 }
-const api={paths,fields,build,available,cool,step,inAttack,shards,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFurnaceColossus=api;if(typeof module!=='undefined')module.exports=api;
+const api={paths,fields,build,rig,flex,load,pour,available,cool,step,inAttack,shards,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFurnaceColossus=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

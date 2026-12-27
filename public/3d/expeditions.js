@@ -110,7 +110,7 @@ function install(g){
   for(const q of [[-1150,-970,295],[340,-1110,200],[-2200,-3140,170],[870,-2030,114]])landmark('crystal',...q);
   ride('Follow the meltwater chute','chute',[-2020,-3040,193],[-402,-3430,176],58,'ic.notes');
  }else if(i===8){
-  for(const q of [[-1160,-1900,100],[1350,-2620,190],[850,-4360,100]])landmark('mill',...q);
+  for(const q of [[-1430,-885,100],[1350,-2620,190],[850,-4360,100]])landmark('mill',...q);
   ride('Board the ingot crane','cage',[-490,-1720,100],[-1680,-2660,160],242,'ih.workers.safe',true);
  }else if(i===9){
   for(const q of [[-580,-5020,120],[1440,-4630,200],[620,-2780,90]])landmark('mill',...q,1.3);

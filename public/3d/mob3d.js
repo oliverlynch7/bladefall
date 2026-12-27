@@ -1,3 +1,5 @@
+import {loadCreature,creatureFile,selectDetail,specialState,bodyHeight} from './creature-cast.js?v=2480';
+window.__creatureHeight=bodyHeight;
 import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2469';
 import {makeMimic} from './mimic3d.js?v=2339';
 import {makeStrawDummy} from './training-dummy3d.js?v=2233';
@@ -9,7 +11,7 @@ import { enemyActionState, instantEnemyRelease } from './enemy-action-state.js?v
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { loadModelAnyExt } from './loadmodel.js?v=1981s';
 
-// Versioned Blender roster: rigged enemy appearances mirrored from gameplay state.
+// Versioned combat roster: rigged enemy appearances mirrored from gameplay state.
 // This renderer never changes combat state. Props still use the shared kit loader
 // below; unknown enemies retain the legacy rendering fallback.
 const castLight=new THREE.Color();
@@ -77,6 +79,14 @@ MOB_CAST.mimic={file:'enemy-assets/mimic-lanky'};
 MOB_CAST.dummy={file:'enemy-assets/dummy',fitHeight:.88};
 MOB_CAST.colossus={file:'enemy-assets/articulated/forge-colossus-v2125'};
 MOB_CAST.marblecolossus={file:'enemy-assets/articulated/marblecolossus-v2126'};
+// Keep the original casts as a per-asset fallback for old webviews and interrupted downloads.
+for(const [id,base] of Object.entries({sable:'siegeknight',voss:'siegeknight',engineer:'siegeknight',choir:'sporeback',chain:'sentinel'}))MOB_CAST[id]={...MOB_CAST[base]};
+const sculptFiles=new Map();
+for(const [type,cast] of Object.entries(MOB_CAST)){
+ if(type==='dummy')continue;
+ const fallback=cast.file;
+ cast.file=creatureFile(type);sculptFiles.set(cast.file,{type,fallback});
+}
 const ASSETS_DIR = '../slice3d/assets/';
 const MOBS_DIR = ASSETS_DIR + 'monsters/';
 const _mobModels = new Map();
@@ -85,6 +95,34 @@ const _pending = new Map();
 const _actors = new Map();
 let _drawn = new WeakSet();
 let _mobGroup = null;
+// Soft contact under the larger silhouettes. Share one texture and one draw across the room.
+let contacts;
+const footprint=new THREE.Object3D();
+function createContacts(parent){
+  const n=64,data=new Uint8Array(n*n*4);
+  for(let i=0;i<n*n;i++){
+    const x=(i%n+.5)*2/n-1,z=(Math.floor(i/n)+.5)*2/n-1;
+    const a=Math.max(0,1-x*x-z*z);
+    data.set([26,13,24,Math.round(123*a*a)],4*i)
+  }
+  const map=new THREE.DataTexture(data,n,n);
+  map.magFilter=map.minFilter=THREE.LinearFilter;map.needsUpdate=true;
+  const mat=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  const batch=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat,64);
+  batch.name='Creature contact shadows';batch.renderOrder=-3;batch.frustumCulled=false;
+  batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);parent.add(batch);
+  return batch
+}
+function ground(rec,e,s){
+  if(!rec.mesh||contacts.count>=64||e.kind==='fly'||e.untargetable||e.projection||e.dropT>0||e.mcBrace>0||e.hydraChain)return;
+  const shape=rec.src.sculpt.shape;
+  if(shape==='spirit'||shape==='totem'||e.y>0&&!e.onGround&&Math.abs(e.vy||0)>1)return;
+  const w=Math.max(14,Math.min(230,s*(shape==='animal'?.82:shape==='bull'?.84:shape==='gel'?1.25:.63)));
+  footprint.position.set(e.x,(e.y||0)+2.7,e.z);
+  footprint.rotation.y=e.yaw||0;
+  footprint.scale.set(w,1,w*(shape==='animal'?1.78:.729));footprint.updateMatrix();
+  contacts.setMatrixAt(contacts.count++,footprint.matrix)
+}
 const MOB_TINTS={normal:new THREE.Color(0xffffff),slow:new THREE.Color(0xb6ddff),runner:new THREE.Color(0xffd4a6),guard:new THREE.Color(0xb1d2ee),hex:new THREE.Color(0xe0b9ff)};
 
 export const MOB3D = { on:true, live:0, pooled:0, missing:[], err:null };
@@ -129,6 +167,16 @@ function demetalise(root, label){
    body, two callers. The cache is shared too, so a chest and a mimic are one download. */
 export async function loadKitModel(file){
   if(_mobModels.has(file)) return _mobModels.get(file);
+  if(sculptFiles.has(file)){
+    const {type,fallback}=sculptFiles.get(file);
+    try{
+      const m=await loadCreature(type);_mobModels.set(file,m);return m;
+    }catch(err){
+      console.warn('[mob3d] Using fallback for '+type,err.message);
+      if(!MOB3D.missing.includes(file))MOB3D.missing.push(file);
+      const m=await loadKitModel(fallback);_mobModels.set(file,m);return m;
+    }
+  }
   if(file==='enemy-assets/mimic-lanky'){const model=makeMimic();_mobModels.set(file,model);return model;}
   if(file==='enemy-assets/dummy'){const model=makeStrawDummy();_mobModels.set(file,model);return model;}
   try {
@@ -171,7 +219,7 @@ export async function loadKitModel(file){
 export function kitModel(file){ return _mobModels.get(file); }
 
 // Actor identity survives list reordering; skinned clones share immutable geometry/materials.
-function appearance(e, w){if(e.prisonFoe)return e.prisonFoe;if(w.briarBeta&&e.betaAppearance)return e.betaAppearance;const elite={forge:'siegeknight',shore:'archer',tower:'royalarcanist'}[e.ceKind];if(elite)return elite;if(e.frostOfficer&&e.frostOfficer!=='caster')return 'officer-'+e.frostOfficer;return e.type==='colossus' && w.theme==='marble' ? 'marblecolossus' : e.type;}
+function appearance(e, w){if(e.captain)return "sable";if(e.choir)return "choir";if(e.hook)return e.hook.admiral?"voss":"chain";if(e.gear?.phase)return "engineer";if(e.prisonFoe)return e.prisonFoe;if(w.briarBeta&&e.betaAppearance)return e.betaAppearance;const elite={forge:'siegeknight',shore:'archer',tower:'royalarcanist'}[e.ceKind];if(elite)return elite;if(e.frostOfficer&&e.frostOfficer!=='caster')return 'officer-'+e.frostOfficer;return e.type==='colossus' && w.theme==='marble' ? 'marblecolossus' : e.type;}
 function requestModel(file){
   if(!_mobModels.has(file) && !_pending.has(file)){
     const p=loadKitModel(file);_pending.set(file,p);p.finally(()=>_pending.delete(file));
@@ -187,7 +235,7 @@ function acquireMob(type,e){
   let rec=_mobPool.find(r=>!r.enemy && r.type===type && r.remaster===remaster);
   if(!rec){
     const root=SkeletonUtils.clone(src.scene);root.name='enemy:'+type;
-    const animateDetail=remaster?dressEnemy(root,type):null;
+    const animateDetail=remaster&&!src.sculpt?dressEnemy(root,type):null;
     const materials=[];
     root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;
       o.material=o.material.clone();o.material.transparent=true;o.material.forceSinglePass=true;
@@ -200,7 +248,7 @@ function acquireMob(type,e){
     const mixer=new THREE.AnimationMixer(root),actions={};
     const clips=type==='dummy'?[]:src._revisedAnimations||(src._revisedAnimations=type.startsWith('officer-')?officerClips(root,type.slice(8),revisedClips(root,type,src.animations)):revisedClips(root,type,src.animations));
     for(const c of clips){const a=mixer.clipAction(c);if(c.name.startsWith('Fallen')||/^(Attack|Windup|Recover)(_|$)/.test(c.name)||['Hit','Death','BruteBrace'].includes(c.name)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}actions[c.name]=a;}
-    rec={root,mixer,actions,type,src,materials,animateDetail,remaster};bindPerformance(rec);_mobGroup.add(root);_mobPool.push(rec);
+    rec={root,mixer,actions,type,src,materials,animateDetail,remaster,mesh:src.sculpt?root.children[0]:null};bindPerformance(rec);_mobGroup.add(root);_mobPool.push(rec);
   }
   Object.assign(rec,{enemy:e,x:e.x,z:e.z,cur:null,restart:false,suspended:false,attack:0,recover:0,death:0,wasDead:false,wind:0,shoot:e.shootT||0,hit:e.hitFlash||0,contact:0,phase:null,phaseKey:null,phaseMove:null,lastAttackKey:null});
   rec.mixer.stopAllAction();rec.root.visible=true;_actors.set(e,rec);return rec;
@@ -235,7 +283,8 @@ function syncMobsInner(scene,dt,camera){
   const w=window.__BF_WORLD?.();if(!w?.enemies)return false;
   const game=window.__BF3;
   const eye=game?.meta?.camMode==='fps'&&game.mode==='play'?game.G?.eye:null;
-  if(!_mobGroup){_mobGroup=new THREE.Group();_mobGroup.name='mob3d';scene.add(_mobGroup);}
+  if(!_mobGroup){_mobGroup=new THREE.Group();_mobGroup.name='mob3d';scene.add(_mobGroup);contacts=createContacts(_mobGroup);}
+  contacts.count=0;
   _drawn=new WeakSet();const present=new Set(w.enemies);let live=0,corpses=0,culled=0;
   if(camera)actorFrustum.setFromProjectionMatrix(actorProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   // Ordinary corpses are removed by gameplay in the same tick as the kill. Keep only
@@ -243,11 +292,12 @@ function syncMobsInner(scene,dt,camera){
   // Apparitions use the same actors and windups without entering combat, targeting or drops.
   const apparitions=window.BFSiege?.actors(window.__BF3?.G);
   if(apparitions)for(const a of apparitions)present.add(a);
+  const low=game?.meta?.quality==='low',crowd=MOB3D.live>=16;
   const foes=w.enemies.concat([..._actors.keys()].filter(e=>e.dead&&!present.has(e)));
   if(apparitions)foes.push(...apparitions);
   for(const e of foes){
     if(!e||e.bot)continue;
-    if(e.captain&&w.frontier?.hasCaptainArt||e.choir&&w.frontier?.hasChoirArt){_drawn.add(e);continue;}
+
     const type=appearance(e,w),cast=MOB_CAST[type];if(!cast)continue;
     if(!e.dead)requestModel(cast.file);
     let rec=_actors.get(e);
@@ -264,7 +314,7 @@ function syncMobsInner(scene,dt,camera){
     if(offscreen){
       if(!rec&&window.BF_LOADING?.active)rec=acquireMob(type,e);
       _drawn.add(e);culled++; // handled: do not draw the old voxel fallback
-      if(rec){rec.root.visible=false;rec.suspended=true;rec.x=e.x;rec.z=e.z;rec.attack=0;rec.recover=0;const state=enemyActionState(e);rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;rec.hit=e.hitFlash||0;}
+      if(rec){rec.root.visible=false;rec.suspended=true;rec.x=e.x;rec.z=e.z;rec.attack=0;rec.recover=0;const state=specialState(e,enemyActionState(e));rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;rec.hit=e.hitFlash||0;}
       continue;
     }
     if(!rec&&!e.dead)rec=acquireMob(type,e);
@@ -296,7 +346,8 @@ function syncMobsInner(scene,dt,camera){
     // Training targets and resurrected skeletons can reuse the same gameplay object.
     if(rec.suspended){rec.suspended=false;rec.cur=null;rec.restart=true;rec.mixer.stopAllAction();}
     if(rec.wasDead){rec.wasDead=false;rec.cur=null;rec.mixer.stopAllAction();}
-    const s=(e.h||38)/(cast.fitHeight||rec.src._nativeH);
+    if(rec.mesh)selectDetail(rec,e,Math.hypot(e.x-w.p.x,e.z-w.p.z),low,crowd);
+    const s=rec.mesh?bodyHeight(e)/rec.src._nativeH:(e.h||38)/(cast.fitHeight||rec.src._nativeH);
     rec.root.scale.set(s*(e.briarRole==='guard'?1.12:e.briarRole==='runner'?.92:1),s,s*(e.briarRole==='guard'?1.12:1));
     rec.root.position.set(e.x,(e.y||0)-rec.src._baseY*s-(e.dropT||0)*(e.h||38)*.22,e.z);
     rec.root.rotation.y=e.yaw||0;rec.root.visible=true;
@@ -305,7 +356,7 @@ function syncMobsInner(scene,dt,camera){
     const recoil=window.__BF3?.meta?.reduceMotion?0:Math.sin((1-hit)*Math.PI)*hit*(e.boss?.025:.065);
     const away=(e.hitYaw??e.yaw??0)-(e.yaw||0);
     rec.root.rotation.x=Math.cos(away)*recoil;rec.root.rotation.z=-Math.sin(away)*recoil;
-    const state=enemyActionState(e),wind=state.phase==='Windup'?state.remaining:0;
+    const state=specialState(e,enemyActionState(e)),wind=state.phase==='Windup'?state.remaining:0;
     window.BFHearth?.recoil(rec.root,e,window.__BF3?.G,null,wind||state.phase==='Strike');
     const acting=performanceState(rec,e,state,dt,window.__BF3?.G);
     const hue=e.boss?(window.BFAerth?.theme(e).color||'#ffd37a'):e.shot?.color||'#ffb35f';
@@ -359,12 +410,19 @@ function syncMobsInner(scene,dt,camera){
     else if(rec.cur!=='Hit'||!rec.actions.Hit?.isRunning())play(rec,speed>3&&speed<1600?'Move':'Idle');
     if(rec.cur==='Move'&&rec.actions.Move)rec.actions.Move.setEffectiveTimeScale(Math.max(.65,Math.min(1.7,speed/(e.speed||60))));
     rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;
-    rec.mixer.update(animDt);act(rec,e,window.__BF3?.meta?.reduceMotion);
+    rec.mixer.update(animDt);
+    // The bull and archer have fitted weapon tracks. Old additive arm poses would break the grip.
+    if(!rec.mesh||!['brute','archer'].includes(type))act(rec,e,game?.meta?.reduceMotion);
+    // A shattered cart gives the bull an orchard branch, rendered at the weapon pivot by BFField.
+    if(rec.mesh&&type==='brute')rec.acting.bones.weapon.scale.setScalar(e.bruteClub&&e.active&&window.BFField?.joints ? .001:1);
+    if(e.captain)rec.root.rotation.z-=(e.captain.foot||0)*1.55;
+    if(e.gear?.phase==='slip'||e.captain?.phase==='slip'||e.choir?.phase==='reel')rec.root.rotation.x+=.29;
     if(e.marbleGuardian&&e.mcBrace)plant(rec,e);
     if(e.stride)window.BFEnemyStride.pose(rec,e,speed,window.__BF3?.meta?.reduceMotion);
     rec.animateDetail?.(performance.now()/1000);
     if(e.bruteOrchard||e.marbleGuardian||e.furnaceColossus||e.frostOfficer||e.finalKing)window.BFField?.joints.set(e,rec.acting.bones);
     rec.wind=wind;rec.shoot=e.shootT||0;rec.hit=e.hitFlash||0;
+    if(visibility>.55)ground(rec,e,s);
     _drawn.add(e);live++;
   }
   const reserve={};
@@ -374,9 +432,11 @@ function syncMobsInner(scene,dt,camera){
     reserve[r.type]=(reserve[r.type]||0)+1;
     if(reserve[r.type]>2){disposeActor(r);_mobPool.splice(i,1);}
   }
+  contacts.visible=contacts.count>0;if(contacts.visible)contacts.instanceMatrix.needsUpdate=true;
   Object.assign(MOB3D,{live,culled,corpses,pooled:_mobPool.length});return true;
 }
 export function clearMobs(){
+  if(contacts){contacts.count=0;contacts.visible=false}
   for(const r of _mobPool)disposeActor(r);
   _mobPool.length=0;_actors.clear();_drawn=new WeakSet();MOB3D.pooled=0;MOB3D.live=0;MOB3D.culled=0;MOB3D.corpses=0;
 }
@@ -388,7 +448,8 @@ export function trimMobSources(world){
  trimRegalia(new Set(cast));
  const keep=new Set(cast.map(type=>MOB_CAST[type]?.file));
  for(const [file,model] of _mobModels){
-   if(keep.has(file)||!/^enemy-assets\/(upgraded|articulated|officers)\//.test(file))continue;
+   if(keep.has(file)||!/^enemy-assets\/(sculpt|upgraded|articulated|officers)\//.test(file))continue;
+   if(model?.sculpt)for(const g of model.levels)if(g&&g!==model.scene.children[0].geometry)g.dispose();
    model?.scene.traverse(o=>{
      o.geometry?.dispose();
      o.skeleton?.dispose();
@@ -399,4 +460,4 @@ export function trimMobSources(world){
 }
 export function mobDrawn(e){return MOB3D.on&&!!e&&typeof e==='object'&&_drawn.has(e);}
 window.__mob3dDrawn=mobDrawn;
-window.__mob3d=()=>({on:MOB3D.on,live:MOB3D.live,culled:MOB3D.culled||0,corpses:MOB3D.corpses||0,pooled:MOB3D.pooled,models:[..._mobModels.keys()],pending:[..._pending.keys()],missing:MOB3D.missing,err:MOB3D.err,actors:_mobPool.filter(r=>r.enemy).map(r=>({type:r.type,remastered:!!r.root.userData.remastered,clip:r.cur,time:r.actions[r.cur]?.time,weights:Object.fromEntries(Object.entries(r.actions).filter(([,a])=>a.getEffectiveWeight()>.01&&a.enabled&&a.isScheduled()).map(([k,a])=>[k,a.getEffectiveWeight()])),phase:r.phase,phaseKey:r.phaseKey,timeScale:r.actions[r.cur]?.getEffectiveTimeScale(),dead:r.wasDead,opacity:r.materials[0]?.opacity,flash:r.materials[0]?.emissiveIntensity}))});
+window.__mob3d=()=>({on:MOB3D.on,live:MOB3D.live,culled:MOB3D.culled||0,corpses:MOB3D.corpses||0,pooled:MOB3D.pooled,models:[..._mobModels.keys()],pending:[..._pending.keys()],missing:MOB3D.missing,err:MOB3D.err,actors:_mobPool.filter(r=>r.enemy).map(r=>({type:r.type,sculpt:!!r.mesh,tier:r.tier,remastered:!!r.root.userData.remastered,clip:r.cur,time:r.actions[r.cur]?.time,weights:Object.fromEntries(Object.entries(r.actions).filter(([,a])=>a.getEffectiveWeight()>.01&&a.enabled&&a.isScheduled()).map(([k,a])=>[k,a.getEffectiveWeight()])),phase:r.phase,phaseKey:r.phaseKey,timeScale:r.actions[r.cur]?.getEffectiveTimeScale(),dead:r.wasDead,opacity:r.materials[0]?.opacity,flash:r.materials[0]?.emissiveIntensity}))});

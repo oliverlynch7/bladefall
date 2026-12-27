@@ -4690,3 +4690,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - Removed the two-layer base and its five floor markers from the shared world pickup drawing. The level terrain, shard glow and pickup rules are unchanged.
 - Checked Springfall’s Millrace and Hollow Canyon’s Winding Cliffs in a staged local browser run with a pre-update Mage. The first pickup banked immediately and the second remained pending as designed. Both disappeared cleanly.\n
+
+## 2026-12-27 · Creature models and combat motion · 2.480.0-wildshape
+
+- The Brute is now an armored bull. Combatants use sculpted bodies, fitted equipment and motion keyed to existing attacks. The Hydra has flexible necks and independently articulated jaws. Crownfall shares the new models.
+- Shared meshes, three levels of detail and a single contact-shadow batch keep crowds lighter. A staged 30-enemy Low test took 31 draw calls, down from 431. Physical low-end hardware still needs playtesting.

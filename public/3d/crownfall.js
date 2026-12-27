@@ -1,5 +1,6 @@
 import * as T from './three.module.js';
-import {enemyAsset,revisedClips} from './enemy-motion.js?v=2339';
+import {creatureFile} from './creature-cast.js?v=2480';
+import {revisedClips} from './enemy-motion.js?v=2339';
 import {loadKitModel} from './mob3d.js?v=2418f';
 import {createHydra} from './hydra-art.js?v=2339';
 
@@ -17,7 +18,8 @@ const kings=[
 ];
 const limit=(v,b)=>Math.max(-b,Math.min(b,v));
 function dist(a,b){return hypot(a.x-b.x,a.z-b.z)}
-const load=type=>loadKitModel(enemyAsset(type).replace(/^\.\//,'').replace(/\.glb$/,''));
+const attacks={smash:'slam',charge:'rush',quake:'stomp',shot:'volley',vault:'glide',salvo:'volley',cut:'sweep',blink:'thrust',leech:'sweep',ice:'mark',freeze:'burst',blizzard:'burst',melt:'sweep',eruption:'vents',mirror:'sweep',prism:'fall',beam:'beam',summon:'burst'};
+const load=type=>loadKitModel(creatureFile(type));
 export function bossRush(api){
  const {scene,cam,group,piece,header,menu,keys,button,held,edges,bind,announce,room}=api;
  scene.background=new T.Color('#202034');scene.fog=new T.Fog('#32233c',1180,2310);
@@ -66,9 +68,15 @@ export function bossRush(api){
    }}
   }
   const k=api.rig(src.scene,height/src._nativeH),clips=Object.fromEntries((src._revisedAnimations||(src._revisedAnimations=revisedClips(k.model,type,src.animations))).map(c=>[c.name,c]));
+  if(src.sculpt){const tier=window.__BF3?.meta?.quality==='low'?(height>90?1:2):height>90?0:1;k.model.traverse(o=>{if(o.isSkinnedMesh)o.geometry=src.levels[tier]||src.decode(tier)})}
   k.model.position.y=-src._baseY*height/src._nativeH;
   return {root:k.pivot,pose(dt,t,moving,cast){
-   if(cast){this.action=.42;k.play(clips.Attack||Object.values(clips).find(c=>c.name.startsWith('Attack'))||clips.Move,1.31,true)}
+   if(cast){
+    const motion=cast==='charge'?clips.BruteRush:clips['Attack_'+(type==='marblecolossus'&&cast==='smash'?'hammer':attacks[cast])];
+    const clip=motion||clips.Attack||Object.values(clips).find(c=>c.name.startsWith('Attack'))||clips.Move;
+    this.action=cast==='charge'?.62:.42;
+    k.play(clip,clip.duration/this.action,true)
+   }
    if((this.action-=dt)<=0)k.play(moving?clips.Move||clips.Idle:clips.Idle);
    k.mixer.update(dt)
   }}

@@ -1,31 +1,110 @@
 import {hydraAttackPose} from './hydra-attack-motion.js?v=2339';
 import * as T from './three.module.js';
-// Segmented sea-serpent necks, plated jaws and visible iron restraints. No enemy corpse.
+// Smooth live centre lines follow combat targets. Each neck is one reusable surface.
 export function createHydra(parent){
- const root=new T.Group();root.name='Hydra articulated body';parent.add(root);const geos=[],mats=[],parts=[],necks=[];
- const mat=c=>{const m=new T.MeshStandardMaterial({color:c,roughness:.75,metalness:c==='#829997'?.6:0,flatShading:true});mats.push(m);return m;};
+ const root=new T.Group();root.name='Hydra articulated body';parent.add(root);const geos=new Set(),mats=[],necks=[];
+ const mat=c=>{const m=new T.MeshStandardMaterial({color:c,roughness:.75,metalness:c==='#829997'?.6:0,flatShading:false});mats.push(m);return m;};
  const skin=mat('#346a6c'),belly=mat('#91b1a2'),ridge=mat('#193e4a'),iron=mat('#829997'),eye=mat('#e3ca76'),tooth=mat('#d9d2aa'),scale=mat('#497d79'),shadow=mat('#102d36');
  eye.emissive=new T.Color('#9d7836');eye.emissiveIntensity=.45;
- const make=(g,m,p=root)=>{geos.push(g);const o=new T.Mesh(g,m);p.add(o);return o;};
- const ell=(x,y,z,a,b,c,m,p=root)=>{const o=make(new T.IcosahedronGeometry(1,1),m,p);o.position.set(x,y,z);o.scale.set(a,b,c);return o;};
+ const make=(g,m,p=root)=>{geos.add(g);const o=new T.Mesh(g,m);p.add(o);return o;};
+ const ell=(x,y,z,a,b,c,m,p=root)=>{const o=make(new T.SphereGeometry(1,16,10),m,p);o.position.set(x,y,z);o.scale.set(a,b,c);return o;};
  ell(0,-50,-940,360,220,540,skin);for(let i=0;i<8;i++){const fin=make(new T.ConeGeometry(45,140,4),ridge);fin.position.set(0,110-i*9,-650-i*95);fin.rotation.x=-.35;}
  for(const side of [-1,1])for(let j=0;j<5;j++){const plate=ell(side*(250-j*19),60-j*9,-1150+j*145,92,24,125,scale);plate.rotation.z=side*.27;}
- const neckScaleGeo=new T.IcosahedronGeometry(1,0);geos.push(neckScaleGeo);const neckScales=new T.InstancedMesh(neckScaleGeo,scale,60);root.add(neckScales);const neckPose=new T.Object3D();
- for(let i=0;i<3;i++){const g=new T.Group();root.add(g);const segs=[];for(let j=0;j<10;j++)segs.push(make(new T.CylinderGeometry(43-j*1.1,48-j*1.1,1,9),skin,g));
- const head=new T.Group();head.name='Hydra head '+i;g.add(head);ell(0,10,0,73,57,100,skin,head);const lowerJaw=new T.Group();lowerJaw.position.y=-12;head.add(lowerJaw);ell(0,-8,60,59,25,85,belly,lowerJaw);ell(0,5,72,63,26,85,skin,head);
- ell(0,-10,144,42,20,62,ridge,head);ell(0,17,102,48,28,68,scale,head);
- for(const s of [-1,1]){
-  ell(s*59,27,36,9,6,16,eye,head);ell(s*66,38,-8,21,16,45,ridge,head);
-  const horn=make(new T.ConeGeometry(16,85,5),tooth,head);horn.position.set(s*44,66,-35);horn.rotation.z=-s*.35;
-  const cheek=ell(s*53,-1,62,30,12,62,scale,head);cheek.rotation.z=s*.24;
-  ell(s*24,29,150,8,4,10,shadow,head);
-  for(let j=0;j<5;j++){const t=make(new T.ConeGeometry(6-j*.45,30-j*2,5),tooth,head);t.rotation.x=Math.PI;t.position.set(s*(29+j*6),-16,35+j*31);}
-  for(let j=0;j<3;j++){const whisker=make(new T.ConeGeometry(4,74-j*12,4),ridge,head);whisker.position.set(s*(59+j*9),-23,104+j*15);whisker.rotation.z=s*(.80+j*.19);}
-  for(let j=0;j<3;j++){const frill=make(new T.ConeGeometry(22-j*3,68-j*9,5),ridge,head);frill.position.set(s*(59+j*15),42-j*11,-65-j*29);frill.rotation.z=-s*.70;}
+ const low=window.__BF3?.meta?.quality==='low',rings=low?14:24,sides=low?10:18;
+ const neckMat=mat('#ffffff');neckMat.vertexColors=true;neckMat.side=T.DoubleSide;
+ function surface(profile,m,p){
+  const g=new T.BufferGeometry(),pos=[],index=[];
+  for(let j=0;j<profile.length;j++){
+   const [z,y,w,h]=profile[j];
+   for(let k=0;k<sides;k++){
+    const a=k*2*Math.PI/sides;
+    pos.push(w*Math.cos(a),y+h*Math.sin(a),z);
+    const n=j*sides+k,b=j*sides+(k+1)%sides;
+    if(j)index.push(n-sides,b-sides,b,n-sides,b,n)
+   }
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();return make(g,m,p)
  }
- for(let j=0;j<4;j++){const dorsal=make(new T.ConeGeometry(13-j*2,67-j*8,5),ridge,head);dorsal.position.set(0,67-j*5,-95+j*44);dorsal.rotation.x=-.28;}
- ell(0,-25,89,55,10,88,shadow,lowerJaw);const jaw=lowerJaw;jaw.name='Hydra lower jaw '+i;jaw.rotation.x=.07;
- const cuff=make(new T.TorusGeometry(59,10,6,12),iron,g);cuff.material=iron.clone();mats.push(cuff.material);cuff.rotation.x=Math.PI/2;const links=[];for(let j=0;j<10;j++){const l=make(new T.TorusGeometry(15,4,5,8),iron,g);links.push(l);}
+ function spine(p){
+  const o=surface(Array.from({length:rings+1},(_,i)=>[i,0,1,1]),neckMat,p),g=o.geometry;
+  const colors=[];
+  for(let j=0;j<=rings;j++)for(let k=0;k<sides;k++){
+   const side=Math.sin(k*2*Math.PI/sides);
+   const c=skin.color.clone().lerp(belly.color,T.MathUtils.smoothstep(-side,.24,.83)).lerp(ridge.color,Math.max(0,side)*.51);
+   c.multiplyScalar(.912+.085*Math.cos(j*3.05));colors.push(c.r,c.g,c.b)
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));o.frustumCulled=false;
+  const X=new T.Vector3(),Y=X.clone(),Z=X.clone(),a=g.attributes.position,n=g.attributes.normal;
+  a.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage);
+  return (x,y,z,i,t,open)=>{
+   const amp=184+i*13;
+   for(let j=0;j<=rings;j++){
+    const u=j/rings,wave=Math.sin(Math.PI*u),theta=t*1.7+i*2.2;
+    const dx=wave*Math.sin(theta+u*3)*29;
+    const r=66-24*u+6*Math.cos(2*Math.PI*u)+open*12*Math.exp(-((u-.879)**2)*110);
+    Z.set(x+29*(Math.PI*Math.cos(Math.PI*u)*Math.sin(theta+u*3)+3*wave*Math.cos(theta+u*3)),y-20+Math.PI*amp*Math.cos(u*Math.PI),z+850).normalize();
+    X.set(Z.z,0,-Z.x);if(X.lengthSq()<.001)X.set(1,0,0);X.normalize();Y.crossVectors(Z,X);
+    for(let k=0;k<sides;k++){
+     const angle=k*Math.PI*2/sides,c=Math.cos(angle),b=Math.sin(angle),ix=j*sides+k;
+     const nx=c*X.x+b*Y.x,ny=b*Y.y,nz=c*X.z+b*Y.z;
+     n.setXYZ(ix,nx,ny,nz);a.setXYZ(ix,x*u+dx+r*nx,20+(y-20)*u+wave*amp+r*ny,-850+(z+850)*u+r*nz)
+    }
+   }
+   a.needsUpdate=n.needsUpdate=true
+  }
+ }
+ // Rigid details move together. Bake the colour into vertices instead of a draw per tooth.
+ function fuse(group){
+  const positions=[],normals=[],colors=[],idx=[];
+  for(const o of [...group.children]){
+   if(!o.isMesh||o.material===eye)continue;
+   o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),a=g.attributes,offset=positions.length/3;
+   for(let j=0;j<a.position.count;j++){
+    positions.push(a.position.getX(j),a.position.getY(j),a.position.getZ(j));
+    normals.push(a.normal.getX(j),a.normal.getY(j),a.normal.getZ(j));colors.push(...o.material.color.toArray())
+   }
+   for(let j=0;j<g.index.count;j++)idx.push(g.index.getX(j)+offset);
+   group.remove(o);g.dispose();geos.delete(o.geometry);o.geometry.dispose()
+  }
+  const g=new T.BufferGeometry();
+  for(const [key,list] of [['position',positions],['normal',normals],['color',colors]])g.setAttribute(key,new T.Float32BufferAttribute(list,3));
+  g.setIndex(idx);make(g,neckMat,group)
+ }
+ fuse(root);
+ const linkGeo=new T.TorusGeometry(15,4,5,8),linkPose=new T.Object3D();geos.add(linkGeo);
+ for(let i=0;i<3;i++){
+ const g=new T.Group();root.add(g);const segs=spine(g);
+ const head=new T.Group();head.name='Hydra head '+i;g.add(head);
+ const jaw=new T.Group();jaw.position.set(0,-13,5);head.add(jaw);jaw.name='Hydra lower jaw '+i;jaw.rotation.x=.07;
+ surface([[-91,4,1,1],[-75,11,51,39],[-48,17,72,53],[-9,19,79,59],[29,15,75,57],[54,11,68,47],[87,6,57,37],[123,5,53,29],[152,8,52,32],[176,6,47,28],[193,5,26,19],[198,3,1,1]],skin,head);
+ surface([[-25,-4,2,2],[0,-7,48,21],[39,-19,62,23],[83,-17,51,22],[129,-14,47,19],[162,-11,39,17],[184,-9,24,12],[191,-8,1,1]],belly,jaw);
+ ell(0,-1,99,46,9,82,shadow,jaw);
+ for(const s of [-1,1]){
+  ell(s*57,32,55,19,17,31,ridge,head);ell(s*60,34,72,13,12,19,eye,head);
+  ell(s*59,34,90,3.7,9,2.4,shadow,head);
+  ell(s*56,38,91,2.3,2.4,1.8,tooth,head);
+  const brow=ell(s*51,49,36,23,13,47,scale,head);brow.rotation.z=s*.345;brow.rotation.y=-s*.357;
+  const horn=surface([[0,0,19,17],[34,9,17,14],[70,27,11,9],[106,62,5,5],[134,91,1,1]],tooth,head);
+  horn.position.set(s*48,49,-21);horn.rotation.y=Math.PI-s*.47;
+  const nostril=ell(s*25,29,175,11,8,17,shadow,head);nostril.rotation.y=s*.32;
+  for(let j=0;j<5;j++){
+   const scute=ell(s*(48+j*3),10+j*5,105-j*26,12,9+j,20,scale,head);
+   scute.rotation.x=.29;scute.rotation.y=-s*.19
+  }
+  for(let j=0;j<6;j++){
+   const z=45+j*24,t=make(new T.ConeGeometry(j===4?9:6,j===4?46:29,9),tooth,head);
+   t.rotation.x=Math.PI;t.position.set(s*(55-j*3.1),-23,z);
+   const tip=make(new T.ConeGeometry(4,22,8),tooth,jaw);tip.position.set(s*(49-j*2),0,z+9)
+  }
+  for(let j=0;j<4;j++){
+   const fin=make(new T.ConeGeometry(17,82-j*7,9),j%2?ridge:scale,head);
+   fin.position.set(s*(72+j*4),29-15*j,-47-j*4);fin.rotation.set(-1.03,0,-s*.74)
+  }
+ }
+ for(let j=0;j<4;j++){const fin=make(new T.ConeGeometry(14,61-j*9,8),ridge,head);fin.position.set(0,78-j*4,-67+j*29);fin.rotation.x=-.48}
+ fuse(head);fuse(jaw);
+ const cuff=make(new T.TorusGeometry(59,10,6,12),iron,g);cuff.material=iron.clone();mats.push(cuff.material);cuff.rotation.x=Math.PI/2;const links=new T.InstancedMesh(linkGeo,iron,10);g.add(links);
+ links.frustumCulled=false;links.instanceMatrix.setUsage(T.DynamicDrawUsage);
  necks.push({g,segs,head,jaw,cuff,links,pose:null,previousTime:null});}
  const jet=make(new T.CylinderGeometry(1,1,1,8),new T.MeshBasicMaterial({color:0x9adee9,transparent:true,opacity:.78,depthWrite:false}));mats.push(jet.material);jet.name='Hydra water jet';jet.visible=false;
  function update(G){const h=G.hydraArena;if(!h)return;const t=h.elapsed;jet.visible=h.state==='strike'&&h.kind==='blast'&&!h.freed;
@@ -41,13 +120,19 @@ export function createHydra(parent){
  n.head.position.copy(n.pose);n.head.rotation.y=target.yaw;
  n.jaw.rotation.x+=(.07+target.open*.52-n.jaw.rotation.x)*Math.min(1,approach*1.7);
  n.head.rotation.x+=(target.pitch-n.head.rotation.x)*Math.min(1,approach*1.3);
- const point=u=>new T.Vector3(x*u,20+(y-20)*u+Math.sin(u*Math.PI)*200,-850+(z+850)*u);for(let j=0;j<10;j++){const a=point(j/10),b=point((j+1)/10),d=b.clone().sub(a),m=n.segs[j];m.position.copy(a.add(b).multiplyScalar(.5));m.scale.y=d.length()+5;m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
-  for(let side=0;side<2;side++){const angle=(side?1:-1)*.63;
-   neckPose.position.copy(m.position).add(new T.Vector3(Math.sin(angle)*43,Math.cos(angle)*32,0));neckPose.quaternion.copy(m.quaternion);neckPose.scale.set(32,13,58);neckPose.updateMatrix();neckScales.setMatrixAt(i*20+j*2+side,neckPose.matrix);
+ const sway=window.__BF3?.meta?.reduceMotion?0:Math.sin(t*1.76+i*2.14);
+ n.head.rotation.z=.039*sway+(active?.075*target.open:0);
+ n.segs(x,y,z,i,t,target.open);
+ n.cuff.position.set(x,y-65,z-12);n.cuff.visible=!broken;n.cuff.material.color.set(window.BFHydra.exposed(G,G.enemies.find(e=>e.hydraIndex===i))?'#f0efc8':'#829997');n.links.visible=!broken;
+ if(!broken){
+  for(let j=0;j<10;j++){
+   const u=j/9;
+   linkPose.position.set(x+(anchor.x+(i-1)*55-x)*u,y-65+(125-y+65)*u,z-12+(anchor.z+65-z+12)*u+35*Math.sin(u*Math.PI));
+   linkPose.rotation.y=j%2*Math.PI/2;linkPose.updateMatrix();n.links.setMatrixAt(j,linkPose.matrix)
   }
+  n.links.instanceMatrix.needsUpdate=true
  }
- n.cuff.position.set(x,y-65,z-12);n.cuff.visible=!broken;n.cuff.material.color.set(window.BFHydra.exposed(G,G.enemies.find(e=>e.hydraIndex===i))?'#f0efc8':'#829997');for(let j=0;j<10;j++){const u=j/9,l=n.links[j];l.visible=!broken;l.position.set(x+(anchor.x+(i-1)*55-x)*u,y-65+(125-y+65)*u,z-12+(anchor.z+65-z+12)*u+35*Math.sin(u*Math.PI));l.rotation.y=j%2*Math.PI/2;}
- });neckScales.instanceMatrix.needsUpdate=true;
+ });
  if(jet.visible){
   const a=window.BFHydra.heads[h.head],dir=new T.Vector3(h.x-a.x,0,h.z-a.z).normalize();let length=2200;
   for(let d=20;d<2200;d+=20)if(window.BFHydra.blocked({x:a.x+dir.x*d,z:a.z+dir.z*d},a)){length=d;break;}
@@ -57,6 +142,6 @@ export function createHydra(parent){
  }
 
  }
- function dispose(){for(const g of geos)g.dispose();for(const m of mats)m.dispose();root.removeFromParent();}
+ function dispose(){for(const n of necks)n.links.dispose();for(const g of geos)g.dispose();for(const m of mats)m.dispose();root.removeFromParent();}
  return {root,update,dispose};
 }

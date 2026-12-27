@@ -1,0 +1,27 @@
+# Bladefall combat models
+
+The browser reads the committed files in public/3d/enemy-assets/sculpt. Run `node check.cjs` from this directory to validate bind order, sided weights, triangle budgets and file bounds without dependencies.
+
+## Rebuilding assets
+
+Use Node 22 or later and Python 3.12. Install the repo's harness dependencies for RoundedBoxGeometry. The build uses the game's own Three.js module. In an isolated Python environment and with a temporary npm prefix, run these commands from tools/creatures.
+
+```powershell
+python -m pip install numpy scipy scikit-image fast-simplification
+$deps = Join-Path $env:TEMP bladefall-creature-build
+npm install --prefix $deps --no-save esbuild@0.25.5 meshoptimizer@0.24.0
+$env:NODE_PATH = Join-Path $deps node_modules
+python bodies.py
+python wildboar.py
+python ox.py
+node build.cjs
+node check.cjs
+```
+
+The Python scripts produce intermediate surfaces in the ignored cache directory. Set SCULPT_CACHE to use a different scratch directory. To iterate on one model after generating the surfaces, use `node build.cjs archer`. Review changes to the baked files before staging. For later releases bump the asset suffix in the build, loader and check together when replacing a cached file.
+
+## Runtime
+
+Each gzip stream holds a one-line JSON header and three meshes in descending resolution. A vertex holds three signed 16-bit coordinates, three signed normal bytes, three color bytes and four pairs of bone indices and byte weights stored in separate groups. Indices are unsigned 16-bit. Multi-byte values are little-endian.
+
+The browser decodes the smallest mesh first, shares geometry and clip templates, and gives individual actors their own skeletons and materials. Use creature-motion.js for joint animation and creature-cast.js for selecting details and encounter poses. Gameplay owns movement, damage and timing. The Storm Coast Hydra uses a continuous procedural neck for each independently targeted head in hydra-art.js. The practice dummy remains a training prop.

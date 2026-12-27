@@ -7,3 +7,7 @@ I don't like the name Springfall Abbey. Springfall's fine, but I don't like the 
 ## U-2479B · 2026-12-27 · Follow-up in the same conversation
 
 I don’t like the platform below the rift shards, the shard should stand alone\n
+
+## U-2480 · Full enemy and boss production pass
+
+Yeah this looks way better. I like the bull version of the Brute. Go ahead and redo all the enemies and bosses this way, including their animations, and make sure it still runs smoothly on weaker computers.

@@ -38,76 +38,6 @@ function wing(k,x,y,z,color,scale){
  }
  k.rope(pine,[x,y,z-63*scale],[x,y,z+64*scale],4);
 }
-function captain(root,kit,node){
- const rig=node(root),waist=node(rig,0,35),body=kit(waist);
- const coat='#902c42',trim='#f4b446',skin='#b96549';
- body.part('urn','cloth',onyx,0,7,0,31,27,19);
- body.part('taper','cloth',coat,0,-4,-2,39,27,23);
- body.part('taper','metal',iron,0,0,0,34,7,25);
- body.box(trim,0,0,13,8,6,2);
- for(const side of [-1,1]){
-  body.part('box','cloth',coat,side*11,-14,-11,14,29,6,.42,0,side*.17);
-  body.rope(trim,[side*15,20,6],[side*5,5,11],4);
-  body.part('bead','metal',brass,side*18,18,0,19,11,20);
-  for(let j=-1;j<=1;j++)body.post(trim,side*24,12,j*5,3,10);
-  for(let i=0;i<3;i++)body.part('bead','metal',trim,6*side,3+4*i,11,2.8);
- }
- body.part('bead','cloth',ivory,0,17,8,16,14,11);
- body.part('rock','metal',sea,0,17,15,7,9,5);
- body.part('bead','wood',skin,0,29,1,26,26,25);
- body.part('bead','cloth',onyx,0,33,-7,29,28,22);
- for(const d of [-1,1]){
-  body.part('bead','cloth',onyx,d*12,26,1,7,20,9);
-  body.part('bead','metal',iron,d*5,30,12,6,5,3);
-  body.part('box','metal',onyx,d*5,33,12,9,2,2,0,0,d*.35);
-  body.part('bead','glow',light,d*5,30,13.2,2.6,3,1);
-  body.part('ring','metal',trim,d*14,21,5,5,9,7);
-  body.part('urn','cloth',onyx,d*13,41,2,27,8,37,0,.17*d,.28*d);
-  body.part('post','metal',trim,d*12,45,3,29,2,38,0,.17*d,.28*d);
- }
- body.box(iron,0,24,12,6,1.5,1.5);
- body.post(onyx,0,42,0,32,19);
- body.part('taper','cloth',onyx,0,45,12,29,19,12,.18);
- body.part('box','metal',trim,0,46,19,9,9,3,0,0,PI/4);
- body.part('bead','cloth',silk,-21,52,-4,12,35,8,.34,0,.81);
- const arms=[],legs=[];
- for(const d of [-1,1]){
-  const leg=node(rig,d*8,28,0),b=kit(leg);legs.push(leg);
-  b.post(iron,0,-7,0,12,15);b.post(pine,0,-18,0,11,16);
-  b.post(brass,0,-13,0,13,4);b.part('bead','wood',onyx,0,-25,3,13,9,21);
-  const arm=node(waist,d*19,16,0),a=kit(arm);arms.push(arm);
-  a.post(coat,0,-10,0,12,18);a.post(trim,0,-20,0,13,6);a.part('bead','wood',pine,0,-26,0,11);
-  if(d===1){
-   a.box(pine,0,-26,0,7,9,19);a.post(iron,0,-39,4,8,29);
-   a.post(brass,0,-53,4,10,4);
-  }else{
-   a.post(trim,0,-30,0,18,3);a.part('ring','metal',trim,0,-22,1,18,16,15);
-   for(let j=0;j<8;j++)a.part('box','metal',j===7?light:'#dcebef',0,-35-j*6,j*j*.18,3,8,7-j*.47,-j*.055);
-  }
- }
- const muzzle=node(arms[1],0,-56,4),spark=kit(muzzle);
- spark.part('bead','glow',light,0,0,0,13);
- for(let i=0;i<3;i++)spark.part('box','glow','#fff4af',0,0,0,31,2,2,0,i*PI/3);
- return (r,e,t)=>{
-  rig.visible=!!e&&!e.dead;
-  if(!rig.visible)return;
-  const a=e.captain,slip=a.phase==='slip',aim=a.phase==='aim',swing=a.phase==='cut',wind=a.phase==='wind';
-  rig.position.set(e.x,e.y,e.z);rig.rotation.y=e.yaw;
-  muzzle.visible=aim;
-  muzzle.scale.setScalar(.22+min(1,1.05-a.t)*.96);
-  muzzle.rotation.y=t*3;
-  waist.position.y=35+(slip?-12:sin(t*4)*1.3);
-  waist.rotation.z=-a.foot*2+(slip?.37*sin(t*10):0);
-  waist.rotation.x=slip?.62:wind?-.23:swing?.41:.04;
-  waist.rotation.y=wind?-.69:swing?.94-a.t*4:aim?-.17:0;
-  const stride=a.phase==='pace'?sin(a.step)*.48:0;
-  legs[0].rotation.x=stride+.15;legs[1].rotation.x=-stride-.15;
-  arms[1].rotation.x=aim?-PI*.5-a.dy-min(.38,max(0,a.t-.57)):a.phase==='reload'?-a.t*3.3:-.46+stride;
-  arms[1].rotation.z=slip?1.4:.12;
-  arms[0].rotation.z=wind?-.41:swing?-.22:-.61;
-  arms[0].rotation.x=wind?-2.75:swing?-1-a.t*5.2:slip?-.51:-1.02-stride;
- };
-}
 export function buildIsles(r){
  const I=window.BFIsles,root=new T.Group(),{kit,node,batch}=yard(root),a=kit(root);
  const deck=node(),dk=kit(deck),cloud=node(),sky=kit(cloud);
@@ -306,10 +236,8 @@ export function buildIsles(r){
  for(const q of [express,pickup]){
   const k=kit(q);sailor(k,0,0,0);k.post(iron,35,61,0,5,122);k.flag(35,122,0,brass,39,65);
  }
- const act=captain(root,kit,node);
- batch();r.hasCaptainArt=true;
- const dispose=root.userData.dispose;
- root.userData.dispose=()=>{r.hasCaptainArt=false;dispose()};
+ // Sable now uses the shared combat renderer.
+ batch();
  root.userData.animateFrontier=world=>{
   const t=r.clock,mode=window.__BF_META?.()?.camMode,steady=window.__BF_META?.()?.reduceMotion;
   cloud.position.x=steady?0:sin(t*.047)*246;
@@ -343,7 +271,7 @@ export function buildIsles(r){
    const s=r.shots[i];q.visible=!!s;
    if(s){q.position.set(s.x,s.y,s.z);q.rotation.y=Math.atan2(s.dx,s.dz)}
   });
-  act(r,r.captain,t);
+
  };
  return root;
 }

@@ -256,51 +256,7 @@ export function buildMarsh(r){
   b.part('bead','glow',blue,0,55,19,35);
   return q;
  });
- // A broad bullfrog with a split-shell crown. Its chest contracts while the
- // throat inflates, then the forefeet brace as the locked note travels.
- const beast=node(),body=node(beast),mouth=node(body,0,0,34),beak=kit(mouth);
- const moss='#406347',lichen='#91a945',pine='#183b37',lip='#ba8b48',bone='#f0d589';
- const bulb=(q,c,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>kit(q).part('bead','cloth',c,x,y,z,w,h,d,rx,ry,rz);
- bulb(body,moss,0,5,-27,158,105,138);
- bulb(body,lichen,0,0,-11,147,101,125);
- bulb(mouth,pine,0,18,1,157,73,110);
- bulb(mouth,moss,0,18,9,147,69,104);
- bulb(mouth,lip,0,10,26,155,42,105);
- bulb(mouth,'#311e30',0,9,31,148,35,101);
- bulb(mouth,moss,0,26,28,158,45,107);
- const jaw=node(mouth,0,0,21);
- bulb(jaw,lip,0,-2,18,158,24,94);
- for(let j=-5;j<=5;j++){
-  const x=j*12,z=79-24*(j/5)**2;
-  beak.part('cap','stone',bone,x,11,z,6,11+5*(j%2),6,PI);
- }
- const feet=[];
- for(const d of [-1,1]){
-  bulb(mouth,pine,d*50,50,12,53,58,56);
-  bulb(mouth,bronze,d*50,53,22,46,47,45);
-  beak.part('bead','glow','#ffcc53',d*50,54,33,37,37,35);
-  bulb(mouth,'#1b2329',d*50,54,49,28,9,7);
-  bulb(mouth,lichen,d*50,69,15,62,21,65,-.27,0,d*.3);
-  bulb(body,moss,d*76,-7,-51,71,66,115,0,d*.3);
-  const foot=node(beast,d*76,6,37),f=kit(foot);
-  feet.push(foot);
-  f.rope(pine,[d*14,1,5],[d*25,36,-8],31,'cloth');
-  f.rope(moss,[d*25,36,-8],[-d*14,59,-37],34,'cloth');
-  f.post(bronze,d*17,14,6,36,6);
-  for(let j=-1;j<=1;j++){
-   f.rope(lichen,[d*14,3,6],[d*(17+j*18),1,28-abs(j*6)],10,'cloth');
-   bulb(foot,lip,d*(17+j*18),0,28-abs(j*6),16,9,15);
-  }
-  for(let j=0;j<4;j++){
-   const x=d*(23+j*12),z=-55+16*j;
-   bulb(body,lichen,x,42-5*j,z,22,19,20);
-   kit(body).part('cap','metal',j%2?wire:bronze,x,61-5*j,z,13,58,14,-.4,0,-d*.39);
-  }
- }
- const throat=node(mouth,0,-18,29),flash=node(throat),b=kit(throat);
- b.part('bead','cloth',jade,0,0,0,81,64,77);
- for(let j=-2;j<=2;j++)b.part('ring','metal',bronze,0,0,j*9,84-abs(j)*4,68-abs(j)*4,46);
- kit(flash).part('bead','glow','#feffd0',0,0,0,83,67,79);
+ // The enemy mesh and throat animation live with the combat cast.
  const wave=node();
  for(let i=-3;i<=3;i++)kit(wave).part('rock','glow',i%2?blue:'#efffea',i*14,26-abs(i)*4,-i*i*2,18,59-abs(i)*11,24,.2);
  const fringe=node();
@@ -339,9 +295,6 @@ export function buildMarsh(r){
    q.visible=!r.state.won&&!c.broken&&!blocks(c,116,60);
   });
  }
- r.hasChoirArt=true;
- const dispose=root.userData.dispose;
- root.userData.dispose=()=>{r.hasChoirArt=false;dispose()};
  root.userData.animateFrontier=world=>{
   cutaway(world);
   const t=r.clock,e=r.beast,s=r.state;
@@ -359,26 +312,15 @@ export function buildMarsh(r){
   }
 
   const active=!!e&&!e.dead&&!s.won;
-  beast.visible=fringe.visible=active;wave.visible=false;
+  fringe.visible=active;wave.visible=false;
   if(!active)return;
-  const c=e.choir,wind=c.phase==='wind',inhale=c.phase==='inhale',reel=c.phase==='reel';
-  beast.position.set(e.x,e.y,e.z);
-  beast.rotation.y=Math.atan2(c.dx,c.dz);
-  const lift=wind?1:inhale?max(.08,1-c.time/1.58):0;
-  body.position.y=54+lift*20+sin(t*3)*2-(reel?13:0);
-  body.rotation.x=-lift*.23+(reel?.19:.03);
-  body.rotation.z=reel?.13*sin(c.time*9):0;
-  body.scale.z=1-lift*.12;
-  jaw.rotation.x=c.lash?.69:wind?.04:lift*.29;
-  feet.forEach((foot,i)=>{foot.position.z=35+lift*13+sin(t*4+i*PI)*1.8});
-  flash.visible=wind;
-  throat.scale.setScalar(.65+lift*.83+(reel?.28:0)+.04*sin(t*6));
+  const c=e.choir,wind=c.phase==='wind',inhale=c.phase==='inhale';
   fringe.position.set(e.x,0,e.z);
   fringe.scale.y=inhale||wind?1.1+.26*sin(39*t):.55;
   if(c.lash){
    wave.visible=true;
    wave.position.set(e.x+c.dx*c.lash,3,e.z+c.dz*c.lash);
-   wave.rotation.y=throat.rotation.y;
+   wave.rotation.y=Math.atan2(c.dx,c.dz);
   }
  };
  return root;

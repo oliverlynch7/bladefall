@@ -20,7 +20,9 @@ ok(binds.meta.keybinds.lootSell[0]==='KeyX','old Q sale migrates to X');ok(binds
 binds.meta.keybinds.bag=['KeyQ'];binds.ensureKeybinds();ok(binds.meta.keybinds.bag[0]==='KeyB','retired Q bag binding safely migrates to B');
 ok(source.includes("keyAction(e.code)==='bag'&&!BFMenuKeys.typing(e.target)"),'bag close uses current binding');
 for(const m of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!/\bsrc\s*=|type=["'](?:module|importmap)/.test(m[1])&&m[2].trim())new vm.Script(m[2]);
-ok(vm.runInContext("keyAction('KeyC')===null",binds),'no default stat prompt interrupts play');
+ok(vm.runInContext("keyAction('KeyC')==='guard'",binds),'C guards without interrupting play');
+// Older save with an existing custom binding, from before guard was added.
+delete binds.meta.keybinds.guard;
 binds.meta.keybinds.stats=['KeyC'];binds.meta.keybinds.journal=['KeyC'];binds.ensureKeybinds();
 ok(vm.runInContext("keyAction('KeyC')==='journal'",binds),'obsolete stats binding does not steal a saved journal key');
 ok(!source.includes('openStatUpgrades(')&&!source.includes('openCharacterStats('),'legacy save cannot reach the removed screen');
@@ -34,3 +36,14 @@ console.log('Focused menu E selection and safety checks passed.');
 
 let narratorClicks=0;const narratorButton={disabled:false,getClientRects:()=>[{}],click(){narratorClicks++;}},narratorTarget={closest:q=>q==='.narration-controls button'?narratorButton:null};root.__BF3={mode:'hubtour',keyAction:c=>c==='KeyE'?'interact':null};const narratorE=extra=>root.handler({code:'KeyE',target:narratorTarget,preventDefault(){},stopImmediatePropagation(){},...extra});narratorE();ok(narratorClicks===1,'E activates focused narration control before tour navigation');narratorE({repeat:true});ok(narratorClicks===1,'held E does not replay repeatedly');root.__BF3.rebinding=true;narratorE();ok(narratorClicks===1,'rebinding protects narration E');console.log('Narration button E safety checks passed.');
 let tutorialBack=0,hubBack=0;root.__BF3={mode:'play'};root.BFGuidedTutorial={back(){tutorialBack++;return true;}};const before=dispatched;key();ok(tutorialBack===1&&dispatched===before,'Q pages active tutorial before generic Escape');key({repeat:true});ok(tutorialBack===1,'held Q cannot skip backward multiple lessons');root.BFGuidedTutorial.back=()=>false;root.BFHubTour={back(){hubBack++;return true;}};key();ok(hubBack===1&&dispatched===before,'Q pages hub tutorial instead of closing it');root.BFHubTour=null;root.BFGuidedTutorial=null;console.log('Tutorial Q priority regression checks passed.');
+
+const custom=JSON.stringify(binds.meta.keybinds);
+binds.G={sparringRoom:true};
+vm.runInContext('G.practiceKeys=hallPreset(meta.keybinds)',binds);
+ok(binds.keyAction('Mouse2')==='guard'&&binds.keyAction('ShiftLeft')==='dodge','training alternate layout');
+ok(binds.keyAction('KeyC')==='journal'&&binds.keyAction('KeyB')==='bag','training retains unrelated custom keys');
+binds.G.practiceKeys.guard=['KeyZ'];binds.resetKeyAction('guard');
+ok(binds.keyAction('Mouse2')==='guard'&&!binds.keyAction('KeyZ'),'practice reset stays scoped');
+binds.G=null;
+ok(JSON.stringify(binds.meta.keybinds)===custom&&binds.keyAction('Mouse2')==='dodge','leaving the hall returns original bindings');
+console.log('Practice layout, rebinding and automatic restore passed.');

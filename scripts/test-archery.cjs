@@ -38,3 +38,11 @@ g.p.weapon.arche='bow';
 assert(!A.decide(g,m,foe,null,{}).trigger);
 assert(A.decide(g,m,foe,null,{precision:true}).trigger);
 console.log('Five rates, three bow releases, air and dodge cancellation, old upgrades and 180 swept trajectories passed.');
+
+const hall={doors:[{x:0,z:40,w:80,h:120,d:.16}]};
+assert(B.barrier(hall,0,0,10,0,130,0)<1);
+hall.doors[0].open=true;
+assert.equal(B.barrier(hall,0,0,10,0,130,0),Infinity);
+const lance={x:0,z:100,y:-6,vx:0,vy:-120,vz:600,hitSet:[],size:2};
+assert(B.trace({},lance,.1,[]).stop<1);
+console.log('Cover and descending lance checks passed.');

@@ -65,15 +65,18 @@ function target(x,z,y,dx,dz,dy,e,pad){
  }else if(y<e.y-pad||y>e.y+e.h+pad)return Infinity;
  return lo<=hi?lo:Infinity;
 }
+function barrier(g,x,z,y,dx,dz,dy,pad=0){
+ let stop=Infinity;
+ for(const list of [g.obstacles,g.walls,g.doors])if(list)for(const ob of list){
+   if(!ob.open)stop=Math.min(stop,slab(x,z,y,dx,dz,dy,ob,pad));
+ }
+ return stop;
+}
 function trace(g,pr,dt,targets){
  const x=pr.startX??pr.x-pr.vx*dt,z=pr.startZ??pr.z-pr.vz*dt,y=pr.y-pr.vy*dt,
    dx=pr.x-x,dz=pr.z-z,dy=pr.y-y;
  pr.startX=pr.startZ=null;
- let stop=Infinity;
- for(const list of [g.obstacles,g.walls,g.doors])if(list)for(const ob of list){
-   if(ob.open)continue;
-   stop=Math.min(stop,slab(x,z,y,dx,dz,dy,ob,pr.size*.4));
- }
+ const stop=Math.min(barrier(g,x,z,y,dx,dz,dy,pr.size*.4),dy<0&&pr.y< -4?Math.max(0,(-4-y)/dy):Infinity);
  const hits=[];
  for(const e of targets){
    if(e.dead||!e.active||pr.hitSet.includes(e))continue;
@@ -84,6 +87,6 @@ function trace(g,pr,dt,targets){
  hits.sort((a,b)=>a.t-b.t);
  return {hits,stop,at};
 }
-root.BFArchery={kit,allowed,migrate,draw,step,cancel,trace};
+root.BFArchery={kit,allowed,migrate,draw,step,cancel,trace,barrier};
 if(typeof module!=='undefined')module.exports=root.BFArchery;
 })(globalThis);

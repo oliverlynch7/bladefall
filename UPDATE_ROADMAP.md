@@ -4494,3 +4494,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Holding a staff slows movement but briefly wards one hit. Release a full charge to pierce a line. Wands repeat at full movement speed.
 - Spellblades alternate a close cut and a flying edge. Hold for the sweep or use the brief guard. Projectiles check the full path to the target.
 - Try the three styles at the Quartermaster. Wand and scepter silhouettes now read at inventory scale.
+
+### 2.451.0 · Training Desk and specialist weapons
+
+- Choose Try guard preset at the Sparring Hall Training Desk. Right-click guards with compatible weapons, Shift dodges, and Rebind edits this visit only. Leaving restores saved controls.
+- Thrown weapons and flintlock shots check the whole flight path for cover. Axes and scythes turn back at solid cover. Hammer shockwaves respect obstacles and boss stagger recovery.
+- Added a repeatable loadout check for equipped weapons, the bag portrait, class restrictions, attacks and grip clearance across every class and outfit tier.

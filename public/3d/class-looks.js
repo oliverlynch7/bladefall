@@ -742,6 +742,6 @@ const catalog={
 };
 const css=document.createElement('style');css.textContent='@media(max-width:650px){.class-look-card #lookPreview{height:220px!important}.class-look-card{padding:14px!important}.class-look-card #lookChoices .bigbtn{padding:10px!important}}';document.head.appendChild(css);
 const valid=v=>v===1||v===2?v:0;
-function tier(meta,c){const n=valid(meta?.classLooks?.[c]);return (meta?.classes?.[c]?.rank||1)>=(catalog[c]?.[n]?.rank||1)?n:0;}
+function tier(meta,c){const n=valid(meta?.classLooks?.[c]);const cs=meta?.classes?.[c];return (window.BFPrestige?.earned(cs)||cs?.rank||1)>=(catalog[c]?.[n]?.rank||1)?n:0;}
 window.BFClassLooks={catalog,valid,tier,palette:(c,n)=>catalog[c]?.[valid(n)]};
 })();

@@ -49,7 +49,7 @@ const distance=(a,b)=>hypot(px(a)-px(b),pz(a)-pz(b),(a.ty??a.y??0)-(b.ty??b.y??0
 const alive=a=>!!a&&!a.dead&&!a.downed&&!a.spectating&&!a._pvpDead&&a.hp>0;
 const style=(hp,cap)=>.68+.14*max(0,min(1,hp/max(1,cap)));
 function state(g){
- if(g.care?.owner!==g.p)g.care={owner:g.p,sparks:0,hots:[],wards:new Map(),zones:new Map(),wounds:new Map(),casts:new Map(),lastPulse:new Map(),serial:0};
+ if(g.care?.owner!==g.p)g.care={owner:g.p,sparks:0,hots:[],wards:new Map(),lining:new Map(),zones:new Map(),wounds:new Map(),casts:new Map(),lastPulse:new Map(),serial:0};
  return g.care;
 }
 function harm(g,target,dmg,by){
@@ -83,8 +83,12 @@ function heal(g,api,a,f,cast){
 }
 function absorb(g,api,a,dmg,by){
  if(!g.care||!alive(a)||!(dmg>0)||a===by||by?.self||by?.src===a||by?.owner==='player')return dmg;
- const h=state(g),w=h.wards.get(a);
- if(!w||w.until<=g.time)return dmg;
+ const h=state(g),w=h.wards.get(a),layer=h.lining.get(a);
+ if(layer&&layer.until>g.time&&dmg>0){
+  h.lining.delete(a);
+  const absorbed=min(dmg,layer.amount);api.block(a,absorbed);dmg-=absorbed;
+ }
+ if(dmg<=0||!w||w.until<=g.time)return dmg;
  h.wards.delete(a);
  const n=min(dmg,w.amount);
  if(n>0){
@@ -121,6 +125,10 @@ function apply(g,api,a,cast){
   const mult=(cast.secondary?.5:1)*(cast.cap?1.12:1);
   const frac=(s==='hl_mend'?.2:.14)+bonus(has('hl_grace'),.04);
   if(!heal(g,api,a,frac*mult,cast))return false;
+  if(cast.aftercare){
+   h.lining.set(a,{until:g.time+3,amount:max(1,round(api.cap(a)*.06))});
+   api.block(a,0);
+  }
   h.hots.push({a,cast,frac:.02*mult,left:3,next:g.time+1});return true;
  }
  if(s!=='hl_shelter'&&s!=='hl_cloak'||hasWard(g,a))return false;
@@ -143,7 +151,7 @@ function cast(g,api,spell,ok=true){
  else targets=targets.slice(0,spell==='hl_echo'?2:1);
  if(!targets.length){api.note(shelter?'A ward is already in place':'No wounds in reach');return 'refund'}
  const key=api.id+'-'+(++h.serial);
- const packet={key,spell,source:api.id,cap,traits:traits.filter(api.has),x:g.p.x,z:g.p.z,y:g.p.y||0};
+ const packet={key,spell,source:api.id,cap,aftercare:!!api.aftercare,traits:traits.filter(api.has),x:g.p.x,z:g.p.z,y:g.p.y||0};
  const receipt={targets:new Set(),until:g.time+11};
  h.casts.set(key,receipt);
  targets.forEach((a,i)=>{
@@ -175,11 +183,12 @@ function receive(g,api,by,msg){
  back.serial=serial;back[rank]=g.time+(rank===2?2:rank===4?4.5:9);h.lastCast.set(by,back);
  const choices=traits.filter((t,j)=>sender.rank>=[3,5,9,9][j]&&Array.isArray(msg.traits)&&msg.traits.includes(t));
  if(choices.includes('hl_vigil')&&choices.includes('hl_linger'))choices.pop();
- apply(g,api,g.p,{key:msg.key,source:by,spell:s,secondary:!!msg.secondary,cap:sender.rank>=10,traits:choices,x:px(sender),z:pz(sender),y:sender.y||0});
+ apply(g,api,g.p,{key:msg.key,source:by,spell:s,secondary:!!msg.secondary,cap:sender.rank>=10,aftercare:sender.aftercare===true&&msg.aftercare===true,traits:choices,x:px(sender),z:pz(sender),y:sender.y||0});
 }
 function tick(g,api){
  const h=state(g),now=g.time;
  for(const [id,r] of h.casts)if(r.until<now)h.casts.delete(id);
+ for(const [a,w] of h.lining)if(!alive(a)||w.until<=now)h.lining.delete(a);
  for(const [a,w] of h.wards)if(!alive(a)||w.until<=now)h.wards.delete(a);
  if(h.alms){h.alms=false;heal(g,api,g.p,.04)}
  h.hots=h.hots.filter(t=>{

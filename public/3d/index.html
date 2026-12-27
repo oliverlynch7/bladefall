@@ -1219,7 +1219,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./face-options.js?v=2411d"></script>
 <script src="./stylist.js?v=2435"></script>
 <script src="./character-stats.js?v=2434"></script>
-<script src="./class-looks.js?v=2444"></script>
+<script src="./class-looks.js?v=2475"></script>
 <link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2435"></script>
 <script src="./emotes.js?v=2225"></script>
 <script src="./camera-occlusion.js?v=2427"></script>
@@ -1317,8 +1317,10 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./departures.js?v=2458"></script>
 <script src="./transit.js?v=2458"></script>
 <script src="./bellbridge.js?v=2456"></script>
-<script src="./healer.js?v=2444"></script>
+<script src="./healer.js?v=2475"></script>
 <script src="./class-training.js?v=2474"></script>
+<script src="./prestige.js?v=2475"></script>
+<link rel="stylesheet" href="./prestige.css?v=2475">
 <script src="./springfall.js?v=2444"></script>
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
@@ -1348,7 +1350,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.474.0-training';
+const VERSION3D='2.475.0-prestige';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -5593,9 +5595,10 @@ function effPower(p){ let v=(1+BFCharacterStats.value(p,'attack')*.015)*p.stats.
   if(meta.classId==='skylancer'&&c2Passive('sky_high')&&!p.onGround)v*=1.15;
   if(meta.classId==='pyromancer'){if(c2Passive('py_power'))v*=1.10;if(c2Passive('py_finish'))v*=1.12;if(classState('pyromancer').rank>=10)v*=1.12;}
   if(G&&G.endDmgMul) v*=G.endDmgMul;
+  if(p===G?.p&&meta.classes?.[meta.classId]?.prestige)v*=BFPrestige.factor(p,G,meta.classId,'power');
   return isGod(p)?v*6:v; }
-function effAtkSpeed(p){ let v=p.stats.atkSpeed*(p.armorMods?p.armorMods.atkSpeedMul:1); const sp=skinP(p); if(sp&&sp.atkSpeed) v*=sp.atkSpeed; if(p.berserkT>0) v*=1.3; if(meta.classId==='warrior'&&c2def('warrior')){if(c2Passive('w_swift'))v*=1.10;if((p.bloodlustT||0)>0)v*=1.12;if(classState('warrior').rank>=10)v*=1.10;} if(meta.classId==='ninja'&&c2def('ninja')){if(classState('ninja').rank>=10)v*=1.10;} if(meta.classId==='monk'&&c2def('monk')){if(p.weapon&&p.weapon.art==='fist')v*=1.15;if(classState('monk').rank>=10)v*=1.10;} if(meta.classId==='stormcaller'&&c2def('stormcaller')){if((p.staticT||0)>0)v*=1+Math.min(5,p.staticStacks||0)*(c2Passive('st_momentum')?0.045:0.03);if(classState('stormcaller').rank>=10)v*=1.10;} if(meta.classId==='berserker'&&c2def('berserker')){ if(c2Passive('bsk_frenzy')){ const fr=Math.max(0,Math.min(1,p.hp/Math.max(1,effMaxHp(p)))); v*=1+.5*(1-fr); }if(classState('berserker').rank>=10)v*=1.10;} if(meta.classId==='pirate'&&c2def('pirate')&&c2Passive('pir_swift'))v*=1.15;if(meta.classId==='bladedancer'&&c2Passive('bd_fast'))v*=1.12; if(meta.classId==='pyromancer'&&c2Passive('py_quick'))v*=1.12;if(G&&G.endAtkMul) v*=G.endAtkMul; return isGod(p)?v*1.7:v; }
-function effSpeed(p){ let v=(1+BFCharacterStats.value(p,'speed')*.005)*(meta.classId==='ranger'?1.04:1)*((p.slowT||0)>0?.75:1)*p.stats.speed*(p.armorMods?p.armorMods.speedMul:1); const sp=skinP(p); if(sp&&sp.speed) v*=sp.speed; if(p.weapon&&p.weapon.ians) v*=1.08; if(meta.classId==='reaper'&&((p.wraithT||0)>0||(p.wraithwalkT||0)>0))v*=1.18; if(meta.classId==='ninja'&&c2def('ninja'))v*=1.08; if(meta.classId==='monk'&&c2def('monk'))v*=1.10; if(meta.classId==='stormcaller'&&c2def('stormcaller')&&(p.staticT||0)>0)v*=1+Math.min(5,p.staticStacks||0)*(c2Passive('st_momentum')?0.04:0.025); if(meta.classId==='pirate'&&c2def('pirate')){if(classState('pirate').rank>=10)v*=1.10;if(c2Passive('pir_swagger'))v*=1.12;}   /* SWAGGER (r5 b): "while your pistol is loaded you move noticeably faster" — wired 2026-08-11, one of docs/SKILL_TRIAGE.md section E's dead passives. Nothing invented: 1.10 is the Dread Captain step one clause to the left, and `_loaded` is the pistol state the class already keeps (spent 11267, reloaded on a kill 10939) and that Cutthroat already reads at 11265. `!==false` rather than truthiness because a pirate ARRIVES loaded with the flag still undefined (12851) — the same reading CLASS_BASIC.pirate's own guard takes. */ if(meta.classId==='warlock'&&(p.warSpeedT||0)>0)v*=1.12; if(meta.classId==='skylancer'&&(p.skyTailT||0)>0)v*=1.15;if(meta.classId==='bladedancer'&&(c2Passive('bd_feet')||(p.bdCapT||0)>0))v*=1.10; if(meta.classId==='beastmaster'&&(p.beastSpeedT||0)>0)v*=1.10; if(G&&G.endSpdMul) v*=G.endSpdMul; return isGod(p)?v*1.4:v; }
+function effAtkSpeed(p){ let v=p.stats.atkSpeed*(p.armorMods?p.armorMods.atkSpeedMul:1); const sp=skinP(p); if(sp&&sp.atkSpeed) v*=sp.atkSpeed; if(p.berserkT>0) v*=1.3; if(meta.classId==='warrior'&&c2def('warrior')){if(c2Passive('w_swift'))v*=1.10;if((p.bloodlustT||0)>0)v*=1.12;if(classState('warrior').rank>=10)v*=1.10;} if(meta.classId==='ninja'&&c2def('ninja')){if(classState('ninja').rank>=10)v*=1.10;} if(meta.classId==='monk'&&c2def('monk')){if(p.weapon&&p.weapon.art==='fist')v*=1.15;if(classState('monk').rank>=10)v*=1.10;} if(meta.classId==='stormcaller'&&c2def('stormcaller')){if((p.staticT||0)>0)v*=1+Math.min(5,p.staticStacks||0)*(c2Passive('st_momentum')?0.045:0.03);if(classState('stormcaller').rank>=10)v*=1.10;} if(meta.classId==='berserker'&&c2def('berserker')){ if(c2Passive('bsk_frenzy')){ const fr=Math.max(0,Math.min(1,p.hp/Math.max(1,effMaxHp(p)))); v*=1+.5*(1-fr); }if(classState('berserker').rank>=10)v*=1.10;} if(meta.classId==='pirate'&&c2def('pirate')&&c2Passive('pir_swift'))v*=1.15;if(meta.classId==='bladedancer'&&c2Passive('bd_fast'))v*=1.12; if(meta.classId==='pyromancer'&&c2Passive('py_quick'))v*=1.12;if(G&&G.endAtkMul) v*=G.endAtkMul; if(p===G?.p&&meta.classes?.[meta.classId]?.prestige)v*=BFPrestige.factor(p,G,meta.classId,'haste'); return isGod(p)?v*1.7:v; }
+function effSpeed(p){ let v=(1+BFCharacterStats.value(p,'speed')*.005)*(meta.classId==='ranger'?1.04:1)*((p.slowT||0)>0?.75:1)*p.stats.speed*(p.armorMods?p.armorMods.speedMul:1); const sp=skinP(p); if(sp&&sp.speed) v*=sp.speed; if(p.weapon&&p.weapon.ians) v*=1.08; if(meta.classId==='reaper'&&((p.wraithT||0)>0||(p.wraithwalkT||0)>0))v*=1.18; if(meta.classId==='ninja'&&c2def('ninja'))v*=1.08; if(meta.classId==='monk'&&c2def('monk'))v*=1.10; if(meta.classId==='stormcaller'&&c2def('stormcaller')&&(p.staticT||0)>0)v*=1+Math.min(5,p.staticStacks||0)*(c2Passive('st_momentum')?0.04:0.025); if(meta.classId==='pirate'&&c2def('pirate')){if(classState('pirate').rank>=10)v*=1.10;if(c2Passive('pir_swagger'))v*=1.12;}   /* SWAGGER (r5 b): "while your pistol is loaded you move noticeably faster" — wired 2026-08-11, one of docs/SKILL_TRIAGE.md section E's dead passives. Nothing invented: 1.10 is the Dread Captain step one clause to the left, and `_loaded` is the pistol state the class already keeps (spent 11267, reloaded on a kill 10939) and that Cutthroat already reads at 11265. `!==false` rather than truthiness because a pirate ARRIVES loaded with the flag still undefined (12851) — the same reading CLASS_BASIC.pirate's own guard takes. */ if(meta.classId==='warlock'&&(p.warSpeedT||0)>0)v*=1.12; if(meta.classId==='skylancer'&&(p.skyTailT||0)>0)v*=1.15;if(meta.classId==='bladedancer'&&(c2Passive('bd_feet')||(p.bdCapT||0)>0))v*=1.10; if(meta.classId==='beastmaster'&&(p.beastSpeedT||0)>0)v*=1.10; if(G&&G.endSpdMul) v*=G.endSpdMul; if(p===G?.p&&meta.classes?.[meta.classId]?.prestige)v*=BFPrestige.factor(p,G,meta.classId,'speed'); return isGod(p)?v*1.4:v; }
 function effLifesteal(p){ let v=p.stats.lifesteal+(p.armorMods?p.armorMods.lifesteal:0); const sp=skinP(p); if(sp&&sp.lifesteal) v+=sp.lifesteal;
   if(p.weapon&&p.weapon.ians) v+=0.15;   // Ian's Blade — Bladeborn's Grace: the relic sustains its wielder
   if(meta.classId==='reaper'&&c2def('reaper')){if(p.weapon&&p.weapon.art==='scythe')v+=.03;if(classState('reaper').rank>=10)v+=.12;}
@@ -6996,9 +6999,9 @@ function zoneClear(){
       return;
     }
   }
-  showClearReward(Z,bonus,found);
+  showClearReward(Z,bonus,found,newSeals);
 }
-function showClearReward(Z,bonus,found){
+function showClearReward(Z,bonus,found,newSeals=0){
   mode='menu'; SFX.win(); showGameUI(false);
   const NZ=zoneOf((G.homecoming?.zone??G.zone)+1);
   showOverlayHTML(`<div class="card"><p class="ovsub" style="color:var(--good);letter-spacing:.2em">ZONE CLEARED</p>
@@ -7010,7 +7013,7 @@ function showClearReward(Z,bonus,found){
     ${newSeals?'<p class="hint">+2 Guild Seals · Rebuild Bellbridge at the Waystone</p>':''}
     ${G._cityNews?'<p class="ovsub" style="max-width:510px;margin:14px auto;color:#ffe1a0">'+G._cityNews+'</p>':''}
     ${found?BFLegendMenu.button(meta,found):""}${fieldOffer((G.homecoming?.zone??G.zone)+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
-  bindLegends(()=>showClearReward(Z,bonus,found),found);bindFieldOffer((G.homecoming?.zone??G.zone)+2);document.getElementById('hubBtn').onclick=G.hub?wsResume:openHub;
+  bindLegends(()=>showClearReward(Z,bonus,found,newSeals),found);bindFieldOffer((G.homecoming?.zone??G.zone)+2);document.getElementById('hubBtn').onclick=G.hub?wsResume:openHub;
   if(G.hub)document.getElementById('hubBtn').textContent='Back to Bellbridge';
 }
 function showGameUI(v){
@@ -13951,6 +13954,7 @@ function openClassChoice(rank){ const cid=meta.classId,def=c2def(cid); if(!def||
   const pickCol=window.BFProgressCelebration?.theme(cid).color||'#8fd56d';
   showOverlayHTML(`<div class="card classpick" style="--pick:${pickCol}"><div class="pickhead"><p class="ovkicker">${cs.rank>rank?'Rank '+rank+' choice':'Rank '+rank+' reached'} · ${isSk?'New skill':'New passive'}</p><div class="pickcrest"><span>${def.icon||'✦'}</span>${def.disp} · Rank ${cs.rank}</div><h2 class="ovh">Choose Your ${isSk?'Skill':'Passive'}</h2>
     <p class="ovsub">${isSk?`This ability becomes <span class="pickkey">Skill ${slot}</span> on your combat bar.`:'Choose an automatic bonus.'} Change choices later at the Drillmaster.</p></div>
+    ${isSk&&BFPrestige.has(cs,slot-1)?prestigeLine(cid,slot-1):''}
     <div class="c2choices">${card(R.a,0)}${card(R.b,1)}</div><div id="choiceReview" hidden><p id="choiceSelected"></p><button class="bigbtn" id="classChoiceConfirm">Confirm · ${htmlSafe(controlKey('interact'))}</button><button class="bigbtn ghost" id="classChoiceBack">Cancel · Q / Esc</button></div><p class="hint choice-required">W / S or arrows to browse · ${htmlSafe(controlKey('interact'))} to select / confirm · Q to change selection. Choose one to continue.</p></div>`);
   const pickRoot=document.querySelector('.classpick');window.BFProgressCelebration?.enhanceChoice(pickRoot,{cid,rank,isSkill:isSk,options:[R.a,R.b],world:G});
   document.querySelectorAll('.c2opt').forEach(b=>b.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return;
@@ -14425,7 +14429,7 @@ function healerKit(){
   return MP.active&&!MP.pvp?Object.values(MP.peers).filter(q=>q&&q.zone===MP.zone&&(q.area==null||q.area===G.area)&&!!q.hall===!!G.riftHall&&(q.last||0)<1.8&&!q.spectating):[];
  }
  const p=G.p;
- return {id,peers,healer:meta.classId==='healer',rank:meta.classes.healer?.rank||1,has:c2Passive,
+ return {id,peers,healer:meta.classId==='healer',rank:meta.classes.healer?.rank||1,aftercare:BFPrestige.active(meta.classes.healer,0),has:c2Passive,
   cap:a=>a===p?effMaxHp(p):a.hpm||a.maxHp||90,
   note:toast,mana:n=>gainMana(p,n,false),
   send(msg){if(!MP.active||MP.pvp)return;
@@ -14643,8 +14647,9 @@ function useSkill(i){
     initAudio();
     const originalWeapon=p.weapon,priorAttune=p._attuneI,priorDesignated=G._desig;
     classCastPreparation(p);
+    const mark=cs.prestige?BFPrestige.prepare(G,meta.classId,cs,i,effMaxHp(p),d=>aimedSkillTarget(p,d),playerAimYaw(p)):null;
     const castWeapon=p.weapon,oldShots=new Set(G.projectiles),fx=SKILL_FX[s.fx];let r,cues;const audio=window.BFCoopAudio&&MP.active?window.BFCoopAudio.begin():null;
-    try{G._desig=true;const perform=()=>fx?fx(p,classFamilyOk(p.weapon),(s.am??1)):'refund';r=window.BFSkillSfx?window.BFSkillSfx.run(s.id,typeof FXBUF!=='undefined'&&!!FXBUF['skillcast_'+s.id],perform):perform();if(r!=='refund'&&window.BFSkillSfx)window.BFSkillSfx.cast(s.id,playFx,false);}
+    try{G._desig=true;const perform=()=>fx?fx(p,classFamilyOk(p.weapon),(s.am??1)*(mark?.power||1)):'refund';r=window.BFSkillSfx?window.BFSkillSfx.run(s.id,typeof FXBUF!=='undefined'&&!!FXBUF['skillcast_'+s.id],perform):perform();if(r!=='refund'&&window.BFSkillSfx)window.BFSkillSfx.cast(s.id,playFx,false);}
     finally{if(audio)cues=window.BFCoopAudio.end(audio);p.weapon=originalWeapon;G._desig=priorDesignated;for(const shot of G.projectiles)if(!oldShots.has(shot)&&shot.owner==='player')shot.desig=true;}
     // A rejected cast earns no healing, shields, echoes, pet orders or cast counters.
     if(r==='refund'){p._manaRecoveryDelay=priorManaDelay;p._attuneI=priorAttune;if(soulFree)p._soulFree=1;else gainMana(p,manaSpent,false);return;}
@@ -14693,6 +14698,10 @@ function useSkill(i){
     let cd=s.cd*(1-effCdr(p)); if(meta.classId==='beastmaster'&&(c2Passive('bst_swift')||c2Passive('bst_handler')))cd*=.88;
     if(meta.classId==='beastmaster'&&c2Passive('bst_handler'))p.beastSpeedT=2;
     if(meta.classId==='beastmaster'&&classState('beastmaster').rank>=10)p.beastBasicEmpower=1;
+    if(mark){
+     cd=BFPrestige.finish(G,mark,cd,n=>gainMana(p,n,false));
+     if(!meta.reduceMotion)burst(p.x,p.y+30,p.z,'#ffe295',6);
+    }
     p.skillCd[i]=cd; p.skillCdMax[i]=cd; skillbarUpdate(); return; }
   return useSkillLegacy(i);
 }
@@ -14778,14 +14787,18 @@ function skillbarUpdate(){ warmSkillFx();auxSlotsUpdate();updateHudKeys(); const
   // Rebuild from this save/class on resume and class changes. The queue itself is not saved.
   queueChoiceRank=c2def()?c2NextChoice():0;
   if(c2def()){ const S=c2CurSkills(), slotRank=[2,4,6,8];
-    for(let i=0;i<4;i++){ const b=document.getElementById('bSk'+i); if(!b) continue; const s=S[i], reached=cs.rank>=slotRank[i], manaCost=skillManaCost(i,s); b.dataset.m=manaCost;b.dataset.skillName=(typeof s!=='undefined'&&s?.n)||'Skill '+(i+1);
+    for(let i=0;i<4;i++){ const b=document.getElementById('bSk'+i); if(!b) continue; const s=S[i], reached=cs.rank>=slotRank[i], manaCost=skillManaCost(i,s);
+      const mastered=!!(s&&cs.prestige&&BFPrestige.active(cs,i));b.classList.toggle('slot-mastered',mastered);
+      b.dataset.m=manaCost;b.dataset.skillName=(typeof s!=='undefined'&&s?.n)||'Skill '+(i+1);
       if(!reached){b.dataset.skillName='Rank '+slotRank[i]; skIco(b).textContent='🔒'; skUnlockLabel(b,slotRank[i]); b.classList.toggle('lock',true); b.classList.remove('cooling','nomana'); b.style.setProperty('--cdf','0'); b.title='Skill '+(i+1)+' — unlocks at rank '+slotRank[i]; b.setAttribute('aria-label',b.title+' · '+controlHint('skill'+(i+1))); attachSkillTip(b,'Locked skill','Unlocks at class rank '+slotRank[i],0,manaCost); continue; }
       if(!s){ skIco(b).textContent='❔'; skUnlockLabel(b,null); b.classList.toggle('lock',true); b.classList.remove('cooling','nomana'); b.style.setProperty('--cdf','0'); b.title='Choose your rank-'+slotRank[i]+' skill · '+controlHint('skill'+(i+1)); b.setAttribute('aria-label',b.title); attachSkillTip(b,'Choose a skill','Press '+controlHint('skill'+(i+1))+' or select this slot to choose your earned skill.',0,manaCost); continue; }
       const cool=!!(p&&p.skillCd&&p.skillCd[i]>0);
       skIco(b).innerHTML=C2_ICON[s.fx]||'✦'; skUnlockLabel(b,null);
       b.classList.toggle('lock',false); b.classList.toggle('cooling',cool);
       b.classList.toggle('nomana',!!(p&&(p.mana==null?(p.maxMana||100):p.mana)<manaCost));
-      b.setAttribute('aria-label',s.n+' · '+manaCost+' mana · '+controlHint('skill'+(i+1)));b.title=s.n+' ('+controlHint('skill'+(i+1))+') — '+s.d+' · '+manaCost+' mana'; attachSkillTip(b,s.n,s.d,s.cd,manaCost); }
+      const extra=mastered?BFPrestige.describe(meta.classId,i):null;
+      const title=extra?s.n+' · '+extra.name:s.n,detail=extra?s.d+' ✦ '+extra.detail:s.d;
+      b.setAttribute('aria-label',title+' · '+manaCost+' mana · '+controlHint('skill'+(i+1)));b.title=title+' ('+controlHint('skill'+(i+1))+') — '+detail+' · '+manaCost+' mana'; attachSkillTip(b,title,detail,s.cd,manaCost); }
     return; }
   const S=curSkills();
   for(let i=0;i<4;i++){ const b=document.getElementById('bSk'+i); if(!b) continue; const manaCost=skillManaCost(i,S[i]); b.dataset.m=manaCost;b.dataset.skillName=S[i]?.n||'Skill '+(i+1);
@@ -16699,7 +16712,7 @@ const MP={
     /* cid is the CLASS ID, and cls is only its display name. The 3D layer needs the id: CLASS_TO_MODEL
        is keyed by it, and without it every ally wore the local player's body. Additive, so a peer on
        an older build simply sends no cid and hero3d falls back to your model as before. */
-    rank:Math.max(1,Math.min(10,Number(meta.classes?.[meta.classId]?.rank)||1)),lookTier:BFClassLooks.tier(meta,meta.classId), cosmetics:cosmeticAppearance(), trialAccess:G?.hub?riftHallFrames().filter(f=>f.open).map(f=>f.classId):undefined, hall:!!G?.riftHall, cid:meta.classId||'', disguise:!!(G?.castleGates&&G.storyState?.flags['cg.disguise']&&!G.storyState?.flags['cg.alarm']),
+    rank:Math.max(1,Math.min(10,Number(meta.classes?.[meta.classId]?.rank)||1)),aftercare:meta.classId==='healer'&&BFPrestige.active(meta.classes.healer,0),lookTier:BFClassLooks.tier(meta,meta.classId), cosmetics:cosmeticAppearance(), trialAccess:G?.hub?riftHallFrames().filter(f=>f.open).map(f=>f.classId):undefined, hall:!!G?.riftHall, cid:meta.classId||'', disguise:!!(G?.castleGates&&G.storyState?.flags['cg.disguise']&&!G.storyState?.flags['cg.alarm']),
     x:p?p.x:0, y:p?p.y:0, z:p?p.z:0, yaw:p?(p.yaw||0):0, skin:p?p.skin:'knight',
     hp:p?Math.round(p.hp):0, hpm:p?Math.max(1,Math.round((typeof effMaxHp==='function')?effMaxHp(p):(p.maxHp||100))):100,
     face:BFFaceOptions.appearance(meta), hair:(p&&p.hairStyle)||meta.hairStyle||'short', hairc:(p&&p.hairColor)||meta.hairColor||'#3a2a1c',
@@ -16709,12 +16722,12 @@ const MP={
     at:(p&&p.atkTimer>0)?+(p.atkTimer.toFixed(2)):0, sc:(p&&p.swingCombo)||0, sb:p?.saberSwingT||0, si:p?.swingId||0, ca:p?.chargeAmt||0, th:p?.throwHideT||0, ta:p?.throwHideArche||null, dg:(p&&p.dodgeTimer>0)?1:0,   // swing/cast anim + dodge, so allies see your attacks
     pt:(G&&G.pet)?[G.pet.id,Math.round(G.pet.x),Math.round(G.pet.z),Math.round(G.pet.y||0),+((G.pet.yaw||0).toFixed(2)),Math.max(0,Math.round(G.pet.hp||0)),Math.max(1,Math.round(G.pet.maxHp||1)),G.pet.dead?1:0,+(G.pet.breathT||0).toFixed(2),+(G.pet.breathYaw||0).toFixed(3),G.pet.mounted?1:0,G.pet.flying?1:0,G.pet.sitting?1:0,+(G.pet.atkT||0).toFixed(3)]:undefined,
     mn:(G&&G.minions&&G.minions.length)?G.minions.slice(0,24).map(m=>[Math.round(m.x),Math.round(m.z),Math.round(m.y||0),+((m.yaw||0).toFixed(2))]):undefined }; },
-  mkPeer(s){ return {travelTo:BFPartyFeedback.rescue({id:s.travelTo})?.id||null,face:BFFaceOptions.appearance(s.face),riding:!!s.riding,sitting:!!s.sitting,busy:validActivity(s.busy),lookTier:BFClassLooks.valid(s.lookTier),tw:Number.isSafeInteger(s.tw)?s.tw:0,area:s.area,def:{shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))},motion:this.motion(s.am),climb:BFTraversal.valid(s.cp),weaponAction:window.BFWeaponActions?.valid(s.wa),cosmetics:validCosmeticAppearance(s.cosmetics),trialAccess:s.trialAccess||[],hall:!!s.hall,id:s.id,name:s.name||'Warden',cls:s.cls||'',cid:s.cid||'',disguise:!!s.disguise,lvl:s.lvl||1,petName:s.ptn||'',skin:s.skin||'knight',zone:s.zone==null?-1:s.zone,hp:s.hp||0,hpm:s.hpm||100,
+  mkPeer(s){ return {aftercare:s.aftercare===true,travelTo:BFPartyFeedback.rescue({id:s.travelTo})?.id||null,face:BFFaceOptions.appearance(s.face),riding:!!s.riding,sitting:!!s.sitting,busy:validActivity(s.busy),lookTier:BFClassLooks.valid(s.lookTier),tw:Number.isSafeInteger(s.tw)?s.tw:0,area:s.area,def:{shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))},motion:this.motion(s.am),climb:BFTraversal.valid(s.cp),weaponAction:window.BFWeaponActions?.valid(s.wa),cosmetics:validCosmeticAppearance(s.cosmetics),trialAccess:s.trialAccess||[],hall:!!s.hall,id:s.id,name:s.name||'Warden',cls:s.cls||'',cid:s.cid||'',disguise:!!s.disguise,lvl:s.lvl||1,petName:s.ptn||'',skin:s.skin||'knight',zone:s.zone==null?-1:s.zone,hp:s.hp||0,hpm:s.hpm||100,
     weapon:s.w||null, hair:s.hair||'short', hairc:s.hairc||'#3a2a1c', rank:Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null,spectating:!!s.dn&&(s.spec===1||s.spec===true),downed:!!s.dn, downLeft:s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null,rescue:BFPartyFeedback.rescue(s.rescue), prisonRevives:s.prisonRevives?1:0, petRaw:s.pt||null, pet:this._petRender(s.pt,null), mnRaw:s.mn||null, minions:this._mnRender(s.mn),
     at:s.at||0, sc:s.sc||0, sb:s.sb||0, si:s.si||0, ca:s.ca||0, th:s.th||0, ta:s.ta||null, dodge:!!s.dg,
     x:s.x,y:s.y,z:s.z,yaw:s.yaw||0, tx:s.x,ty:s.y,tz:s.z,tyaw:s.yaw||0, last:0}; },
-  applyPos(q,s){q.travelTo=BFPartyFeedback.rescue({id:s.travelTo})?.id||null;q.face=BFFaceOptions.appearance(s.face);q.riding=!!s.riding;q.sitting=!!s.sitting;q.busy=validActivity(s.busy);q.lookTier=BFClassLooks.valid(s.lookTier);if(Number.isSafeInteger(s.tw)&&s.tw>0&&s.tw!==q.tw){q.x=s.x;q.y=s.y;q.z=s.z;}q.tw=Number.isSafeInteger(s.tw)?s.tw:0;q.area=s.area;q.def={shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))};q.motion=this.motion(s.am);q.climb=BFTraversal.valid(s.cp);q.weaponAction=window.BFWeaponActions?.valid(s.wa);q.cosmetics=validCosmeticAppearance(s.cosmetics);if(Array.isArray(s.trialAccess))q.trialAccess=s.trialAccess;q.hall=!!s.hall; q.disguise=!!s.disguise; q.tx=s.x; q.ty=s.y; q.tz=s.z; q.tyaw=s.yaw||0; if(s.zone!=null)q.zone=s.zone; q.hp=s.hp; if(s.hpm)q.hpm=s.hpm; if(s.w)q.weapon=s.w; if(s.hair)q.hair=s.hair; if(s.hairc)q.hairc=s.hairc; q.rank=Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null;q.spectating=!!s.dn&&(s.spec===1||s.spec===true);q.downed=!!s.dn;q.downLeft=s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null;q.rescue=BFPartyFeedback.rescue(s.rescue);q.prisonRevives=s.prisonRevives?1:0; if(s.skin)q.skin=s.skin; if(s.name)q.name=s.name; if(s.cls!=null)q.cls=s.cls; if(s.cid)q.cid=s.cid; if(s.lvl!=null)q.lvl=s.lvl; if(s.ptn!=null)q.petName=s.ptn; q.petRaw=s.pt||null; q.pet=this._petRender(s.pt,q.pet); q.mnRaw=s.mn||null; q.minions=this._mnRender(s.mn); if(s.at&&s.at>(q.at||0))q.at=s.at; q.sc=s.sc||0; q.sb=s.sb||0; q.si=s.si||0; q.ca=s.ca||0; q.th=s.th||0; q.ta=s.ta||null; q.dodge=!!s.dg; q.last=0; },
-  snap(q){ return {travelTo:q.travelTo||null,face:BFFaceOptions.appearance(q.face),riding:!!q.riding,sitting:!!q.sitting,busy:validActivity(q.busy),lookTier:BFClassLooks.valid(q.lookTier),tw:q.tw||0,area:q.area,def:q.def,am:this.motion(q.motion),cp:BFTraversal.valid(q.climb),wa:window.BFWeaponActions?.valid(q.weaponAction),cosmetics:validCosmeticAppearance(q.cosmetics),trialAccess:q.trialAccess,hall:q.hall,id:q.id,name:q.name,cls:q.cls,cid:q.cid,rank:q.rank,disguise:!!q.disguise,lvl:q.lvl,ptn:q.petName||undefined,skin:q.skin,zone:q.zone,hp:q.hp,hpm:q.hpm,w:q.weapon,hair:q.hair,hairc:q.hairc,spec:q.spectating?1:0,dn:q.downed?1:0,downLeft:q.downLeft,rescue:BFPartyFeedback.rescue(q.rescue),at:q.at||0,sc:q.sc||0,sb:q.sb||0,si:q.si||0,ca:q.ca||0,th:q.th||0,ta:q.ta||null,dg:q.dodge?1:0,x:q.tx,y:q.ty,z:q.tz,yaw:q.tyaw,pt:q.petRaw||undefined,mn:q.mnRaw||undefined}; },
+  applyPos(q,s){q.aftercare=s.aftercare===true;q.travelTo=BFPartyFeedback.rescue({id:s.travelTo})?.id||null;q.face=BFFaceOptions.appearance(s.face);q.riding=!!s.riding;q.sitting=!!s.sitting;q.busy=validActivity(s.busy);q.lookTier=BFClassLooks.valid(s.lookTier);if(Number.isSafeInteger(s.tw)&&s.tw>0&&s.tw!==q.tw){q.x=s.x;q.y=s.y;q.z=s.z;}q.tw=Number.isSafeInteger(s.tw)?s.tw:0;q.area=s.area;q.def={shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))};q.motion=this.motion(s.am);q.climb=BFTraversal.valid(s.cp);q.weaponAction=window.BFWeaponActions?.valid(s.wa);q.cosmetics=validCosmeticAppearance(s.cosmetics);if(Array.isArray(s.trialAccess))q.trialAccess=s.trialAccess;q.hall=!!s.hall; q.disguise=!!s.disguise; q.tx=s.x; q.ty=s.y; q.tz=s.z; q.tyaw=s.yaw||0; if(s.zone!=null)q.zone=s.zone; q.hp=s.hp; if(s.hpm)q.hpm=s.hpm; if(s.w)q.weapon=s.w; if(s.hair)q.hair=s.hair; if(s.hairc)q.hairc=s.hairc; q.rank=Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null;q.spectating=!!s.dn&&(s.spec===1||s.spec===true);q.downed=!!s.dn;q.downLeft=s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null;q.rescue=BFPartyFeedback.rescue(s.rescue);q.prisonRevives=s.prisonRevives?1:0; if(s.skin)q.skin=s.skin; if(s.name)q.name=s.name; if(s.cls!=null)q.cls=s.cls; if(s.cid)q.cid=s.cid; if(s.lvl!=null)q.lvl=s.lvl; if(s.ptn!=null)q.petName=s.ptn; q.petRaw=s.pt||null; q.pet=this._petRender(s.pt,q.pet); q.mnRaw=s.mn||null; q.minions=this._mnRender(s.mn); if(s.at&&s.at>(q.at||0))q.at=s.at; q.sc=s.sc||0; q.sb=s.sb||0; q.si=s.si||0; q.ca=s.ca||0; q.th=s.th||0; q.ta=s.ta||null; q.dodge=!!s.dg; q.last=0; },
+  snap(q){ return {aftercare:q.aftercare===true,travelTo:q.travelTo||null,face:BFFaceOptions.appearance(q.face),riding:!!q.riding,sitting:!!q.sitting,busy:validActivity(q.busy),lookTier:BFClassLooks.valid(q.lookTier),tw:q.tw||0,area:q.area,def:q.def,am:this.motion(q.motion),cp:BFTraversal.valid(q.climb),wa:window.BFWeaponActions?.valid(q.weaponAction),cosmetics:validCosmeticAppearance(q.cosmetics),trialAccess:q.trialAccess,hall:q.hall,id:q.id,name:q.name,cls:q.cls,cid:q.cid,rank:q.rank,disguise:!!q.disguise,lvl:q.lvl,ptn:q.petName||undefined,skin:q.skin,zone:q.zone,hp:q.hp,hpm:q.hpm,w:q.weapon,hair:q.hair,hairc:q.hairc,spec:q.spectating?1:0,dn:q.downed?1:0,downLeft:q.downLeft,rescue:BFPartyFeedback.rescue(q.rescue),at:q.at||0,sc:q.sc||0,sb:q.sb||0,si:q.si||0,ca:q.ca||0,th:q.th||0,ta:q.ta||null,dg:q.dodge?1:0,x:q.tx,y:q.ty,z:q.tz,yaw:q.tyaw,pt:q.petRaw||undefined,mn:q.mnRaw||undefined}; },
   // ---- HOST ----
   async host(cb,pvp){ if(this.active){ cb&&cb(true,this.code); return; }
     if(!await this.loadLib()){ cb&&cb(false,'no internet'); return; }
@@ -21983,7 +21996,7 @@ function openHubMenu(){
   document.querySelectorAll('.destcard[data-z]').forEach(r=>r.onclick=()=>{ initAudio(); openCampaignEntry(+r.dataset.z,openHubMenu); });
   if(document.getElementById('clearDetails'))document.getElementById('clearDetails').onclick=()=>{
     const s=G.homecoming;
-    showClearReward(ZONES[s.zone],s.bonus,s.found);
+    showClearReward(ZONES[s.zone],s.bonus,s.found,s.seals);
   };
   document.getElementById('riftHallTravel').onclick=()=>travelRiftHall(true);
   document.getElementById('credBtn2').onclick=()=>openCredits(openHubMenu);
@@ -22084,7 +22097,7 @@ function openClasses(back){
     tree=`<div class="buildroot"><div class="bticon">${passiveIcon(C2_INNATE_ICON[view])}</div><div class="stitle">${def.innate.name} <span class="srank">RANK 1 · INNATE · ACTIVE</span></div><div class="sdesc">${def.innate.d}</div></div><div class="buildspine"></div>`;
     tree+=CLASS2_CHOICE_RANKS.map(rank=>{ const R=def['r'+rank], reached=cs.rank>=rank, picked=(cs.ch||{})[rank], isSkill=R.kind==='skill';
       const line=o=>(isSkill?`Skill ${R.slot+1} · ${o.cd}s cooldown · ${skillManaCost(R.slot,o)} mana`:'Passive')+` · ${o.role||'Build'}`;
-      const kind=isSkill?'Skill':'Passive'; return `<div class="buildrank ${reached?'reached':''}">${option(R.a,line(R.a),picked,reached,kind,rank)}<div class="rankorb"><span>RANK</span><b>${rank}</b></div>${option(R.b,line(R.b),picked,reached,kind,rank)}</div><div class="buildspine"></div>`; }).join('');
+      const kind=isSkill?'Skill':'Passive'; return `${isSkill&&BFPrestige.has(cs,R.slot)?prestigeLine(view,R.slot):''}<div class="buildrank ${reached?'reached':''}">${option(R.a,line(R.a),picked,reached,kind,rank)}<div class="rankorb"><span>RANK</span><b>${rank}</b></div>${option(R.b,line(R.b),picked,reached,kind,rank)}</div><div class="buildspine"></div>`; }).join('');
     tree+=cs.rank>=10?`<div class="buildcap"><div class="bticon">${passiveIcon(C2_CAP_ICON[view])}</div><div class="stitle">${def.cap.name} <span class="srank">RANK 10 · CAPSTONE · ACTIVE</span></div><div class="sdesc">${def.cap.d}</div></div>`:`<div class="buildcap locked"><div class="bticon">🔒</div><div class="stitle">Locked Capstone <span class="srank">UNLOCKS AT RANK 10</span></div><div class="sdesc">Reach rank 10 to reveal this capstone.</div></div>`;
   }else{
     const root=C.skills[0], pA=C.subs[0], pB=C.subs[1], skA=(pA&&pA.skills)||C.skills.slice(1,4), skB=(pB&&pB.skills)||C.skills.slice(1,4);
@@ -22171,7 +22184,7 @@ function trainerEquipClass(cid){
    all at rank 10) and he'll sell you his seal (20,000g). Carry it and you may switch class + respec straight from
    the pause menu, anywhere, mid-run — no marching back to the yard. ══ */
 const SEAL_COST=20000;
-function masteredStarters(){ return STARTERS.every(c=>meta.classUnlocked[c] && classState(c).rank>=10); }
+function masteredStarters(){ return STARTERS.every(c=>meta.classUnlocked[c] && BFPrestige.earned(classState(c))>=10); }
 function sealCongrats(then){
   mode='menu'; if(SFX&&SFX.achieve) SFX.achieve();
   showOverlayHTML(`<div class="card" style="--acc:#e8c15a;max-width:560px">
@@ -22203,6 +22216,77 @@ function trainerClassHint(cid){
  if(ri>=0)return `Find all <b>5 Rift Shards</b> in <b>${ZONES[ri].name}</b>, then win its trial in the <b>Rift Hall</b>.`;
  return C.earned?'Win its class trial to unlock':'Complete or skip its starter trial to unlock';
 }
+function prestigeMarks(cs){
+ const n=BFPrestige.count(cs);
+ return '<div class="seal-marks" aria-label="'+n+' of 4 skills mastered">'+[0,1,2,3].map(i=>'<i aria-hidden="true" class="'+(BFPrestige.has(cs,i)?'lit':'')+'">'+(i+1)+'</i>').join('')+'<span>'+n+' / 4 mastered</span></div>';
+}
+function prestigeLine(cid,i){
+ const info=BFPrestige.describe(cid,i);
+ return '<div class="seal-benefit"><b>✦ '+info.name+'</b> · '+info.detail+'</div>';
+}
+function openPrestige(cid,back){
+ const scene=G,def=c2def(cid),kit=BFPrestige,save=MODE;
+ if(!scene?.hub||!save||IN_ARENA||!meta.classUnlocked?.[cid]||!def||!kit.book[cid])return;
+ const cs=classState(cid),previous=kit.marks(cs),count=kit.count(cs);
+ if(kit.earned(cs)<10)return;
+ mode='menu';
+ const options=[0,1,2,3].map(i=>{
+  const rank=kit.rank(i),row=def['r'+rank],owned=kit.has(cs,i),active=kit.active(cs,i),info=kit.describe(cid,i);
+  const state=owned?(active?'Mastered':'Returns at rank '+rank):'Rank '+rank;
+  return `<button type="button" class="seal-option ${owned?'owned':''}" data-mark="${i}" aria-pressed="false" ${owned||cs.rank!==10?'disabled':''}>
+   <span class="seal-pair" aria-hidden="true">${C2_ICON[row.a.fx]||'✦'}${C2_ICON[row.b.fx]||'✦'}</span>
+   <span class="seal-header"><small>Skill ${i+1} · ${state}</small><strong>${info.name}</strong></span>
+   <span class="seal-paths">${row.a.n} / ${row.b.n}</span>
+   <span class="seal-effect">${info.detail}</span></button>`;
+ }).join('');
+ const available=cs.rank===10&&count<4;
+ const message=available?'Choose one permanent upgrade. It works with either skill in that slot.':count===4?(cs.rank<10?'All four slots are mastered. Reach rank 10 again to restore your capstone.':'All four slots and your capstone are active.'):'Return at rank 10 to master another slot.';
+ showOverlayHTML(`<section class="card seal-card">
+  <div class="seal-title"><div class="seal-icon">${CLASSES[cid].icon}</div>
+  <div><p class="ovkicker">The Drillmaster · Rank ${cs.rank}</p><h2 class="ovh">${CLASSES[cid].disp} prestige</h2></div>
+  ${prestigeMarks(cs)}</div>
+  <p class="seal-message">${message}</p>
+  <div class="seal-grid">${options}</div>
+  ${available?`<p class="seal-reset">Prestige returns <b>${CLASSES[cid].disp} to rank 1</b>. Choose your skills and passives again as you rank up. Your capstone returns at 10. Keep your gear, outfits, hero level and other classes.</p>`:''}
+  <div class="seal-foot"><button class="bigbtn ghost" id="backBtn">${available?'Cancel':'Back'}</button>
+  <div id="sealNote" role="status"></div>${available?'<button class="bigbtn" id="sealConfirm" disabled>Choose a slot</button>':''}</div>
+ </section>`);
+ const card=ovcard.querySelector('.seal-card'),confirm=card.querySelector('#sealConfirm'),note=card.querySelector('#sealNote');
+ let picked=-1,done=false;
+ card.querySelector('#backBtn').onclick=()=>{done=true;back()};
+ if(!available)return;
+ const choices=card.querySelectorAll('[data-mark]');
+ for(const el of choices)el.onclick=()=>{
+  if(done||el.disabled||!card.isConnected)return;
+  picked=Number(el.dataset.mark);
+  for(const item of choices)item.setAttribute('aria-pressed',String(item===el));
+  note.textContent=kit.describe(cid,picked).name+' returns at rank '+kit.rank(picked)+'.';
+  confirm.textContent='Confirm prestige · Slot '+(picked+1);
+  confirm.disabled=false;
+  if(confirm.getBoundingClientRect().bottom>innerHeight-24)confirm.scrollIntoView({block:'center'});
+ };
+ confirm.onclick=()=>{
+  if(done||picked<0||!card.isConnected||mode!=='menu'||scene!==G||!G.hub||IN_ARENA||save!==MODE||
+    !meta.classUnlocked[cid]||classState(cid)!==cs||!saveGenerationCurrent()||campaignCheckpoint())return;
+  const backup={...cs},bank=meta.bank?.classes,old=bank?.[cid];
+  if(!kit.reset(cs,cid,picked,previous))return;
+  done=true;confirm.disabled=true;
+  if(bank)bank[cid]={...cs,ch:{}};
+  persist();
+  if(!window.__saveStatus?.ok){
+   delete cs.prestige;Object.assign(cs,backup);
+   if(bank){if(old)bank[cid]=old;else delete bank[cid]}
+   note.textContent='Save failed. Your rank is unchanged.';
+   done=false;confirm.disabled=false;return;
+  }
+  if(meta.classId===cid){
+   queueChoiceRank=0;queueSubclass=false;
+   G.p.skillCd=[0,0,0,0];G.p.skillCdMax=[0,0,0,0];
+   skillbarUpdate();hudUpdate();
+  }
+  SFX.achieve();openPrestige(cid,back);
+ };
+}
 function openTrainer(back){
   mode='menu';
   if(masteredStarters() && !meta.masterSealSeen){ meta.masterSealSeen=true; persist(); sealCongrats(()=>openTrainer(back)); return; }   // one-time congratulation on total mastery
@@ -22232,9 +22316,10 @@ function openTrainer(back){
       <div class="cchead"><span class="ccicon">${un?C.icon:'🔒'}</span>
         <div class="ccname">${C.disp}${sel?'<span class="ccbadge">Equipped</span>':''}</div></div>
       <div class="ccrank">${un?path:hint}</div>
+      ${un&&BFPrestige.marks(cs)?prestigeMarks(cs):''}
       ${un&&cs.rank<10?'<div class="cctraining" style="color:#b5e6d9;font-size:13px">'+BFTraining.status(cs,G?.p?.level)+'</div>':''}
       <div class="ccfams">${fams}</div>
-      <div class="ccbtns">${btns}</div>
+      <div class="ccbtns">${btns}${un&&G?.hub&&BFPrestige.earned(cs)>=10?`<button class="bigbtn ccbtn seal-open" data-prestige="${cid}">${cs.rank===10&&BFPrestige.count(cs)<4?'Prestige':'Mastery'}</button>`:''}</div>
     </div>`; };
   const rows=trainerClassGroups().map(group=>`<section class="trainersection" data-class-group="${group.id}" aria-labelledby="trainer-${group.id}"><div class="trainersectionhead"><h3 id="trainer-${group.id}">${group.title}</h3><p>${group.detail}</p></div><div class="trainergrid ${group.id==='starters'?'trainer-starters':''}">${group.ids.map(classCard).join('')}</div></section>`).join('');
   const showSeal=masteredStarters();
@@ -22249,6 +22334,7 @@ function openTrainer(back){
   document.querySelectorAll('[data-trainer-filter]').forEach(b=>b.onclick=()=>{openTrainer.filter=b.dataset.trainerFilter;document.querySelectorAll('[data-trainer-filter]').forEach(a=>a.setAttribute('aria-pressed',String(a===b)));trainerFilter();});document.getElementById('trainerSearch').value=openTrainer.query||'';document.getElementById('trainerSearch').oninput=trainerFilter;trainerFilter();
   { const sb=document.querySelector('.sealbuy'); if(sb) sb.onclick=()=>{ if(meta.masterSeal) return; if(meta.gold<SEAL_COST){ toast('Not enough gold'); return; }
       meta.gold-=SEAL_COST; meta.masterSeal=true; if(SFX&&SFX.achieve) SFX.achieve(); persist(); toast('🎖️ The Drillmaster\'s Seal — switch class & respec anywhere, from the pause menu','#f0d78a'); openTrainer(back); }; }
+  for(const b of ovcard.querySelectorAll('[data-prestige]'))b.onclick=()=>openPrestige(b.dataset.prestige,()=>openTrainer(back));
   document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{ if(!trainerEquipClass(b.dataset.eq)) return; SFX.pickup(); openTrainer(back); });
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const cid=b.dataset.buy, C=CLASSES[cid]; if(!C||meta.classUnlocked[cid])return; const cost=C.charter||9000; if(meta.gold<cost){ toast('Not enough gold — '+cost.toLocaleString()+'g'); return; }
     meta.gold-=cost; meta.classUnlocked[cid]=true; classState(cid); if(SFX&&SFX.achieve) SFX.achieve(); persist(); toast((C.icon||'📜')+' '+C.disp+' unlocked — Equip it here!','#f0d78a'); openTrainer(back); });
@@ -22668,13 +22754,13 @@ function registerCheatTap(id){
 }
 function openSkins(back){
  if(!G?.hub){toast('Visit the Stylist in the Waystation to change class appearances.');return;}
- mode='menu';const cid=meta.classId,rank=classState(cid).rank,looks=BFClassLooks.catalog[cid];if(!looks)return;
+ mode='menu';const cid=meta.classId,rank=BFPrestige.earned(classState(cid)),looks=BFClassLooks.catalog[cid];if(!looks)return;
  let viewed=BFClassLooks.tier(meta,cid),raf=0,closed=false,yaw=-.24,drag=null;
- showOverlayHTML(`<div class="card class-look-card" style="max-width:1050px"><p class="ovkicker">Stylist · ${CLASSES[cid].disp} · Rank ${rank}</p><h2 class="ovh">${uiIcon('action-class-appearance')} Class appearances</h2><p class="ovsub">Preview any look. Rank 5 and 10 unlock new designs. Cosmetic only. <a href="/3d/class-skins.html?class=${cid}&amp;v=2414b" target="_blank" rel="noopener" style="color:#ffd590">Explore the full wardrobe ↗</a></p><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div style="flex:1;min-width:230px"><canvas id="lookPreview" style="width:100%;height:340px;display:block"></canvas></div><div id="lookChoices" style="flex:1;min-width:230px"></div></div><button class="bigbtn" id="wearLook" style="background:#e9a13f;color:#231708"></button><button class="bigbtn ghost" id="lookBack">Back to Stylist</button></div>`);
+ showOverlayHTML(`<div class="card class-look-card" style="max-width:1050px"><p class="ovkicker">Stylist · ${CLASSES[cid].disp} · Highest rank ${rank}</p><h2 class="ovh">${uiIcon('action-class-appearance')} Class appearances</h2><p class="ovsub">Preview any look. Rank 5 and 10 unlock new designs. Cosmetic only. <a href="/3d/class-skins.html?class=${cid}&amp;v=2414b" target="_blank" rel="noopener" style="color:#ffd590">Explore the full wardrobe ↗</a></p><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div style="flex:1;min-width:230px"><canvas id="lookPreview" style="width:100%;height:340px;display:block"></canvas></div><div id="lookChoices" style="flex:1;min-width:230px"></div></div><button class="bigbtn" id="wearLook" style="background:#e9a13f;color:#231708"></button><button class="bigbtn ghost" id="lookBack">Back to Stylist</button></div>`);
  const canvas=document.getElementById('lookPreview');canvas.style.touchAction='none';canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX;}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
  const draw=()=>{document.getElementById('lookChoices').innerHTML=looks.map((l,i)=>`<button class="bigbtn ghost" data-look="${i}" aria-pressed="${i===viewed}" style="text-align:left;border-color:${i===viewed?'#ffbd65':'#54483b'};width:100%"><b>${l.name}</b> · ${i?'Rank '+l.rank:'Default'}${BFClassLooks.tier(meta,cid)===i?' · Equipped':''}<small style="display:block;font-weight:normal">${l.detail}</small></button>`).join('');document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{viewed=Number(b.dataset.look);draw();});const btn=document.getElementById('wearLook');btn.disabled=rank<looks[viewed].rank;btn.textContent=btn.disabled?'Unlocks at rank '+looks[viewed].rank:BFClassLooks.tier(meta,cid)===viewed?'Equipped':'Wear '+looks[viewed].name;};
  const clean=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);observer.disconnect();window.__hero3dPreviewDispose?.(canvas);};const observer=new MutationObserver(()=>{if(!canvas.isConnected)clean();});observer.observe(document.body,{childList:true,subtree:true});
- document.getElementById('wearLook').onclick=()=>{if(meta.classId!==cid||classState(cid).rank<looks[viewed].rank)return;meta.classLooks??={};meta.classLooks[cid]=viewed;persist();draw();};
+ document.getElementById('wearLook').onclick=()=>{if(meta.classId!==cid||BFPrestige.earned(classState(cid))<looks[viewed].rank)return;meta.classLooks??={};meta.classLooks[cid]=viewed;persist();draw();};
  document.getElementById('lookBack').onclick=()=>{clean();back();};
  function frame(){if(closed)return;window.__hero3dPreview?.(canvas,{model:window.__hero3dClassModel?.(cid),classId:cid,lookTier:viewed,...BFFaceOptions.traits(meta),eyeColor:meta.eyeColor,mouthStyle:meta.mouthStyle,browStyle:meta.browStyle,faceAdjust:meta.faceAdjust,cosmetics:cosmeticAppearance(),weapon:G.p.weapon,yaw});raf=requestAnimationFrame(frame);}draw();frame();
 }

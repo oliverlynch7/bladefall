@@ -4642,3 +4642,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - The first two choices arrive in Briar Town on the tested route. Character levels accelerate early class ranks by up to 75%. Large awards taper as each threshold is crossed. Check the class record or Drillmaster for your bonus.
 - Existing classes keep earned ranks, choices and their progress toward the next rank. No change to hero XP or loot.
 - Fresh assisted Mage campaigns on both curves reached the ending. Rank 10 moved from Sunspire to Frostfell. A separate two-switch route reached the Sunspire return at Mage 10, Ranger 10 and Warrior 7. The new full Mage run needed 16 retries at the King. Duel pacing remains under review.
+
+### 2.475.0 · Prestige at the Drillmaster
+
+- At class rank 10, choose one skill slot to master. Preview its permanent upgrade before returning that class to rank 1. Both choices benefit when you relearn the slot. Four different slots can be mastered. Your hero level, earned looks, equipment and Seal eligibility stay with you.
+- Fixed an error on the return screen after a replay. The details view also keeps the correct first-clear Guild Seal count.
+- A local assisted Mage completed four resets and four climbs to 10 on XP from twelve Colossus fights. Separate staged tests checked 144 skill variants, cancel and reload, the four-slot limit, support and an identical Frostfell boss opening.

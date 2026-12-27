@@ -187,6 +187,7 @@ function map(g,mode){
    landmark({x:0,z:710},'#ba9bcf','C');
    landmark({x:-610,z:710},'#d3a8f2','R');
    landmark({x:0,z:30},'#a4e8e8','◆');
+   if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay)landmark(g.hubArt.eastQuay,'#81dfef','⚓');
  }
  for(const e of g.enemies||[])if(!e.dead&&e.hp>0&&!e.dummy)marker(e,'#ff7470',e.boss?7:3);
@@ -205,7 +206,12 @@ function map(g,mode){
   }
  }
  const mentor=window.BFPartyNavigation?.trialMentor?.(g);
- if(g.frontier){
+ if(g.frontierId==='abbey'){
+  const f=window.BFSpringfall;
+  marker(f.start,'#a3e1ff',7);
+  if(g.frontier.running)for(const a of g.frontier.patients)marker(a,a.rest?'#ffaf86':'#9af6c1',5,true);
+  if(g.frontier.engineer&&!g.frontier.state.won)marker(f.wheel,'#9becff',6,true);
+ }else if(g.frontier){
   const f=window.BFFrontier;
   marker(f.pier,'#a3e1ff',7);
   if(!g.frontier.state.ringer)marker(f.skiff,'#9af6c1',6,true);

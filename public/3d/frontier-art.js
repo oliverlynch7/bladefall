@@ -7,7 +7,7 @@ const hash=i=>{const x=sin(i*3.725+4.4)*3191.849;return x-Math.floor(x)};
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 // Every rigid cluster owns one instance draw per geometry and material pair.
 // Reuse the campaign surfaces and keep the water, vessels and cables independent.
-function yard(root){
+export function yard(root){
  const trash=new Set(),geo={},mat={},pending=new Map(),temp=new T.Object3D();
  const own=o=>{trash.add(o);return o};
  const getGeo=k=>geo[k]||=own(({
@@ -416,7 +416,7 @@ export function buildKingdom(r){
   batch();const rec={q,end,chain};hooks.set(e,rec);return rec;
  }
  batch();
- group.userData.animateKingdom=()=>{
+ group.userData.animateFrontier=()=>{
   const t=r.clock;
   water.position.y=r.water;water.material.uniforms.clock.value=t;
   flotsam.position.y=r.water+.51*sin(t*2.2);flotsam.visible=r.water>0;

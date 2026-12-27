@@ -4442,3 +4442,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Fight the Chain Warden on the rooftops, save Nessa before or after draining the market, and follow the twin arches toward the royal court. Rescues and sluice progress survive a return visit.
 - Bait Admiral Voss’s anchor into masonry or ride a moving barge. The first victory lights a ship lantern back in Bellbridge and restores the court ferry.
 - Checked both rescue orders, cover, falling masonry, barge contact, old saves and repeat rewards. The browser journey uses assisted setup and damage. Separate level 26 Mage simulations use actual wand attacks in the duel.
+
+## 2.443.0 · Springfall Abbey · 2026-12-26
+
+- After Hollow Pass, talk to Miller Ada at the west market or take the mill road from the Waystone. This solo trip has separate water, evacuation and hospice checkpoints.
+- Redirect the spring, ride a waterwheel lift, escort two wounded travelers over the infirmary roofs and help Novice Linn reopen the hospice. Returning visitors can climb the mill stairs.
+- Against Engineer Orren, release the spillway from the west or break his footing at close range. Restored the pinned hook damage bonus for the Drowned Kingdom.
+- Checked the old Mage save, loaded the rooftop rescue from a fresh page, walked the return path and tested all three starter classes against Orren. Browser checks stage progression, equipment and positioning, assist non-boss combat and use regular attacks in the duel.

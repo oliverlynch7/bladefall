@@ -12,13 +12,14 @@ const themes={
  marble:['#fcda8d','Stone sentinel','Living marble','stone'],
  sorcerer:['#9abaff','Weaver of storms','Stormbound','bolt'],
  king:['#d6a0ff','The last throne','Crown of night','crown'],
+ engineer:['#b2eac2','Warden of the stolen springs','Break the siege','stone'],
  admiral:['#76e1d9','Keeper of the drowned court','Break the moorings','stone'],
  brute:['#ffc28b','Siegebreaker','Fury unbound','stone'],
  prison:['#ec977c','In the deep cells','Chains broken','blade']
 };
 for(const [key,[color,title,turn,form]] of Object.entries(themes))themes[key]={key,color,title,turn,form};
 function theme(e){
- return themes[e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
+ return themes[e.gear?.phase&&e.label?.includes('ORREN')?'engineer':e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
 }
 let world,area,player,shot,queue=[],lastDodge=-1,stageStart=0,completed=false,sceneKey='',lastCombat=0,stageKills=0,evades=0;
 const events=[],seen=new WeakMap(),dead=new WeakSet();

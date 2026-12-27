@@ -37,6 +37,7 @@
   return {version:VERSION,epoch,seed:seed>>>0,seq:0,tick:0,stage:0,distance:0,x:0,vx:0,hull:100,
    elapsed:0,crew:ids,helm:ids.includes(initiator)?initiator:ids[0],previousHelm:null,
    ready:[],input:0,inputAt:-1,inputSeq:-1,hit:[],waveCleared:false,repaired:false,
+   trim:0,landing:1,pilot:false,skiff:0,rescues:0,
    started:false,failed:false,paused:false,accumulator:0,events:[],eventSeq:0};
  }
  function emit(s,type,extra={}){s.events.push({id:s.epoch+':'+(++s.eventSeq),type,...extra});}
@@ -61,10 +62,37 @@
   }
   if(before!==ids.join('|'))s.seq++;
  }
+ function gust(s){
+  const stage=current(s);
+  if(stage.kind!=='steer'||s.skiff||s.failed)return {side:0,force:0};
+  const d=s.distance,beat=Math.floor(d/152),u=(d-beat*152)/152;
+  const side=(beat+s.stage)%2?-1:1;
+  const force=clamp(Math.min((u-.21)*6,(.93-u)*6),0,1);
+  return {side,force,matched:s.trim===side};
+ }
+ function rescue(s){
+  // A hull loss never clears the deck, skips a later stage or rewinds an
+  // encounter. The host calls this only on a real sailing loss.
+  if(!s.failed||s.hull!==0||current(s).kind!=='steer'||s.skiff)return false;
+  s.failed=false;s.skiff=4.5;s.rescues++;s.seq++;s.trim=0;
+  s.input=0;s.inputAt=-1;s.vx=0;
+  emit(s,'skiff');return true;
+ }
  function command(s,actor,request){
   if(!request||request.epoch!==s.epoch||!s.crew.includes(actor)||s.failed||current(s).kind==='done'||s.paused)return false;
   const p=current(s);
-  if(request.type==='start'){
+  if(s.skiff){
+   if(s.skiff!==-1||actor!==s.helm||request.type!=='refit')return false;
+   s.skiff=0;s.hull=100;s.distance=0;s.vx=0;s.x=0;s.hit=[];s.seq++;
+   emit(s,'refit');return true;
+  }
+  if(request.type==='trim'){
+   if(actor!==s.helm||p.kind!=='steer'||!s.started||![-1,1].includes(request.side)||s.trim===request.side)return false;
+   s.trim=request.side;
+  }else if(request.type==='landing'){
+   if(actor!==s.helm||p.kind!=='rest'||![1,2].includes(request.landing)||s.ready.includes(actor))return false;
+   s.landing=request.landing;
+  }else if(request.type==='start'){
    if(s.started||actor!==s.helm)return false;
    s.started=true;emit(s,'sailing',{stage:p.id,helm:s.helm});
   }else if(request.type==='steer'){
@@ -86,7 +114,7 @@
   s.waveCleared=true;s.seq++;emit(s,'deck-clear',{wave});return true;
  }
  function damage(s,amount,source){
-  if(s.failed||!s.started||current(s).kind==='done'||s.paused||!finite(amount)||amount<=0)return false;
+  if(s.failed||s.skiff||!s.started||current(s).kind==='done'||s.paused||!finite(amount)||amount<=0)return false;
   s.hull=Math.max(0,s.hull-Math.min(amount,100));s.seq++;emit(s,'hull-hit',{amount,source});
   if(s.hull===0){s.failed=true;s.vx=0;emit(s,'failed');}return true;
  }
@@ -102,15 +130,24 @@
   while(s.accumulator+1e-9>=STEP){
    s.accumulator=Math.max(0,s.accumulator-STEP);s.elapsed+=STEP;s.tick++;s.seq++;
    const p=current(s);
+   if(s.skiff){
+    if(s.skiff>0){
+     s.skiff-=STEP;s.x*=.979;
+     if(s.skiff<=0)s.skiff=-1;
+    }
+    continue;
+   }
    if(p.kind==='rest'){
     if(s.crew.every(id=>s.ready.includes(id)))transition(s);
    }else if(p.kind==='steer'){
     const axis=s.elapsed-s.inputAt<.35?s.input:0;
-    s.vx+=(axis*11-s.vx)*Math.min(1,STEP*5);
+    const wind=gust(s);
+    const drift=wind.matched?0:-wind.side*wind.force*1.7;
+    s.vx+=(clamp(axis*11+drift,-11,11)-s.vx)*Math.min(1,STEP*5);
     s.x=clamp(s.x+s.vx*STEP,-HALF_WIDTH+HULL_RADIUS,HALF_WIDTH-HULL_RADIUS);
-    s.distance+=p.speed*STEP;
+    s.distance+=p.speed*STEP*(wind.matched?1+.14*wind.force:1);
     for(const o of obstacles(s.seed,s.stage))if(!s.hit.includes(o.id)&&collides(s.x,s.distance,o)){
-     s.hit.push(o.id);damage(s,o.kind==='hydra'?23:18,o.id);
+     s.hit.push(o.id);damage(s,(o.kind==='hydra'?23:18)-(s.pilot?5:0),o.id);
     }
     if(!s.failed&&s.distance>=p.length)transition(s);
    }else if(p.kind==='fight'){
@@ -129,6 +166,9 @@
   if(!data||data.version!==VERSION||data.epoch!==epoch||!Number.isSafeInteger(data.seq)||data.seq<0||
     !Number.isInteger(data.stage)||data.stage<0||data.stage>=stages.length||
     !['distance','x','vx','hull','elapsed','tick','seed','eventSeq'].every(k=>finite(data[k]))||
+    ![0,-1,1].includes(data.trim)||![1,2].includes(data.landing)||typeof data.pilot!=='boolean'||
+    !finite(data.skiff)||data.skiff<0&&data.skiff!==-1||data.skiff>4.5||
+    !Number.isSafeInteger(data.rescues)||data.rescues<0||
     data.hull<0||data.hull>100||Math.abs(data.x)>HALF_WIDTH||data.distance<0||data.distance>stages[data.stage].length+.5||
     data.elapsed<0||!Number.isSafeInteger(data.tick)||data.tick<0||!Number.isSafeInteger(data.eventSeq)||data.eventSeq<0||Math.abs(data.vx)>11.01||
     !['started','failed','paused','repaired','waveCleared'].every(k=>typeof data[k]==='boolean')||
@@ -138,12 +178,12 @@
     (previous&&previous.epoch===epoch&&data.seq<=previous.seq))return previous;
   return clone(data);
  }
- function view(s){const p=current(s);return {title:s.failed?'The boat cannot make it':p.title,
+ function view(s){const p=current(s);return {skiff:s.skiff,landing:s.landing,wind:gust(s),trim:s.trim,pilot:s.pilot,title:s.skiff?(s.skiff>0?'Skiff returning to shelter':'Shelter · spare cutter'):s.failed?'The boat cannot make it':p.title,
   phase:p.id,kind:p.kind,progress:p.length?Math.min(1,s.distance/p.length):0,
-  helm:s.helm,hull:s.hull,obstacles:obstacles(s.seed,s.stage).filter(o=>o.z>s.distance-15&&o.z<s.distance+210),
-  canSteer:s.started&&!s.paused&&!s.failed&&p.kind==='steer',
+  helm:s.helm,hull:s.hull,obstacles:s.skiff?[]:obstacles(s.seed,s.stage).filter(o=>o.z>s.distance-15&&o.z<s.distance+210),
+  canSteer:!s.skiff&&s.started&&!s.paused&&!s.failed&&p.kind==='steer',
   canRepair:p.kind==='rest'&&!s.repaired,ready:s.ready.length,crew:s.crew.length};}
- const api={create,current,command,reconcileCrew,clearWave,damage,advance,pause,drain,snapshot,acceptSnapshot,view,obstacles,collides,
+ const api={gust,rescue,create,current,command,reconcileCrew,clearWave,damage,advance,pause,drain,snapshot,acceptSnapshot,view,obstacles,collides,
   constants:{VERSION,STEP,HALF_WIDTH,HULL_RADIUS},stages};
  root.BFShipCrossing=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

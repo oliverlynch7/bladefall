@@ -1251,6 +1251,108 @@
           "value": true
         }
       ]
+    },
+    "sc.line": {
+      "once": true,
+      "when": [
+        {
+          "flag": "sc.pilot",
+          "is": false
+        },
+        {
+          "flag": "sc.line",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "sc.line"
+        }
+      ]
+    },
+    "sc.outer": {
+      "once": true,
+      "when": [
+        {
+          "flag": "sc.pilot",
+          "is": false
+        },
+        {
+          "flag": "sc.line",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "sc.outer"
+        }
+      ]
+    },
+    "sc.inner": {
+      "once": true,
+      "when": [
+        {
+          "flag": "sc.pilot",
+          "is": false
+        },
+        {
+          "flag": "sc.line",
+          "is": false
+        },
+        {
+          "flag": "sc.outer",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "sc.inner"
+        },
+        {
+          "type": "flag",
+          "id": "sc.pilot"
+        },
+        {
+          "type": "note",
+          "region": "storm",
+          "id": "sc.pilot",
+          "title": "The pilot’s chart",
+          "text": "Two flashes lit the channel. The pilot brought the cutter in by the sandbar. Her chart should help us avoid the worst of the reefs."
+        }
+      ]
+    },
+    "sc.refuge": {
+      "once": true,
+      "when": [
+        {
+          "flag": "sc.pilot",
+          "is": false
+        },
+        {
+          "flag": "sc.line",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "sc.refuge"
+        },
+        {
+          "type": "flag",
+          "id": "sc.pilot"
+        },
+        {
+          "type": "note",
+          "region": "storm",
+          "id": "sc.pilot",
+          "title": "The pilot’s chart",
+          "text": "We got a line to the stranded crew and brought them home along the flats. The pilot marked the reefs on our chart."
+        }
+      ]
     }
   },
   "dialoguePolicy": 1

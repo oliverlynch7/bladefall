@@ -68,11 +68,12 @@ export function createBoat(){
  box(.95,.36,3.8,.6,.52,.7,'#786347');for(const z of [3.58,4.02])box(.95,.36,z,.63,.55,.06,'#3a4545');
  clothPanels.push(...sail.children);
  for(const g of [...batchStatic(visual,new Set([rudder,mast,...rails])),...batchStatic(helm),...batchStatic(sail,new Set(clothPanels)),...batchStatic(rope)])geometries.add(g);
- function update(t,steer=0,{sailInstalled=true,rudderInstalled=true,ropeInstalled=true,underway=true,broken=0}={}){
-  visual.position.y=underway?Math.sin(t*1.7)*.045:0; // never moves the collision deck
+ function update(t,steer=0,{sailInstalled=true,rudderInstalled=true,ropeInstalled=true,underway=true,broken=0,trim=0,reduce=false}={}){
+  visual.position.y=underway&&!reduce?Math.sin(t*1.7)*.045:0; // never moves the collision deck
   helm.rotation.z=-steer*.7;rudder.rotation.y=steer*.28;
   sail.visible=sailInstalled;mast.visible=true;rudder.visible=rudderInstalled;rope.visible=ropeInstalled;
-  sail.scale.z=1+Math.sin(t*2.1)*.025;
+  sail.rotation.y=trim*.39;
+  sail.scale.z=1+(reduce?0:Math.sin(t*2.1)*.025);
   rails.forEach((m,i)=>m.visible=broken===0||![5,4,6,7].slice(0,broken).includes(i));
   clothPanels.forEach((m,i)=>{m.visible=!(broken>=2&&i===5||broken>=3&&i===0);
    m.rotation.x=broken&&i>2?.032*broken*Math.sin(t*5+i):0;});
@@ -138,9 +139,45 @@ export function createCrossingScene(scene){
   }
   g.userData.motion={neck,skull,jaw};
  }
+ const tender=new THREE.Group(),oars=[],stream=new THREE.Group();
+ root.add(tender,stream);
+ const navy=material('#214266'),ochre=material('#f4bb55');
+ for(let i=-4;i<=4;i++){
+  const w=3.42-i*i*.087;
+  add(new THREE.BoxGeometry(w,.73,1.02),timberMat,tender).position.set(0,-.18,i*.94);
+  for(const sign of [-1,1]){
+   add(new THREE.BoxGeometry(.17,.62,1),navy,tender).position.set(w*.48*sign,.12,i*.94);
+   add(new THREE.BoxGeometry(.21,.085,1),ochre,tender).position.set(w*.48*sign,.45,i*.94);
+  }
+  if(i%3===0)add(new THREE.BoxGeometry(w,.14,.49),foamMat,tender).position.set(0,.26,i*.94);
+ }
+ for(const geo of batchStatic(tender))owned.push(geo);
+ for(const sign of [-1,1]){
+  const pivot=new THREE.Group();tender.add(pivot);pivot.position.set(sign*1.51,.43,0);
+  add(new THREE.BoxGeometry(3,.11,.11),timberMat,pivot).position.x=sign*.61;
+  add(new THREE.BoxGeometry(.93,.13,.52),ochre,pivot).position.x=sign*2.06;
+  oars.push({pivot,sign});
+ }
+ for(let j=0;j<12;j++){
+  const streak=add(new THREE.BoxGeometry(2.4+j%3,.06,.12),foamMat,stream);
+  streak.position.set(0,.97+j%4*.31,-6-j*1.39);
+ }
+ let lastTime=null,angle=0;
  function sync(s,t){
   const C=window.BFShipCrossing,v=C.view(s);boat.root.position.x=s.x;const torn=s.stage===5?s.hit.filter(id=>id.startsWith('5:')&&Number(id.split(':')[1])%2===0):[];
-  boat.update(t,s.vx/11,{underway:s.started&&!s.paused,broken:torn.length});
+  const reduce=!!window.__BF3?.meta?.reduceMotion;
+  const dt=lastTime==null?0:Math.max(0,t-lastTime);lastTime=t;
+  const trim=v.kind==='steer'?(v.trim||0):0;
+  angle=reduce?trim:angle+(trim-angle)*(1-Math.exp(-dt*6));
+  boat.update(t,s.vx/11,{underway:s.started&&!s.paused,broken:torn.length,trim:angle,reduce});
+  boat.root.visible=!s.skiff;tender.visible=!!s.skiff;tender.position.x=s.x;
+  if(s.skiff)for(const {pivot,sign}of oars){
+   const rowing=!reduce&&s.skiff>0;
+   pivot.rotation.y=rowing?sign*Math.sin(t*5.6)*.63:0;
+   pivot.rotation.z=sign*(rowing?-.28+Math.cos(t*5.6)*.21:-.09);
+  }
+  stream.visible=!reduce&&!s.skiff&&v.wind?.force>.15;
+  if(stream.visible)stream.children.forEach((m,i)=>{m.position.x=s.x-v.wind.side*(((i*7.1+t*17)%34)-17)});
   const last=torn.length&&C.obstacles(s.seed,5).find(o=>o.id===torn.at(-1));
   const age=last?(s.distance-last.z+12)/18:5;
   chips.forEach((m,i)=>{
@@ -149,7 +186,7 @@ export function createCrossingScene(scene){
    const u=age/1.45,angle=i*2.4;m.position.set(s.x-1.6+Math.cos(angle)*u*6,.34+4*u*(1-u)*(2.1+i%5),-1+u*11+Math.sin(angle)*3);
    m.rotation.set(angle+u*5,u*11,angle);
   });
-  wake.position.set(s.x,-.56,0);wake.visible=v.kind==='steer'&&s.started;
+  wake.position.set(s.x,-.56,0);wake.visible=v.kind==='steer'&&s.started&&s.skiff!==-1;
   for(let i=0;i<65;i++){transform.position.set(((i*37)%97)-48,-.58+Math.sin(t*1.2+i)*.015,16-((i*17-s.distance)%260+260)%260);transform.scale.set(1.4+(i%4)*1.1,1,1);transform.updateMatrix();foam.setMatrixAt(i,transform.matrix);}foam.instanceMatrix.needsUpdate=true;
   for(const {buoy,i}of marks){buoy.position.z=10-((i*20-s.distance)%240+240)%240;buoy.position.y=Math.sin(t*1.7+i)*.1;}
   const visible=new Set();for(const o of v.obstacles){visible.add(o.id);let g=obstacleMeshes.get(o.id);

@@ -4608,3 +4608,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Free the workers in the Iron Halls to open the crossing. Signal the train, time the run across the spur or take on the loading bay patrol.
 - Hold the last conveyor for eighteen seconds. Smash the speaking horn to stop fresh orders or reverse the belt to break the charge.
 - Take the western gantry to turn a slag bucket on the Ember Colossus. Its weight bears down on the decks during heavy strikes. Catch the bright elbow on recovery or cool the armor with the valves.
+
+### 2.470.0 · The pilot’s chart
+
+- Signal the tall and forked markers above the sailcloth lookout, or cast the lifeline by the dry rope and bring the stranded crew back on foot. A rescued pilot helps protect the hull.
+- Trim the sail with Interact as gusts change. At the repair stop, the new helmsman can switch between the sheltered sea cave and the patrolled headland.
+- A wreck in ordinary play sends a skiff back to shelter. Take a spare cutter for the lost sailing leg. Cleared boarding fights stay cleared. Permadeath keeps its original stakes.

@@ -18,9 +18,9 @@ const TARGET_YAW=Math.atan2(BALLISTA.target.x-BALLISTA.eye.x,BALLISTA.target.z-B
 const TARGET_PITCH=Math.atan2(BALLISTA.target.y-BALLISTA.eye.y,Math.hypot(BALLISTA.target.x-BALLISTA.eye.x,BALLISTA.target.z-BALLISTA.eye.z));
 function aimHit(yaw,pitch){return Math.abs(yaw-TARGET_YAW)<.056&&Math.abs(pitch-TARGET_PITCH)<.05;}
 let aimUI=null;
-function quest(s){return !f(s,'met')?'Speak to Otto beside the boat':!f(s,'boat.ready')?(['rudder','sail','rope'].some(k=>(s.items['sc.'+k]||0)>0)?'Fit recovered parts at Otto’s workbench':!f(s,'installed.rudder')?'Find a rudder in the tilted wreck':!f(s,'installed.sail')?'Take sailcloth from the occupied lookout':'Find dry rope in the storage cave'):!f(s,'depart')?'Board the repaired boat beside Otto':'Survive the crossing to Thunder Cliffs';}
+function quest(s){return f(s,'line')&&!f(s,'pilot')&&!f(s,'depart')?'Lead the crew to the blue flag below the lookout':!f(s,'met')?'Speak to Otto beside the boat':!f(s,'boat.ready')?(['rudder','sail','rope'].some(k=>(s.items['sc.'+k]||0)>0)?'Fit recovered parts at Otto’s workbench':!f(s,'installed.rudder')?'Find a rudder in the tilted wreck':!f(s,'installed.sail')?'Take sailcloth from the occupied lookout':'Find dry rope in the storage cave'):!f(s,'depart')?'Board the repaired boat beside Otto':'Survive the crossing to Thunder Cliffs';}
 function status(G){return {guards:G.enemies.filter(e=>e.shoreLookout&&!e.dead&&e.hp>0).length,clock:G.shore.clock};}
-function available(key,G,remote){return (key!=='sc.sail'||!(remote||status(G)).guards)&&(!['sc.ballista','sc.code.fire'].includes(key)||!G.storyState?.flags['sc.code.open'])&&(key!=='sc.code.claim'||!!G.storyState?.flags['sc.code.open'])&&(key!=='sc.hull.release'||!G.storyState?.flags['sc.hull.open']&&hullReady(G,remote));}
+function available(key,G,remote){return (!G.shore?.lamp||root.BFPilotage.valid(key,G))&&(key!=='sc.sail'||!(remote||status(G)).guards)&&(!['sc.ballista','sc.code.fire'].includes(key)||!G.storyState?.flags['sc.code.open'])&&(key!=='sc.code.claim'||!!G.storyState?.flags['sc.code.open'])&&(key!=='sc.hull.release'||!G.storyState?.flags['sc.hull.open']&&hullReady(G,remote));}
 function build({G,plat,spawn}){
  for(const key of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[key]=[];
  Object.assign(G,{boss:null,haz:null,canyonWind:null,thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,bonusPortal:null,bonusActive:false,vertical:true});
@@ -65,7 +65,7 @@ function sync({G,state:s,plat}){if(s.notes['sc.hull'])s.notes['sc.hull'].text='T
 }
 function shards(s){return f(s,'hull.open')?[{id:'SC-01',x:-1930,z:-1230,y:40}]:[];}
 function draw({G,state:s,bx},t){
- for(const o of G.storyObjects){if(root.BFCampaignObjects?.drawn(o))continue;if(['workbench','ballista','ballistafire','chestclaim','hullLever'].includes(o.kind)||s.flags['event.'+o.key]&&!['memorial','chest'].includes(o.kind))continue;const y=o.y;
+ for(const o of G.storyObjects){if(o.kind==='chart'||root.BFCampaignObjects?.drawn(o))continue;if(['workbench','ballista','ballistafire','chestclaim','hullLever'].includes(o.kind)||s.flags['event.'+o.key]&&!['memorial','chest'].includes(o.kind))continue;const y=o.y;
   if(o.kind==='book'){bx(o.x,y+24,o.z,70,45,50,'#64513b');bx(o.x,y+49,o.z,60,4,40,'#ddcca3');}
   else if(o.kind==='rope'){for(let i=0;i<3;i++){bx(o.x,y+10+i*9,o.z,60-i*5,7,48-i*5,'#c3a775');}}
   else if(o.kind==='sail'){bx(o.x,y+16,o.z,90,25,55,'#dbcca8');for(const x of [-30,30])bx(o.x+x,y+30,o.z,8,5,57,'#5a695e');}

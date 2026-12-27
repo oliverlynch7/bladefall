@@ -31,12 +31,17 @@ function target(g){
  case '3:1':t=first([['ic.free','ic.free'],['ic.ellis.met','@ellis'],['ic.notes','ic.notes'],['ic.ellis.lead','@ellis'],['ic.lock.open','ic.lock.clue']]);break;
  case '4:0':t=first([['ih.flint.met','@flint'],['ih.workers.safe','ih.workers'],['ih.handles','ih.handles'],['ih.cart','ih.cart'],['ih.line.open','ih.plate']]);break;
  case '4:1':t=!f['gf.access']?(f['gf.alarm']?obj('gf.gate'):npc('pike')):!f['gf.martin.met']?npc('martin'):!f['gf.evacuated']?(!f['gf.passage']?obj('gf.passage'):f['gf.quiet']&&!f['gf.transport']?obj('gf.transport'):(g.furnace?.remote||g.furnace)?.escortActive?nearest((g.ironWorkers||[]).filter(n=>n.hp>0))||obj('gf.evac.call'):obj('gf.evac.call')):!f['gf.cool.open']?{x:0,z:-5150,y:120,navLabel:'Hold the cooling pedal'}:first([['gf.writings','gf.writings'],['gf.route','@martin']]);break;
- case '5:0':t=!f['sc.met']?npc('otto'):!f['sc.boat.ready']?(['rudder','sail','rope'].some(k=>i['sc.'+k]>0&&!f['sc.installed.'+k])?obj('sc.fit'):nearest(['rudder','sail','rope'].filter(k=>!f['sc.installed.'+k]).map(k=>k==='rope'&&!f['sc.drain']?obj('sc.drain'):k==='rope'&&!f['sc.latch']?obj('sc.latch'):obj('sc.'+k)))):obj('sc.board');break;
+ case '5:0':t=f['sc.line']&&!f['sc.pilot']?obj('sc.refuge'):!f['sc.met']?npc('otto'):!f['sc.boat.ready']?(['rudder','sail','rope'].some(k=>i['sc.'+k]>0&&!f['sc.installed.'+k])?obj('sc.fit'):nearest(['rudder','sail','rope'].filter(k=>!f['sc.installed.'+k]).map(k=>k==='rope'&&!f['sc.drain']?obj('sc.drain'):k==='rope'&&!f['sc.latch']?obj('sc.latch'):obj('sc.'+k)))):obj('sc.board');break;
  case '5:1':t=first([['tc.approach','tc.approach']]);break;
  case '6:0':t=!f['pc.met']?npc('grace'):!f['pc.clamp']?obj('pc.clamp'):!f['pc.court']?obj('pc.water'):!f['pc.west']&&!f['pc.east']?nearest(['west','east'].flatMap(k=>['lower','upper'].map(route=>obj('pc.'+k+'.'+route)))):first([['pc.light.open','pc.mirror.note'],['pc.ready','pc.enter']]);break;
  case '6:1':t=first([['sl.access','@hugh'],['sl.ready','sl.release']]);break;
  case '7:0':t=f['cg.entry']?exit():f['cg.alarm']?obj('cg.release'):!f['cg.met']?npc('roland'):!f['cg.bridge.open']?obj(f['cg.catch.west']?'cg.bridge':'cg.catch.west'):!f['cg.disguise']?nearest(['coat','helmet','papers'].filter(k=>!(i['cg.'+k]>0)).map(k=>obj('cg.'+k)))||npc('roland'):npc('cross');break;
  case '7:1':t=first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
+ }
+ if(g.thunder?.landing&&Math.abs(g.p.x)>315&&g.p.z>115){
+  const k=g.thunder.landing;
+  const p=k.planks.slice().reverse().find(q=>(g.p.x-q.x)*k.side>60);
+  if(p)return {x:p.x,z:p.z,y:p.h,journeyVia:true,navLabel:k.side>0?'Follow the pier to Abe':'Follow the blue flags out of the cave'};
  }
  if(g.hydraArena&&!g.hydraArena.freed&&g.area<0){
   const h=g.hydraArena,chains=(g.enemies||[]).filter(e=>e.hydraChain&&!e.dead&&e.hp>0);

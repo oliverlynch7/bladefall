@@ -32,7 +32,7 @@ function place(g,r){
 function reset(g,r){
  const s=r.checkpoint;
  if(s<FORK)r.route=null;
- r.s=s;r.x=center(s);r.speed=225;r.v=0;r.reset=0;r.bad=0;r.timer=0;r.fast=false;r.broken=false;
+ r.s=s;r.x=center(s);r.speed=225;r.v=0;r.reset=0;r.bad=0;r.timer=0;r.fast=false;r.broken=false;r.caught=false;r.front=s-485;
  place(g,r);g.cam={x:g.p.x,y:g.p.y,z:g.p.z};g.p.warpSerial=(g.p.warpSerial||0)+1;
 }
 function begin(g){
@@ -66,7 +66,12 @@ function step(g,dt,steer,brake){
   const over=r.x<lo||r.x>hi;
   r.bad=over?r.bad+d:0;
   if(r.fast&&r.s<ARCH+34){r.timer+=d;if(r.timer>WINDOW)r.broken=true;}
-  if(r.bad>.105||r.broken){r.falls++;r.reset=.76;g.p.vx=g.p.vz=0;continue;}
+  // Reopen a safe gap at each bend, including after more than one fall.
+  if(!r.returning){
+   r.front+=350*d;
+   r.caught=r.s<5340&&r.front>=r.s-22;
+  }
+  if(r.caught||r.bad>.105||r.broken){r.falls++;r.reset=.76;g.p.vx=g.p.vz=0;continue;}
   if(!over)for(const at of [830,1640,3680,4370,5000])if(s<at&&r.s>=at)r.checkpoint=at;
   place(g,r);
   if(r.s===END){

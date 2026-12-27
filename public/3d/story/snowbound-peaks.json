@@ -514,6 +514,58 @@
           "is": true
         }
       ]
+    },
+    "ff.stay.camp": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ff.staked",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ff.stay.camp"
+        },
+        {
+          "type": "flag",
+          "id": "ff.staked"
+        },
+        {
+          "type": "note",
+          "id": "ff.rescue",
+          "region": "frost",
+          "title": "A rope team in the whiteout",
+          "text": "The camp is safe. Warm up at the fire behind the tent, then follow the black cord east. Take the uphill fork to Heath."
+        }
+      ]
+    },
+    "ff.stay.ridge": {
+      "once": true,
+      "when": [
+        {
+          "flag": "ff.staked",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "ff.stay.ridge"
+        },
+        {
+          "type": "flag",
+          "id": "ff.staked"
+        },
+        {
+          "type": "note",
+          "id": "ff.rescue",
+          "region": "frost",
+          "title": "A rope team in the whiteout",
+          "text": "The team carried the screen up to Signal Crown. Follow the black cord east and turn uphill for Heath. The climb above the cave should be calm."
+        }
+      ]
     }
   },
   "dialoguePolicy": 1

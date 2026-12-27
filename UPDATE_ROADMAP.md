@@ -4596,3 +4596,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Read the sapper’s plan after meeting Grant. Follow the ram under fire or slip up the scullery stairs to cut the winch. The breach patrol responds to how you got inside. The east arrow post still works.
 - Check the papers by the cells before raising a signal. A wrong order brings a short defense on the upper landing. Choose a hiding place for the four survivors and look for them after the Fallen.
 - Local tests covered both breach warnings, four signal outcomes, old lift saves, combat and equipment regressions. Assisted Mage runs from the Marksman checkpoint cleared all three approaches, including the larder and chapel routes.
+
+### 2.468.0 · Whiteout ridge
+
+- West of the trail shelter, follow the orange splits, black cord and double bell. One roll of canvas can shelter the tents and light a healing fire, or keep the crosswind off the upper climb.
+- Join the evacuation at the spillway. A moving avalanche pursues the sled. The breaking arch opens an eastern rail behind the officers. A cleared run opens a service lift for a return lap without the chase. The ordinary exit and the officer checkpoint stay available.
+- Local checks included assisted full chapter routes from the Keep checkpoint, muted and reduced settings, keyboard steering, a fall and recovery, a checkpoint restart and a return ride after the fight. Two clients used opposite lines via local WebRTC.

@@ -294,7 +294,7 @@ function frost(g,s,api){
   if(q.kind==='shelter'){
    if(!near(p,q,630,94))continue;
    if(!q.gale){q.gale=fx(s,'gale',q,8,{sign:q.x< -500?1:-1});cue(s,'Move behind the broken wall to escape the crosswind.')}
-   if(q.gale.t>=8)continue;
+   if(q.gale.t>=8||root.BFWhiteout?.sheltered(g))continue;
    const sign=q.gale.sign,wake=a=>abs(a.z-q.z)<105&&(a.x-q.x)*sign>-30&&(a.x-q.x)*sign<255;
    s.danger=true;
    if(wake(p)){if(!s.cover)text(api,p,'SHELTER',ice);s.cover=true}

@@ -105,7 +105,7 @@ const corniceRidge=[
  function wind(time){const t=((time%12)+12)%12;return t<5?{push:0,phase:'calm'}:t<7?{push:0,phase:'warning'}:{push:Math.sin((t-7)/5*Math.PI)*.9,phase:'gust'};}
  function draw({G,state:s,bx,pushM,mv,rotY,rotX,popM},t){if(!G.peaks)return;const f=s.flags;
   for(const [x,z,y]of G.peaks.trailMarks){for(const dx of [-17,17])for(let j=0;j<4;j++)bx(x+dx,y+3,z-j*24,7,3,14,'#557788');}
-  for(const o of G.storyObjects){if(root.BFCampaignObjects?.drawn(o)&&o.kind!=='chest')continue;const y=o.y;
+  for(const o of G.storyObjects){if(o.kind==='stays')continue;if(root.BFCampaignObjects?.drawn(o)&&o.kind!=='chest')continue;const y=o.y;
    if(o.kind==='part'){if(!f['ff.part']){bx(o.x,y+18,o.z,86,30,65,'#695c50');for(let j=0;j<4;j++)bx(o.x-27+j*18,y+41,o.z,10,18,32,'#bea06b');bx(o.x,y+54,o.z,60,5,35,'#d9bd79');}}
    else if(o.kind==='heater')continue;
    else if(o.kind==='chest'){

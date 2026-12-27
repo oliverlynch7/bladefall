@@ -1115,12 +1115,13 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
-<script src="./campaign-siege.js?v=2467"></script>
+<script src="./campaign-siege.js?v=2468"></script>
 <script src="./siege-art.js?v=2440"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
 <script src="./traversal.js?v=2461"></script>
-<script src="./spillway.js?v=2453"></script>
+<script src="./whiteout.js?v=2468"></script>
+<script src="./spillway.js?v=2468"></script>
 <style>
 #spillwayHint{position:fixed;z-index:27;left:50%;top:11%;transform:translateX(-50%);padding:8px 17px;text-align:center;max-width:64vw;pointer-events:none;color:#e4fbff;font:600 clamp(11px,1.3vw,16px)/1.3 system-ui;letter-spacing:.02em;background:linear-gradient(110deg,#061824de,#173445eb);border-block:1px solid #91dbe7;border-radius:4px;box-shadow:0 6px 14px #001b3044}
 #spillwayHint strong{display:block;font-size:.78em;letter-spacing:.12em;color:#ffdc89;text-transform:uppercase;margin-bottom:2px}
@@ -1259,7 +1260,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./keep-siege.js?v=2467"></script>
 <script src="./broken-walls.js?v=2467"></script>
 <script src="./prison-dungeons.js?v=2467"></script>
-<script src="./snowbound-peaks.js?v=2421k"></script>
+<script src="./snowbound-peaks.js?v=2468"></script>
 <script src="./deep-ice-caves.js?v=2420u"></script>
 <script src="./iron-machinery.js?v=2318"></script>
 <script src="./iron-halls.js?v=2433"></script>
@@ -1340,7 +1341,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.467.0-siege';
+const VERSION3D='2.468.0-whiteout';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3523,7 +3524,7 @@ function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:
 // J remains Attack for existing players; Journal defaults to remappable N.
 // Live Briar opening. Authored actions are shared; inventory and reward receipts stay personal.
 let briarBook=null,briarPending=null,briarSequence=0;
-async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2465':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
+async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='snowbound-peaks'?'2468':['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2465':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
 const briarReady=Promise.all(['briar-foundation','rift-hall','hollow-cliffs','lost-canyon','broken-walls','prison-dungeons','snowbound-peaks','deep-ice-caves','iron-halls','great-furnace','shipwreck-shore','thunder-cliffs','palace-courtyard','sky-library','sunspire-orb','castle-gates','long-ascent','final-king','return-visits'].map(loadStoryBook)).then(books=>{briarBook={...books[0],npcs:Object.assign({},...books.map(b=>b.npcs)),nodes:Object.assign({},...books.map(b=>b.nodes)),events:Object.assign({},...books.map(b=>b.events))};return briarBook}).catch(e=>{console.warn(e);return null});
 function inBlackWoods(){return isCampaignAdventure()&&G.zone===0&&G.area===1;}
 function inLongAscent(){return isCampaignAdventure()&&G.zone===7&&G.area===1;}
@@ -3581,7 +3582,7 @@ function briarObjects(){if(G?.colossusArena&&G.boss?.dead)return [];
  if(!inBriarStory())return [];
  const s=adventureStoryState(),f=s.flags,i=s.items;
  const waterLevel=i['ic.lock.level']||0,showWaterReset=waterLevel>=3||!!f['ic.lock.frozen']&&waterLevel!==2;
- return (G.storyObjects||[]).filter(o=>!G.sortie||BFKeepSiege.show(G,o)).filter(o=>!inBriar()||BFBakery.show(G,o)).filter(o=>!inBriar()||!G.briarMill?.latched||!['briar.water','briar.mill.reset'].includes(o.key)).filter(o=>!(o.key==='lc.cage.north'&&(f['lc.north.open']||f['lc.north']))).filter(o=>!(o.key==='kd.lift.winch'&&f['kd.lift.open'])&&!(o.key==='kd.press.brake'&&f['kd.deep.open'])).filter(o=>o.key!=='gf.evac.call'||(!f['gf.evacuated']&&!(G.furnace?.remote||G.furnace)?.escortActive)).filter(o=>!(o.key==='hp.code.release'&&f['hp.code.open'])&&!(o.key==='hp.code.claim'&&(!f['hp.code.open']||f['hp.code.claimed']))).filter(o=>!(o.key==='gf.cache.release'&&f['gf.cache.open'])&&!(f['home.grain.open']&&['home.grain.spout','home.grain.hopper'].includes(o.key))).filter(o=>!(o.key==='rk.breach'&&f['rk.breach.start'])&&!(o.key==='lc.rail.release'&&f['lc.rail.open'])&&!(o.key==='ff.camp.release'&&f['ff.camp.open'])).filter(o=>!(o.key==='ff.heater'&&f['ff.heater'])&&!(o.key==='ih.cart'&&f['ih.cart'])&&!(o.key==='home.bell.alarm'&&f['home.bells.open'])&&!(o.key==='home.bell.cache'&&!f['home.bells.open'])&&!(o.key==='woods.tracks.release'&&f['woods.tracks.open'])&&!(o.key==='sc.code.claim'&&(!f['sc.code.open']||s.rewards['sc.stormshot']))&&!(o.key==='sc.code.note'&&f['sc.code.open'])&&!(o.key==='sc.ballista'&&f['sc.code.open'])&&!(o.key==='sc.code.fire'&&f['sc.code.open'])&&!(f['ic.lock.open']&&/^ic\.lock\.[123]$/.test(o.key))&&!(f['ic.lock.frozen']&&/^ic\.lock\.[12]$/.test(o.key))&&!(o.key==='ic.lock.3'&&!f['ic.lock.frozen'])&&!(o.key==='ic.lock.reset'&&(f['ic.lock.open']||!showWaterReset))&&(o.key!=='sc.fit'||!f['sc.boat.ready']&&['rudder','sail','rope'].some(k=>(adventureStoryState().items['sc.'+k]||0)>0&&!f['sc.installed.'+k]))).map(o=>({...o,available:(!inBriar()||BFBriarJourney.available(G,o.key))&&BFReturnVisits.available(o.key,adventureStoryState())&&(!inWindingCliffs()||BFHollowCliffs.available(o.key,s,G))&&(!inLongAscent()||BFLongAscent.available(o.key,G,G.ascent?.remote))&&(!inCastleGates()||BFCastleGates.available(o.key,G,G.castleGates?.remote))&&(!G.marbleArena||BFMarbleGuardian.available(o.key,G))&&(!inSkyLibrary()||BFSkyLibrary.available(o.key,G,G.library?.remote))&&(!inPalaceCourtyard()||BFPalaceCourtyard.available(o.key,G,G.court?.remote))&&(!inThunderCliffs()||BFThunderCliffs.available(o.key,G))&&(!inShipwreck()||BFShipwreckShore.available(o.key,G,G.shore?.remote))&&(!G.colossusArena||BFFurnaceColossus.available(G))&&(!inGreatFurnace()||BFGreatFurnace.available(o.key,G,G.furnace?.remote))&&(!inIronHalls()||BFIronHalls.available(o.key,G,G.iron?.remote))&&(!inIceCaves()||BFIceCaves.available(o.key,G,G.iceCaves?.remote))&&(!inPrison()||BFPrison.available(o.key,G,G.prison?.remote))&&(!inBrokenWalls()||BFBrokenWalls.available(o.key,G,G.keep?.remote))&&(!inLostCanyon()||BFLostCanyon.available(o.key,G,adventureStoryState(),MP.active&&!MP.isHost?G._canyonGuards:undefined))&&(o.key!=='hp.lift'||f['hp.quiet']||!(MP.active&&!MP.isHost?G._cliffGuards:G.enemies.filter(e=>e.cliffGuard&&!e.dead&&e.hp>0).length))&&(o.key!=='woods.rescue.release'||!(MP.active&&!MP.isHost?G._rescueGuards:G.enemies.filter(e=>e.bethGuard&&!e.dead&&e.hp>0).length))&&!(f['event.'+o.key])&&(o.key!=='briar.depart'||!(MP.active&&!MP.isHost?G._briarGuards:G.enemies.filter(e=>e.briarGuard&&!e.dead&&e.hp>0).length))}));
+ return (G.storyObjects||[]).filter(o=>BFWhiteout.available(G,o)&&(!G.sortie||BFKeepSiege.show(G,o))).filter(o=>!inBriar()||BFBakery.show(G,o)).filter(o=>!inBriar()||!G.briarMill?.latched||!['briar.water','briar.mill.reset'].includes(o.key)).filter(o=>!(o.key==='lc.cage.north'&&(f['lc.north.open']||f['lc.north']))).filter(o=>!(o.key==='kd.lift.winch'&&f['kd.lift.open'])&&!(o.key==='kd.press.brake'&&f['kd.deep.open'])).filter(o=>o.key!=='gf.evac.call'||(!f['gf.evacuated']&&!(G.furnace?.remote||G.furnace)?.escortActive)).filter(o=>!(o.key==='hp.code.release'&&f['hp.code.open'])&&!(o.key==='hp.code.claim'&&(!f['hp.code.open']||f['hp.code.claimed']))).filter(o=>!(o.key==='gf.cache.release'&&f['gf.cache.open'])&&!(f['home.grain.open']&&['home.grain.spout','home.grain.hopper'].includes(o.key))).filter(o=>!(o.key==='rk.breach'&&f['rk.breach.start'])&&!(o.key==='lc.rail.release'&&f['lc.rail.open'])&&!(o.key==='ff.camp.release'&&f['ff.camp.open'])).filter(o=>!(o.key==='ff.heater'&&f['ff.heater'])&&!(o.key==='ih.cart'&&f['ih.cart'])&&!(o.key==='home.bell.alarm'&&f['home.bells.open'])&&!(o.key==='home.bell.cache'&&!f['home.bells.open'])&&!(o.key==='woods.tracks.release'&&f['woods.tracks.open'])&&!(o.key==='sc.code.claim'&&(!f['sc.code.open']||s.rewards['sc.stormshot']))&&!(o.key==='sc.code.note'&&f['sc.code.open'])&&!(o.key==='sc.ballista'&&f['sc.code.open'])&&!(o.key==='sc.code.fire'&&f['sc.code.open'])&&!(f['ic.lock.open']&&/^ic\.lock\.[123]$/.test(o.key))&&!(f['ic.lock.frozen']&&/^ic\.lock\.[12]$/.test(o.key))&&!(o.key==='ic.lock.3'&&!f['ic.lock.frozen'])&&!(o.key==='ic.lock.reset'&&(f['ic.lock.open']||!showWaterReset))&&(o.key!=='sc.fit'||!f['sc.boat.ready']&&['rudder','sail','rope'].some(k=>(adventureStoryState().items['sc.'+k]||0)>0&&!f['sc.installed.'+k]))).map(o=>({...o,available:(!inBriar()||BFBriarJourney.available(G,o.key))&&BFReturnVisits.available(o.key,adventureStoryState())&&(!inWindingCliffs()||BFHollowCliffs.available(o.key,s,G))&&(!inLongAscent()||BFLongAscent.available(o.key,G,G.ascent?.remote))&&(!inCastleGates()||BFCastleGates.available(o.key,G,G.castleGates?.remote))&&(!G.marbleArena||BFMarbleGuardian.available(o.key,G))&&(!inSkyLibrary()||BFSkyLibrary.available(o.key,G,G.library?.remote))&&(!inPalaceCourtyard()||BFPalaceCourtyard.available(o.key,G,G.court?.remote))&&(!inThunderCliffs()||BFThunderCliffs.available(o.key,G))&&(!inShipwreck()||BFShipwreckShore.available(o.key,G,G.shore?.remote))&&(!G.colossusArena||BFFurnaceColossus.available(G))&&(!inGreatFurnace()||BFGreatFurnace.available(o.key,G,G.furnace?.remote))&&(!inIronHalls()||BFIronHalls.available(o.key,G,G.iron?.remote))&&(!inIceCaves()||BFIceCaves.available(o.key,G,G.iceCaves?.remote))&&(!inPrison()||BFPrison.available(o.key,G,G.prison?.remote))&&(!inBrokenWalls()||BFBrokenWalls.available(o.key,G,G.keep?.remote))&&(!inLostCanyon()||BFLostCanyon.available(o.key,G,adventureStoryState(),MP.active&&!MP.isHost?G._canyonGuards:undefined))&&(o.key!=='hp.lift'||f['hp.quiet']||!(MP.active&&!MP.isHost?G._cliffGuards:G.enemies.filter(e=>e.cliffGuard&&!e.dead&&e.hp>0).length))&&(o.key!=='woods.rescue.release'||!(MP.active&&!MP.isHost?G._rescueGuards:G.enemies.filter(e=>e.bethGuard&&!e.dead&&e.hp>0).length))&&!(f['event.'+o.key])&&(o.key!=='briar.depart'||!(MP.active&&!MP.isHost?G._briarGuards:G.enemies.filter(e=>e.briarGuard&&!e.dead&&e.hp>0).length))}));
 }
 // Only present, connected players in this exact scene may operate shared controls.
 function campaignActor(actor,living=true,maxAge=1.5){
@@ -3819,8 +3820,12 @@ function startSpillway(){
  if(!G.frostOfficers||G.iceRun)return;
  BFField.resetControls(G);
  if(!BFSpillway.begin(G))return;
+ openSpillwayWall();
+ updateInteractPrompt();
+}
+function openSpillwayWall(){
  // Only the ride opens the rear wall. Its side piers remain solid in combat.
- const wall=G.walls.find(w=>w.caveWall&&w.z===945&&w.x===0);
+ const wall=G.walls.find(w=>w.caveWall&&w.z===945&&w.x===0&&w.w>470);
  if(wall){
   G.walls.splice(G.walls.indexOf(wall),1,...[-1,1].map(d=>({...wall,x:d*590,w:710})),{...wall,w:470,invisible:true,cameraSolid:false});
   // The geography pass adds a second perimeter of painted ice spires.
@@ -3829,7 +3834,6 @@ function startSpillway(){
   for(const o of G.walls)if(o.geographyBoundary&&cuts(o))o.cameraSolid=false;
   G._obsDirty=true;G._obsIdx=null;
  }
- updateInteractPrompt();
 }
 function spillwayHint(){
  const r=G?.iceRun;let el=document.getElementById('spillwayHint');
@@ -3838,13 +3842,14 @@ function spillwayHint(){
   return;
  }
  if(!el){el=document.createElement('div');el.id='spillwayHint';el.innerHTML='<strong></strong><span></span>';document.body.appendChild(el);document.body.classList.add('downhill');}
- const title=r.reset?'Back to the last bend':r.s<2000?'Bellglass Run':r.s>=3600?'Officer approach':r.fast?'Breaking arch':'Snow shelf';
- const text=r.reset?(r.broken?'The ice gave way. Keep your speed up.':'Off the edge. Steer toward the pennants.'):
+ const title=r.transit==='lift'?'Upper shelf · service lift':r.transit?'Shelter rail':r.reset?'Back to the last bend':r.s<2000?(r.returning?'Bellglass Run':'Evacuate the shelf'):r.s>=3600?'Officer approach':r.fast?'Breaking arch':'Snow shelf';
+ const text=r.transit==='lift'?'Ride back up for a free descent':r.transit?'East cut · behind the officer camp':r.reset?(r.caught?'Overtaken by the slide. Ease off the brake.':r.broken?'The ice gave way. Keep your speed up.':'Off the edge. Steer toward the pennants.'):
  r.s<1170?controlKey('left')+' / '+controlKey('right')+' or stick to steer  ·  '+controlKey('down')+' or pull back to brake':
- r.s<2000?'← Snow shelf     ·     Breaking arch →':
+ r.s<2000?'← Snow shelf     ·     Arch to shelter →':
  r.s<3600?(r.fast?(r.s<3214?'Keep moving through the arch':'Clear! Bear left'):'Follow the teal flags'):
  r.s<4310?'Bank right →':r.s<5100?'← Turn back left':'Ready your weapon';
- if(el.firstChild.textContent!==title)el.firstChild.textContent=title;
+ const heading=!r.returning&&!r.transit&&!r.reset&&r.front>0&&r.s<5250?'Avalanche · '+Math.max(0,(r.s-r.front)/350).toFixed(1)+' s behind':title;
+ if(el.firstChild.textContent!==heading)el.firstChild.textContent=heading;
  if(el.lastChild.textContent!==text)el.lastChild.textContent=text;
 }
 function buildSnowbound(){
@@ -6305,6 +6310,7 @@ function loadArea(){
     if(!G.rescue.escaped)BFGuidedTutorial.start(G);
     questUpdate();
   }
+  if(inSnowbound())BFWhiteout.install(G);
   if(inBriar())BFBakery.install(G);
   if(isCampaignAdventure()&&G.zone===2&&(inPrison()||inBrokenWalls()||G.fallenArena))BFKeepSiege.install(G);
   if(inLostCanyon())BFSurvey.install(G,spawnEnemy,!MP.guest());
@@ -8872,7 +8878,7 @@ function buildHollowJourney(ctx){
 function canyonWindState(){
   if(!G?.canyonWind)return null;const p=G.p,w=G.canyonWind;w.time=G.time;
   const z=w.zones.find(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r&&Math.abs(p.y-z.y)<160);
-  if(!z)return {sheltered:true,push:0};
+  if(!z||inSnowbound()&&BFWhiteout.sheltered(G))return {sheltered:true,push:0};
   if(inSnowbound())return {sheltered:false,left:0,...BFSnowbound.wind(G.time),vane:z.vane};
   const left=Math.max(0,w.vanes[z.vane].until-G.time),cycle=Math.sin(G.time*.6);
   return {sheltered:false,left,push:left>0?0:cycle,vane:z.vane};
@@ -17980,7 +17986,20 @@ function updateWorld(dt){
     input.jumpEdge=input.dodgeEdge=input.attackEdge=false;
     if(!backgroundMenuMode&&!G.p.dead&&!G.p.downed){
       G.time+=dt;
-      BFSpillway.step(G,dt,moveX(),moveZ());
+      if(G.iceRun.transit)BFWhiteout.ride(G,dt,BFSpillway);
+      else {
+       BFSpillway.step(G,dt,moveX(),moveZ());
+       const r=G.iceRun;
+       if(r.active&&!r.returning&&r.front>0&&r.time>(r.rumble||0)){
+        const pressure=Math.max(0,1-(r.s-r.front)/720);
+        r.rumble=r.time+.47;
+        noise({f0:96+pressure*139,f1:65,type:'lowpass',dur:.83,vol:.027+pressure*.115,a:.11});
+       }
+       if(!G.iceRun.active){
+        BFWhiteout.remember(G,meta.run?.campaign,persist);
+        if(!G.iceRun.returning)toast(G.iceRun.route==='arch'?'Team safe. Take the east shelter rail to flank the officers.':'Team safe. The service lift runs once the officers fall.');
+       }
+      }
       if(!G.iceRun.active){G.interact=null;questUpdate();hudUpdate();SFX.pickup();}
     }
     return;
@@ -18030,6 +18049,7 @@ function updateWorld(dt){
   if(inIceCaves())BFIceCaves.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,toast},dt);
   if(inPrison()){const operator=campaignActor(G.prison.winch.owner);BFPrison.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,complete:finishPrisonEvent,toast,operator,hurt:(d,o)=>hurtPlayer(d,o.x,o.z,{name:o.name,attack:o.attack})},dt);const w=G.prison.winch,stamp=Math.floor(w.progress*20)+':'+(w.owner||'');if(stamp!==G._prisonWinchQuestStamp){G._prisonWinchQuestStamp=stamp;questUpdate();}}
   if(inBrokenWalls()){BFBrokenWalls.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,spawn:spawnEnemy,complete:finishKeepEvent,toast,players:[G.p,...(MP.active?Object.values(MP.peers).filter(p=>p.zone===G.zone&&p.area===G.area):[])]},dt);BFBrokenWalls.actors(G,adventureStoryState(),G.keep.remote);}
+  if(inSnowbound())BFWhiteout.step(G,dt,tone,toast);
   if(G.sortie)BFKeepSiege.tick(G,dt,{
     host:!MP.guest(),players:campaignParty(true).map(id=>campaignActor(id)).filter(Boolean),
     complete:inPrison()?finishPrisonEvent:finishKeepEvent,spawn:spawnEnemy,toast,burst,
@@ -21438,8 +21458,14 @@ function updateInteract(){
   if(G?.p?.dragonRide){G.interact={x:G.p.x,y:G.p.y+120,z:G.p.z,label:G.p.onGround?'Dismount dragon':'Land dragon',act:toggleDragonRide};updateInteractPrompt();return;}
   if(G?.devKeep){G.interact=devBeta().interact();updateInteractPrompt();return;}
   let it=null; const p=G.p;
+  const iceAction=G.frostOfficers&&isCampaignAdventure()&&BFWhiteout.action(G);
+  if(iceAction){
+    const tail=iceAction==='flank';
+    G.interact={...(tail?BFWhiteout.flank:BFWhiteout.lift),label:tail?'Ride the shelter rail behind the officers':'Service lift · ride Bellglass again',button:tail?'FLANK':'LIFT',act:()=>{if(BFWhiteout.board(G,iceAction,BFSpillway)){BFField.resetControls(G);if(!tail)openSpillwayWall()}}};
+    updateInteractPrompt();return;
+  }
   if(spillwayOpen()&&BFSpillway.near(p)){
-   G.interact={...BFSpillway.gate,label:'Ride the ice spillway',button:'SLIDE',service:'Optional descent to the officers  ·  Steer left first',act:()=>warpTo(()=>nextArea(false,true))};
+   G.interact={...BFSpillway.gate,label:'Evacuate the shelf · ride the spillway',button:'SLIDE',service:'Optional avalanche escape  ·  Steer left first',act:()=>warpTo(()=>nextArea(false,true))};
    updateInteractPrompt();return;
   }
   if(G.marksmanArena?.quarry){
@@ -27198,7 +27224,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2467"></script>
+<script type="module" src="./hero3d.js?v=2468"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

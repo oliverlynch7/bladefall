@@ -1814,7 +1814,9 @@ function playFor(p, A){
      Airborne uses Roll, matching the slice: the 26-clip pool contains NO jump animation, and a
      jump reads mostly from vertical motion, which the game already drives. A tucked pose from an
      existing clip beats inventing one. p.onGround and p.vy are the game's own fields. */
-  const airborne = p.onGround === false;
+  // A hanging hero and a rope launch have their own poses. Never play a jump
+  // somersault through the handhold or start one just before the landing.
+  const airborne = p.onGround === false&&!p.climb&&!p.airCarry;
   /* ATTACKS ARE PER WEAPON NOW, AND CHARGING HAS ITS OWN POSE.
      Oliver: "there's also no swing or charge attack animations applied."
      He is right, and it was worse than missing - EVERY attack in the game played 'Sword_Attack'
@@ -1934,8 +1936,9 @@ function playFor(p, A){
   } else {
     next.timeScale = 1;
     next.setLoop(THREE.LoopRepeat, Infinity); next.clampWhenFinished = false;
-    next.reset().fadeIn(0.15).play();
-    if(A.cur && clips[A.cur]) A.mixer.clipAction(clips[A.cur]).fadeOut(0.15);
+    const fade=p.climb?.type==='rope'?.045:.15;
+    next.reset().fadeIn(fade).play();
+    if(A.cur && clips[A.cur]) A.mixer.clipAction(clips[A.cur]).fadeOut(fade);
   }
   A.cur = name;
   /* Exposed so which clip is playing can be CHECKED rather than assumed - three animation bugs in
@@ -2081,6 +2084,42 @@ function syncLocalEquipment(){
   _lastWeaponKey=key;_lastArt=w?.art;_lastRar=w?.rarity;_reArming=true;
   equipForClass().finally(()=>{_reArming=false;});
 }
+// Restore before the next mixer tick, including on a class change or equipment swap.
+function releaseTraversal(anim){
+ if(!anim.crossPose)return;
+ for(const [bone,q] of anim.crossPose.bones)bone.quaternion.copy(q);
+ for(const [mesh,v] of anim.crossPose.hidden)mesh.visible=v;
+ anim.crossPose=null;
+}
+function poseTraversal(p,wrap,anim,reduced){
+ const c=p.climb,beam=Number.isFinite(p.balance);
+ if(!c&&!beam||p.dead||p.downed)return;
+ const state=anim.crossPose={bones:[],hidden:[]};
+ const bone=name=>{const b=wrap.getObjectByName(name);if(b)state.bones.push([b,b.quaternion.clone()]);return b;};
+ for(const name of ['WeaponPalmGrip','PirateFlintlock','PirateSaber']){
+  const o=wrap.getObjectByName(name);if(o){state.hidden.push([o,o.visible]);o.visible=false;}
+ }
+ const rope=c?.type==='rope',q=c?.q||0,f=beam?p.balance:0;
+ const raise=rope?1:beam?0:Math.sin(q*Math.PI);
+ const sway=beam?(reduced?0:Math.sin((p.runAnim||0)*.7)*.04)+f*.17:0;
+ bone('Torso')?.rotateX(beam?.05:rope?-q*.22:raise*.37);
+ bone('Body')?.rotateZ(-sway);
+ for(const side of ['L','R']){
+   const sign=side==='L'?1:-1;
+   for(const name of ['UpperArm','LowerArm','Fist'])bone(name+side);
+   const thigh=bone('UpperLeg'+side),calf=bone('LowerLeg'+side);
+   if(beam)thigh?.rotateZ(-sign*.074);
+   else{
+    thigh?.rotateX(rope?-.28+sign*.19+q*.47:-.45-raise*(sign>0?.84:.16));
+    calf?.rotateX(rope?.64:.84*raise);
+   }
+   const hand=beam?[sign*1.06,1.48+sign*sway,.17]:rope?[sign*.38,2.04,.47]:
+     [sign*.43,Math.max(.91,Math.min(2.04,(c.height+3)/20)),.64];
+   armTo(wrap,side,wrap.localToWorld(new THREE.Vector3(...hand)),
+    wrap.localToWorld(new THREE.Vector3(sign*.93,1.12,.12)),null,beam||rope?1:Math.min(1,(1-q)*3));
+ }
+}
+
 export function drawHero3D(p, t, firstPass=true){
   /* Swap the model when the weapon changes. equipWeapon runs only on load and on class change, so
      without this the right model appeared only if you happened to spawn holding it - picking up a
@@ -2180,6 +2219,7 @@ export function drawHero3D(p, t, firstPass=true){
       else wrap.visible=false;
     }
 
+    releaseTraversal(anim);
     window.BFField?.release(wrap);
     restoreEmotePose(anim);
     restoreWeaponAction(anim);
@@ -2212,7 +2252,8 @@ export function drawHero3D(p, t, firstPass=true){
     applyWeaponAction(p,wrap,anim,rec?rec.model:HERO3D.model,dt);
     applyEmotePose(p,wrap,anim);
     downedPose(p,wrap,anim,dt);
-    if(!p._portrait&&window.__BF3?.meta.camMode!=='fps')
+    if(!p._portrait&&(p.climb||Number.isFinite(p.balance)))poseTraversal(p,wrap,anim,window.__BF3?.meta.reduceMotion);
+    else if(!p._portrait&&window.__BF3?.meta.camMode!=='fps')
       window.BFField?.pose(wrap,p,_isLocal?window.__BF3?.meta.classId:p.classId,dt,window.__BF3?.G,window.__BF3?.meta.reduceMotion);
     if(p.sitting&&window.BFSocial?.seatHeight){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){wrap.position.y+=window.BFSocial.seatHeight-hip.getWorldPosition(new THREE.Vector3()).y;wrap.updateMatrixWorld(true);}}
     if(p.dragonRide){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){const at=hip.getWorldPosition(new THREE.Vector3());wrap.position.y+=(p.y||0)+46-at.y;wrap.updateMatrixWorld(true);}}
@@ -2247,6 +2288,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
     const fp=_isLocal&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
+    if(fp&&p.climb&&wrap.visible){hidden.push(wrap);wrap.visible=false;}
     const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;
     const restoreMount=mountView?hideRiddenDragon(window.__BF3?.G?.pet):null;

@@ -127,6 +127,8 @@
   #bDodge.pressed{background:rgba(58,157,208,.6);}
   #bDodge.cooling{opacity:.4;}
   #bInteract{width:74px;height:74px;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 120px);font-size:12px;font-weight:800;background:rgba(232,163,61,.34);border-color:rgba(255,210,120,.5);}
+  #interactprompt.crossing{top:12px!important;bottom:auto!important;min-width:0;max-width:41vw;padding:6px 11px;gap:8px}
+  @media(max-width:820px){#interactprompt.crossing .interact-detail{display:none}#interactprompt.crossing{top:76px!important;max-width:42vw}}
   #bInteract.pressed{background:rgba(232,163,61,.64);}
   #interactprompt{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-100%);background:rgba(12,13,18,.88);border:1px solid var(--amber);border-radius:9px;padding:4px 10px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;box-shadow:0 0 14px rgba(232,163,61,.45);}
   #petlabel{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-100%);font-size:10.5px;font-weight:800;letter-spacing:.03em;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000;}
@@ -1111,6 +1113,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./siege-art.js?v=2440"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
+<script src="./traversal.js?v=2452"></script>
 <script src="./fieldcraft.js?v=2450"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
@@ -1312,7 +1315,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.451.0-training-guard';
+const VERSION3D='2.452.0-high-wire';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -11060,7 +11063,14 @@ window.addEventListener('keydown',e=>{
   if(act==='loot'){ if(mode==='play'&&!e.repeat){ e.preventDefault(); initAudio(); cycleLootMode(); } return; }
   if(act==='auto'){if(mode==='play'&&!e.repeat){e.preventDefault();initAudio();toggleAuto();}return;}
   if(act==='ping'){ e.preventDefault(); if(mode==='play'&&!e.repeat){ initAudio(); dropPing(); } return; }
-  if(act==='interact'){if(mode==='play'&&!e.repeat){e.preventDefault();initAudio();doInteract();}return;} },true);
+  if(act==='interact'){if(mode==='play'&&!e.repeat){
+    e.preventDefault();initAudio();doInteract();
+    if(G?.grip?.type==='rope'&&!G.grip.release)G.grip.code=e.code;
+  }return;} },true);
+// Hold and release on a keyboard, or tap once to attach and again to launch.
+window.addEventListener('keyup',e=>{
+ const a=G?.grip;if(mode==='play'&&a?.type==='rope'&&a.code===e.code&&a.t>=.18)a.release=true;
+},true);
 window.addEventListener('keyup',e=>{const code=BFPartyNavigation.keyCode(e),act=heldKeyboard.get(code)||keyAction(code);heldKeyboard.delete(code);if(act==='partyTeleport'){partyHeld=false;partyNeedsRelease=false;partyCancel();}if(act&&MOVE_ACTS[act])input[act]=[...heldKeyboard.values()].includes(act);},true);   // keyup always clears, edit mode or not - a latched axis is worse than a missed one
 // ── GAMEPAD. Standard mapping: left stick + D-pad = move, A=jump, X=attack, B=dodge, Y=interact,
 //    LB/RB/LT/RT = skills 1-4, Start = pause, right stick = camera (shoulder/first-person). Auto-detected. ──
@@ -14322,7 +14332,7 @@ function classCastCompanionOrder(){
 
 }
 function useSkill(i){
-  if(mode!=='play'||!G||!Number.isInteger(i)||i<0||i>3) return; const p=G.p; if(p.dead||p.downed||p._pvpDead||p.dragonRide) return;
+  if(mode!=='play'||!G||!Number.isInteger(i)||i<0||i>3) return; const p=G.p; if(p.dead||p.downed||p._pvpDead||p.dragonRide||p.climb) return;
   if(c2def()){ const S=c2CurSkills(), s=S[i]; const cs=classState(meta.classId);
     if(!s){ const nx=c2NextChoice(); if(nx){ queueChoiceRank=nx; toast('Pick your rank-'+nx+' option first'); } else toast('🔒 Skill '+(i+1)+' unlocks at a later rank'); return; }
     if(p.skillCd[i]>0) return;
@@ -16390,17 +16400,17 @@ const MP={
     hp:p?Math.round(p.hp):0, hpm:p?Math.max(1,Math.round((typeof effMaxHp==='function')?effMaxHp(p):(p.maxHp||100))):100,
     face:BFFaceOptions.appearance(meta), hair:(p&&p.hairStyle)||meta.hairStyle||'short', hairc:(p&&p.hairColor)||meta.hairColor||'#3a2a1c',
     spec:p?.spectating?1:0,w:(p&&p.weapon)?this.wsnap(p.weapon):null, dn:(p&&p.downed)?1:0, downLeft:p?.downed?BFPartyFeedback.clamp(p.downT,0,60):undefined, rescue:BFPartyFeedback.rescue(this.rescue),
-    wa:window.BFWeaponActions?.valid(p?.weaponAction),
+    cp:BFTraversal.valid(p?.climb),wa:window.BFWeaponActions?.valid(p?.weaponAction),
     am:p?this.motion({ground:p.onGround,vx:p.vx,vy:p.vy,vz:p.vz,pose:p.combatPose,emote:p.emote}):null,
     at:(p&&p.atkTimer>0)?+(p.atkTimer.toFixed(2)):0, sc:(p&&p.swingCombo)||0, sb:p?.saberSwingT||0, si:p?.swingId||0, ca:p?.chargeAmt||0, th:p?.throwHideT||0, ta:p?.throwHideArche||null, dg:(p&&p.dodgeTimer>0)?1:0,   // swing/cast anim + dodge, so allies see your attacks
     pt:(G&&G.pet)?[G.pet.id,Math.round(G.pet.x),Math.round(G.pet.z),Math.round(G.pet.y||0),+((G.pet.yaw||0).toFixed(2)),Math.max(0,Math.round(G.pet.hp||0)),Math.max(1,Math.round(G.pet.maxHp||1)),G.pet.dead?1:0,+(G.pet.breathT||0).toFixed(2),+(G.pet.breathYaw||0).toFixed(3),G.pet.mounted?1:0,G.pet.flying?1:0,G.pet.sitting?1:0,+(G.pet.atkT||0).toFixed(3)]:undefined,
     mn:(G&&G.minions&&G.minions.length)?G.minions.slice(0,24).map(m=>[Math.round(m.x),Math.round(m.z),Math.round(m.y||0),+((m.yaw||0).toFixed(2))]):undefined }; },
-  mkPeer(s){ return {travelTo:BFPartyFeedback.rescue({id:s.travelTo})?.id||null,face:BFFaceOptions.appearance(s.face),riding:!!s.riding,sitting:!!s.sitting,busy:validActivity(s.busy),lookTier:BFClassLooks.valid(s.lookTier),tw:Number.isSafeInteger(s.tw)?s.tw:0,area:s.area,def:{shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))},motion:this.motion(s.am),weaponAction:window.BFWeaponActions?.valid(s.wa),cosmetics:validCosmeticAppearance(s.cosmetics),trialAccess:s.trialAccess||[],hall:!!s.hall,id:s.id,name:s.name||'Warden',cls:s.cls||'',cid:s.cid||'',disguise:!!s.disguise,lvl:s.lvl||1,petName:s.ptn||'',skin:s.skin||'knight',zone:s.zone==null?-1:s.zone,hp:s.hp||0,hpm:s.hpm||100,
+  mkPeer(s){ return {travelTo:BFPartyFeedback.rescue({id:s.travelTo})?.id||null,face:BFFaceOptions.appearance(s.face),riding:!!s.riding,sitting:!!s.sitting,busy:validActivity(s.busy),lookTier:BFClassLooks.valid(s.lookTier),tw:Number.isSafeInteger(s.tw)?s.tw:0,area:s.area,def:{shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))},motion:this.motion(s.am),climb:BFTraversal.valid(s.cp),weaponAction:window.BFWeaponActions?.valid(s.wa),cosmetics:validCosmeticAppearance(s.cosmetics),trialAccess:s.trialAccess||[],hall:!!s.hall,id:s.id,name:s.name||'Warden',cls:s.cls||'',cid:s.cid||'',disguise:!!s.disguise,lvl:s.lvl||1,petName:s.ptn||'',skin:s.skin||'knight',zone:s.zone==null?-1:s.zone,hp:s.hp||0,hpm:s.hpm||100,
     weapon:s.w||null, hair:s.hair||'short', hairc:s.hairc||'#3a2a1c', rank:Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null,spectating:!!s.dn&&(s.spec===1||s.spec===true),downed:!!s.dn, downLeft:s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null,rescue:BFPartyFeedback.rescue(s.rescue), prisonRevives:s.prisonRevives?1:0, petRaw:s.pt||null, pet:this._petRender(s.pt,null), mnRaw:s.mn||null, minions:this._mnRender(s.mn),
     at:s.at||0, sc:s.sc||0, sb:s.sb||0, si:s.si||0, ca:s.ca||0, th:s.th||0, ta:s.ta||null, dodge:!!s.dg,
     x:s.x,y:s.y,z:s.z,yaw:s.yaw||0, tx:s.x,ty:s.y,tz:s.z,tyaw:s.yaw||0, last:0}; },
-  applyPos(q,s){q.travelTo=BFPartyFeedback.rescue({id:s.travelTo})?.id||null;q.face=BFFaceOptions.appearance(s.face);q.riding=!!s.riding;q.sitting=!!s.sitting;q.busy=validActivity(s.busy);q.lookTier=BFClassLooks.valid(s.lookTier);if(Number.isSafeInteger(s.tw)&&s.tw>0&&s.tw!==q.tw){q.x=s.x;q.y=s.y;q.z=s.z;}q.tw=Number.isSafeInteger(s.tw)?s.tw:0;q.area=s.area;q.def={shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))};q.motion=this.motion(s.am);q.weaponAction=window.BFWeaponActions?.valid(s.wa);q.cosmetics=validCosmeticAppearance(s.cosmetics);if(Array.isArray(s.trialAccess))q.trialAccess=s.trialAccess;q.hall=!!s.hall; q.disguise=!!s.disguise; q.tx=s.x; q.ty=s.y; q.tz=s.z; q.tyaw=s.yaw||0; if(s.zone!=null)q.zone=s.zone; q.hp=s.hp; if(s.hpm)q.hpm=s.hpm; if(s.w)q.weapon=s.w; if(s.hair)q.hair=s.hair; if(s.hairc)q.hairc=s.hairc; q.rank=Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null;q.spectating=!!s.dn&&(s.spec===1||s.spec===true);q.downed=!!s.dn;q.downLeft=s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null;q.rescue=BFPartyFeedback.rescue(s.rescue);q.prisonRevives=s.prisonRevives?1:0; if(s.skin)q.skin=s.skin; if(s.name)q.name=s.name; if(s.cls!=null)q.cls=s.cls; if(s.cid)q.cid=s.cid; if(s.lvl!=null)q.lvl=s.lvl; if(s.ptn!=null)q.petName=s.ptn; q.petRaw=s.pt||null; q.pet=this._petRender(s.pt,q.pet); q.mnRaw=s.mn||null; q.minions=this._mnRender(s.mn); if(s.at&&s.at>(q.at||0))q.at=s.at; q.sc=s.sc||0; q.sb=s.sb||0; q.si=s.si||0; q.ca=s.ca||0; q.th=s.th||0; q.ta=s.ta||null; q.dodge=!!s.dg; q.last=0; },
-  snap(q){ return {travelTo:q.travelTo||null,face:BFFaceOptions.appearance(q.face),riding:!!q.riding,sitting:!!q.sitting,busy:validActivity(q.busy),lookTier:BFClassLooks.valid(q.lookTier),tw:q.tw||0,area:q.area,def:q.def,am:this.motion(q.motion),wa:window.BFWeaponActions?.valid(q.weaponAction),cosmetics:validCosmeticAppearance(q.cosmetics),trialAccess:q.trialAccess,hall:q.hall,id:q.id,name:q.name,cls:q.cls,cid:q.cid,rank:q.rank,disguise:!!q.disguise,lvl:q.lvl,ptn:q.petName||undefined,skin:q.skin,zone:q.zone,hp:q.hp,hpm:q.hpm,w:q.weapon,hair:q.hair,hairc:q.hairc,spec:q.spectating?1:0,dn:q.downed?1:0,downLeft:q.downLeft,rescue:BFPartyFeedback.rescue(q.rescue),at:q.at||0,sc:q.sc||0,sb:q.sb||0,si:q.si||0,ca:q.ca||0,th:q.th||0,ta:q.ta||null,dg:q.dodge?1:0,x:q.tx,y:q.ty,z:q.tz,yaw:q.tyaw,pt:q.petRaw||undefined,mn:q.mnRaw||undefined}; },
+  applyPos(q,s){q.travelTo=BFPartyFeedback.rescue({id:s.travelTo})?.id||null;q.face=BFFaceOptions.appearance(s.face);q.riding=!!s.riding;q.sitting=!!s.sitting;q.busy=validActivity(s.busy);q.lookTier=BFClassLooks.valid(s.lookTier);if(Number.isSafeInteger(s.tw)&&s.tw>0&&s.tw!==q.tw){q.x=s.x;q.y=s.y;q.z=s.z;}q.tw=Number.isSafeInteger(s.tw)?s.tw:0;q.area=s.area;q.def={shield:!!s.def?.shield,guard:!!s.def?.guard,warp:Math.max(0,Math.min(3,Number(s.def?.warp)||0))};q.motion=this.motion(s.am);q.climb=BFTraversal.valid(s.cp);q.weaponAction=window.BFWeaponActions?.valid(s.wa);q.cosmetics=validCosmeticAppearance(s.cosmetics);if(Array.isArray(s.trialAccess))q.trialAccess=s.trialAccess;q.hall=!!s.hall; q.disguise=!!s.disguise; q.tx=s.x; q.ty=s.y; q.tz=s.z; q.tyaw=s.yaw||0; if(s.zone!=null)q.zone=s.zone; q.hp=s.hp; if(s.hpm)q.hpm=s.hpm; if(s.w)q.weapon=s.w; if(s.hair)q.hair=s.hair; if(s.hairc)q.hairc=s.hairc; q.rank=Number.isFinite(s.rank)?Math.max(1,Math.min(10,Math.floor(s.rank))):null;q.spectating=!!s.dn&&(s.spec===1||s.spec===true);q.downed=!!s.dn;q.downLeft=s.dn&&Number.isFinite(s.downLeft)?BFPartyFeedback.clamp(s.downLeft,0,60):null;q.rescue=BFPartyFeedback.rescue(s.rescue);q.prisonRevives=s.prisonRevives?1:0; if(s.skin)q.skin=s.skin; if(s.name)q.name=s.name; if(s.cls!=null)q.cls=s.cls; if(s.cid)q.cid=s.cid; if(s.lvl!=null)q.lvl=s.lvl; if(s.ptn!=null)q.petName=s.ptn; q.petRaw=s.pt||null; q.pet=this._petRender(s.pt,q.pet); q.mnRaw=s.mn||null; q.minions=this._mnRender(s.mn); if(s.at&&s.at>(q.at||0))q.at=s.at; q.sc=s.sc||0; q.sb=s.sb||0; q.si=s.si||0; q.ca=s.ca||0; q.th=s.th||0; q.ta=s.ta||null; q.dodge=!!s.dg; q.last=0; },
+  snap(q){ return {travelTo:q.travelTo||null,face:BFFaceOptions.appearance(q.face),riding:!!q.riding,sitting:!!q.sitting,busy:validActivity(q.busy),lookTier:BFClassLooks.valid(q.lookTier),tw:q.tw||0,area:q.area,def:q.def,am:this.motion(q.motion),cp:BFTraversal.valid(q.climb),wa:window.BFWeaponActions?.valid(q.weaponAction),cosmetics:validCosmeticAppearance(q.cosmetics),trialAccess:q.trialAccess,hall:q.hall,id:q.id,name:q.name,cls:q.cls,cid:q.cid,rank:q.rank,disguise:!!q.disguise,lvl:q.lvl,ptn:q.petName||undefined,skin:q.skin,zone:q.zone,hp:q.hp,hpm:q.hpm,w:q.weapon,hair:q.hair,hairc:q.hairc,spec:q.spectating?1:0,dn:q.downed?1:0,downLeft:q.downLeft,rescue:BFPartyFeedback.rescue(q.rescue),at:q.at||0,sc:q.sc||0,sb:q.sb||0,si:q.si||0,ca:q.ca||0,th:q.th||0,ta:q.ta||null,dg:q.dodge?1:0,x:q.tx,y:q.ty,z:q.tz,yaw:q.tyaw,pt:q.petRaw||undefined,mn:q.mnRaw||undefined}; },
   // ---- HOST ----
   async host(cb,pvp){ if(this.active){ cb&&cb(true,this.code); return; }
     if(!await this.loadLib()){ cb&&cb(false,'no internet'); return; }
@@ -16742,7 +16752,7 @@ const MP={
          anonymous plain object and the only rig available was yours. */
       const pausedSafe=q.busy==='Paused'&&!this.pvp;
       const pp={ ...BFFaceOptions.appearance(q.face),pausedSafe,dragonRide:q.riding?{}:null,sitting:!!q.sitting,lookTier:q.lookTier, cosmetics:q.cosmetics, peerId:q.id, cid:q.cid||'', x:q.x, y:q.y||0, z:q.z, yaw:q.yaw||0, vx:q.motion?q.motion.vx:(mv2>0.2?60:0), vz:q.motion?.vz||0, vy:q.motion?.vy||0, onGround:q.motion?.ground!==false, combatPose:q.motion?.pose||null, emote:q.motion?.emote?{...q.motion.emote,t:q.motion.emote.t+(performance.now()-q.motion.emote.stamp)/1000}:null,
-        weaponAction:q.weaponAction,skin:q.skin||'knight', weapon:pw, runAnim:t*7, atkTimer:q.at||0, dodgeTimer:q.dodge?0.2:0, invuln:0, hurtFlash:0,
+        climb:q.climb,weaponAction:q.weaponAction,skin:q.skin||'knight', weapon:pw, runAnim:t*7, atkTimer:q.at||0, dodgeTimer:q.dodge?0.2:0, invuln:0, hurtFlash:0,
         dead:false, downed:!!q.downed, swingCombo:q.sc||0, saberSwingT:q.sb||0, swingId:q.si||0, chargeAmt:q.ca||0, throwHideT:q.th||0, throwHideArche:q.ta||null, hairStyle:q.hair||'short', hairColor:q.hairc||'#3a2a1c' };
       const chessPose=window.BFSocial?.peerPose?.(q);if(chessPose)Object.assign(pp,chessPose);
       if(pausedSafe||q.downed)Object.assign(pp,{weaponAction:null,vx:0,vy:0,vz:0,combatPose:null,emote:null,atkTimer:0,dodgeTimer:0,saberSwingT:0,chargeAmt:0,throwHideT:0});
@@ -17801,7 +17811,9 @@ function updateWorld(dt){
     if(Math.random()<0.25) G.particles.push({x:p.x+(Math.random()-0.5)*16,y:p.y+8,z:p.z+(Math.random()-0.5)*16,vx:0,vy:50,vz:0,life:0.3,color:'#cfd6df',sz:2}); }
   if(meta.camMode!=='far' && (mx||mz)){ // movement is relative to where the camera points (shoulder + first-person)
     const cy=(G.camYaw==null?Math.PI:G.camYaw), f=-mz, r=mx; mx=f*Math.sin(cy)-r*Math.cos(cy); mz=f*Math.cos(cy)+r*Math.sin(cy); }
-  if(p.dodgeTimer>0){ p.vx=p.dashX*560; p.vz=p.dashZ*560;
+  const climbing=BFTraversal.step(G,mx,mz,input,dt);
+  if(climbing){BFField.resetControls(G);}
+  else if(p.dodgeTimer>0){ p.vx=p.dashX*560; p.vz=p.dashZ*560;
     /* LIGHT FEET (bladedancer r3 b, index.html:2214): "Dodging through an enemy parries their next
        attack automatically." Wired 2026-08-12. Like Quick Hands it is NOT one of section E's dead
        passives — `bd_feet` has always been reported WIRED, and it is: its one reader is `effSpeed`,
@@ -17847,7 +17859,10 @@ function updateWorld(dt){
     // Rime (Frostfell): the ice takes your grip — slower to build speed, much slower to shed it
     // A permanent TINY bit of momentum: base friction retains a little speed so you ease to a stop
     // (proportional to how fast you were going) instead of halting on a dime. Ice pushes it to a real slide.
-    const ice=(G.haz==='slick')?(p.slide||0):0, acc=8*(1-ice*0.55), fr=0.865+ice*0.11, cut=4-ice*3.7;
+    const ice=(G.haz==='slick')?(p.slide||0):0,coasting=!p.onGround&&p.airCarry>0;
+    // Carry rope momentum with time-based drag. Keep ordinary air and ice handling intact.
+    const fr=coasting?Math.exp(-5.8*dt):.865+ice*.11,cut=4-ice*3.7;
+    const acc=coasting?.855*(1-fr)/Math.max(.00001,fr*dt):8*(1-ice*.55);
     /* Thornwild drags on the TOP SPEED, not on acceleration: braking and turning still feel like
        yours, you are simply wading. Slowing acceleration instead reads as input lag, which is the
        one thing a movement hazard must never feel like. */
@@ -17860,6 +17875,7 @@ function updateWorld(dt){
     const gain=!ice&&p.onGround&&!p.dragonRide&&!p.castPlantT?BFField.response(p,mx,mz,moveSpd):1;
     if(mx!==0) p.vx+=mx*moveSpd*dt*acc*gain; p.vx*=fr; if(Math.abs(p.vx)<cut) p.vx=0;
     if(mz!==0) p.vz+=mz*moveSpd*dt*acc*gain; p.vz*=fr; if(Math.abs(p.vz)<cut) p.vz=0;
+    if(!p.onGround&&p.airCarry>0)moveSpd=Math.max(moveSpd,p.airCarry);
     const sp=Math.hypot(p.vx,p.vz); if(sp>moveSpd){ p.vx*=moveSpd/sp; p.vz*=moveSpd/sp; }
     if(Math.hypot(mx,mz)>0.2){ const ty=Math.atan2(p.vx,p.vz); let d=ty-p.yaw;
       while(d>Math.PI)d-=6.283; while(d<-Math.PI)d+=6.283; p.yaw+=d*Math.min(1,dt*(!ice&&p.onGround?18:14)); }
@@ -17931,7 +17947,7 @@ function updateWorld(dt){
   if((G.time*4|0)!==G._skTick){ G._skTick=(G.time*4|0); skillbarUpdate(); }
   if(G.lootCard) lootTick();
   if(G.marksmanArena)BFMarksman.ride(G,dt,input);
-  if(!p.dragonRide&&!G.marksmanArena?.ride){
+  if(!climbing&&!p.dragonRide&&!G.marksmanArena?.ride){
   const ledgeJump=BFField.readControls(G,p,input,dt,!!backgroundMenuMode||mode!=='play');
   if(input.jumpEdge){ input.jumpEdge=false; if(p.onGround||p.jumps<p.maxJumps){ p.vy=p.onGround||ledgeJump?560:400; /* second jump is a small hop */ p.onGround=false; p.jumps++; p.varJump=true;
     /* SKY ARMOR, the Skylancer's rank-9 option b: "Nothing can hit you in the first moment after a
@@ -18002,7 +18018,8 @@ function updateWorld(dt){
   }
   }else {BFField.resetControls(G);input.attackEdge=false;} // mounted travel owns jump, descent and combat input
   updateMovers(dt);
-  if(p.dragonRide){if(backgroundMenuMode&&pauseState().protected)BFDragonRiding.sync(G);else BFDragonRiding.step(G,dt,input,mx,mz,dragonTravelWorld());stopFx('footstep');}
+  if(climbing)stopFx('footstep');
+  else if(p.dragonRide){if(backgroundMenuMode&&pauseState().protected)BFDragonRiding.sync(G);else BFDragonRiding.step(G,dt,input,mx,mz,dragonTravelWorld());stopFx('footstep');}
   else {
   if(!p.onGround) p.vy-=1500*dt;
   p.x+=p.vx*dt; p.z+=p.vz*dt;
@@ -18037,7 +18054,9 @@ function updateWorld(dt){
   { const mv2=Math.hypot(p.vx||0,p.vz||0)>25 && p.onGround;   // file-SFX loops: footsteps while walking, heartbeat when critical
     if(mv2 && mode==='play'&&(!isCampaignAdventure()||!window.BFScoring||meta.actionDetailAudio===false)){ loopFx('footstep'); } else { stopFx('footstep'); }
     if(mode==='play' && p.hp>0 && p.hp<=effMaxHp(p)*0.15){ loopFx('heartbeat'); } else { stopFx('heartbeat'); } }
+    if(!backgroundMenuMode&&mode==='play'&&!p.onGround&&BFTraversal.miss(G,mx,mz))BFField.resetControls(G);
   } // ordinary player physics
+  BFTraversal.balance(G);
   // ride moving platforms
   if(!G.bonusActive&&p.onGround&&!p.dragonRide) for(const mv of G.movers){ if(Math.abs(p.y-mv.h)<3 && Math.abs(p.x-mv.x)<mv.w/2+p.r*0.4 && Math.abs(p.z-mv.z)<mv.d/2+p.r*0.4){ p.x+=mv.x-mv.px; if(!mv.betaMover&&!mv.prisonLift&&!mv.furnaceLift)p.y+=mv.h-(mv.py==null?mv.h:mv.py); break; } }
   // jump pads launch you
@@ -20747,11 +20766,12 @@ function enterSparringRoom(remote=false){
   G.walls.push({x:155,z:335,w:44,d:34,h:68,invisible:true});
   for(const z of [-350,-50,225])for(const x of [-520,520])G.walls.push({x,z,w:94,d:18,h:112,invisible:true});
   for(const x of [383,487])G.walls.push({x,z:515,w:20,d:30,h:144,invisible:true});
+  BFTraversal.rig(G);
   G.trainSpawn={x:0,z:-125};G.trainState={name:'No bout',start:0,hits:0,dealt:0,taken:0,defeats:0,active:false,result:'Training desk: ahead on the left'};
   {const d=spawnEnemy('dummy',-470,-185);d.dummy=true;d.active=true;d.dropT=0;d.range=true;}
   G.lastSafe={x:0,z:420};G.startPos={x:0,z:420};G.goalPos={x:0,z:RZ};G.bounds={minX:-560,maxX:560,minZ:-560,maxZ:560};G.progressEnd=RZ;
   p.x=0;p.z=420;p.y=0;p.vx=p.vy=p.vz=0;p.yaw=Math.PI;p.onGround=true;mode='play';showOverlay(false);showGameUI(true);musicForScene();skillbarUpdate();hudUpdate();
-  document.getElementById('stagetag').textContent='SPARRING HALL';questUpdate();toast('Training desk on the left; bestiary on the right. Practice has no penalties or rewards.');
+  document.getElementById('stagetag').textContent='SPARRING HALL';questUpdate();toast('Training desk on the left; bestiary on the right. Try the crane walk beyond the bestiary.');
   meta.hero=snapOf(p);persist();
   spawnPet();if(MP.active)MP.onEnter(MP.SPARRING);
 }
@@ -20888,6 +20908,8 @@ function updateSparringHud(){
   if(s?.active&&!G.enemies.some(e=>e.practice&&!e.dead)){s.active=false;s.end=G.time;s.result='Bout won · no rewards';G.p.hp=effMaxHp(G.p);G.p.mana=G.p.maxMana||100;hudUpdate();}
   else if(s?.active&&s.result==='Enter the ring'&&G.p.x>=G.pit.minX&&G.p.x<=G.pit.maxX&&G.p.z>=G.pit.minZ&&G.p.z<=G.pit.maxZ)s.result='Fight!';
   G._sparHudState=s?.result;
+  const hint=BFTraversal.hint(G,controlKey);
+  if(hint){el.innerHTML='<b>Crane walk</b><span>'+htmlSafe(hint)+'</span>';return;}
   const stance=BFSteel.kit(G.p.weapon);
   const defense=(stance?controlKey('guard')+' '+stance.guard:'No weapon guard')+' · '+controlKey('dodge')+' Dodge';
   el.innerHTML=`<b>⚔ ${htmlSafe(s?.name||'Training hall')}</b><span>${htmlSafe(s?.result||'Choose a bout')}</span>${s&&s.name!=='No bout'?`<br>${Math.max(0,Math.floor((s.end??G.time)-s.start))}s · ${s.defeats} defeated · ${s.hits} hits<br><span>${Math.round(s.dealt)} dealt · ${Math.round(s.taken)} taken</span>`:''}<small>${htmlSafe(BFField.handling(G.p.weapon,classFamilyOk(G.p.weapon),meta.autoAttack,controlKey('guard')))}</small><span class="sparkeys-hint">${hallBindings()?'Practice · ':''}${htmlSafe(defense)}</span>`;
@@ -21082,6 +21104,8 @@ function updateInteract(){
   if(G?.p?.dragonRide){G.interact={x:G.p.x,y:G.p.y+120,z:G.p.z,label:G.p.onGround?'Dismount dragon':'Land dragon',act:toggleDragonRide};updateInteractPrompt();return;}
   if(G?.devKeep){G.interact=devBeta().interact();updateInteractPrompt();return;}
   let it=null; const p=G.p;
+  const crossing=BFTraversal.interaction(G);
+  if(crossing){G.interact=crossing;updateInteractPrompt();return;}
   // Buffer only nearby dialogue and its first choices, before the player presses E.
   const voiceNpcs=[...new Map([...(G.hubNpcs||[]),...(G.storyNpcs||[])].map(n=>[n.id,n])).values()].filter(n=>Math.hypot(n.x-p.x,n.z-p.z)<360).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,2);
   for(const n of voiceNpcs)BFHubDialogue.warm(n,G.hub&&!G.riftHall?null:briarBook,G.hub&&!G.riftHall?null:G.storyState,meta,G.hub&&!G.riftHall?hubNpcGreeting(n):null);
@@ -21240,7 +21264,9 @@ function updateInteractPrompt(){
  const pr=document.getElementById('interactprompt'),btn=document.getElementById('bInteract');
  const it=G?.interact&&mode==='play'&&!window.BF_LOADING?.active?G.interact:null;
  if(!it){pr?.classList.add('hide');btn?.classList.add('hide');return;}
+ if(btn&&btn.textContent!==(it.button||'TALK'))btn.textContent=it.button||'TALK';
  btn?.classList.remove('hide');if(!pr)return;
+ pr.classList.toggle('crossing',!!it.button);
  const quest=G.hub&&it.anchorNpc&&returnHubInfo(it.anchorNpc),badge=quest?.fresh?'<span class="npcquest" aria-hidden="true">!</span>':'';
  const detail=quest?.fresh?(quest.status==='ready'?'Quest ready to turn in':'Quest available'):it.service||'Press the key or click to interact';
  const key=controlHint('interact');
@@ -23633,6 +23659,7 @@ function drawWaystation(t){
      again around themselves. */
   deferOn();
   if(G.sparringRoom){
+    BFTraversal.draw(G,t,{firstPerson:meta.camMode==='fps',bx,pushM,mv,rotX,rotY,rotZ,popM});
     // The clear fight lane is surrounded by an authored training hall, not scattered generic crates.
     const R=G.ring||{cx:0,cz:-60,hx:330,hz:330}, cx=R.cx, cz=R.cz, hx=R.hx, hz=R.hz;
     const gold='#d8b568', stone='#45525b', dark='#26323b', wood='#614832', pale='#b8c4bd';
@@ -26644,7 +26671,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2450"></script>
+<script type="module" src="./hero3d.js?v=2452"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

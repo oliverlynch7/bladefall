@@ -4500,3 +4500,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Choose Try guard preset at the Sparring Hall Training Desk. Right-click guards with compatible weapons, Shift dodges, and Rebind edits this visit only. Leaving restores saved controls.
 - Thrown weapons and flintlock shots check the whole flight path for cover. Axes and scythes turn back at solid cover. Hammer shockwaves respect obstacles and boss stagger recovery.
 - Added a repeatable loadout check for equipped weapons, the bag portrait, class restrictions, attacks and grip clearance across every class and outfit tier.
+
+### 2.452.0 · Crane Walk
+
+- Try the new practice route on the right side of the Sparring Hall, just past the bestiary. The floor below offers a quick retry.
+- Keep moving toward a reachable lip on a short jump to pull up. Release or back away to drop. Gates, maze walls, incidental props and ordinary falls stay out of the catch system.
+- Interact to take the crane rope. Hold and release the key or tap again to launch. Jump also releases. A narrow timber finishes the crossing with free movement and no balance meter.

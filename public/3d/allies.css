@@ -1,0 +1,16 @@
+#ovcard:has(.ally-card){width:min(790px,94vw);max-width:790px}
+#ovcard .card.ally-card{max-width:none;width:100%;max-height:92dvh;overflow:auto;padding:clamp(12px,3vw,28px);text-align:left;background:radial-gradient(ellipse at 12% -30%,#274757,transparent 78%),#101925;color:#eee0c4}
+.ally-card header{text-align:center}.ally-card header p:not(.ovsub){max-width:55ch;margin:0 auto 18px;color:#cbd7d4;font-size:15px;line-height:1.4}
+.ally-body{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+.ally-body nav{display:grid;gap:4px}
+.ally-entry{display:flex;align-items:center;gap:12px;background:#08121c77;border:1px solid #b29a7438;border-radius:6px;color:#fff2cf;text-align:left;padding:8px 13px;cursor:pointer}
+.ally-entry b{font:600 17px Georgia,serif}.ally-entry svg{width:31px;color:var(--hue)}.ally-entry small{display:block;color:#c5cbd1;font:13px system-ui}
+.ally-entry em{white-space:nowrap;margin-left:auto;color:var(--hue);font:600 12px system-ui}.ally-entry.fav,.ally-entry:hover{border-color:var(--hue);background:linear-gradient(95deg,#374752,#162535)}
+.ally-body section{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(144deg,#22323f,#101924);padding:18px 23px;border:1px solid #ad926166;border-top:3px solid var(--hue);border-radius:7px;line-height:1.4}
+.ally-body section small,.ally-body strong{color:var(--hue)}.ally-body section small{text-transform:uppercase;font:600 12px system-ui;letter-spacing:2px}
+.ally-body h3{font:600 32px Georgia;margin:4px 0}.ally-body section p{margin:9px 0;color:#d1dadd}
+.ally-stats{display:flex;gap:14px;flex-wrap:wrap;padding:10px 0;border-block:1px solid #d1b28040;font:600 14px system-ui}
+.ally-note{color:#ffdfae;font-size:15px;margin:14px 0}
+.ally-card button.bigbtn{width:100%;display:block;margin:0 auto}#allyBack{width:50%;margin-top:13px}
+#journalAllies{background:#162532;border:1px solid #ad9364;border-radius:6px;padding:9px 15px;color:#ffdb9f;font:600 15px Georgia;cursor:pointer}
+@media(max-width:630px){.ally-body{grid-template-columns:1fr;gap:8px}.ally-body nav{grid-template-columns:repeat(2,1fr)}.ally-entry{padding:8px;gap:6px}.ally-entry svg{width:22px}.ally-entry em,.ally-entry small{display:none}.ally-entry b{font-size:15px}.ally-body h3{font-size:25px}.ally-body section{padding:11px 14px}.ally-card header p:not(.ovsub){font-size:13px;margin-bottom:8px}}

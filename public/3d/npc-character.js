@@ -48,11 +48,11 @@ function oracle(p,b){
  };
  return actor;
 }
-export function makeCharacter(id,standard=false){
- const p=persona(id),b=sketch();
+export function makeCharacter(id,standard=false,profile,gear){
+ const p=profile||persona(id),b=sketch();
  if(standard&&id==='grant')p.prop='standard';
  if(id==='sunspire_orb')return oracle(p,b);
- tailor(p,b);portrait(p,b);
+ tailor(p,b);portrait(p,b);gear?.(b);
  const actor=b.finish(p),j=b.joints,state=actor.face.state,v=[...intent[p.rest]],pose=poses[p.gesture];
  const phase=p.seed*.051,reach=p.gesture==='fret'||p.gesture==='care',rigid=p.gesture==='order'||p.gesture==='brace';
  const carry=['hammer','mallet','wrench','tongs','pick','book','fan','tally','chisel','tray','crook'].includes(p.prop);

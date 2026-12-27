@@ -4564,3 +4564,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Use the Waystone or visit the desk just west of it to spend Guild Seals. The first seven chapters award two per first clear, starting at the Brute. The four optional regions award one each. Previous victories count.
 - Build a practice balcony, garden, workshop, chart room, evening market and concert square along the river. Choose any order and watch the crew at each site. Former abbey patients come to visit.
 - Existing forge access, departures and purchased upgrades stay independent. The full city costs 18 seals. Replaying an area never pays another seal.
+
+### 2.463.0 · Adventuring Allies
+
+- Choose one solo Ally from the Waystone or recruit through the journal on the road. Keep your own equipment and pet. An Ally who falls stays down through retries until the next outing.
+- Free Bren from the western camp in Black Woods and silence the signal. Protect the abbey patients to meet Nell Reed. Look for Tess’s maps near the north cages once the prisoners reach shelter.
+- Bring the shift out of the Great Furnace for Orin, cut Kit Vale free in the wreck cave on Thunder Cliffs or save the Sky Library records for Sela. Each travels with signature gear, their own combat timing and a reason to help.
+- Checked isolated saves, boss retries, a dive, a two-client local party and staged encounters. Companion tuning and travel distances still benefit from longer playtests.

@@ -10,7 +10,17 @@ for(const room of ['campaign','hub','hall','sparring','arena'])for(const scene o
 for(const scene of [undefined,'old','current']){const c=fixture(source);c.mp.onGuestData({t:'revive',id:'guest',scene});ok((c.revives||0)===(scene==='current'?1:0),'revive requires current scene '+scene);c.mp.onGuestData({t:'revive',id:'other',scene});ok((c.revives||0)===(scene==='current'?1:0),'only target receives revive '+scene);}
 ok(!source.includes("c.send({t:'wipe'})"),'all outgoing wipes are scene-stamped');
 
-function boat(s){const c=fixture(s),packets=[];c.G.voyage={};Object.assign(c.mp,{active:true,isHost:true,conns:[{open:true,send:d=>packets.push(d)}]});Object.assign(c,{MP:c.mp,BFShipCrossing:{current:()=>({kind:'failed'}),reconcileCrew(){},advance(){},drain:()=>[{type:'failed'}]},briarId:()=> 'local',voyageCrew:()=>[],voyageHud(){},questUpdate(){}});vm.runInContext(cut(s,'function voyageTick(dt){','function buildLongAscent()'),c);c.voyageTick(.016);return {packets,deaths:c.deaths};}
+function boat(s,permadeath=true){
+ const c=fixture(s),packets=[],crossing=require('../public/3d/ship-crossing.js');
+ const voyage=c.G.voyage=crossing.create({epoch:'test',crew:[{id:'mate'}]});
+ Object.assign(voyage,{failed:true,hull:0});
+ Object.assign(c.mp,{active:true,isHost:true,conns:[{open:true,send:d=>packets.push(d)}]});
+ Object.assign(c,{MP:c.mp,isPermadeath:()=>permadeath,BFShipCrossing:{current:crossing.current,rescue:crossing.rescue,reconcileCrew(){},advance(){},drain:()=>[{type:'failed'}]},briarId:()=> 'local',voyageCrew:()=>[],voyageHud(){},questUpdate(){}});
+ vm.runInContext(cut(s,'function voyageTick(dt){','function buildLongAscent()'),c);
+ c.voyageTick(.016);return {packets,deaths:c.deaths,voyage};
+}
+const normalBoat=boat(source,false);
+ok(normalBoat.voyage.skiff>0&&!normalBoat.voyage.failed&&!normalBoat.deaths&&!normalBoat.packets.length,'normal sailing loss triggers skiff rescue without a wipe');
 const oldBoat=boat(before),newBoat=boat(source);ok(oldBoat.packets.length===2&&oldBoat.packets.some(d=>!d.scene),'baseline reproduces duplicate unstamped boat wipe');ok(newBoat.packets.length===1&&newBoat.packets[0].scene==='current'&&newBoat.deaths===1,'actual voyage failure emits one scene-bound wipe');
 
 const host={G:{p:{},hub:false},window:{},console};vm.createContext(host);vm.runInContext('mp={conns:[],placeMsg:()=>null,combatScene:()=>"current",routeRevive(){this.routes=(this.routes||0)+1;},'+cut(source,'  wireGuest(c){','  broadcast(){')+'};',host);const handlers={};host.mp.wireGuest({_pid:'guest',on:(key,fn)=>handlers[key]=fn});handlers.open();for(const scene of [undefined,'old','current'])handlers.data({t:'revive',id:'host',scene});ok(host.mp.routes===1,'host rejects unscoped and old-scene revive requests');
@@ -21,5 +31,11 @@ const a=craft(craftOld),b=craft(craftNow);for(let i=0;i<180;i++){const w={p:{x:M
 splits=0;a.updateCampaignCraft({p:{x:0,z:0}});const oldSplits=splits;splits=0;b.updateCampaignCraft({p:{x:0,z:0}});const newSplits=splits;ok(oldSplits===461&&newSplits===0,'461 cell decodes removed per frame');
 function bench(c){const t=performance.now();for(let i=0;i<1000;i++)c.updateCampaignCraft({p:{x:i%700,z:-1440}});return performance.now()-t;}bench(a);bench(b);const timing={beforeMs:bench(a),afterMs:bench(b)};
 const nowKeep=fs.readFileSync('public/3d/keep-art.js','utf8');ok(!cut(nowKeep,'export function updateKeep(w){','window.__keepObstacleDrawn').includes("cell.split"),'Keep culling does not reparse cell strings');
-for(const name of ['campaign-craft-scene','keep-art','outskirts-art']){const s=fs.readFileSync('public/3d/'+name+'.js','utf8');ok(s.includes('matrixAutoUpdate=false'),'static batch transform frozen '+name);ok(source.includes('"./'+name+'.js?v=2342":"./'+name+'.js?v=2343"'),'one cache remap for '+name);}
+const {imports}=JSON.parse(source.match(/<script type="importmap">([^<]+)/)[1]);
+for(const name of ['campaign-craft-scene','keep-art','outskirts-art']){
+ const s=fs.readFileSync('public/3d/'+name+'.js','utf8');
+ ok(s.includes('matrixAutoUpdate=false'),'static batch transform frozen '+name);
+ const path='./'+name+'.js?v=',mapped=imports[path+'2342'];
+ ok(mapped===path+(name==='campaign-craft-scene'?'2343':'2459')&&!imports[mapped],'one cache remap for '+name);
+}
 console.log(JSON.stringify({checks,oldCellDecodes:oldSplits,newCellDecodes:newSplits,syntheticUpdaterTiming:timing,pass:true}));

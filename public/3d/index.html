@@ -1350,7 +1350,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.478.1-close-combat';
+const VERSION3D='2.478.2-aftercare';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -14473,7 +14473,7 @@ function receiveAid(d,c){
  const by=MP.isHost?c?._pid:d.by;
  if(!by||by===MP.myId||(!MP.peers[by])||!['cast','thanks'].includes(d.kind)||typeof d.key!=='string'||d.key.length>128)return;
  const kit=healerKit();if(!kit.peers().includes(MP.peers[by]))return;
- const packet={t:'springAid',kind:d.kind,key:d.key,by,to:d.to,scene:d.scene,spell:d.spell,secondary:d.secondary===true,traits:Array.isArray(d.traits)?d.traits.slice(0,4):[]};
+ const packet={t:'springAid',kind:d.kind,key:d.key,by,to:d.to,scene:d.scene,spell:d.spell,secondary:d.secondary===true,aftercare:d.aftercare===true&&MP.peers[by].aftercare===true,traits:Array.isArray(d.traits)?d.traits.slice(0,4):[]};
  if(packet.to===kit.id||packet.to==='*')BFHealer.receive(G,kit,by,packet);
  if(MP.isHost&&packet.to!==kit.id)relayAid(packet,c);
 }
@@ -16156,7 +16156,7 @@ function hurtPlayer(dmg,sx,sz,by){
   if(p.shieldHp>0){ const a=Math.min(p.shieldHp,dmg); p.shieldHp-=a; dmg-=a;   // Barrier soaks it
     burst(p.x,p.y+30,p.z,'#c9a6ff',6); if(p.shieldHp<=0) p.shieldT=0; if(dmg<=0){ p.invuln=0.5; hudUpdate(); return; } }
   dmg=Math.max(1,Math.round(dmg*(1-defenseR(p))));
-  if(G.care?.wards.size){dmg=BFHealer.absorb(G,healerKit(),p,dmg,by);if(dmg<=0){p.invuln=.5;hudUpdate();return}}
+  if(G.care?.wards.has(p)||G.care?.lining.has(p)){dmg=BFHealer.absorb(G,healerKit(),p,dmg,by);if(dmg<=0){p.invuln=.5;hudUpdate();return}}
   if(meta.classId==='healer'||MP.active)BFHealer.harm(G,p,dmg,by);
   p.hp-=dmg; p.invuln=0.7; p.hurtFlash=0.3;if(p.hp>0)legendEvent("hurt");if(G.sparringRoom&&G.trainState)G.trainState.taken+=dmg;if(backgroundMenuMode||['pause','menu','npc','journal','inspection','chess'].includes(mode))menuDamageWarning();
   if(by?.src&&by.attack!=='a ranged attack')window.BF_HOSTILE_ART?.impact(G,{owner:'enemy',src:by.src,x:p.x,y:p.y+p.h*.5,z:p.z});

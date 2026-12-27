@@ -68,6 +68,28 @@ for(const spell of ['hl_mend','hl_echo']){
   assert.equal(H.absorb(scene,kit,scene.p,11,{}),aftercare?5:11);
  }
 }
+// Exercise the game's relay and the actual damage gate. A plain call to
+// H.absorb alone misses both ways a valid Mend could lose its protection.
+const receive=html.slice(html.indexOf('function receiveAid('),html.indexOf('for(const spell of BFHealer.spells)SKILL_FX'));
+const hit=html.slice(html.indexOf('dmg=Math.max(1,Math.round(dmg*(1-defenseR(p))))',html.indexOf('function hurtPlayer(')),html.indexOf("if(meta.classId==='healer'||MP.active)BFHealer.harm",html.indexOf('function hurtPlayer(')));
+assert(hit.includes('BFHealer.absorb')&&receive.includes('BFHealer.receive'));
+for(const spell of ['hl_mend','hl_echo'])for(const enabled of [false,true]){
+ const target={hp:30,maxHp:100,x:0,z:0},G={p:target,time:2};
+ const peer={id:'pal',cid:'healer',rank:2,aftercare:enabled,x:0,z:30,hp:50};
+ const MP={active:true,isHost:true,worldStateScene:()=>42,peers:{pal:peer}};
+ const healerKit=()=>({id:'me',cap:a=>a.maxHp,peers:()=>[peer],pulse(){},block(){}});
+ let sent;
+ const room=vm.createContext({G,MP,BFHealer:H,healerKit,relayAid:d=>{sent=d},defenseR:()=>0,hudUpdate(){}});
+ vm.runInContext(receive+'\nfunction applyHit(dmg,by){const p=G.p;'+hit+';return dmg}',room);
+ const msg={scene:42,by:'pal',to:'friend',kind:'cast',key:'pal-1',spell,aftercare:true};
+ room.receiveAid(msg,{_pid:'pal'});
+ assert.equal(sent.aftercare,enabled);
+ room.receiveAid({...sent,to:'me'},{_pid:'pal'});
+ assert(target.hp>30);
+ assert.equal(G.care.wards.size,0);
+ assert.equal(room.applyHit(15,{}),enabled?9:15);
+ assert.equal(room.applyHit(15,{}),15);
+}
 console.log(tests,'branch checks, 72 permanent upgrades, four reset cycles on every class, Mend and remote aftercare passed');
 
 const reward=html.slice(html.indexOf('function showClearReward('),html.indexOf('function showGameUI('));

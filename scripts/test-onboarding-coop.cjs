@@ -1,6 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');let count=0;const ok=(v,m)=>{assert(v,m);count++;};
 const source=fs.readFileSync('public/3d/index.html','utf8');
 const c={partyChannel:null,BFPartyFeedback:require('../public/3d/party-feedback.js'),window:{},G:{p:{hp:100,maxHp:100,level:7}},meta:{heroName:'Test',classId:'mage',gender:'female',skinTone:'#884b35',eyeShape:'soft',eyeColor:'#ff4a8a',mouthStyle:'smile',browStyle:'none',faceAdjust:{eyeY:25,mouthTilt:-40}},CLASSES:{mage:{disp:'Mage'}},playerActivity:()=>'',BFClassLooks:{valid:n=>n||0,tier:()=>0},cosmeticAppearance:()=>null,validCosmeticAppearance:v=>v,validActivity:v=>v||'',petNameplate:()=>'',performance:{now:()=>0}};
+c.BFTraversal=require('../public/3d/traversal.js');
 vm.createContext(c);vm.runInContext(fs.readFileSync('public/3d/face-options.js','utf8'),c);c.BFFaceOptions=c.window.BFFaceOptions;
 const start=source.indexOf('  selfState(){'),end=source.indexOf('  // ---- HOST ----',start);
 vm.runInContext('mp=({'+source.slice(start,end)+'})',c);Object.assign(c.mp,{myId:'h',zone:-1,motion:v=>v||null,_petRender:()=>null,_mnRender:()=>null});

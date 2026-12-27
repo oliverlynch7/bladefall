@@ -4672,3 +4672,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Soften an enemy as it passes through the first-person camera. Preserve the guard pose and attack animation, including when returning to shoulder or overhead. Combat and saves are unchanged.
 - Remove the duplicate white guard plate from the rigged Sentinel and Siege Knight. Other guards keep their facing marker, which fades near the eye.
 - Checked staged crossings, 60 moving views across ten scenes, enemy facing and boss attack tests, camera resets and a pre-update Mage save in the local build.
+
+### 2.478.2 · Healer protection
+
+- Aftercare on Mend and Echoing Mend now absorbs one hit without requiring an active Shelter. The three-second limit and 6% cap stay the same.
+- Carry the upgrade through party messages when the sender has it equipped. The recipient still checks the caster and owns their HP.
+- Verified self-healing, both directions of a local WebRTC pair, expiry, an ordinary unupgraded cast and an older Mage reload. Extended the regression coverage to the party relay and player damage path. Refreshed older co-op fixtures for travel, allies and shipwreck rescue.

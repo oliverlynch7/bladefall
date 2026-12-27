@@ -1195,7 +1195,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./enemy-stride.js?v=2434"></script>
 <script src="./prison-combat.js?v=2415d"></script>
 <link rel="stylesheet" href="./prison-menu.css?v=2306"><script src="./prison-menu.js?v=2097"></script>
-<script src="./loading.js?v=2292"></script>
+<script src="./loading.js?v=2459"></script>
 <script src="./sprint-race.js?v=2255"></script>
 <link rel="stylesheet" href="./sprint-race.css?v=2255">
 <link rel="stylesheet" href="./hub-dialogue.css?v=2428">
@@ -1325,7 +1325,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.458.0-muster';
+const VERSION3D='2.459.0-crossing';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1769,14 +1769,21 @@ function musEl(key){
     musEls[key]=a; }
   return a;
 }
-function musFade(el,to,ms,stopAt){                    // volume ramp; el is parked (not destroyed) when it hits 0
+function releaseTrack(el){
+  if(!el||el===musCur)return;
+  for(const key in musEls)if(musEls[key]===el){
+    delete musEls[key];
+    try{el.removeAttribute('src');el.load();}catch{}
+  }
+}
+function musFade(el,to,ms,stopAt){
   if(!el) return;
   const from=el.volume, t0=Date.now(), dur=Math.max(1,ms||900);
   if(el._f) clearInterval(el._f);
   el._f=setInterval(()=>{
     const k=Math.min(1,(Date.now()-t0)/dur);
     try{ el.volume=Math.max(0,Math.min(1,from+(to-from)*k)); }catch(e){}
-    if(k>=1){ clearInterval(el._f); el._f=null; if(stopAt&&el.volume<=0.001){ try{ el.pause(); el.currentTime=0; }catch(e){} } }
+    if(k>=1){ clearInterval(el._f); el._f=null; if(stopAt&&el.volume<=0.001){ try{ el.pause(); el.currentTime=0; }catch(e){} releaseTrack(el); } }
   },40);
 }
 function musicPlay(key,opts){
@@ -1790,7 +1797,7 @@ function musicPlay(key,opts){
   musCurKey=key; musCur=el;
   if(!musicOK()){ if(prev) musFade(prev,0,300,true); return; }
   const vol=musicVolume(key);
-  if(gameAudioPaused){ el.volume=vol; return; }
+  if(gameAudioPaused){ if(prev&&prev!==el)musFade(prev,0,250,true); el.volume=vol; return; }
   if(prev&&prev!==el) musFade(prev,0,opts.fade||900,true);
   el.loop=opts.loop!==false; el.volume=0;
   const p=el.play();
@@ -1878,7 +1885,7 @@ function bindAudioSettings(){
   if(ss) ss.addEventListener('input',()=>{ initAudio(); setSfxVol((+ss.value)/100); const v=document.getElementById('sfxVal'), i=document.getElementById('sfxIcon'); if(v) v.textContent=ss.value+'%'; if(i){ i.classList.toggle('ico-sound-on',+ss.value>0); i.classList.toggle('ico-sound-off',+ss.value===0); } SFX.pickup(); });   // hear the new level as you drag
 }
 function musicRefresh(){                              // called when the toggle flips
-  if(!musicOK()){ for(const k in musEls){ const e=musEls[k]; if(e._f) clearInterval(e._f); try{ e.pause(); e.currentTime=0; }catch(x){} e.volume=0; } musCur=null; musCurKey=null; return; }
+  if(!musicOK()){ for(const k in musEls){ const e=musEls[k]; if(e._f) clearInterval(e._f); try{ e.pause(); e.currentTime=0; }catch(x){} e.volume=0; } musCur=null; musCurKey=null; for(const e of Object.values(musEls))releaseTrack(e); return; }
   const k=musCurKey; musCurKey=null; if(k) musicPlay(k,{fade:400});
 }
 /* ---------------- Audio (procedural WebAudio: noise + filters + sweeps) ---------------- */
@@ -1910,6 +1917,7 @@ function pauseGameAudio(keepMusic){
   const all=keepMusic?[...musicStings]:[...Object.values(musEls),...musicStings];   // keepMusic: pause menu leaves the current track playing
   for(const a of all){
     if(a._f){ clearInterval(a._f); a._f=null; }
+    if(a!==musCur&&!musicStings.has(a)){releaseTrack(a);continue;}
     if(!a.paused){ pausedHtmlAudio.push(a); try{ a.pause(); }catch(e){} }
   }
   if(actx&&actx.state==='running'){ const p=actx.suspend(); if(p&&p.catch) p.catch(()=>{}); }
@@ -6160,11 +6168,18 @@ function arriveByTrain(){
  if(document.pointerLockElement)document.exitPointerLock();
 }
 function travelReduced(){return !!meta.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function prepareEntry(zi,area){
+ const Z=ZONES[zi],stage=STAGES[(area===-1?Z.boss:Z.areas[area])?.stage];
+ if(!stage)return;
+ const foes=area===-1?[stage.boss==='colossus'&&stage.theme==='marble'?'marblecolossus':stage.boss]:
+  [...(THEMEMOBS[stage.theme]||[]),...(Z.areas[area].quests||[]).map(q=>q.mob)];
+ window.__bfWarmRegion?.(Z.id,foes);
+}
 function rideFromTown(gate,area){
  const town=G,zi=gate.zi;
  if(mode!=='menu'||!BFTransit.allowed(town,gate)||zi>(meta.zoneMax||0)||BFTransit.current)return;
  if(MP.guest()){wsResume();toast('Your party leader starts the journey from the station.');return;}
- const back=()=>{if(G===town){gatherAtStation(null);releaseKeyboard();wsResume();updateInteract();}};
+ const back=()=>{if(G===town){window.__bfCancelWarm?.();gatherAtStation(null);releaseKeyboard();wsResume();updateInteract();}};
  const commit=()=>{
   if(G!==town)return;
   if(!BFTransit.allowed(G,gate)||zi>(meta.zoneMax||0))return back();
@@ -6175,6 +6190,7 @@ function rideFromTown(gate,area){
  const repeat=!!(meta.zoneDone?.[ZONES[zi].id]||meta.zoneSeen?.[ZONES[zi].id]),reduce=travelReduced();
  if(!window.__HUB_ART_ACTIVE||!three3DLive()){commit();return;}
  if(!BFTransit.start(town,gate,{repeat,reduce,commit,back}))return;
+ prepareEntry(zi,area);
  releaseKeyboard();showOverlay(false);showGameUI(false);mode='journey';G.interact=null;
  if(document.pointerLockElement)document.exitPointerLock();
 }
@@ -6184,7 +6200,11 @@ function openCampaignEntry(zi,back=wsResume,gate=null){
  const Z=ZONES[zi];if(!Z||zi>(meta.zoneMax||0))return;
  window.__bfWarmRegion?.(Z.id);
  if(!meta.zoneDone?.[Z.id]){
-  const travel=()=>ride?rideFromTown(gate,0):portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id],passage});
+  const travel=()=>{
+   if(ride)return rideFromTown(gate,0);
+   prepareEntry(zi,0);
+   return portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id],passage});
+  };
   const offer=fieldOffer(zi+1);
   if(!offer){travel();return;}
   const origin=G;releaseKeyboard();mode='menu';showGameUI(false);
@@ -6199,7 +6219,7 @@ function openCampaignEntry(zi,back=wsResume,gate=null){
  const card=document.querySelector('[data-dialogue-menu]');
  if(passage)card.dataset.passage=passage;
  if(ride)card.dataset.ride='1';
- for(const button of card.querySelectorAll('[data-replay-area]'))button.onclick=()=>{if(used||G!==world||mode!=='menu'||!button.isConnected||!meta.zoneDone?.[Z.id])return;used=true;const area=Number(button.dataset.replayArea);if(ride)rideFromTown(gate,area);else enterZone(zi,area);};
+ for(const button of card.querySelectorAll('[data-replay-area]'))button.onclick=()=>{if(used||G!==world||mode!=='menu'||!button.isConnected||!meta.zoneDone?.[Z.id])return;used=true;const area=Number(button.dataset.replayArea);if(ride)rideFromTown(gate,area);else {prepareEntry(zi,area);enterZone(zi,area);}};
  document.getElementById('backBtn').onclick=()=>{if(used||G!==world||!card.isConnected)return;used=true;back();};
  BFHubDialogue.selectFirst(card);
 }
@@ -25876,6 +25896,8 @@ function frame(ts){
     storyToast(G._arrivalLine);G._arrivalLine=null;
   }
    if(window.BF_LOADING?.active){acc=0;}else{acc+=dt; while(acc>=DT){ BFRenderMotion.capture(G);update(DT); acc-=DT; }}
+   // Paint the travel curtain before a synchronous scene build blocks the main thread.
+   if(window.BF_LOADING?.paintCurtain?.()){acc=0;requestAnimationFrame(frame);return;}
    updateSparringHud();
   renderDelta=dt;const restoreMotion=BFRenderMotion.begin(G,acc/DT,mode==='play'&&!backgroundMenuMode&&!BF_LOADING.active&&!BFPortalTravel.blocking);
   try{
@@ -26854,7 +26876,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2446","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2443","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2443","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2440","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2440","./mob3d.js?v=2216":"./mob3d.js?v=2440","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2440","./mob3d.js?v=2311":"./mob3d.js?v=2440"}}</script>
+<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2446","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2459","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2459","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2459","./mob3d.js?v=2216":"./mob3d.js?v=2459","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2459","./mob3d.js?v=2311":"./mob3d.js?v=2459","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -26870,7 +26892,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2458"></script>
+<script type="module" src="./hero3d.js?v=2459"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

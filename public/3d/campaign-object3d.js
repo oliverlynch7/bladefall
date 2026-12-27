@@ -168,7 +168,13 @@ let group,world,objects,actors=[],drawn=new WeakSet();
 export function syncCampaignObjects(scene,dt=1/60){
  const b=window.__BF3,g=b?.G,defs=window.BFCampaignObjects;
  const eligible=defs&&g&&!g.hub&&!g.trial&&!g.side&&!g.delve&&!g.devBriar&&g.area>=0&&g.zone>=0&&g.zone<8;
- if(!eligible){if(group)group.visible=false;drawn=new WeakSet();window.__campaignObjectDrawn=drawn;window.__CAMPAIGN_OBJECT_STATS={total:0,visible:0,triangles:0,meshes:0,templates:templates.size,items:[]};return;}
+ if(!eligible){
+  if(group){
+   group.removeFromParent();group=world=objects=null;actors=[];
+   for(const model of templates.values())for(const item of model.meshes)item.geometry.dispose();
+   templates.clear();
+  }
+  drawn=new WeakSet();window.__campaignObjectDrawn=drawn;window.__CAMPAIGN_OBJECT_STATS={total:0,visible:0,triangles:0,meshes:0,templates:templates.size,items:[]};return;}
  if(world!==g||objects!==g.storyObjects){
   group?.removeFromParent();group=new T.Group();group.name='Campaign clues and supplies';world=g;objects=g.storyObjects;actors=[];drawn=new WeakSet();scene.add(group);
   const shared=new Map();

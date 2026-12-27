@@ -1,3 +1,4 @@
+import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
@@ -13,10 +14,10 @@ export const wantsFrost=w=>!failed&&w.zone==='frost'&&!w.hub&&!w.trial&&!w.arena
 export const frostReady=()=>kit.size>=7;
 export function loadFrost(){
   if(pending)return pending;
-  pending=new Promise(resolve=>new GLTFLoader().load('./frost-assets/frost-kit.glb',g=>{
+  pending=new Promise(resolve=>loadKit(new GLTFLoader(),'./frost-assets/frost-kit.glb',g=>{
     try{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const co=geo.attributes.color,mean=new THREE.Color(0,0,0);for(let i=0;i<co.count;i++){mean.r+=co.getX(i);mean.g+=co.getY(i);mean.b+=co.getZ(i)}mean.multiplyScalar(1/co.count);kit.set(o.name,{geo,mean,tri:(geo.index?.count||geo.attributes.position.count)/3});});if(!frostReady())throw Error('Incomplete Frostfell kit');upgradeCampaignKit(kit,'frost');}
     catch(e){failed=true;console.warn('[frost-art]',e)}resolve();
-  },undefined,e=>{failed=true;console.warn('[frost-art] Original scenery fallback',e);resolve()}));return pending;
+  },undefined,e=>{failed=true;console.warn('[frost-art] Original scenery fallback',e);resolve()}));return ownKit('frost',pending,()=>kit,()=>{kit.clear();pending=null;failed=false;});
 }
 const material=campaignMaterial('ice',{vertexColors:true,emissive:'#07111a'});
 const snowMaterial=campaignMaterial('snow',{vertexColors:true}),woodMaterial=campaignMaterial('wood',{vertexColors:true}),rockMaterial=campaignMaterial('stone',{vertexColors:true});

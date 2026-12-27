@@ -4538,3 +4538,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - Look for the red pennants behind the Watchtower after Sunspire. Grant carries the standard, Martin brings tools and Professor Ellis joins the march to Castle Duskmoor. The column holds the road when you reach the gates.
 - Nessa and Novice Linn can join the march after their respective expeditions. Both rescues remain optional. Board again to skip the march on a later visit.
+
+### 2.459.0 · Lighter returns to Bellbridge
+
+- Begin loading the chosen region and its encounter roster on departure. The travel curtain can paint before the first scene build.
+- Retire outgoing scenery, costumes, quest objects, healing pads, enemy sources and faded music. Reuse the city kit on capable devices.
+- Retry a broken scenery request once. A second failure keeps the route playable with fallback scenery and allows a fresh attempt next visit.
+- Ten staged round trips covered the eight main destinations in a throttled desktop browser. Returning after the eight distinct trips left 529 renderer geometries versus 1,293 before cache cleanup. Cold loads still have long frames.

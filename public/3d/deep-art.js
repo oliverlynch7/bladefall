@@ -1,3 +1,4 @@
+import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
@@ -21,10 +22,10 @@ export const wantsDeep=w=>!!profiles[w.zone]&&!failed.has(w.zone)&&!w.hub&&!w.tr
 export const deepReady=w=>kits.get(w.zone)?.size===10;
 export function loadDeep(w){
   const zone=w.zone;if(pending.has(zone))return pending.get(zone);
-  const promise=new Promise(resolve=>new GLTFLoader().load(`./${zone}-assets/${zone}-kit.glb`,g=>{
+  const promise=new Promise(resolve=>loadKit(new GLTFLoader(),`./${zone}-assets/${zone}-kit.glb`,g=>{
     try{const kit=new Map();g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const c=geo.attributes.color,mean=new THREE.Color(0,0,0);for(let i=0;i<c.count;i++){mean.r+=c.getX(i);mean.g+=c.getY(i);mean.b+=c.getZ(i)}mean.multiplyScalar(1/c.count);kit.set(o.name.replace(/\.\d+$/,''),{geo,mean,tri:(geo.index?.count||geo.attributes.position.count)/3});});if(kit.size!==10)throw Error('Incomplete deep scenery kit');enrichCampaignKit(kit,zone);upgradeCampaignKit(kit,zone);kits.set(zone,kit);}
     catch(e){failed.add(zone);console.warn('[deep-art]',e)}resolve();
-  },undefined,e=>{failed.add(zone);console.warn('[deep-art] Original scenery fallback',e);resolve()}));pending.set(zone,promise);return promise;
+  },undefined,e=>{failed.add(zone);console.warn('[deep-art] Original scenery fallback',e);resolve()}));pending.set(zone,promise);return ownKit(zone,promise,()=>kits.get(zone),()=>{kits.delete(zone);pending.delete(zone);failed.delete(zone)});
 }
 function subtract(p,o){const a=Math.max(p.a,o.a),b=Math.min(p.b,o.b),c=Math.max(p.c,o.c),d=Math.min(p.d,o.d);if(a>=b||c>=d)return[p];return[{a:p.a,b:a,c:p.c,d:p.d},{a:b,b:p.b,c:p.c,d:p.d},{a,b,c:p.c,d:c},{a,b,c:d,d:p.d}].filter(q=>q.b-q.a>.05&&q.d-q.c>.05)}
 export function buildDeep(scene,w){

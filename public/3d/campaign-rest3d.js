@@ -67,7 +67,14 @@ function ensureHint(){
 }
 export function syncCampaignRest(scene){
  const b=window.__BF3,g=b?.G,eligible=g&&!g.hub&&!g.trial&&!g.side&&!g.delve&&!g.devBriar&&Number.isInteger(g.zone)&&g.zone>=0&&g.zone<8;
- ensureHint();if(!eligible){if(group)group.visible=false;hint.hidden=true;return;}
+ ensureHint();if(!eligible){
+  if(group){
+   clear();group=world=pads=null;
+   for(const pad of cache.values()){pad.body.dispose();pad.cross.dispose()}
+   cache.clear();
+  }
+  hint.hidden=true;return;
+ }
  if(world!==g||pads!==g.healpads){
   clear();world=g;pads=g.healpads;group=new T.Group();group.name='Campaign rest sites';scene.add(group);
   for(const pad of pads||[]){

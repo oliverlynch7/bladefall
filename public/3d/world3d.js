@@ -16,7 +16,9 @@ import {buildSkyLibrary} from './sky-library-art.js?v=2342';
 import {buildPalaceCourt} from './palace-courtyard-art.js?v=2342';
 import {buildCoastHigh,updateCoastHigh} from './thunder-art.js?v=2432';
 import {buildStorm,updateStorm} from './storm-art.js?v=2423b';
-import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode} from './portal-art.js?v=2342';
+import {wantsPortal,portalReady,loadPortal,buildPortal,portalMode,portalKit} from './portal-art.js?v=2459';
+import {retireCraft,craftCacheStats} from './campaign-craft-models.js?v=2342';
+import {retireKits,constrained,residentKits} from './region-kits.js?v=2459';
 import {wantsOutskirts,outskirtsReady,loadOutskirts,buildOutskirts,updateOutskirts} from './outskirts-art.js?v=2342';
 import {buildWoodsRootArt} from './woods-root-art.js?v=2154';
 import {buildWoodsSignalArt} from './woods-signal-art.js?v=2181b';
@@ -63,7 +65,7 @@ import {wantsHollow,hollowReady,loadHollow,buildHollow,updateHollow} from './hol
 /* Same specifier hero3d uses. Importing 'three' via the importmap could resolve to a
    SECOND module instance, and two THREE copies break every instanceof check silently. */
 import * as THREE from './three.module.js';
-import { clearMobs } from './mob3d.js?v=2339';
+import { clearMobs, trimMobSources } from './mob3d.js?v=2339';
 import { clearProps } from './prop3d.js?v=2057';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { loadModelAnyExt } from './loadmodel.js?v=1981s';
@@ -1795,10 +1797,23 @@ import {stabilizeWorld} from './scenery-stability.js?v=2433';
 // change readiness. These are the same single-flight loaders used on entry.
 const nextKits={outskirts:loadOutskirts,hollow:loadHollow,keep:loadKeep,frost:loadFrost,
   ember:()=>loadDeep({zone:'ember'}),palace:()=>loadDeep({zone:'palace'}),castle:()=>loadDeep({zone:'castle'})};
-let hinted;
-window.__bfWarmRegion=zone=>{
+let hinted,resident;
+window.__bfResidentKits=residentKits;
+window.__bfCraftStats=craftCacheStats;
+window.__bfCancelWarm=()=>{
+ hinted=null;
+ retireKits(resident);
+ if(constrained())trimMobSources(window.__BF_WORLD?.());
+};
+window.__bfWarmRegion=(zone,roster)=>{
+  if(roster&&WORLD3D.on){
+    hinted=zone;
+    if(Object.hasOwn(nextKits,zone))nextKits[zone]();
+    window.__preloadMobTypes?.(roster);
+    return;
+  }
   const net=navigator.connection;
-  if(!Object.hasOwn(nextKits,zone)||hinted===zone||net?.saveData||/2g/.test(net?.effectiveType)||navigator.deviceMemory<4)return;
+  if(!Object.hasOwn(nextKits,zone)||hinted===zone||net?.saveData||/2g/.test(net?.effectiveType)||constrained())return;
   hinted=zone;
   const warm=()=>{
     if(hinted!==zone||document.hidden||!WORLD3D.on)return;
@@ -2066,6 +2081,17 @@ export function syncWorld(scene){
   let world = null;
   try { world = window.__BF_WORLD && window.__BF_WORLD(); } catch(e){}
   if(!world || !world.deco) return false;
+  const region=world.hub?'hub':world.frontier?'frontier':portalMode(world)?portalKit(world):
+    world.trial||world.escape||world.shipScene?'local':world.zone;
+  if(resident!==region){
+    // A pending request must not leave the previous level's actors ticking
+    // under the loading screen. Detach instances before trimming sources.
+    if(group){clearWorld(scene);clearMobs();clearProps();WORLD3D.built=null;}
+    retireKits(region);
+    retireCraft(world.hub?null:world.zone==='outskirts'?'briar':world.zone==='abyss'?'coast':world.zone);
+    trimMobSources(world);
+    resident=region;hinted=null;
+  }
   if(world.frontier){
     const current=world.frontier;
     if(group?.userData.frontier!==current){

@@ -138,7 +138,7 @@ function requestModel(file){
 }
 // Dungeon loading can fetch this floor's existing roster behind the loading curtain.
 window.__preloadMobTypes=types=>{if(!MOB3D.on)return;for(const type of new Set(types||[])){const file=MOB_CAST[type]?.file;if(file)requestModel(file);}};
-import {dressEnemy} from './briar-foes.js?v=2409h';
+import {dressEnemy,trimRegalia} from './briar-foes.js?v=2459';
 function acquireMob(type,e){
   const cast=MOB_CAST[type],src=cast&&kitModel(cast.file);if(!src)return null;
   const game=window.__BF3?.G;
@@ -332,6 +332,23 @@ function syncMobsInner(scene,dt,camera){
 export function clearMobs(){
   for(const r of _mobPool)disposeActor(r);
   _mobPool.length=0;_actors.clear();_drawn=new WeakSet();MOB3D.pooled=0;MOB3D.live=0;MOB3D.culled=0;MOB3D.corpses=0;
+}
+// Only the upgraded foe files are exclusive to the combat cast. Never evict
+// the shared chest, dummy, companion or wardrobe kits through this path.
+export function trimMobSources(world){
+ if(!world)return;
+ const cast=(world.enemies||[]).map(e=>appearance(e,world));
+ trimRegalia(new Set(cast));
+ const keep=new Set(cast.map(type=>MOB_CAST[type]?.file));
+ for(const [file,model] of _mobModels){
+   if(keep.has(file)||!/^enemy-assets\/(upgraded|articulated|officers)\//.test(file))continue;
+   model?.scene.traverse(o=>{
+     o.geometry?.dispose();
+     o.skeleton?.dispose();
+     o.material?.dispose?.();
+   });
+   _mobModels.delete(file);
+ }
 }
 export function mobDrawn(e){return MOB3D.on&&!!e&&typeof e==='object'&&_drawn.has(e);}
 window.__mob3dDrawn=mobDrawn;

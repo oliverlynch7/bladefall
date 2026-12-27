@@ -9,6 +9,7 @@ const descentStone={
  apex:['#474451','#4c4856','#43404e','#514b5b']
 };
 export function portalMode(w){return w.endless?'descent':w.bossRush?'gauntlet':w.arena?'arena':w.bonus?'sprint':null;}
+export const portalKit=w=>adapt(w).zone;
 function adapt(w){
  const mode=portalMode(w),zone=mode==='descent'?'abyss':mode==='sprint'?'palace':w.arenaLava?'ember':'castle';
  const lamp=mode==='sprint'?'#ffdc83':accents[w.theme]||'#dd976c';

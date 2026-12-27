@@ -1,3 +1,4 @@
+import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {buildHollowJourneyArt} from './hollow-journey-art.js?v=2342';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
@@ -14,11 +15,11 @@ export const wantsHollow=w=>!failed&&w.zone==='hollow'&&!w.hub&&!w.trial&&!w.are
 export const hollowReady=()=>kit.size>=8;
 export function loadHollow(){
   if(pending)return pending;
-  pending=new Promise(resolve=>new GLTFLoader().load('./hollow-assets/hollow-kit.glb',g=>{
+  pending=new Promise(resolve=>loadKit(new GLTFLoader(),'./hollow-assets/hollow-kit.glb',g=>{
     try{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const co=geo.attributes.color,mean=new THREE.Color(0,0,0);for(let i=0;i<co.count;i++){mean.r+=co.getX(i);mean.g+=co.getY(i);mean.b+=co.getZ(i)}mean.multiplyScalar(1/co.count);kit.set(o.name,{geo,mean,tri:(geo.index?.count||geo.attributes.position.count)/3});});if(kit.size!==7)throw Error('Incomplete canyon kit');upgradeCampaignKit(kit,'hollow');
       const geo=new THREE.TorusGeometry(.5,.055,4,12,Math.PI).toNonIndexed(),colors=[];for(let i=0;i<geo.attributes.position.count;i++)colors.push(1,1,1);geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));kit.set('fossil',{geo,mean:new THREE.Color(1,1,1),tri:geo.attributes.position.count/3});}
     catch(e){failed=true;console.warn('[hollow-art]',e)}resolve();
-  },undefined,e=>{failed=true;console.warn('[hollow-art] Original scenery fallback',e);resolve()}));return pending;
+  },undefined,e=>{failed=true;console.warn('[hollow-art] Original scenery fallback',e);resolve()}));return ownKit('hollow',pending,()=>kit,()=>{kit.clear();pending=null;failed=false;});
 }
 const material=campaignMaterial('stone',{vertexColors:true}),woodMaterial=campaignMaterial('wood',{vertexColors:true});
 export function buildHollow(scene,w){

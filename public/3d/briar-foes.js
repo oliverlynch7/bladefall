@@ -161,6 +161,15 @@ function craft(root,type){
  return out;
 }
 
+// The actor pool has released all clones before the wardrobe is trimmed.
+export function trimRegalia(keep){
+ for(const [type,items] of cache){
+  if(keep.has(type))continue;
+  for(const {g,m} of items){g.dispose();m.dispose()}
+  cache.delete(type);
+ }
+}
+
 export function dressEnemy(root,type){
  if(type==='dummy')return;root.userData.remastered=type;
  root.updateMatrixWorld(true);

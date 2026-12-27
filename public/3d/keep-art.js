@@ -1,3 +1,4 @@
+import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {buildKeepJourneyArt} from './keep-journey-art.js?v=2342';
 import {buildPrisonJourneyArt} from './prison-journey-art.js?v=2342';
@@ -16,10 +17,10 @@ export const wantsKeep=w=>!failed&&w.zone==='keep'&&!w.hub&&!w.trial&&!w.arena&&
 export const keepReady=()=>kit.size===9;
 export function loadKeep(){
   if(pending)return pending;
-  pending=new Promise(resolve=>new GLTFLoader().load('./keep-assets/keep-kit.glb',g=>{
+  pending=new Promise(resolve=>loadKit(new GLTFLoader(),'./keep-assets/keep-kit.glb',g=>{
     try{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const co=geo.attributes.color,mean=new THREE.Color(0,0,0);for(let i=0;i<co.count;i++){mean.r+=co.getX(i);mean.g+=co.getY(i);mean.b+=co.getZ(i)}mean.multiplyScalar(1/co.count);kit.set(o.name,{geo,mean,tri:(geo.index?.count||geo.attributes.position.count)/3});});if(!keepReady())throw Error('Incomplete Keep kit');upgradeCampaignKit(kit,'keep');}
     catch(e){failed=true;console.warn('[keep-art]',e)}resolve();
-  },undefined,e=>{failed=true;console.warn('[keep-art] Original scenery fallback',e);resolve()}));return pending;
+  },undefined,e=>{failed=true;console.warn('[keep-art] Original scenery fallback',e);resolve()}));return ownKit('keep',pending,()=>kit,()=>{kit.clear();pending=null;failed=false;});
 }
 const material=campaignMaterial('masonry',{vertexColors:true});
 const floorMaterial=campaignMaterial('flagstone',{vertexColors:true});

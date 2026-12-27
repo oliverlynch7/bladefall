@@ -1,3 +1,4 @@
+import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {buildCity,workshop} from './bellbridge-art.js?v=2458';
 import {installTransit} from './transit3d.js?v=2458';
 import {buildRiverTown} from './bellbridge-river.js?v=2458';
@@ -23,7 +24,7 @@ export const wantsHubArt=w=>!!(w?.hub&&w.hubArt&&!w.arena&&!w.trial&&!failed);
 export const hubArtReady=()=>painted&&meshes.size===13;
 export function loadHubArt(){
   if(pending)return pending;
-  pending=Promise.all([new Promise(resolve=>loader.load('./hub-assets/waystation-kit.glb',g=>{
+  pending=Promise.all([new Promise(resolve=>loadKit(loader,'./hub-assets/waystation-kit.glb',g=>{
     try{
       g.scene.updateMatrixWorld(true);
       g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);
@@ -39,8 +40,8 @@ export function loadHubArt(){
     return new THREE.TextureLoader().loadAsync(url).then(t=>{
       t.colorSpace=THREE.SRGBColorSpace;textures.set(url,t);
     }).catch(()=>{console.warn('Missing Bellbridge texture',name)});
-  })]).then(()=>{painted=true});
-  return pending;
+  })]).then(()=>{painted=true;window.__BF_HUB_FALLBACK=failed});
+  return ownKit('hub',pending,()=>meshes,()=>{for(const t of textures.values())t.dispose();textures.clear();meshes.clear();painted=false;failed=false;pending=null;window.__BF_HUB_FALLBACK=false;});
 }
 const surface=new THREE.MeshLambertMaterial({vertexColors:true});
 function texture(url){if(!textures.has(url)){const t=new THREE.TextureLoader().load(url);t.colorSpace=THREE.SRGBColorSpace;textures.set(url,t)}return textures.get(url)}

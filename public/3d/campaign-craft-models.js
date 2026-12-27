@@ -283,4 +283,13 @@ function construct(name,theme,o){
 export const CRAFT_MODEL_NAMES=['cliff','shelf','bank','rock','ice','wall','arch','cave-mouth','gatehouse','buttress','roof','cottage','window','door','bridge','rope-bridge','stone-bridge','scaffold','perch','landing','wagon','prison-cart','tent','farm-stair','barricade','rack','supplies','barrel','lantern','sconce','brazier','bench','workbench','laboratory','bookshelf','folding-shelf','cell-front','portcullis','waterwheel','winch','pulley','valve','pressure','counterweight','crane','pipe','bellows','furnace','press','wreck','ballista','bollard','fountain','mirror','receiver','balustrade','throne','root','trunk','foliage'];
 export function craftModel(name,theme='briar',options={}){const key=name+'|'+theme+'|'+JSON.stringify(options);if(!cache.has(key))cache.set(key,construct(name,theme,options));return cache.get(key);}
 export function createCraftModel(name,theme='briar',options={}){const group=new T.Group();group.name='Craft '+name;for(const rec of craftModel(name,theme,options)){const mesh=new T.Mesh(rec.geo,rec.material);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}group.userData.craft={name,theme,options};return group;}
+// The layout cache contains merged geometry per region and prop size.
+// Release only after the old scene detaches. Material pools are shared.
+export function retireCraft(theme){
+ for(const [key,parts] of cache){
+  if(key.split('|')[1]===theme)continue;
+  for(const {geo} of parts)geo.dispose();
+  cache.delete(key);
+ }
+}
 export function craftCacheStats(){let triangles=0;for(const list of cache.values())for(const r of list)triangles+=r.tri;return {models:cache.size,triangles,materials:matCache.size};}

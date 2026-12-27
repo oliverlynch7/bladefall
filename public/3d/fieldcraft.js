@@ -18,7 +18,7 @@ const styles={
 };
 // Transient input timing belongs to the current attempt, never to a save.
 const controls=new WeakMap();
-function resetControls(g){if(g)controls.delete(g)}
+function resetControls(g){if(g){controls.delete(g);if(g.p)cancelDraw(g.p)}}
 function readControls(g,p,input,dt,locked){
  if(locked||p.dead||p.downed||p.dragonRide||p.sitting||p.recoverT>0){
    resetControls(g);return false;
@@ -43,10 +43,10 @@ function readControls(g,p,input,dt,locked){
 }
 // A short tap in the last frames of recovery should produce one attack.
 // Keep it separate from the held input so we never start a phantom charge.
-function attackTap(g,p,input,dt,locked){
+function attackTap(g,p,input,dt,locked,edge=false){
  const c=controls.get(g);
  if(!c||c.player!==p)return false;
- const pressed=input.attack&&!c.held;
+ const pressed=edge||input.attack&&!c.held;
  c.held=!!input.attack;
  const delay=Math.max(p.atkCd||0,p.dodgeTimer||0);
  if(locked||p.charging||c.weapon!==p.weapon){c.tap=0;c.weapon=p.weapon;if(locked||p.charging)return false}
@@ -54,6 +54,98 @@ function attackTap(g,p,input,dt,locked){
  if(pressed)c.tap=delay>0&&delay<=.08 ? .1 : 0;
  if(c.tap>0&&delay<=0){c.tap=0;return true}
  return false;
+}
+
+// Charge is chosen on release. A press has just one owner, even if a
+// tap and its release both arrived between two simulation frames.
+const signatures={
+ bolt:'heavy bolt',flamefan:'flame fan',hurl:'returning axe',quake:'shockwave',
+ spin:'spin cleave',daggerthrow:'knife throw',sabersweep:'saber sweep',
+ javelin:'spear throw',scythethrow:'returning scythe',powershot:'piercing arrow',spellsweep:'arcane sweep'
+};
+function pattern(w,trained=true,auto=false){
+ if(auto)return 'repeat';
+ if(trained&&w.chg)return 'charge';
+ if(w.art==='sword'||w.art==='fist')return 'chain';
+ return 'repeat';
+}
+function handling(w,trained=true,auto=false){
+ const mode=pattern(w,trained,auto);
+ const contact=w.cls==='melee'||w.intrinsic==='pyromancer'||trained&&['javelin','knives'].includes(w.arche);
+ const lead=contact?'Run for reach':'Run for a faster shot';
+ const tap=w.art==='scythe'&&trained?'Tap ×3 to reap':trained&&w.arche==='knives'?'Tap to stab':trained&&w.arche==='javelin'?'Tap to jab':w.intrinsic==='pirate'?'Tap to shoot':w.cls==='ranged'?'Tap to fire':'Tap to strike';
+ const hint=mode==='charge'?tap+' · Hold and release for '+(signatures[w.chg]||'power'):
+   mode==='chain'?'Tap in rhythm or hold to chain':w.art==='cross'?'Hold to repeat three-bolt volleys':'Hold to repeat';
+ return hint+' · '+lead+(auto&&w.chg&&trained?' · Turn off auto for charge':'');
+}
+function cancelDraw(p){
+ p.charging=false;p.chargeAmt=0;p.attackHeld=false;p.holdT=0;
+}
+function travel(c,p,dt,mx,mz){
+ const dx=p.x-c.x,dz=p.z-c.z,d=hypot(dx,dz),input=hypot(mx,mz),elapsed=c.dt||dt;
+ c.dt=dt;
+ // Count ground actually covered. Knockback, pushing into walls, stick drift,
+ // strafing away from the attack and teleports do not build a running start.
+ const moving=p.onGround&&c.grounded&&input>.68&&elapsed>0&&d>elapsed*116&&d<elapsed*410+2&&
+   dx*mx+dz*mz>d*input*.86&&dx*sin(p.yaw)+dz*cos(p.yaw)>d*.86&&
+   !(p.dodgeTimer>0)&&!(p.chargeDash>0)&&!(p._slipT>0)&&!(p.castPlantT>0);
+ c.x=p.x;c.z=p.z;c.grounded=p.onGround;
+ if(!moving||c.held||p.atkCd>0||p.atkTimer>0||p.combatPose?.skill&&p.combatPose.remaining>0){
+   c.run=0;c.distance=0;
+ }else{
+   c.run+=elapsed;c.distance+=d;
+ }
+ return c.run>=.26&&c.distance>=44;
+}
+const swings=new WeakMap();
+function swing(p,running=false,resolved=false){swings.set(p,{id:p.swingId,w:p.weapon,running,resolved});}
+function activeSwing(p){
+ const s=swings.get(p);
+ if(!s||s.id!==p.swingId)return 'normal';
+ return s.resolved||s.w!==p.weapon?'cancelled':s.running?'run':'normal';
+}
+function intent(g,p,input,dt,mx,mz,mode,locked){
+ const c=controls.get(g),held=!!input.attack,edge=!!input.attackEdge;
+ input.attackEdge=false;
+ if(!c){cancelDraw(p);return null;}
+ const changed=c.w&&c.w!==p.weapon;
+ if(changed||c.mode!==mode||locked||p.dodgeTimer>0){
+   if(changed||locked||p.dodgeTimer>.08||c.mode!==mode&&c.mode)c.blocked=held;
+   c.mode=mode;c.w=p.weapon;c.run=0;c.distance=0;c.open=false;
+   if(changed||locked||p.dodgeTimer>.08)c.tap=0;
+   cancelDraw(p);
+ }
+ if(!held)c.blocked=false;
+ if(!p.onGround||!c.grounded)c.open=false;
+ const running=travel(c,p,dt,mx,mz);
+ if(locked||c.blocked){c.held=held;c.run=0;return null;}
+ const pressed=edge||held&&!c.held;
+ const buffered=attackTap(g,p,input,dt,false,edge);
+ const ready=!(p.atkCd>0||p.dodgeTimer>0);
+ if(pressed){c.open=running;c.run=0;}
+ if(mode==='charge'){
+   if(pressed&&!(p.dodgeTimer>0)){
+     p.attackHeld=true;p.holdT=0;
+   }
+   if(held&&buffered&&!p.attackHeld)p.attackHeld=true;
+   if(held&&p.attackHeld){
+     p.holdT+=dt;
+     if(p.holdT>=.22){
+       p.charging=true;p.chargeAmt=clamp((p.holdT-.22)/.80,0,1);
+     }
+     return null;
+   }
+   if(!held&&p.attackHeld){
+     const charge=p.charging?p.chargeAmt:0;
+     cancelDraw(p);
+     if(ready)return {charge,running:!charge&&c.open&&p.onGround&&hypot(mx,mz)>.65};
+     if(charge)c.tap=0;
+   }
+   if(buffered&&ready)return {running:false};
+   return null;
+ }
+ if(ready&&(held||pressed||buffered))return {running:pressed&&running};
+ return null;
 }
 function leftLedge(g){
  const c=controls.get(g);if(c)c.ledge=.083;
@@ -265,6 +357,6 @@ function fieldStep(g,solo,clear){
 }
 
 const joints=new WeakMap();
-root.BFField={attackTap,readControls,corner,leftLedge,response,resetControls,scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
+root.BFField={pattern,handling,intent,swing,activeSwing,attackTap,readControls,corner,leftLedge,response,resetControls,scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
 if(typeof module!=='undefined')module.exports=root.BFField;
 })(globalThis);

@@ -4469,3 +4469,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Repositioned obstructed sites. Sunspire’s lower lock guidance now follows the waterworks ramp and west garden walk, keeping the compass off the overhead balcony while you climb.
 - Staged activations and round trips passed for all ten approaches. Both shared caches paid once. A guest Monk opened the orchard route for a Mage host and both crossed and returned over local WebRTC. The browser tests used isolated profiles.
 - A local assisted Mage route from creation reached the win screen across eight chapters with zero class shortcuts. Resumed earned Bellbridge saves before Sunspire and Castle Duskmoor. The successful Castle replay equipped a Warding Helmet, Sanguine Amulet and Keen Ring from the bag, and defeated the King on attempt three. The revised Sunspire guidance was checked in a separate replay. Simulated inputs and checkpoints were used throughout.
+
+### 2.447.0 · Running attacks and weapon handling
+
+- Run before a fresh press to extend a melee strike or launch a faster shot. Landing, pausing, holding the attack button and pushing into a wall do not build a running start. Existing auto attacks and bindings remain available.
+- Resolve a tap or a charged release once. A successful dodge lets down a charge and changing equipment preserves recovery. Compare now shows weapon sizes together and shares handling hints with the Sparring Hall.
+- Checked a retreating dummy, wall, charge, dodge, gear swaps and a previous Mage save in isolated browser sessions. Tested Playwright mouse and keyboard, emulated touch and simulated gamepad inputs. The timing tests cover five frame rates.

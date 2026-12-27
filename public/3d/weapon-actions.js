@@ -25,9 +25,9 @@ const rows={
 rows.bash={name:'Close-range weapon bash',duration:.28,tip:.45,keys:[[0,-.32,1.28,.34,0,.4,.9,-.1,0],[.18,-.34,1.28,.25,0,.5,.86,-.18,-.02],[.42,-.23,1.31,.75,0,.3,.95,.16,.12],[.67,-.25,1.28,.61,0,.3,.95,.1,.06],[1,-.32,1.24,.34,0,.7,.7,0,0]]};
 const throws=new Set(['hurl','daggerthrow','javelin','scythethrow']);
 function key(w,charged=false){if(w?.intrinsic==='pyromancer')return 'palm';if(w?.intrinsic==='pirate'&&charged)return 'saber';return w?.arche==='saber'?'saber':w?.art==='scepter'?'wand':w?.art||'fist';}
-function valid(a){if(!a||!rows[a.key]||![a.serial,a.remaining,a.duration].every(Number.isFinite)||a.duration<.1||a.duration>.9||a.remaining<0)return null;return {key:a.key,serial:Math.max(0,Math.min(1e12,a.serial)),charged:!!a.charged,amount:clamp(a.amount),alt:a.alt===1?1:0,thrown:!!a.thrown,duration:a.duration,remaining:Math.min(a.duration,a.remaining)};}
-function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=charged?Math.max(.42,r.duration):r.duration;p.weaponAction={key:k,serial:++actionSerial,charged:!!charged,amount:clamp(amount),alt:(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
-function sample(k,q,charged=false,alt=0,hold=null){const r=rows[k];if(!r)return null;q=clamp(q);let keys=r.keys;
+function valid(a){if(!a||!rows[a.key]||![a.serial,a.remaining,a.duration].every(Number.isFinite)||a.duration<.1||a.duration>.9||a.remaining<0)return null;return {key:a.key,serial:Math.max(0,Math.min(1e12,a.serial)),running:!!a.running,charged:!!a.charged,amount:clamp(a.amount),alt:a.alt===1?1:0,thrown:!!a.thrown,duration:a.duration,remaining:Math.min(a.duration,a.remaining)};}
+function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=charged?Math.max(.42,r.duration):r.duration;p.weaponAction={key:k,serial:++actionSerial,running:!charged&&p.basicActionKind==='run',charged:!!charged,amount:clamp(amount),alt:(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
+function sample(k,q,charged=false,alt=0,hold=null,running=false){const r=rows[k];if(!r)return null;q=clamp(q);let keys=r.keys;
  if(charged){const wind={hammer:[-.43,1.52,.20,-.58,.60,-.55,-.24,-.18],great:[-.28,1.37,.23,-.94,.25,.21,-.48,-.1],axe:[-.43,1.52,.17,-.80,.5,.25,-.38,-.1],dagger:[-.44,1.56,.17,-.25,.7,.65,-.25,-.04],javelin:[-.43,1.56,.09,0,.04,1,-.35,-.08],scythe:[-.36,1.50,.18,-.86,.42,.25,-.4,-.08],spellblade:[-.47,1.02,.3,-.85,-.2,.48,-.36,.1],staff:[-.42,1.29,.32,-.1,.9,.42,-.22,-.05],wand:[-.4,1.48,.32,0,.8,.6,-.18,-.04],saber:[-.47,1.28,.24,-.9,.3,.2,-.38,-.05],palm:[-.47,1.29,.25,0,.7,.7,-.12,-.08]}[k]||keys[1].slice(1);
  const contact=k==='hammer'?[-.10,.86,.66,.1,-.45,.89,.17,.36]:k==='great'?[.22,1.20,.62,.95,.08,.3,.65,.12]:k==='palm'?[-.45,1.4,.73,0,0,1,.08,.13]:k==='javelin'?[-.16,1.47,.76,0,-.05,1,.28,.15]:keys[2].slice(1);
  keys=[[0,...wind],[.16,...wind],[.42,...contact],[.66,...keys[3].slice(1)],[1,...keys.at(-1).slice(1)]];
@@ -36,6 +36,12 @@ function sample(k,q,charged=false,alt=0,hold=null){const r=rows[k];if(!r)return 
  const timed=charged?curve(q,[[0,0],[.05,.16],[.22,.42],[.58,.66],[1,1]])[0]:['great','axe','hammer'].includes(k)?curve(q,[[0,0],[.10,.20],[.24,.46],[.64,.70],[1,1]])[0]:q;
  const t=hold==null?timed:.16,kf=curve(t,keys),right=kf.slice(0,3),axis=kf.slice(3,6),len=Math.hypot(...axis);axis.forEach((v,i)=>axis[i]=v/len);
  let torso=[kf[7],kf[6],0],left=[.32,1.40,.36],primary='R';
+ if(running&&!charged){
+  // Carry the leading shoulder through contact without shifting the feet or camera.
+  const drive=Math.sin(Math.PI*clamp(t/.79));
+  torso[0]+=.16*drive;torso[1]+=.10*drive;
+  if(!r.bow){right[2]+=.10*drive;right[1]+=.06*drive;}
+ }
  if(['sword','saber','spellblade'].includes(k)&&alt&&!charged){right[0]*=-.75;axis[0]*=-1;torso[1]*=-1;}
  if((k==='fist'||k==='palm')&&alt&&!charged){right[0]*=-1;axis[0]*=-1;torso[1]*=-1;primary='L';left=[-.32,1.40,.36];}
  if(k==='palm'&&charged){left=[.45,1.40,.73];torso[1]=0;}

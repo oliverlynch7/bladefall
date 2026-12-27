@@ -169,6 +169,7 @@ export function inspectWeapon(w,name,tint,lookup){
    if(metrics){
     row('p','Reach '+metrics.reach+' · Level '+metrics.level);
     row('p',metrics.delay+'s per attack');
+    if(metrics.handling)row('p',metrics.handling,'gain');
    }
    stat('Base hit',it.dmg,held?.dmg,1);
    stat('Base DPS',it.dmg/it.cd,held?.dmg/held?.cd,1);
@@ -178,6 +179,11 @@ export function inspectWeapon(w,name,tint,lookup){
    if(history)row('p',history.text,'find-history');
   }
   info.append(part);
+ }
+ // Preserve relative weapon size in a pair. Tiny off-hands still need a readable silhouette.
+ if(!armor&&versus&&view.children.length===2){
+  const longest=Math.max(...view.children.map(m=>m.userData.extent));
+  for(const m of view.children)m.scale.setScalar(1.54/Math.max(.001,Math.min(longest,m.userData.extent*2.35)));
  }
  scene.add(view);if(model)model.visible=false;
  renderer.setSize(versus?1080:640,640,false);box.append(renderer.domElement);

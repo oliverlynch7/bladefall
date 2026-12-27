@@ -2,6 +2,7 @@ import * as T from './three.module.js';
 
 // A bounded cloth grid per visible rig. No new textures are downloaded and no saves change.
 export const CAPE_STYLES={
+ pennant:{name:'Windlass Pennant',base:'#086477',trim:'#ffbb56',mark:'wing',length:1.28},
  checkmate:{name:'Checkmate Cape',base:'#efefe9',trim:'#17191d',mark:'checker',length:1.18},
  wanderer:{name:'Wanderer’s Cape',base:'#4d5765',trim:'#b4a184',mark:'compass',length:1.16},
  sail:{name:'Sailcloth Cape',base:'#cfc5a2',trim:'#32616b',mark:'sail',length:1.12},
@@ -29,6 +30,7 @@ function fabric(id,accent){
  const line=pts=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
  const diamond=(x,y,w,h)=>line([[x,y-h],[x+w,y],[x,y+h],[x-w,y],[x,y-h]]);
  if(st.mark==='compass'){diamond(64,115,24,32);line([[64,73],[64,157]]);line([[34,115],[94,115]]);diamond(64,115,6,9);}
+ if(st.mark==='wing'){diamond(64,113,12,28);for(const d of [-1,1])for(let i=0;i<3;i++)line([[64+d*(18-i*4),106+i*10],[64+d*(33-3*i),90+i*13]]);line([[64,140],[64,180]]);}
  if(st.mark==='sail'){line([[64,73],[64,147],[87,147],[76,161],[47,161],[35,147],[62,147]]);line([[58,83],[37,137],[58,137]]);line([[70,88],[88,137],[70,137]]);}
  if(st.mark==='snow'){for(let k=0;k<6;k++){let a=k*Math.PI/3;line([[64,117],[64+Math.sin(a)*29,117+Math.cos(a)*29]]);}diamond(64,117,13,13);}
  if(st.mark==='diamond'){diamond(64,116,25,40);diamond(64,116,13,26);line([[39,116],[89,116]]);}
@@ -40,7 +42,7 @@ function fabric(id,accent){
 }
 function bone(w,name,fallback){const b=w.getObjectByName(name);return b?b.getWorldPosition(new T.Vector3()).applyMatrix4(INV):new T.Vector3(...fallback);}
 function body(w,model){w.updateMatrixWorld(true);INV.copy(w.matrixWorld).invert();const l=bone(w,'ShoulderL',[.16,1.65,0]),r=bone(w,'ShoulderR',[-.16,1.65,0]),hip=bone(w,'Hips',[0,1,0]),top=l.clone().add(r).multiplyScalar(.5),right=l.clone().sub(r).normalize(),up=top.clone().sub(hip).normalize(),back=new T.Vector3().crossVectors(right,up).normalize().negate();return {top,hip,right,up,back,radius:model==='Wizard'||model==='Cleric'?.37:.28,legs:['UpperLegL','LowerLegL','UpperLegR','LowerLegR'].map(n=>bone(w,n,[0,.6,0]))};}
-function hem(id,u){const edge=Math.abs(u*2-1);return id==='sail'?.16*(1-edge):id==='winter'?.10*edge*edge:id==='slayer'?.09*(.5+.5*Math.sin(u*25)):id==='undying'?.14*Math.abs(Math.sin(u*Math.PI*3)):id==='tyrant'?-.06*(1-edge):0;}
+function hem(id,u){const edge=Math.abs(u*2-1);return id==='pennant'?.24*(1-edge):id==='sail'?.16*(1-edge):id==='winter'?.10*edge*edge:id==='slayer'?.09*(.5+.5*Math.sin(u*25)):id==='undying'?.14*Math.abs(Math.sin(u*Math.PI*3)):id==='tyrant'?-.06*(1-edge):0;}
 function makeCape(w,id,model,accent){
  const cols=8,rows=12,n=(cols+1)*(rows+1),pos=new Float32Array(n*3),uv=new Float32Array(n*2),idx=[],links=[],points=[],prev=[];
  const st=CAPE_STYLES[id];

@@ -225,7 +225,7 @@ function valid(c){
  if(!c||!['rope','ledge'].includes(c.type)||!Number.isFinite(c.q))return null;
  return {type:c.type,q:clamp(c.q,-1.22,1.22),height:clamp(Number(c.height)||0,-4,40)};
 }
-const api={rig,bob,interaction,grab,miss,step,balance,draw,hint,valid,drop};
+const api={rig,bob,resting,interaction,grab,miss,step,balance,draw,hint,valid,drop};
 root.BFTraversal=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

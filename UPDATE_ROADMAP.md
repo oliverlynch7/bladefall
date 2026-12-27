@@ -4552,3 +4552,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Read the three lantern rhythms by captions and reflected light, ride a skiff and rope ferry and cross a fallen willow.
 - Turn the False Choir’s voice against the echo chambers of the flooded chapel. Follow its throat and reeds to time a sidestep.
 - Bring home the letters, restore the mail service and equip the Marsh Lantern weapon glow in the Wardrobe.
+
+### 2.461.0 · Shattered Isles
+
+- After Emberdeep, take the offshore packet from Rook at the north pier of Tidewatch. Mend the glider ferry, turn the blue sail into the crosswind and swing from the kite loft onto the Windlass. A missed crossing returns you to a safe landing.
+- Captain Sable fires through masts and charges with a cutlass. Cut the ballast lines to tip her deck, shift cover and unbalance her. Reclaim the ship for Rook’s express home and a wearable Windlass Pennant.
+- More room to turn the wardrobe preview and compare capes on wide screens.

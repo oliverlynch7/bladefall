@@ -206,7 +206,12 @@ function map(g,mode){
   }
  }
  const mentor=window.BFPartyNavigation?.trialMentor?.(g);
- if(g.frontierId==='marsh'){
+ if(g.frontierId==='isles'){
+  const f=window.BFIsles,r=g.frontier;
+  marker(f.home,'#a3e1ff',7);marker(f.work,'#a3e1ff',7);
+  for(const q of f.lines.flat())marker(q,'#fff7bf',5);
+  if(r.pier===3&&!r.state.won)for(const b of r.weights)if(!b.cut)marker(b,'#ffc347',6,true);
+ }else if(g.frontierId==='marsh'){
   const f=window.BFMarsh;
   marker(f.start,'#a3e1ff',7);
   if(g.frontier.state.won)marker(f.home,'#a3e1ff',7);

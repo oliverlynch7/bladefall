@@ -62,6 +62,7 @@
   // Guide both legs along the elevated walk, then through the open gate.
   const {x,z}=G.p||{},west={x:-420,z:-380,y:180,navLabel:'West walk'},landing={x:-55,z:-310,y:220,navLabel:'Lift landing'};
   if(!f['lc.entry']){
+   const survey=root.BFSurvey?.guide(G);if(survey)return survey;
    if(f['lc.gate.fight'])return guarded('gate',obj('lc.gate'));
    if(!f['lc.orders']&&requestedOrders(G.storyState)){
     if(x> -205&&z< -430)return landing;

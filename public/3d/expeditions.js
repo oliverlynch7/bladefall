@@ -94,7 +94,7 @@ function install(g){
   ride('Ride the ore sling','line',[854,-1230,150],[-1060,-1580,0],120);
  }else if(i===3){
   landmark('winch',-1620,-2360,0,1.3);
-  ride('Ride the empty cage','cage',[690,-410,247],[660,-1740,0],120);
+  ride('Ride the empty cage','cage',[1190,-507,285],[924,-1740,0],155);
  }else if(i===4){
   landmark('siege',-600,-445,0);landmark('siege',460,265,0);
   // The west sally port opens with the existing gate.

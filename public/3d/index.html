@@ -1101,7 +1101,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./road-stories.js?v=2465"></script>
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
-<script src="./expeditions.js?v=2436"></script>
+<script src="./expeditions.js?v=2466"></script>
 <script src="./road-legacy.js?v=2446"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1115,7 +1115,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
-<script src="./campaign-siege.js?v=2440"></script>
+<script src="./campaign-siege.js?v=2466"></script>
 <script src="./siege-art.js?v=2440"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
@@ -1234,7 +1234,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./trial-themes.js?v=2315"></script>
 <script src="./rift-hall.js?v=2076"></script>
 <script src="./brute-encounter.js?v=2465"></script>
-<script src="./marksman-encounter.js?v=2439"></script>
+<script src="./marksman-encounter.js?v=2466"></script>
+<script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
 <script src="./campaign-geography.js?v=2438"></script>
@@ -1253,7 +1254,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./briar-district.js?v=2420u"></script>
 <script src="./campaign-interaction.js?v=2185"></script>
 <script src="./hollow-cliffs.js?v=2421k"></script>
-<script src="./lost-canyon.js?v=2436"></script>
+<script src="./hanging-survey.js?v=2466"></script>
+<script src="./lost-canyon.js?v=2466"></script>
 <script src="./broken-walls.js?v=2433"></script>
 <script src="./prison-dungeons.js?v=2436"></script>
 <script src="./snowbound-peaks.js?v=2421k"></script>
@@ -1337,7 +1339,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.465.0-bakery';
+const VERSION3D='2.466.0-quarry';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6271,6 +6273,7 @@ function loadArea(){
   cancelPortalWarp();
   BFChestReveal.clear();
   clearStoryNotice();G._arrivalLine=null;
+ if(G.canyon?.survey){if(G.grip)BFTraversal.drop(G);G.ropes=null;}
  G.bakery=null;G.briarDistrict=null;G.campaignDistrict=null;G.returnActive=null;G.pendingReturnItems=[];G.returnAdventure=null;G.returnAnimals=[];
   G.kingFinal=null;document.getElementById('finalCharge')?.remove();G.ascent=null;G.ascentWorkers=[];G.castleGates=null;G.library=null;G.court=null;G.thunder=null;G.shore=null;G.voyage=null;G.voyageLanded=false;document.getElementById("voyagehud")?.remove();G.cliffs=null;G.canyon=null;G.canyonPrisoners=[];G.keep=null;G.keepPrisoners=[];G.prison=null;G.peaks=null;G.iceCaves=null;G.iron=null;G.furnace=null;G.ironWorkers=[];
   const Z=curZone();
@@ -6302,6 +6305,7 @@ function loadArea(){
     questUpdate();
   }
   if(inBriar())BFBakery.install(G);
+  if(inLostCanyon())BFSurvey.install(G,spawnEnemy,!MP.guest());
   if(G.expedition&&!MP.guest())window.BFSiege?.install(G,MP.active);
   if(inBlackWoods()&&G.bellbridgeVisit)G.storyNpcs.push({id:'beastkeeper',name:'Beastkeeper',x:155,z:-3120,y:0,task:true});
   if(isCampaignAdventure()&&G.bruteArena&&beforeBellbridge()){
@@ -9499,7 +9503,7 @@ function drawBruteOrchard(t){
 }
 
 function buildCampaignArena(ctx){
-  const zone=curZone().id;if(zone==='castle'&&isCampaignAdventure()){BFFinalKing.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The King’s Hall';return true;}if(zone==='palace'&&isCampaignAdventure()){BFMarbleGuardian.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Guardian Hall';return true;}if(zone==='abyss'&&isCampaignAdventure()){BFHydra.build({G,plat:vplat,spawn:spawnEnemy,attackDamage:scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Hydra Ledges';return true;}if(zone==='ember'){BFFurnaceColossus.build({G,seg:vseg,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();snapWorldInteractables();document.getElementById('stagetag').textContent='Ember Colossus';return true;}if(zone==='frost'){BFFrostOfficers.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Hollowed Officers';return true;}if(zone==='keep'){BFFallen.build({G,seg:vseg,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Fallen · The Release Hall';return true;}if(zone==='outskirts')return buildBruteOrchard(ctx);if(zone==='hollow'){BFMarksman.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='Hollow Marksman · The Last Crossing';return true;}
+  const zone=curZone().id;if(zone==='castle'&&isCampaignAdventure()){BFFinalKing.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The King’s Hall';return true;}if(zone==='palace'&&isCampaignAdventure()){BFMarbleGuardian.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Guardian Hall';return true;}if(zone==='abyss'&&isCampaignAdventure()){BFHydra.build({G,plat:vplat,spawn:spawnEnemy,attackDamage:scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Hydra Ledges';return true;}if(zone==='ember'){BFFurnaceColossus.build({G,seg:vseg,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();snapWorldInteractables();document.getElementById('stagetag').textContent='Ember Colossus';return true;}if(zone==='frost'){BFFrostOfficers.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Hollowed Officers';return true;}if(zone==='keep'){BFFallen.build({G,seg:vseg,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Fallen · The Release Hall';return true;}if(zone==='outskirts')return buildBruteOrchard(ctx);if(zone==='hollow'){BFMarksman.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();if(isCampaignAdventure())BFQuarry.install(G);document.getElementById('stagetag').textContent='Hollow Marksman · The Last Crossing';return true;}
   const specs={
     outskirts:{name:'Trampled Orchard',rows:[[0,0,1080,600],[0,-360,840,180],[0,360,840,180]],cover:[[-330,-200,32,32,120],[370,180,32,32,110]],color:'#725a38'},
     hollow:{name:'The Crossfire Bowl',rows:[[0,0,1180,620],[0,-400,900,220],[0,400,900,220]],cover:[[-240,100,62,100,125],[240,-110,62,100,125],[-360,-300,58,80,110],[360,310,58,80,110]],color:'#987749'},
@@ -16646,6 +16650,10 @@ const MP={
       if(d.t==='hello'){ c._pid=d.p.id; this.peers[d.p.id]=this.mkPeer(d.p); const pm=this.placeMsg(); if(pm) try{c.send(pm);}catch(e){} if(IN_ARENA && this.teams) this.assignTeams();
         try{ mpHideBanner(); toast('⚔️ '+(d.p.name||'Your friend')+' joined the arena!','#7de08a'); }catch(e){} }
       else if(d.t==='pos'){ c._pid=d.p.id; const q=this.peers[d.p.id]; if(q) this.applyPos(q,d.p); else this.peers[d.p.id]=this.mkPeer(d.p); }
+      else if(d.t==='quarryRide'){
+        if(c._pid&&MP.active&&MP.isHost&&isCampaignAdventure()&&G.marksmanArena?.quarry&&d.scene===this.worldStateScene())
+          BFQuarry.start(G,campaignActor(c._pid),c._pid);
+      }
       else if(d.t==='fieldcraft'){
         if(c._pid&&MP.active&&MP.isHost&&isCampaignAdventure()&&G.area===0&&d.scene===this.worldStateScene())
           BFRoad.peerBegin(G,roadKit(),c._pid,d.kind);
@@ -18020,6 +18028,7 @@ function updateWorld(dt){
   if(inIceCaves())BFIceCaves.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,toast},dt);
   if(inPrison()){const operator=campaignActor(G.prison.winch.owner);BFPrison.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,complete:finishPrisonEvent,toast,operator,hurt:(d,o)=>hurtPlayer(d,o.x,o.z,{name:o.name,attack:o.attack})},dt);const w=G.prison.winch,stamp=Math.floor(w.progress*20)+':'+(w.owner||'');if(stamp!==G._prisonWinchQuestStamp){G._prisonWinchQuestStamp=stamp;questUpdate();}}
   if(inBrokenWalls()){BFBrokenWalls.tick({G,state:adventureStoryState(),host:!MP.active||MP.isHost,spawn:spawnEnemy,complete:finishKeepEvent,toast,players:[G.p,...(MP.active?Object.values(MP.peers).filter(p=>p.zone===G.zone&&p.area===G.area):[])]},dt);BFBrokenWalls.actors(G,adventureStoryState(),G.keep.remote);}
+  if(inLostCanyon())BFSurvey.warn(G,toast,campaignParty(true).map(id=>campaignActor(id)));
   if(inLostCanyon())BFLostCanyon.tick({G,spawn:spawnEnemy,host:!MP.active||MP.isHost,height:highestSurfaceAt,toast,complete:finishCanyonEvent,players:[G.p,...(MP.active?Object.values(MP.peers).filter(q=>q.zone===MP.zone&&q.area===G.area).map(q=>({x:q.tx,z:q.tz,hp:q.hp,downed:q.downed})):[])]},dt);
   /* THE CHRONOMANCER'S THREE SECONDS. A short ring of where you stood, how much health you had and
      how much mana, sampled a few times a second. Recorded for the Chronomancer ONLY - every other
@@ -18197,7 +18206,8 @@ function updateWorld(dt){
   if((G.time*4|0)!==G._skTick){ G._skTick=(G.time*4|0); skillbarUpdate(); }
   if(G.lootCard) lootTick();
   if(G.marksmanArena)BFMarksman.ride(G,dt,input);
-  if(!climbing&&!p.dragonRide&&!G.marksmanArena?.ride){
+  const winching=G.marksmanArena?.quarry&&BFQuarry.step(G,dt,input,!MP.guest(),briarId(),MP.active?campaignParty(true).map(id=>campaignActor(id)):[p],toast);
+  if(!climbing&&!winching&&!p.dragonRide&&!G.marksmanArena?.ride){
   const ledgeJump=BFField.readControls(G,p,input,dt,!!backgroundMenuMode||mode!=='play');
   if(input.jumpEdge){ input.jumpEdge=false; if(p.onGround||p.jumps<p.maxJumps){ p.vy=p.onGround||ledgeJump?560:400; /* second jump is a small hop */ p.onGround=false; p.jumps++; p.varJump=true;
     /* SKY ARMOR, the Skylancer's rank-9 option b: "Nothing can hit you in the first moment after a
@@ -18652,7 +18662,9 @@ function updateWorld(dt){
       const contact=BFMarksman.intercept(pr,G.marksmanArena,dt);
       if(contact){
        pr.life=0;window.BF_HOSTILE_ART?.impact(G,pr);burst(pr.x,pr.y,pr.z,'#efd1a2',7);
-       if(!MP.guest()&&BFMarksman.disrupt(G.boss,G.marksmanArena,pr,contact)){
+       if(!MP.guest()&&BFQuarry.block(G,G.boss,contact,pr,dt)){
+        addText(contact.x,128,contact.z,'BRAKE CUT','#ffe093');playFx('wallbreak');
+       }else if(!MP.guest()&&BFMarksman.disrupt(G.boss,G.marksmanArena,pr,contact)){
         const e=G.boss;addText(e.x,e.y+e.h+24,e.z,'BOW DISRUPTED','#a6edb5');playFx('wallbreak',.5);
        }
        continue;
@@ -21421,6 +21433,13 @@ function updateInteract(){
   if(spillwayOpen()&&BFSpillway.near(p)){
    G.interact={...BFSpillway.gate,label:'Ride the ice spillway',button:'SLIDE',service:'Optional descent to the officers  ·  Steer left first',act:()=>warpTo(()=>nextArea(false,true))};
    updateInteractPrompt();return;
+  }
+  if(G.marksmanArena?.quarry){
+    const car=BFQuarry.interact(G,()=>{
+      if(MP.guest())MP.hostConn?.send({t:'quarryRide',scene:MP.worldStateScene()});
+      else BFQuarry.start(G,G.p,briarId());
+    });
+    if(car){G.interact=car;updateInteractPrompt();return;}
   }
   const crossing=BFTraversal.interaction(G);
   if(crossing){G.interact=crossing;updateInteractPrompt();return;}
@@ -27171,7 +27190,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2465"></script>
+<script type="module" src="./hero3d.js?v=2466"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

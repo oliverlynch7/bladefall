@@ -3,7 +3,7 @@
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
 const nests=[{x:-700,z:-450,y:140},{x:680,z:-1550,y:220}];
 const paths={west:[[0,650,0],[-485,510,0],[-1060,400,0],[-1050,150,0],[-1180,-185,70],[-1050,-450,140],[-700,-450,140]],east:[[0,650,0],[550,565,0],[890,388,0],[996,30,0],[790,-345,0],[1180,-850,0],[1210,-1200,116],[1030,-1535,220],[680,-1550,220]],lower:[[-1050,150,0],[-1490,10,0],[-1410,-610,0],[-1190,-1170,0],[-350,-1200,0],[120,-1380,0],[550,-1120,0],[1180,-850,0]],rear:[[1180,-850,0],[1450,-950,0],[1450,-1800,0],[900,-1920,0],[680,-1670,0]],exit:[[680,-1550,220],[470,-1840,220],[0,-1900,220]]};
-const fields=['marksmanCrossing','markState','markClock','markMoved','markFromX','markFromZ','markFromY','markX','markZ','markY','markH','markTurns','markAttack','markExposed','markTacticDone','markCoverSeq','markScatter','markPierce','markBreaks','phase','y','yaw','untargetable'];
+const fields=['marksmanCrossing','markRider','markWinch','markRoll','markState','markClock','markMoved','markFromX','markFromZ','markFromY','markX','markZ','markY','markH','markTurns','markAttack','markExposed','markTacticDone','markCoverSeq','markScatter','markPierce','markBreaks','phase','y','yaw','untargetable'];
 function enter(e,s,t){e.markState=s;e.markClock=t;}
 // Flank on the usable part of each deck. Compare actual sight lines from both edges.
 // The approach-side barricade and the support posts stay outside these landing lanes.
@@ -149,7 +149,7 @@ function draw(a,t){const {G,bx}=a;if(!G.marksmanArena)return;const e=G.boss;
  // The intact rear stair is overhead here; the shard is tucked under its back edge.
  for(const x of [550,810])bx(x,102,-1660,18,204,18,'#765b3e');
  for(const q of G.marksmanArena.cover){
-  if(q.broken)continue;
+  if(q.broken||q.quarry)continue;
   bx(q.x,q.h+3,q.z,q.w+8,6,q.d+8,q.hits?'#985633':'#d7b47d');
   for(const dx of [-20,20])bx(q.x+dx,q.h+7,q.z,7,3,24,'#9c815a');
   if(q.hits)for(const s of [-1,1])for(let i=0;i<4;i++)bx(q.x+(i%2?9:0),q.h-8-i*14,q.z+s*(q.d/2+1),6,17,5,'#392732');
@@ -171,6 +171,7 @@ function breakCover(e,arena,q){
 function coverStep(e,arena,dt){
  if(!arena?.cover||!e.markBreaks)return;
  for(const [i,q]of arena.cover.entries()){
+  if(q.quarry)continue;
   q.hits=(e.markBreaks>>>(2*i))&3;
   if(q.hits<2||q.broken)continue;
   if((q.breakAfter=(q.breakAfter??.19)-dt)>0)continue;
@@ -189,6 +190,7 @@ function intercept(pr,arena,dt){
 function disrupt(e,arena,pr,q){
  // A volley can only exhaust a stone once. A stray shot from the first perch
  // cannot interrupt the protected crossing or spoil a new shot at the far nest.
+ if(q.quarry)return false;
  if(!pr.markVolley||!e?.marksmanCrossing||e.dead||e.markStopped>=pr.markVolley)return false;
  e.markStopped=pr.markVolley;breakCover(e,arena,q);
  if(e.untargetable||e.markState==='relocate'||pr.markPerch!==!!e.markMoved)return false;

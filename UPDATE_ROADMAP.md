@@ -4584,3 +4584,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Take the clean dressings west through the orchard, or turn the waterwheel outside the south door and float them home. The wounded sit up after Mara treats them.
 - Free the wagon to the left of the last gate before opening it. Look for its red stripe on the Brute’s road. It can stop one charge.
 - Two assisted runs from character creation through the Brute, with and without the detours. Also checked a pre-update character, both supply routes, checkpoint state and cart impacts at four update rates.
+
+### 2.466.0 · The hanging survey
+
+- Follow the two gold tails above the east roof for a swing over the sentry. Single blue tails mark the shaded walk below. Both reach the side ladder. Look for the empty cage farther along the outer ridge.
+- At the Last Crossing, ride the winch on the left. Get the red brake between you and the Marksman. A direct hit releases a stone cart, dropping the west stairs. A miss leaves the brake in play. The original approaches and cable remain open.
+- Tested three assisted Mage chapter clears, exposure on the swing, an early drop, the guarded ledge and a real arrow releasing the brake. Checked four update rates for the shuttle, party obstruction, missed shots, late state and interruptions. Updated an old readiness test to reflect optional transport orders.

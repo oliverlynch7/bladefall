@@ -21,7 +21,11 @@ const rope=fixture(H,{'hp.rope':true,'hp.skip.returned':true},{'hp.rope':{title:
 ok('old completed rope note is corrected',/returned/.test(rope.state.notes['hp.rope'].title)&&!/Bring/.test(rope.state.notes['hp.rope'].text));
 ok('completed revisit does not request return again',!rope.toasts.some(t=>/Bring it back/.test(t)));
 const before=JSON.stringify(rope.state);H.sync(rope);ok('completed note correction is idempotent',JSON.stringify(rope.state)===before);
-const early=fixture(H);ok('early cart explains the missing orders',/transport orders.*broken wagon/.test(early.G.storyObjects.find(o=>o.key==='hp.cart.push').blockedText));
+// Transport orders became optional in 130b713e. Check both the prompt and its actual event.
+const early=fixture(H);
+ok('early cart is usable without transport orders',H.available('hp.cart.push',early.state,early.G));
+const firstPush=S.transact(early.state,books[0],{id:'early',type:'world',key:'hp.cart.push'});
+ok('early release starts the cart without an orders flag',firstPush.changed&&firstPush.state.flags['hp.weight.open']&&!firstPush.state.flags['hp.orders']);
 const cart=early.G.storyObjects.find(o=>o.key==='hp.cart.push');early.G.p={x:cart.x,z:cart.z,y:0};
 ok('undiscovered clue is not revealed',J.related(early.G,cart)===null);
 early.state.notes['hp.bridge']={title:'Freight bridge',text:'Push the cart.'};

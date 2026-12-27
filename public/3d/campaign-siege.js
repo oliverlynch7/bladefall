@@ -220,8 +220,11 @@ function segment(a,b,q,r){
 function hunt(g,s,api){
  const p=g.p;
  const perches=s.i===2?[[-997,-1068,0],[-807,-1835,0],[-488,-3920,0]]:[[-1040,-1940,0],[1040,-3470,0]];
+ if(g.canyon?.survey&&s.i===3&&!g.storyState?.flags['lc.entry'])perches.push([969,-735,310]);
  for(const [j,[x,z,y]]of perches.entries()){
-  if(s.archer||s.cool>s.age||!p.onGround||!near(p,point(x,z,y),459,75)||p.z>z+206||!once(s,j))continue;
+  const exposed=s.i===3&&j===2;
+  if(s.archer||s.cool>s.age||!p.onGround||!near(p,point(x,z,y),459,75)||p.z>z+(exposed?451:206)||!once(s,j))continue;
+  if(exposed)cue(s,'The Marksman can see the high rope. Keep moving.','The hanging survey');
   const a={...point(x,z,y+45),type:'archer',hp:1,maxHp:1,active:true,h:78,r:24,shotW:1.75,shotAim:{},yaw:0,age:0};
   s.actors.push(a);s.archer=a;s.danger=true;
   if(!j)cue(s,s.i===2?'The Marksman has the ridge. Get behind stone.':'Lead her shot into the cage guards.','Hollow Pass');

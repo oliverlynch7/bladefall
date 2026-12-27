@@ -14,7 +14,7 @@ const styles=[
  {name:'Tower refuge',base:'#687386',edge:'#b9c3d4',pale:'#dbe3ee',dark:'#35414e'}
 ];
 const cache=new Map(),baseMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:.12});
-const green=new T.MeshStandardMaterial({color:'#b7f6ca',emissive:'#387a57',emissiveIntensity:.45,roughness:.5});
+const green=new T.MeshBasicMaterial({color:'#77ffb6',toneMapped:false});
 const dim=new T.MeshStandardMaterial({color:'#626f6c',roughness:1});
 const tickGeo=new T.BoxGeometry(.15,.045,.045),pose=new T.Object3D(),zero=new T.Matrix4().makeScale(0,0,0);
 let group,world,pads,records=[],hint,drawn=new WeakSet();
@@ -54,7 +54,7 @@ function geometry(zone,infinite){
  }
  if(infinite){band(1.12,.045,s.edge,.085);for(let i=0;i<8;i++){const a=i*Math.PI/4;box(Math.cos(a)*1.10,.06,Math.sin(a)*1.10,.19,.045,.06,s.pale,-a);}}
  const body=mergeGeometries(parts);parts.forEach(g=>g.dispose());body.computeBoundingSphere();
- const bars=[new T.BoxGeometry(.14,.035,.48),new T.BoxGeometry(.48,.035,.14)],cross=mergeGeometries(bars);bars.forEach(g=>g.dispose());
+ const bars=[new T.BoxGeometry(.32,.047,1.24),...[-1,1].map(s=>new T.BoxGeometry(.46,.047,.32).translate(.39*s,0,0))],cross=mergeGeometries(bars);bars.forEach(g=>g.dispose());
  const rec={body,cross,triangles:((body.index?.count||body.attributes.position.count)+(cross.index?.count||cross.attributes.position.count))/3};cache.set(key,rec);return rec;
 }
 function clear(){
@@ -79,8 +79,8 @@ export function syncCampaignRest(scene){
   clear();world=g;pads=g.healpads;group=new T.Group();group.name='Campaign rest sites';scene.add(group);
   for(const pad of pads||[]){
    const model=geometry(g.zone,pad.infinite),node=new T.Group(),body=new T.Mesh(model.body,baseMat),emblem=new T.Mesh(model.cross,green),arc=new T.InstancedMesh(tickGeo,green,12),matrices=[];
-   emblem.position.y=.13;body.receiveShadow=true;node.add(body,emblem,arc);node.scale.setScalar(pad.r||32);group.add(node);
-   for(let i=0;i<12;i++){const a=i*Math.PI/6;pose.position.set(Math.sin(a)*.43,.11,Math.cos(a)*.43);pose.rotation.set(0,a,0);pose.scale.set(1,1,1);pose.updateMatrix();matrices.push(pose.matrix.clone());arc.setMatrixAt(i,pose.matrix);}
+   emblem.position.y=.205;body.receiveShadow=true;node.add(body,emblem,arc);node.scale.setScalar(pad.r||32);group.add(node);
+   for(let i=0;i<12;i++){const a=i*Math.PI/6;pose.position.set(Math.sin(a)*.745,.193,Math.cos(a)*.745);pose.rotation.set(0,a,0);pose.scale.set(1,1,1);pose.updateMatrix();matrices.push(pose.matrix.clone());arc.setMatrixAt(i,pose.matrix);}
    arc.computeBoundingSphere();records.push({pad,node,emblem,arc,matrices,shown:-1,triangles:model.triangles+144});
   }
  }
@@ -92,7 +92,7 @@ export function syncCampaignRest(scene){
   r.emblem.material=usable?green:dim;
   if(lit!==r.shown){r.shown=lit;for(let i=0;i<12;i++)r.arc.setMatrixAt(i,i<lit?r.matrices[i]:zero);r.arc.instanceMatrix.needsUpdate=true;}
   const active=usable&&d<(p.r||32)+g.p.r*.6&&level<30&&g.p.hp<b.effMaxHp(g.p)-.05;
-  r.emblem.scale.setScalar(active?1+Math.sin((g.time||0)*6)*.12:1);
+  r.emblem.scale.setScalar(usable&&!b.meta.reduceMotion?1+Math.sin((g.time||0)*(active?5:2.8))*.065:1);
   if(d<Math.max(90,(p.r||32)+45)&&level<30&&d<nearDistance&&b.enemyMeleeClear(g.p,{...p,h:40})){nearest=p;nearDistance=d;}
  }
  window.__campaignRest3dDrawn=drawn;window.__CAMPAIGN_REST_STATS={sites:records.length,visible,triangles:records.filter(r=>r.node.visible).reduce((n,r)=>n+r.triangles,0)};

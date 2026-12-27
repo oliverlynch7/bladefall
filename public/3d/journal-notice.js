@@ -1,6 +1,6 @@
 /* New clues are queued, never a modal. Save restoration seeds the baseline silently. */
 (function(root){'use strict';
-const readingTime=text=>Math.max(10,3+String(text).trim().split(/\s+/).filter(Boolean).length*60/140);
+const readingTime=text=>Math.max(19,7+String(text).trim().split(/\s+/).filter(Boolean).length*60/115);
 function createQueue({preferLatest=false}={}){let scene=null,seen=new Map(),waiting=[],current=null,left=0;
  const show=n=>{current=n;left=readingTime(n.title+' '+n.text);};
  const same=(a,b)=>a?.id===b.id||b.replaceKey&&a?.replaceKey===b.replaceKey;
@@ -15,7 +15,7 @@ function createQueue({preferLatest=false}={}){let scene=null,seen=new Map(),wait
   dismiss(id){if(id){waiting=waiting.filter(q=>q.id!==id);if(current?.id!==id)return;}current=null;left=0;},get current(){return current;},get remaining(){return left;},get pending(){return waiting.length;}
  };
 }
-const queue=createQueue({preferLatest:true});let panel=null,shown=null,held=false,openJournal=()=>{},sceneOwner=null,sceneKey='';
+const queue=createQueue();let panel=null,shown=null,held=false,openJournal=()=>{},sceneOwner=null,sceneKey='';
 function mount(){if(panel||!root.document)return;panel=document.createElement('aside');panel.id='journalNotice';panel.hidden=true;panel.setAttribute('aria-label','New journal entry');panel.innerHTML='<div class="jn-top"><span class="jn-kind"></span><button class="jn-close" aria-label="Dismiss journal entry">×</button></div><div class="jn-reading" role="status" aria-live="polite" aria-atomic="true"><h3></h3><p></p></div><div class="jn-bottom"><button class="jn-open">Open journal</button><button class="jn-next" hidden></button></div><div class="jn-time"><i></i></div>';document.body.append(panel);
  panel.addEventListener('pointerenter',()=>held=true);panel.addEventListener('pointerleave',()=>held=false);for(const type of ['pointerdown','mousedown','click','touchstart'])panel.addEventListener(type,e=>e.stopPropagation());
  const next=panel.querySelector('.jn-next');
@@ -32,7 +32,7 @@ function tick(dt,visible){mount();if(!panel)return;
   else panel.style.left=(loot.getBoundingClientRect().right+48)+'px';
  }
  const caption='Open journal ('+(root.__BF3?.controlKey?.('journal')||'N')+')',open=panel.querySelector('.jn-open');if(open.textContent!==caption)open.textContent=caption;
- const n=queue.tick(dt,visible,document.body.classList.contains('adventure-hud')||held||panel.contains(document.activeElement));panel.hidden=!visible||!n;if(!visible||!n)return;if(n!==shown){shown=n;panel.querySelector('.jn-kind').textContent=n.kind||'Journal updated';panel.querySelector('h3').textContent=n.title;panel.querySelector('p').textContent=n.text;panel.querySelector('.jn-reading').scrollTop=0;panel.classList.remove('jn-arrive');void panel.offsetWidth;panel.classList.add('jn-arrive');}
+ const n=queue.tick(dt,visible,held||panel.contains(document.activeElement));panel.hidden=!visible||!n;if(!visible||!n)return;if(n!==shown){shown=n;panel.querySelector('.jn-kind').textContent=n.kind||'Journal updated';panel.querySelector('h3').textContent=n.title;panel.querySelector('p').textContent=n.text;panel.querySelector('.jn-reading').scrollTop=0;panel.classList.remove('jn-arrive');void panel.offsetWidth;panel.classList.add('jn-arrive');}
  const next=panel.querySelector('.jn-next');next.hidden=!queue.pending;next.textContent='Next note ('+queue.pending+')';panel.querySelector('.jn-time i').style.width=(100*queue.remaining/readingTime(n.title+' '+n.text))+'%';
 }
 const api={createQueue,readingTime,observe,tick,push:n=>queue.push(n),configure:fn=>openJournal=fn,queue};root.BFJournalNotice=api;if(typeof module!=='undefined')module.exports=api;

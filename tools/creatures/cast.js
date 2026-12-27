@@ -67,6 +67,11 @@ const order={
  prison_unbound:'veil 79618e 362349 b88bba f542fe orb irons wings 1.09 1.54'
 };
 const beasts={
+ pet_emberpup:'wolf e27e3f 9f3a25 ffa838 1 .88',
+ pet_cinder:'wolf 703329 351e28 ffc279 1 1.03',
+ pet_shepherd:'wolf bf8a54 432831 ffc059 1 .94',
+ pet_spiritwolf:'wolf 6c96ca 3b517f c7f7ff 1 .91',
+ pet_stonewhelp:'lion 89879c 524765 9cfcff 1 .89',
  choir:'jaw 739753 375737 a2ffd1 1.37 .798',
  dustjackal:'wolf be7140 643221 fed473 1.13 .79',prison_hound:'wolf 4e4657 733833 ff6846 1.22 .95',
  charger:'lion 81443a 3b2230 ffa934 1.42 1.06',cragspitter:'lion bfa467 995038 efb13c 1.21 .81',
@@ -74,6 +79,8 @@ const beasts={
  magmaskit:'beetle 672936 2e2234 ff6432 1.46 .61',prison_maw:'jaw 5b3c3e 453740 ff652a 1.47 1.02'
 };
 const spirits={
+ pet_wisp:'b5eaff 4589b8 ebffff 1',pet_mender:'89d481 247166 f8f6a5 1',
+ pet_coinsprite:'f9bb51 b66328 fff0ad 1',pet_gravewraith:'9164c0 322748 e2bcff 1',
  flyer:'725b9c 38305e ffd778 1.41',shadeling:'674d89 28193f e979ff 1.27',sparkling:'a997ea 5539a2 fff979 1.16',
  galewisp:'8bdfdc 48809c ffffce 1.51',voidtether:'9455a4 381e50 ea89ff 1.32',
  slime:'71ac53 326446 dbff61 1.25',slimelet:'9cc754 6a9025 fbff99 1.04',
@@ -374,8 +381,30 @@ async function animal(id,data){
   const jaw=h*step(1.119,1.032,y)*step(1.12,1.457,z);
   return {jaw,head:h-jaw,['paw'+key]:f,[key]:a-f,body:Math.max(0,1-a-h)*step(.295,.99,y)}
  });
+ const pet=id.startsWith('pet_');
  const hd=o.head,dog=kind==='wolf',frog=id==='choir',maw=kind==='jaw',w=dog?.192:maw?.432:.283;
  recolor(body,(x,y,z)=>y<.243||y>1.36&&z<.329?d:z>1.124&&y<1.118?bone:'#'+skin);
+ if(pet){
+  const pup=id==='pet_emberpup',stone=id==='pet_stonewhelp',spirit=id==='pet_spiritwolf';
+  recolor(body,(x,y,z)=>y<.263||z>1.15&&y<1.3||Math.abs(x)<.215&&z>.68&&y<1.295?spirit?'#d8f6ff':'#ffe4c7':y>1.24&&z<.54?d:'#'+skin);
+  band(o.body,spirit?silver:id==='pet_shepherd'?'#2b6963':d,0,1.185,.711,.554,.512,.182,.274);
+  gem(o.body,'+'+l,0,.783,.966,.111);
+  for(const s of signs){
+   egg(hd,black,s*.218,1.433,1.364,.081,.098,.057);
+   egg(hd,bone,s*.203,1.476,1.412,.022,.026,.014);
+   egg(hd,stone?silver:bone,s*.225,1.564,1.296,.073,.036,.056);
+   feather(hd,d,s*.214,1.609,.979,s*.181,pup?.31:.486,-.134,.14);
+   feather(hd,stone?l:'#eea280',s*.224,1.649,1.08,s*.15,pup?.184:.306,-.104,.069);
+   for(let j=0;j<4;j++)feather(o.body,j%2?d:'#'+skin,s*.332,1.41-j*.124,.714,s*.211,-.278,-.234,.119);
+   if(stone)for(let j=0;j<4;j++)soft(o.body,j%2?silver:d,s*.36,1.389,-.872+j*.399,.529,.322,.427,.123,.43*s,.12*j);
+   if(spirit)for(let j=0;j<4;j++)feather(o.body,j%2?l:silver,s*.364,1.231-j*.078,.663,s*.313,.296-j*.142,-.67,.135);
+  }
+  if(!spirit&&!stone)egg(o.jaw,'#dc716b',0,1.059,1.721,.072,.099,.07);
+  egg(hd,black,0,1.225,1.846,w*.924,.114,.092);
+  horn(o.tail,d,[[0,1.134,-1.083,.131],[.13,1.193,-1.439,.169],[.364,1.469,-1.711,.194],[.391,1.86,-1.678,.039]]);
+  if(id==='pet_cinder'||pup)for(let j=-1;j<=1;j++)feather(o.tail,j?'#ff9144':l,.391+j*.084,1.663,-1.73,j*.064,.413-.078*Math.abs(j),.155,.098);
+  return {root,scale:[pup?1.14:1,+width,pup?.87:stone?.93:1],mult:1,shape:'animal',tool:id}
+ }
  for(const s of signs){
   if(!frog)eye(hd,s,maw?.324:.238,1.444,1.329,.096,l,.237,.557);
   for(let j=0;j<4;j++)feather(hd,bone,s*w*.91,1.171,1.412+j*.111,0,-(j===3?.172:.097),.043,.038);
@@ -474,6 +503,27 @@ async function small(id,data){
   if(!crystal)mask(q,gold,d,l,0,.909,.469,.818)
  }else{
   for(const s of signs){
+   if(id.startsWith('pet_')){
+    const coin=id==='pet_coinsprite',leaf=id==='pet_mender',ghost=id==='pet_gravewraith',arm=o['arm'+suffix(s)];
+    egg(hd,ghost?'+'+l:black,s*.194,1.514,.562,.072,.12,.067);
+    egg(hd,bone,s*.178,1.569,.617,.028,.034,.018);
+    if(ghost){
+     egg(hd,d,0,1.586,-.055,.589,.596,.494);
+     for(let j=0;j<3;j++)feather(arm,d,s*.312,1.23-j*.113,.06,s*(.54-.067*j),-.343-j*.172,-.54,.162);
+     gem(hd,'+'+l,0,1.942,.329,.123)
+    }else{
+     for(let j=0;j<4;j++)feather(arm,j%2?l:c,s*.278,1.133-j*.084,-.08,s*(.898-.117*j),.659-.224*j,-.285,.124);
+     if(leaf)for(let j=0;j<3;j++)feather(hd,j%2?l:d,s*.124,1.782,0,s*.612,.395-j*.194,-.364,.158);
+     if(coin){ring(hd,gold,s*.421,1.61,.114,.249,.061);egg(hd,d,s*.396,1.661,.081,.217,.228,.06)}
+     if(!coin&&!leaf)horn(hd,l,[[s*.154,1.82,0,.115],[s*.288,2.074,-.017,.094],[s*.267,2.221,-.187,.061],[s*.11,2.338,-.261,.001]]);
+    }
+    if(s>0){
+     if(coin)ring(q,gold,0,1,.373,.203,.049);
+     gem(q,'+'+l,0,1,.384,.136);
+     for(let k=-1;k<=1;k++)feather(o.tail,k?d:l,k*.143,.764,-.124,k*.148,-.554,-.516,.125)
+    }
+    continue;
+   }
    eye(gel?q:hd,s,gel?.233:.219,gel?.816:1.528,gel?.562:.547,gel?.112:.124,l,gel?.084:.17);
    if(gel){for(let i=0;i<3;i++)egg(q,l,s*(.341+.091*i),.947-.121*i,.311,.04,.058,.031);continue}
    const arm=o['arm'+suffix(s)];
@@ -499,7 +549,7 @@ async function small(id,data){
    if(id==='emberling')for(let i=0;i<3;i++)feather(hd,i%2?l:c,s*.126*i,1.794,0,s*.081,.741-.133*i,-.264,.125);
    if(id==='galewisp'||id==='sparkling')feather(hd,l,s*.183,1.827,0,s*.424,.34,-.073,.087)
   }
-  if(!gel){
+  if(!gel&&!id.startsWith("pet_")){
    for(const s of signs){
     horn(hd,d,[[.043*s,1.538,.586,.03],[s*.189,1.657,.563,.068],[s*.421,1.712,.347,.071],[s*.559,1.802,.084,0]]);
     if(id==='toxling'||id==='emberling'||id==='frostling'){

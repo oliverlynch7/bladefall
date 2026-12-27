@@ -114,9 +114,12 @@ export function buildHubArt(scene,w){
     });
   }
 
-  // One lintel ties the optional challenge doors together; it sits above all route and
-  // portal clearances. The activity lane remains open to the Rift Hall and arcade.
-  at(0,775,Math.PI,()=>{
+  // Direction sign at the crossing and a covered gallery behind the challenge doors.
+  if(w.hubArt?.city)at(0,886,Math.PI,()=>{
+    for(const x of [-143,143]){beam(x,78,0,15,156,18,'#755044');block(x,152,0,25,12,25,'#dfb15e')}
+    beam(0,135,0,304,14,23,'#906a4d');label('Challenge Court',0,161,16,210,'#ffdfa1')
+  });
+  at(0,w.hubArt?.city?1770:775,Math.PI,()=>{
     for(const x of [-515,515]){add('pillar',x,1,0,20);block(x,138,0,25,13,32,'#c9b89b');}
     beam(0,173,0,1070,13,28,'#8e8294');beam(0,185,0,1070,5,34,'#d0bd9d');
     for(const x of [-500,-300,-100,100,300,500])block(x,197,0,22,24,30,'#a69bad');

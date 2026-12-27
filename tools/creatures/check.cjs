@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict');
 const dir=path.join(__dirname,'../../public/3d/enemy-assets/sculpt');
 const models=fs.readdirSync(dir).filter(f=>f.endsWith('-1.bin'));
-assert.equal(models.length,54,'Combat roster changed. Include new models in the review.');
+assert.equal(models.filter(f=>f.startsWith('pet_')).length,9);
+assert.equal(models.filter(f=>!f.startsWith('pet_')).length,54,'Combat roster changed. Include new models in the review.');
 let total=0;
 for(const file of models){
  const bin=fs.readFileSync(path.join(dir,file)),buf=zlib.gunzipSync(bin);

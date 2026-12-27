@@ -414,14 +414,14 @@ function crownLabel(scene,show){
   ctx.fillText('CROWNFALL',256,68);
   const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
   crownSign=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
-  crownSign.position.set(610,232,710);crownSign.scale.set(172,32.25,1);
+  crownSign.position.set(610,232,window.__BF3?.G?.hubArt?.city?1518:710);crownSign.scale.set(172,32.25,1);
  }
  if(crownSign.parent!==scene)scene.add(crownSign);
  crownSign.visible=true
 }
 function maw(meta,t){
  const on=window.BFExpedition.cleared(meta),c=on?'#ff8545':'#797a9f';
- const x=610,z=710;
+ const x=610,z=window.__BF3?.G?.hubArt?.city?1518:710;
  for(const j of [-1,1]){
   box(night,x+j*70,74,z,35,155,49);
   for(const h of [15,129])box(gold,x+j*70,h,z,41,13,54);

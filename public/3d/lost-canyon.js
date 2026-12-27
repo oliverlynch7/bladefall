@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const paths={
-  arrival:[[0,330,220],[270,90,220],[245,-260,220],[0,-420,192],[0,-650,128],[0,-960,60],[-300,-1110,25],[-450,-1450,0]],
+  arrival:[[0,330,220],[276,242,220],[340,61,220],[302,-174,220],[150,-347,208],[0,-420,192],[0,-650,128],[0,-960,60],[-300,-1110,25],[-450,-1450,0]],
   records:[[0,330,220],[-300,90,204],[-295,-318,185],[-624,-414,165],[-680,-650,120],[-380,-650,120],[0,-650,128]],
   roof:[[245,-260,220],[725,-240,265],[1190,-480,285],[1290,-935,218],[1020,-1330,150],[820,-1520,80],[650,-1770,0]],
   west:[[-450,-1450,0],[-1070,-1720,0],[-950,-2100,0],[-1320,-2380,0],[-1000,-2800,0],[-960,-3240,0],[-320,-3710,0],[0,-3900,0]],
@@ -291,4 +291,3 @@
  }
  const api={build,sync,tick,draw,guards,available,quest,destination,ready,shards,visualKey,paths,freightJumps,alarmJumps,signalPosts,signs,gatePosts,northSpacing,northRoute:NORTH_ROUTE,cartAt,northAt,status,actors,target,hitEscort};root.BFLostCanyon=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-

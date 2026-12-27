@@ -4695,3 +4695,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - The Brute is now an armored bull. Combatants use sculpted bodies, fitted equipment and motion keyed to existing attacks. The Hydra has flexible necks and independently articulated jaws. Crownfall shares the new models.
 - Shared meshes, three levels of detail and a single contact-shadow batch keep crowds lighter. A staged 30-enemy Low test took 31 draw calls, down from 431. Physical low-end hardware still needs playtesting.
+
+## 2026-12-27 · First play · 2.481.0-firststeps
+
+- The large quest card opens the journal, including illustrated supplies, longer clues, a controls reference and the Bellbridge tour. New players can move while learning. The bag separates equipping and selling and previews suggested upgrades. Chest reveals pause during interruptions.
+- Find optional games across the south bridge. The main road has a single level entry screen. Campaign exits use lanterns, gates, docks and rails. New approach sections and graded paths keep existing quest and save progress.
+- Nine companions have new articulated models. The smaller Mimic returns. More visible healing crosses, clearer quest props, a lifted grain crate and ground-specific footsteps make interactions easier to read.

@@ -6,6 +6,7 @@ function trialMentor(g){
  const n=(g.storyNpcs||[]).find(n=>n.id===g.riftMentor&&!n.hidden&&!n.dead&&Number.isFinite(n.x)&&Number.isFinite(n.z));
  return n?{...n,navLabel:'Speak to your mentor'}:null;
 }
+const tracked=new WeakMap();
 function target(g){
  if(g?.rescue&&!g.rescue.escaped)return window.BFHomeRescue.target(g.rescue);
  if(g?.trial)return trialMentor(g);
@@ -15,14 +16,18 @@ function target(g){
  if(g.arena||g.bonusActive)return null;
  const s=g.storyState||{},f=s.flags||{},i=s.items||{},q=s.quests||{};
  const obj=k=>(g.storyObjects||[]).find(o=>o.key===k),npc=k=>(g.storyNpcs||[]).find(o=>o.id===k);
- const nearest=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-g.p.x,a.z-g.p.z)-Math.hypot(b.x-g.p.x,b.z-g.p.z))[0];
+ const nearest=a=>{
+  const range=o=>Math.hypot(o.x-g.p.x,o.z-g.p.z),best=a.filter(Boolean).sort((a,b)=>range(a)-range(b))[0],prev=tracked.get(g);
+  if(prev&&a.includes(prev)&&range(prev)<range(best)+84)return prev;
+  tracked.set(g,best);return best;
+ };
  const exit=()=>g.portal||g.goalPos;
  const first=rows=>{for(const [done,key]of rows)if(!f[done])return key[0]==='@'?npc(key.slice(1)):obj(key);return exit();};
  let t;
  if(g.marbleArena?.nave?.rider)return null;
  if(g.area<0){t=g.marbleArena&&f['mc.defeated']&&!f['mc.answer']?npc('sunspire_orb'):g.boss&&!g.boss.dead?g.boss:exit();}
  else switch(g.zone+':'+g.area){
- case '0:0':t=!f['thomas.ready']?npc('thomas'):!f['mara.healing']?(q['briar.supplies']!=='active'?npc('mara'):(i.tangle_root||0)<3||(i.dressings||0)<1?nearest((g.storyObjects||[]).filter(o=>!f['event.'+o.key]&&(/root/.test(o.key)&&(i.tangle_root||0)<3||/dressing/.test(o.key)&&(i.dressings||0)<1))):npc('mara')):q['briar.escape']!=='active'&&!f['briar.depart']?npc('mara'):first([['briar.water','briar.water'],['briar.jam','briar.jam'],['briar.bridge','briar.bridge'],['briar.depart','briar.depart']]);break;
+ case '0:0':t=!f['thomas.ready']?npc('thomas'):!f['mara.healing']?(q['briar.supplies']!=='active'?npc('mara'):(i.tangle_root||0)<3||(i.dressings||0)<1?nearest((g.storyObjects||[]).filter(o=>!f['event.'+o.key]&&(/root/.test(o.key)&&(i.tangle_root||0)<3||/dressing/.test(o.key)&&(i.tangle_root||0)>=3&&(i.dressings||0)<1))):npc('mara')):q['briar.escape']!=='active'&&!f['briar.depart']?npc('mara'):first([['briar.water','briar.water'],['briar.jam','briar.jam'],['briar.bridge','briar.bridge'],['briar.depart','briar.depart']]);break;
  case '0:1':t=!f['woods.ready']?npc('lewis'):!f['woods.signal']?nearest([obj('woods.signal.crank'),obj('woods.signal.cable')]):exit();break;
  case '1:0':t=first([['hp.trail','@caleb'],['hp.bridge','hp.bridge.clue'],['hp.descent','hp.lift']]);break;
  case '1:1':t=root.BFLostCanyon?.destination(g);break;

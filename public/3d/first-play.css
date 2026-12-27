@@ -1,0 +1,118 @@
+/* Keep the field guide and interactions readable over bright terrain. */
+body.adventure-hud #questbox:not(.hide){
+ width:clamp(296px,26vw,376px)!important;max-width:38vw!important;box-sizing:border-box;
+ padding:13px 16px 10px!important;max-height:min(38vh,380px);overflow:auto;
+ pointer-events:auto;cursor:pointer;background:linear-gradient(108deg,#101a23f5,#111c29dc)!important;
+ border:1px solid #c9a76488;border-left:3px solid #edc57c;border-radius:5px 13px 13px 5px;
+ box-shadow:0 6px 22px #05091066
+}
+body.adventure-hud:has(#questbox:not(.hide) .quest-journal) #hudJournal,
+#questbox .qrow[hidden],#questbox .qoptional[hidden]{display:none!important}
+body #questbox .qrow.current-task{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+body.adventure-hud #questbox .current-task .qtx{font:600 clamp(16px,1.2vw,19px)/1.36 system-ui!important;color:#fff5de}
+body #questbox .current-task .qtick:has(svg){width:38px;flex:0 0 38px;height:38px;padding:0;background:none;border:0}
+.quest-illustration{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px #0006)}
+body #questbox .quest-journal{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;border:0;border-top:1px solid #eabd7044;padding:8px 0 1px;margin-top:6px;color:#f2cd89;background:none;font:600 15px/1.3 system-ui;cursor:pointer;pointer-events:auto}
+#questbox .quest-journal span{background:#433727;border:1px solid #b09768;border-radius:6px;min-width:20px;padding:1px 4px}
+#questbox .quest-journal i{margin-left:auto;font:22px/1 system-ui}
+#questbox:hover .quest-journal{color:white}
+.quest-supplies{display:grid;gap:4px;margin-block:6px}
+.quest-supplies>span{display:flex;align-items:center;gap:8px;border-radius:6px;background:#05101c90;font:600 15px/1.3 system-ui;color:#e6edf2;padding:3px 9px}
+.quest-supplies svg{width:32px}.quest-supplies b{margin-left:auto;color:#ffdc93}
+.quest-supplies .gathered,.quest-supplies .gathered b{color:#8ae6b4}
+.field-handbook table{width:100%;border-collapse:collapse}
+.field-handbook td,.field-handbook th{text-align:left;padding:5px;border-bottom:1px solid #eabd7029}
+body.adventure-hud #interactprompt:not(.hide){
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ font:700 clamp(17px,1.45vw,22px)/1.2 system-ui!important;letter-spacing:0;color:#fff3d5;
+ background:linear-gradient(#192c39fa,#07131efa)!important;border:2px solid #f1c678!important;
+ padding:8px 18px 8px 9px!important;border-radius:14px;box-shadow:0 4px 14px #000a,0 0 18px #ffcf7144
+}
+body.adventure-hud #interactprompt .k{display:grid;place-items:center;min-width:38px;min-height:38px;box-sizing:border-box;padding:4px 7px;background:linear-gradient(#fff3c6,#eeb658);color:#302114;text-shadow:none;font:900 22px/1 system-ui;border:1px solid #fff0bb;border-radius:8px;box-shadow:0 3px #996832}
+body.adventure-hud #interactprompt .interact-copy{font:inherit}
+body #journalNotice:not([hidden]){width:min(400px,31vw);box-sizing:border-box;pointer-events:auto;max-height:46vh;overflow:auto}
+body #journalNotice .jn-reading{max-height:26vh!important;overflow:auto}
+body #journalNotice .jn-reading h3{font-size:21px!important;line-height:1.25}
+body #journalNotice .jn-reading p{font:500 17px/1.5 system-ui!important;color:inherit;-webkit-line-clamp:unset!important;display:block}
+body #journalNotice .jn-bottom button{font-size:15px;padding:7px}
+body #hubDialogue{justify-content:center;align-items:flex-end;padding:clamp(10px,3vh,36px);background:linear-gradient(transparent 30%,#060b10c9)}
+body #hubDialogue .hub-dialogue-panel{box-sizing:border-box;width:min(800px,95vw);max-height:61dvh;overscroll-behavior:contain;padding:20px 28px;border-color:#d2ad69ad;background:linear-gradient(140deg,#17262cfb,#0b141ff7);font:16px/1.4 system-ui}
+#hubDialogue .hub-dialogue-panel>.hub-dialogue-label:first-child{float:right;margin-top:8px}
+#hubDialogue #hubSpeaker{font:700 28px/1.2 Georgia,serif;margin:0 0 8px}
+#hubDialogue #hubLine{min-height:0;font:500 clamp(18px,1.55vw,22px)/1.5 system-ui;margin:10px 0 14px;color:#fff6e2}
+#hubDialogue #hubChoices button,#hubDialogue .quest-facts-actions button,#hubDialogue #hubGreetingContinue{font-size:17px;min-height:44px}
+#hubDialogue button[data-dialogue-category=main],#hubDialogue #hubGreetingContinue{border-left:4px solid #f6ca78;background:#3b382e}
+#hubDialogue button.dialogue-selected{outline:2px solid #ffda80;outline-offset:1px}
+body:has(#hubDialogue:not([hidden])) :is(#guidedLesson,#journalNotice){visibility:hidden}
+body #guidedLesson:not([hidden]){width:min(500px,36vw);max-width:none;box-sizing:border-box;padding:12px 16px;background:linear-gradient(120deg,#112331fa,#101820ed);border:1px solid #bc9e62;border-radius:12px;box-shadow:0 8px 18px #0007}
+body #guidedLesson .hintWords{font:600 16px/1.38 system-ui;color:#fff3d6;white-space:normal}
+#guidedLesson .lesson-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:7px}
+#guidedLesson .lesson-actions button,#journalTour{pointer-events:auto;cursor:pointer;background:#263540;color:#ffde9e;border:1px solid #cca66377;border-radius:7px;padding:5px 12px;font:650 14px/1.3 system-ui}
+#guidedLesson .lesson-actions button:hover,#journalTour:hover{border-color:#ffe19d;background:#3c4141}
+@media(max-width:900px),(max-height:620px){
+ body.adventure-hud #questbox:not(.hide){width:min(280px,43vw)!important;max-width:50vw!important;padding:6px 9px!important;max-height:31vh}
+ body.adventure-hud #questbox .current-task .qtx,body #guidedLesson .hintWords{font-size:14px!important}
+ body #questbox .current-task .qtick:has(svg){flex-basis:26px;height:26px}
+ body #questbox .quest-journal{padding:4px 0;margin:0;font-size:13px}
+ body #journalNotice:not([hidden]){width:min(375px,47vw);max-height:45vh}
+ body #journalNotice .jn-reading p{font-size:15px!important}
+ body #hubDialogue .hub-dialogue-panel{padding:14px 17px;max-height:68dvh}
+ body #guidedLesson:not([hidden]){padding:7px 10px;width:min(400px,44vw)}
+ body.adventure-hud #interactprompt:not(.hide){padding:6px 9px!important;font-size:15px!important;gap:7px}
+ body.adventure-hud #interactprompt .k{min-height:30px;min-width:30px;font-size:17px}
+}
+@media(max-width:590px){
+ body.adventure-hud #questbox:not(.hide){width:53vw!important;max-width:53vw!important}
+ body #questbox .current-task .qtick:has(svg){display:none}
+ .quest-supplies>span{font-size:12px;padding:2px;gap:3px}.quest-supplies svg{width:23px}
+ body #journalNotice:not([hidden]){width:calc(100vw - 26px);left:13px!important;right:auto;top:auto!important;bottom:25vh!important}
+ body #guidedLesson:not([hidden]){width:calc(100vw - 24px)}
+}
+
+
+.field-handbook section>div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #dcc28b33;padding:6px}
+.field-handbook section b{color:#f4ce8d}
+#ovcard .bagmenu.dressing :is(.bagSell,.bagsale),#ovcard .bagmenu.selling .bagitemactions :is([data-eq],.ae-look){display:none!important}
+#ovcard .bagmenu .bagitem{padding:12px;gap:12px;background:linear-gradient(95deg,#1b2935,#0d1721);border-left:3px solid var(--spine)}
+#ovcard .bagmenu .bagitem .gn{font-size:17px;line-height:1.3}
+#ovcard .bagmenu .bagitem .gd{font-size:14px;color:#d7dee6;line-height:1.4}
+#ovcard .bagmenu .bagitemactions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#ovcard .bagmenu .bagitemactions [data-eq]{order:-1;min-height:38px;font-size:16px}
+#ovcard .bagmenu [data-eq]:disabled{display:none}
+#ovcard .bagmenu .bagtools{flex-wrap:wrap;gap:6px;font-size:14px}
+#ovcard .bagmenu #bagMode{margin-right:auto;color:#f4d79e;background:#3a3026;border-color:#99744b}
+#ovcard .bagmenu.selling #bagMode{color:#a6efcd;background:#17332f;border-color:#5caf9d}
+.bagcost,.bagbonus{display:block;font:650 14px/1.4 system-ui;color:#ffba98}
+.bagbonus{color:#83e4b1}
+@media(max-width:760px){
+ #ovcard .bagmenu .baginventory{order:-1}
+ #ovcard .bagmenu .bagitem{padding:9px;gap:7px}
+}
+
+@media(max-width:590px){
+ body.adventure-hud:has(#guidedLesson:not([hidden])) #questbox:not(.hide){
+  top:calc(var(--hud-identity-bottom,118px) + var(--hud-companion-space,0px) + var(--lesson-height,85px) + 12px)!important;
+  max-height:24vh
+ }
+ body #guidedLesson:not([hidden]){top:calc(var(--hud-identity-bottom,118px) + var(--hud-companion-space,0px) + 4px)!important;bottom:auto!important}
+ body #guidedLesson .lesson-actions{padding-top:2px}
+}
+
+#ovcard .levelentry>.menu-close-corner{align-self:stretch;width:100%;flex:none}
+#ovcard .levelentry:has(#fieldUpgrade) .lecrest{height:clamp(65px,11vh,110px)}
+@media(max-width:590px){
+ body #aerthGift:not([hidden]){top:auto!important;bottom:26vh!important;transform:translateX(-50%)!important}
+}
+
+body:has(#overlay:not(.hide) .journal-card) #journalNotice{visibility:hidden}
+#ovcard .journal-card .journal-scroll{max-height:min(52dvh,calc(100dvh - 267px));min-height:110px}
+#ovcard .journal-card #journalAllies,#ovcard .journal-card #journalTour{margin:8px 8px 8px 0}
+#ovcard .journal-card .journal-next{margin-bottom:12px}
+#ovcard .bagmenu #bagBest,#bagPlan button{font:650 14px/1.3 system-ui;border:1px solid #ceae6d;background:#332c23;color:#ffdc97;border-radius:7px;padding:6px 10px;cursor:pointer}
+#ovcard .bagmenu #bagBest[aria-expanded=true],#bagPlan #bagApply{background:#f0c477;color:#221f1c}
+#bagPlan:not([hidden]){padding:12px 14px;border:1px solid #b89760;border-radius:9px;background:#0e1f2d;color:#f0e6d3;text-align:left;overflow:auto;max-height:45dvh;min-height:min(210px,32dvh);font:500 15px/1.4 system-ui}
+#bagPlan p{margin:4px 0;color:#c4d2db;font-size:14px}
+#bagPlan label,#bagPlan footer{cursor:pointer;display:flex;align-items:center;gap:10px;padding:6px 0}
+#bagPlan input{accent-color:#ffcf83;width:19px;height:19px;flex-shrink:0}
+#bagPlan label b{color:#b3f0bc}
+#ovcard .baginventory:has(#bagPlan:not([hidden])) :is(#bagItems,.bagchange){display:none}

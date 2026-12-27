@@ -447,6 +447,22 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  box(0,-32,-1455,1518,202,889,'#79756d');
  box(1845,-49,-80,1127,91,1376,'#655144');
  box(0,-52,-830,361,94,360,stone);
+ // Bridge decking, brass borders and an inlaid fan leading toward the doors.
+ box(0,-58,1555,1558,111,609,'#4e4857');
+ box(0,-37,1070,294,66,360,wood);
+ for(let j=0;j<18;j++)box(0,-2,900+20*j,294,5,19.5,j%2?'#a46f47':'#98623f');
+ for(let j=0;j<12;j++)for(let i=0;i<24;i++)box((i-11.5)*65,-1.4,1275+j*50,64.6,4,49.6,['#827988','#786f7d','#827984'][(i*31+j*19)%3]);
+ for(const s of [-1,1]){
+  box(s*108,1,1070,5,2,360,gold);
+  for(const z of [906,1070,1235,1770]){
+   const x=s*(z===1770?722:143);post(x,58,z,12,116,12,wood);lamp(x,123,z,1.1);
+  }
+  for(const x of [200,400,610]){
+   const z=1610-Math.floor(x/4),dx=s*x;
+   box(dx/2,1.35,(z+1290)/2,6,1.5,Math.hypot(dx,z-1290),gold,0,Math.atan2(dx,z-1290));
+  }
+ }
+ box(0,1.42,1450,6,1.5,322,gold);
  for(const {x,z,w,d} of city.rails){
   const vert=w<d,n=Math.ceil(Math.max(w,d)/87),len=Math.max(w,d)/n;
   for(let j=0;j<n;j++){

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-940 340 1880 1570">
+<rect x="-940" y="340" width="1880" height="1570" fill="#112d3d"/>
+<path fill="#4b4852" stroke="#c2a87b" stroke-width="6" d="M-920 350H920V890H150V1250H780V1860H-780V1250H-150V890H-920Z"/>
+<g fill="#fff1cd" font-family="system-ui" text-anchor="middle" font-size="30">
+<text y="430" font-size="48">Bellbridge • South crossing</text>
+<text y="510">Arrival • market and campaign roads to the north</text>
+<text x="-610" y="710">Class trials</text><text x="490" y="1060">Open water • no crossing</text>
+<path fill="none" stroke="#f1bc69" stroke-width="24" d="M0 560V1480M-610 1480H610"/>
+<text x="-420" y="1130">Level bridge • two ways</text><text y="1360" x="390">Challenge Court</text>
+<text x="-638" y="1370">Arcade</text><path stroke="#f1bc69" stroke-width="8" d="M-400 1480V1570"/><text x="-400" y="1628">Descent</text><path stroke="#f1bc69" stroke-width="8" d="M-200 1480V1620"/><text x="-200" y="1678">Dungeon</text><path stroke="#f1bc69" stroke-width="8" d="M0 1480V1670"/><text x="0" y="1728">Arena</text><path stroke="#f1bc69" stroke-width="8" d="M200 1480V1620"/><text x="200" y="1678">Gauntlet</text><path stroke="#f1bc69" stroke-width="8" d="M400 1480V1570"/><text x="400" y="1628">Sprint</text><path stroke="#f1bc69" stroke-width="8" d="M610 1480V1518"/><text x="610" y="1576">Crownfall</text></g></svg>

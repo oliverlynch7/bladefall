@@ -18,13 +18,33 @@ function stop(){
  if(guide){window.BFNarration?.hide(guide);guide.g._tutorialSafe=false}
  panel?.remove();panel=null;guide=null;
 }
-function start(g,lessonId){
+const lessons={
+ camera:['Look around','Drag to turn. Click the game to aim in shoulder view. Scroll to zoom.'],
+ interact:['interact','When a gold button appears, use it to talk or pick something up.'],
+ tracking:['journal','Follow the gold arrow. Open the quest card to see all tasks, clues and controls.'],
+ vitals:['Health & mana','Red is your health. Green crosses heal you. The blue bar powers skills.'],
+ dodge:['dodge','Dodge as an enemy swings. Move to choose a direction.'],
+ guard:['guard','Hold to defend with a weapon that can block.'],
+ jumping:['jump','Hold to jump higher. Dodge in the air to cross a gap.'],
+ skills:['skill1','Your skill bar is at the bottom. Use a lit skill. Watch it refill before using it again.'],
+ gear:['bag','Choose a slot in your bag to compare replacements. A star keeps an item safe from sale.'],
+ advance:['Progress','The bars below your skills show hero level and class rank. Ranking up unlocks new skills.'],
+ menu:['pause','Pause to change controls or free your mouse. Your journal has a full controls list.'],
+ welcome:['Bellbridge','You made it through the gate. This city is your safe base while you push back the Legion.'],
+ way:['interact','Use the Waystone to travel or heal. The route board marks the next road on your map.'],
+ build:['Supply Crates','Earn crates by clearing regions and side adventures. At the Waystone choose Rebuild Bellbridge to fund a project.'],
+ market:['Market','See the Quartermaster for gear. More people and services return as you clear the roads.'],
+ games:['Games','Cross the south bridge for optional games. Follow the gold arrow to continue the story.']
+};
+const course=['camera','interact','tracking','vitals','dodge','guard','jumping','skills','gear','advance','menu'];
+const city=['welcome','way','build','market','games'];
+function start(g,lessonId,tour,finish){
  stop();if(!g)return;
  g._guidedUsed=true;
  if(lessonId==='done'||window.__BF3?.meta.tutOff)return;
  const done=new Set(basics.slice(0,Math.max(0,basics.indexOf(lessonId))));
  if(g.trialKills>0)['move','attack'].forEach(k=>done.add(k));
- guide={g,done,x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:g.hub?'way':null};
+ guide={tour,finish,g,done,x:g.p.x,z:g.p.z,age:0,elapsed:0,active:null,only:g.hub?'way':null};
  g._tutorialSafe=!!g.trial&&!g.trialKills;
 }
 function skill(g){
@@ -56,19 +76,21 @@ function observe(u,input){
 function select(u){
  const {g,done}=u;
  if(u.only==='dash')return u.age<9?'dash':null;
- if(u.only==='way')return u.age<12?'way':null;
+ if(u.only==='way')return city.find(k=>!done.has(k))||null;
  if(u.key&&!done.has('key'))return 'key';
  if(u.only==='key')return null;
  if(g.portal&&g.trial)return done.has('exit')?null:'exit';
  if(u.skill&&!done.has('skill'))return 'skill';
  if(u.only)return null;
  if(g.rescue){
-  // The world already shows the interact button at the beam. Wait quietly
-  // between the croft and the fight, and skip a hint the player has outgrown.
   const r=g.rescue;
-  if(!r.freed&&!done.has('move')&&u.age>.4)return 'move';
-  if(r.freed&&!done.has('attack')&&r.guards.some(e=>e.active&&!e.dead&&e.hp>0&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<350))return 'attack';
-  return null;
+  if(r.freed)done.add("interact");
+  if(u.age<.4)return null;
+  if(!r.freed&&!done.has('move'))return 'move';
+  if(!done.has('attack')&&r.freed&&r.guards.some(e=>e.active&&!e.dead&&e.hp>0&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<350))return 'attack';
+  if(!r.freed&&g.interact&&!done.has('interact'))return 'interact';
+  if(!r.escaped)return ['camera','tracking','vitals'].find(k=>!done.has(k))||null;
+  return course.find(k=>!done.has(k))||null;
  }
  if(!done.has('move'))return 'move';
  const nearby=g.enemies?.some(e=>!e.dead&&e.active&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<390);
@@ -77,6 +99,12 @@ function select(u){
  return basics.find(k=>!done.has(k)&&(k!=='charge'||g.p.weapon?.chg));
 }
 function keys(id,hint){
+ if(lessons[id]&&id!=='dodge'||id==='dodge'&&guide?.g.rescue){
+  const key=lessons[id][0];
+  if(!/^[a-z0-9]+$/.test(key))return [key];
+  if(window.matchMedia?.('(pointer:coarse)').matches)return [{skill1:'Skill 1',interact:'Action',jump:'Jump',pause:'Pause',bag:'Bag',journal:'Journal',dodge:'Dodge',guard:'Guard'}[key]];
+  return (id==='skills'?['skill1','skill2','skill3','skill4']:[key]).map(k=>hint(k).split(' / ')[0])
+ }
  if(id==='dash')return window.matchMedia?.('(pointer:coarse)').matches?[]:[hint('jump'),hint('dodge')].map(x=>x.split(' / ')[0]);
  if(window.matchMedia?.('(pointer:coarse)').matches)
   return {move:['Stick'],skill:['1'],attack:['Attack'],dodge:['Dodge'],jump:['Jump'],charge:['Attack']}[id]||[];
@@ -90,12 +118,20 @@ function draw(u,hint){
   panel=document.createElement('aside');panel.id='guidedLesson';panel.setAttribute('aria-label','Field hints');
   panel.innerHTML='<div class="hintTop"><span class="hintKeys"></span><span class="hintWords" role="status"></span><button type="button" aria-label="Dismiss hints" title="Dismiss hints" class="hintClose">&#215;</button></div>';
   document.body.append(panel);
-  panel.querySelector('.hintClose').onclick=stop;
+  panel.querySelector('.hintClose').onclick=()=>{guide?.finish?.();stop()};
+  if(u.g.rescue||u.only==='way'){
+   const extra=document.createElement('div');extra.className='lesson-actions';
+   const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;extra.append(b)};
+   if(u.tour)button('Show me around',()=>{stop();u.tour()});
+   button('Next ›',()=>{if(guide!==u)return;u.done.add(u.active);u.elapsed=14;window.BFNarration?.hide(u)});
+   panel.append(extra);
+  }
  }
  const home=u.g.rescue,way=u.g.hubArt?.city&&id==='way';
- const custom=home?(id==='move'?'Move toward Thomas':'Attack the raiders'):way?'Find the route board by the Quartermaster or travel at the Waystone':null;
+ const info=(home||u.only==='way')&&lessons[id],touch=window.matchMedia?.('(pointer:coarse)').matches;
+ const custom=info?(touch&&id==='camera'?'Drag the open side of the screen to turn the camera.':touch&&id==='menu'?'Tap Pause for settings. Find the full guide in your journal.':info[1]):home?(id==='move'?'Move toward Thomas':'Attack the raiders'):null;
  const cue=home?(id==='move'?'rescue':'defend'):id;
- const line=way?null:window.BFNarration?.resolve('steps.'+cue);
+ const line=info?null:window.BFNarration?.resolve('steps.'+cue);
  panel.hidden=false;
  panel.dataset.rescue=home?'yes':'no';
  if(panel.dataset.lesson!==id){
@@ -111,6 +147,7 @@ function draw(u,hint){
   group.dataset.labels=labels.join(' ');
   group.replaceChildren(...labels.map(x=>{const k=document.createElement('kbd');k.textContent=x;return k}));
  }
+ if(window.innerWidth<=590)document.documentElement.style.setProperty('--lesson-height',panel.offsetHeight+'px');
  if(line)window.BFNarration.show(panel,line,u,()=>guide===u&&u.active===id&&panel?.isConnected&&!panel.hidden);
 }
 function tick(g,mode,dt,input,api){
@@ -121,8 +158,8 @@ function tick(g,mode,dt,input,api){
  u.age+=dt;u.elapsed+=dt;
  observe(u,input);
  const playing=['loading','waiting','playing'].includes(window.BFNarration?.state?.status);
- if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:8))u.done.add(u.active);
- if(g.rescue&&(g.rescue.escaped||(u.done.has('attack')&&g.rescue.freed&&!u.active))){stop();return false}
+ if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:u.only==='way'?12:9))u.done.add(u.active);
+ if(g.rescue&&g.rescue.escaped&&course.every(k=>u.done.has(k))||u.only==='way'&&city.every(k=>u.done.has(k))){u.finish?.();stop();return false}
  const next=select(u);
  // Record early actions at once. Let a spoken sentence land before replacing it.
  if(next!==u.active&&(!u.active||(!playing&&u.elapsed>1.45)||u.elapsed>11)){
@@ -134,7 +171,7 @@ function tick(g,mode,dt,input,api){
   }
   u.active=next;u.elapsed=0;u.refresh=0;
  }
- if(u.active&&(u.refresh<=0||panel?.hidden)){
+ if(u.active&&(u.refresh<=0||panel?.hidden||panel?.dataset.lesson!==u.active)){
   draw(u,api.hint);u.refresh=.28;
  }
  u.refresh-=dt;
@@ -184,7 +221,7 @@ function map(g,mode){
    if(route)landmark(route,'#ffda76',String(route.zi+1));
    landmark({x:-610,z:-110},'#e7af76','$');
    landmark({x:610,z:145},'#91c5da','★');
-   landmark({x:0,z:710},'#ba9bcf','C');
+   landmark({x:0,z:g.hubArt?.city?1490:710},'#ba9bcf','C');
    landmark({x:-610,z:710},'#d3a8f2','R');
    landmark({x:0,z:30},'#a4e8e8','◆');
    if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');

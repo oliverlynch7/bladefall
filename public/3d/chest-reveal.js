@@ -27,7 +27,7 @@ function quickEquip(){
  equipStatus(a);return true;
 }
 function land(a){
- a.phase='winner';a.elapsed=0;a.root.classList.add('landed');
+ a.root.style.setProperty('--loot-color',a.color||'#bea064');if(a.gear)a.root.dataset.grade=a.gear.rarity;a.phase='winner';a.elapsed=0;a.root.classList.add('landed');
  a.reel.style.transform='translateX('+center(a)+'px)';a.reel.children[a.winner].classList.add('cr-winner');
  if(a.gear)window.__bfTreasureIcon?.(a.gear,a.reel.children[a.winner].querySelector('img'));
  a.title.textContent='You found '+a.name;a.status.textContent=(a.rarity||'')+' · '+a.result;notify(a);
@@ -51,9 +51,14 @@ function finish(){
 }
 function ticks(a){
  if(active!==a)return;
- const now=performance.now(),dt=document.hidden||a.wasHidden?0:Math.max(0,now-a.lastFrame);a.lastFrame=now;a.wasHidden=document.hidden;
+ const now=performance.now(),dt=document.hidden||a.wasHidden?0:Math.max(0,Math.min(80,now-a.lastFrame));a.lastFrame=now;a.wasHidden=document.hidden;
  // Chests are credited in openChest. Pause only the reel and its input window.
- a.held=!!window.BFFieldFocus?.danger(window.__BF3?.G);
+ const mode=window.__BF3?.mode;
+ // Never consume a card behind a menu, a tab switch or a danger interruption.
+ const hold=!!(mode&&mode!=='play'&&!a.shop||window.BF_LOADING?.active||window.BFPortalTravel?.blocking||window.BFFieldFocus?.danger(window.__BF3?.G));
+ if(a.held&&!hold&&a.phase==='rolling'){a.step=a.reel.children[0].getBoundingClientRect().width+10;a.distance=center(a)}
+ if(a.held&&!hold&&a.phase==='summary')a.elapsed=0;
+ a.held=hold;
  a.root.style.visibility=a.held?'hidden':'';
  if(!document.hidden&&!a.held){
   a.elapsed+=dt;
@@ -70,19 +75,16 @@ function ticks(a){
 }
 function show(data){
  if(!data?.cards?.length)return;if(active){queue.push(data);return;}
- const root=document.createElement('section');root.id='chest-reveal';root.style.setProperty('--loot-color',data.color||'#bea064');root.setAttribute('aria-label','Chest reward');root.innerHTML='<div class="cr-head"><span class="cr-title"></span><span class="cr-auto">One item</span></div><div class="cr-window"><div class="cr-marker"></div><div class="cr-reel"></div></div><div class="cr-result" role="status" aria-live="polite">One equipment reward</div>';
- if(data.gear){
-  root.setAttribute('data-grade',data.gear.rarity);
-  if(!data.reduceMotion)root.classList.add('cr-motion');
- }
+ const root=document.createElement('section');root.id='chest-reveal';root.style.setProperty('--loot-color','#e7bf75');root.setAttribute('aria-label','Chest reward');root.innerHTML='<div class="cr-head"><span class="cr-title"></span><span class="cr-auto">One item</span></div><div class="cr-window"><div class="cr-marker"></div><div class="cr-reel"></div></div><div class="cr-result" role="status" aria-live="polite">One equipment reward</div>';
+ if(data.gear&&!data.reduceMotion)root.classList.add('cr-motion');
  const reel=root.querySelector('.cr-reel');root.querySelector('.cr-title').textContent='Opening '+data.grade+' chest';
  for(const d of data.cards){const card=document.createElement('div');card.className='cr-card';card.style.setProperty('--rarity',d.color);const img=document.createElement('img');img.src=d.icon||'';img.alt='';const label=document.createElement('span');label.textContent=d.name;const rarity=document.createElement('small');rarity.textContent=d.rarity;card.append(img,label,rarity);reel.append(card);}
- document.body.append(root);const now=performance.now(),a=active={root,reel,gear:data.gear,title:root.querySelector('.cr-title'),status:root.querySelector('.cr-result'),name:data.name,result:data.result,summary:data.summary,icon:data.icon,rarity:data.rarity,color:data.color,usability:data.usability,bagged:data.bagged===true,onOpenBag:data.onOpenBag,equipState:data.equipState,onEquip:data.onEquip,winner:Number.isInteger(data.winner)?Math.max(0,Math.min(data.cards.length-1,data.winner)):0,onTick:data.onTick,onReveal:data.onReveal,lastCard:0,lastTick:0,openedAt:now,lastFrame:now,elapsed:0,wasHidden:document.hidden,phase:'rolling',done:false};
+ document.body.append(root);const now=performance.now(),a=active={root,reel,shop:data.shop,gear:data.gear,title:root.querySelector('.cr-title'),status:root.querySelector('.cr-result'),name:data.name,result:data.result,summary:data.summary,icon:data.icon,rarity:data.rarity,color:data.color,usability:data.usability,bagged:data.bagged===true,onOpenBag:data.onOpenBag,equipState:data.equipState,onEquip:data.onEquip,winner:Number.isInteger(data.winner)?Math.max(0,Math.min(data.cards.length-1,data.winner)):0,onTick:data.onTick,onReveal:data.onReveal,lastCard:0,lastTick:0,openedAt:now,lastFrame:now,elapsed:0,wasHidden:document.hidden,phase:'rolling',done:false};
  a.step=reel.children[0].getBoundingClientRect().width+10;a.distance=center(a);a.reel.style.transform='translateX(0px)';
 
- if(data.reduceMotion)finish();else a.tickFrame=requestAnimationFrame(()=>ticks(a));
+ if(data.reduceMotion){land(a);finish()}else a.tickFrame=requestAnimationFrame(()=>ticks(a));
 }
 document.addEventListener('visibilitychange',()=>{if(active){active.lastFrame=performance.now();active.wasHidden=document.hidden;}});
-window.addEventListener('resize',()=>{if(active&&active.phase!=='rolling')active.reel.style.transform='translateX('+center(active)+'px)';});
-window.BFChestReveal={show,close,timings,clear(){queue=[];close();},skip,quickEquip,motionReduced,get active(){return !!active&&!active.held;}};
+window.addEventListener('resize',()=>{if(!active)return;active.step=active.reel.children[0].getBoundingClientRect().width+10;active.distance=center(active);if(active.phase!=='rolling')active.reel.style.transform='translateX('+active.distance+'px)';});
+window.BFChestReveal={show,close,timings,dismissSummary(){if(active?.phase==='summary')close()},clear(){queue=[];close();},skip,quickEquip,motionReduced,get active(){return !!active&&!active.held;}};
 })();

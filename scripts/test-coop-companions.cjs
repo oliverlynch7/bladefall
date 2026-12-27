@@ -29,7 +29,7 @@ ok(c.mp._petRender(['shepherd',0,0],null).hp===1,'legacy missing health remains 
 ok(c.mp._petRender(['shepherd',0,0,Infinity,NaN],null).y===0,'bad optional height uses safe default');
 ok(c.mp._petRender(['shepherd',0,0,0,0,0,100],null).dead,'health-zero snapshot is dead');
 const imports=JSON.parse(html.match(/<script type="importmap">([^<]+)/)[1]).imports;
-for(const alias of ['2073','2226e'])ok(imports['./companion3d.js?v='+alias]==='./companion3d.js?v=2259','legacy module alias has one live registry');
+for(const alias of ['2073','2226e','2259'])ok(imports['./companion3d.js?v='+alias]==='./companion3d.js?v=2481','legacy module alias has one live registry');
 ok(html.includes('G.pet.sitting?1:0,+(G.pet.atkT||0).toFixed(3)'),'owner packet appends attack timing after existing fields');
 // All defined pets have recognizable compatibility graphics if detailed art is disabled/loading.
 let boxes=0;Object.assign(c,{PETS:c.pets,three3DLive:()=>false,voxLod:()=>0,drawShadow(){},petRarityCol:()=> '#fff',pushM(){},popM(){},mv(){},rotY(){},rotX(){},rotZ(){},mMul:()=>[],mS:()=>[],CURM:[],tint:c=>c,bx:()=>boxes++,BFDragonCombat:{draw(){}}});

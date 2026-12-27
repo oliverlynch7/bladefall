@@ -11,6 +11,7 @@ function stops(g,stone){
  if(next)a.push({id:'road',name:next.name,text:'Follow the gold marker to the next open road, or choose a destination at the Waystone.',x:next.x,y:next.y||0,z:next.z,facing:0});
  if(g.hubArt?.city){
   const c=g.hubArt.city;
+  a.push({id:'supplyDesk',name:'Rebuild Bellbridge',text:'Bring Supply Crates here. Each main region earns two crates and each side adventure earns one. Pick a project to see its cost and what it adds to the city.',x:-206,z:40,y:0,facing:0});
   a.push({id:'stairs',name:'Watchtower',text:c.watch?'The high road begins at the bell.':'The stairs fell during the siege. Rescue the masons at Ruined Keep to reopen them.',x:0,z:-610,facing:0});
   a.push({id:'port',name:'Tidewatch',text:c.port?'Cross the timber bridge to the ships.':'The harbor winch needs new iron from Emberdeep.',x:900,z:-88,facing:-Math.PI/2});
  }

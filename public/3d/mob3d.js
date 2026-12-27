@@ -83,9 +83,15 @@ MOB_CAST.marblecolossus={file:'enemy-assets/articulated/marblecolossus-v2126'};
 for(const [id,base] of Object.entries({sable:'siegeknight',voss:'siegeknight',engineer:'siegeknight',choir:'sporeback',chain:'sentinel'}))MOB_CAST[id]={...MOB_CAST[base]};
 const sculptFiles=new Map();
 for(const [type,cast] of Object.entries(MOB_CAST)){
- if(type==='dummy')continue;
+ if(type==='dummy'||type==='mimic')continue;
  const fallback=cast.file;
  cast.file=creatureFile(type);sculptFiles.set(cast.file,{type,fallback});
+}
+export const companionFiles=new Map();
+for(const id of ['emberpup','cinder','shepherd','spiritwolf','stonewhelp','coinsprite','wisp','mender','gravewraith']){
+ const type='pet_'+id,file=creatureFile(type);
+ sculptFiles.set(file,{type,fallback:'enemy-assets/companions/'+(id==='cinder'?'emberpup':id)});
+ companionFiles.set(id,file);
 }
 const ASSETS_DIR = '../slice3d/assets/';
 const MOBS_DIR = ASSETS_DIR + 'monsters/';
@@ -174,7 +180,7 @@ export async function loadKitModel(file){
     }catch(err){
       console.warn('[mob3d] Using fallback for '+type,err.message);
       if(!MOB3D.missing.includes(file))MOB3D.missing.push(file);
-      const m=await loadKitModel(fallback);_mobModels.set(file,m);return m;
+      const m=type==='pet_shepherd'?(await import('./shepherd3d.js?v=1999')).shepherdAsset:await loadKitModel(fallback);_mobModels.set(file,m);return m;
     }
   }
   if(file==='enemy-assets/mimic-lanky'){const model=makeMimic();_mobModels.set(file,model);return model;}

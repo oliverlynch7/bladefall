@@ -55,6 +55,15 @@ export function buildBriarJourneyArt(w){
   for(const y of [8,54])for(const side of [-1,1]){b.box(0,y,side*35,70,7,4,'metal');b.box(side*35,y,0,4,7,70,'metal');}
   for(let i=0;i<5;i++)b.box((i-2)*12,61,0,11,5,64,'wood');
   b.box(0,33,35,25,27,2,'light');for(const x of [-6,0,6])b.rod([x,23,37],[x,40-Math.abs(x),37],1.2,'wood');
+  for(const side of [-1,1]){
+   b.box(side*38,39,0,7,8,31,'metal');
+   b.box(side*42,39,0,4,5,21,'light');
+   for(const j of [-1,1])b.rod([side*27,12,j*36],[-side*27,52,j*36],2.4,'wood');
+  }
+  // Wheat on the lid stays legible from overhead.
+  b.box(0,64,0,37,2,46,'wood');
+  b.rod([0,66,16],[0,66,-17],1.65,'light');
+  for(const side of [-1,1])for(let j=0;j<3;j++)b.rod([0,66,j*8-8],[side*10,66,j*8-16],2.6,'light');
   mill.crate=custom(b);mill.plate=craft('pressure',130,0,-1880,{w:115,d:115,h:12});
   // A simple pulley line connects the treadle to the sluice; the moving leaf
   // shuts the blue feed while the timber remains visibly wedged at the wheel.
@@ -136,7 +145,9 @@ export function buildBriarJourneyArt(w){
     const t=window.__BF_META?.().reduceMotion?1:Math.min(1,(game.time-mill.openedAt)*1.5);
     for(const {side,hinge} of mill.leaves)hinge.rotation.y=-side*1.52*t*t*(3-2*t);
    }
-   mill.crate.position.set(m.x,0,m.z);mill.plate.position.y=-m.plate*4;const flow=game.storyState.flags['briar.bridge']?m.bridge:m.water;mill.gate.position.y=flow*70;
+   const lift=m.carryHeight||0;
+   mill.crate.position.set(m.x,lift,m.z);
+   mill.crate.rotation.z=lift&& !window.__BF3?.meta?.reduceMotion?Math.sin(lift*Math.PI/24)*.07:0;mill.plate.position.y=-m.plate*4;const flow=game.storyState.flags['briar.bridge']?m.bridge:m.water;mill.gate.position.y=flow*70;
    if(mill.phase)mill.phase.value=window.__BF_META?.().reduceMotion?0:(game.time||0)*4;
    mill.water.scale.z=Math.max(.02,flow);mill.water.position.z=-1770+75*Math.max(.02,flow);
    const cleared=game.storyState.flags['briar.jam'];mill.timber.position.set(cleared?340:300,cleared?9:28,cleared?-1750:-1740);mill.timber.rotation.y=cleared?1.3:.45;

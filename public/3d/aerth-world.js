@@ -1064,7 +1064,8 @@ function traces(g,zone){
  const tr=g._tracks;
  if(p.onGround&&!p.dragonRide&&hypot2(x-tr.x,z-tr.z)>24&&time-tr.t>.09){
   tr.foot*=-1;tr.t=time;tr.x=x;tr.z=z;
-  tr.list.push({x:x+cos(a)*5*tr.foot,y,z:z-sin(a)*5*tr.foot,a,t:time});
+  const heading=Math.hypot(p.vx||0,p.vz||0)>4?Math.atan2(p.vx,p.vz):a;
+  if(window.__BF3.meta.particles!==false)tr.list.push({x:x+cos(heading)*5*tr.foot,y,z:z-sin(heading)*5*tr.foot,a:heading,t:time,side:tr.foot});
   if(tr.list.length>16)tr.list.shift();
  }
  for(const q of tr.list){
@@ -1075,9 +1076,16 @@ function traces(g,zone){
    dab(wood,'#8caabb',q.x,q.y,q.z,2.8*u,.36,5.5*u,0,q.a);
    dab(haze,'#d4f3ff',q.x-2,q.y+.25,q.z,5*u,.58,7*u,0,q.a);
   }
-  if(d<.46)for(let j=0;j<3;j++){
-   const r=(1-d/.46)*(1.7+j*.78);
-   dab(haze,wet?'#dbeffe':snow?'#fafcff':'#cca574',q.x+sin(j*15)*d*28,q.y+2+16*d,q.z+cos(j*15)*d*21,r*1.7,r,r*1.6);
+  // Brief heel and toe contacts. Kick material backwards, close to the surface.
+  if(d<.4){
+   const u=d/.4,fade=(1-u)*(1-u),sx=sin(q.a),sz=cos(q.a);
+   dab(haze,wet?'#a7dbea':snow?'#7999ac':'#392e31',q.x,q.y+1.8,q.z,2.7*(1-u),.27,4.8*(1-u),0,q.a);
+   if(wet){
+    for(const sign of [-1,1])dab(haze,'#d5faff',q.x+sign*sz*u*12,q.y+2,q.z-sign*sx*u*12,1.4*fade,.35,3+u*5,0,q.a+sign*.37);
+   }else for(let j=0;j<2;j++){
+    const kick=u*(6+6*j),side=q.side*(1+j*3)*u;
+    dab(haze,snow?'#deefff':field?'#d1bd81':'#bea693',q.x-sx*kick+sz*side,q.y+1.7+3*Math.sin(u*PI),q.z-sz*kick-sx*side,2.5*fade,1.3*fade,4.4*fade,0,q.a)
+   }
   }
  }
  if(wet){

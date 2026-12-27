@@ -109,12 +109,18 @@ function build(name){
    tube([[22,43,-7],[29,45,-17],[31,47,-22]],.6,C.dark,'ink',5);leaf(31,48,-22,8,'#829591',-.8);
   }
  }else if(name==='herbs'){
-  cyl(0,2,0,18,4,'#665442','stone',0,0,16,7);
+  // Golden forked tubers and serrated leaves echo the illustrated journal entry.
+  for(const side of [-1,1]){
+   tube([[0,14,4],[side*9,7,11],[side*14,3,17],[side*21,3,13]],2.2,'#d89746','soft',8);
+   leaf(side*4,16,5,17,side<0?'#77b762':'#539345',-side*.82);
+   tube([[0,18,6],[side*9,25,6],[side*16,29,6]],.58,'#d9ed99','soft',6);
+  }
   for(let i=0;i<5;i++){const x=(i-2)*5; tube([[x+3,2,7],[x,7,2],[x+2,13,-2]],2.8,'#b88f53','soft',5);tube([[x+2,9,-2],[x+3,18,-1],[x+1,24,0]],.8,'#729a48','soft',5);leaf(x,17,1,10,i%2?'#4e8b51':'#7f9c45',i%2?.8:-.9);leaf(x+1,22,0,9,'#91b458',-.3+i*.17);}
  }else if(name==='bandages'){
   box(0,3,0,42,6,29,'#7b6150','soft',0,0,0,1.1);
   for(const x of [-12,0,12]){cyl(x,11,0,5,24,'#dfdec5','soft',Math.PI/2);ring(x,11,12.3,3.4,.5,'#a6a997','soft');ring(x,11,12.5,1.5,.45,'#c4c7b1','soft');}
-  box(0,16,0,7,1,25,'#a54f44','soft');box(0,18,0,4,3,7,'#86483d','soft',0,0,0,.6);
+  box(0,17,0,25,2,24,'#fff2cf','soft',0,0,0,.6);
+  box(0,18.2,0,6,.4,19,'#b32b30','soft');box(0,18.5,0,19,.4,6,'#b32b30','soft');
  }else if(name==='tools'){
   box(0,3,0,52,6,29,'#98714c','soft',0,0,0,1.3);cyl(0,7,-11,4,49,'#70523d','soft',0,Math.PI/2);
   for(let i=0;i<4;i++){const x=-18+i*12;box(x,7,2,8,.9,19,'#775639','soft',0,0,0,.4);cyl(x,9,4,1.5,17,C.edge,'wood',Math.PI/2);}
@@ -152,6 +158,35 @@ function build(name){
   const pts=[[0,3],[16,3],[17,6],[13,9],[11,17],[9,27],[5,31],[0,32]].map(p=>new T.Vector2(...p));
   put(new T.LatheGeometry(pts,20),C.gold,'metal');ring(0,6,0,15,1.1,'#ead39a','metal',Math.PI/2);cyl(0,9,0,3,10,C.dark,'metal');ring(0,36,0,4.2,1.6,C.iron,'metal');
   for(let i=0;i<8;i++){const a=i*Math.PI/4;box(Math.sin(a)*11,15,Math.cos(a)*11,2,6,1,'#886d3a','metal',0,a);}
+ }else if(name==='hunter-token'){
+  for(const s of [-1,1]){
+   tube([[0,12,0],[s*9,15,0],[s*13,21,-3],[s*15,34,-5]],1.7,C.paper,'soft',12);
+   for(let k=0;k<2;k++)tube([[s*(9+k*3),16+k*6,-k],[s*(6+k*4),22+k*6,1],[s*(7+k*3),25+k*6,0]],1.1,C.paper,'soft',8)
+  }
+  put(new T.OctahedronGeometry(8),'#cf94ff','soft',0,11,1);
+  ring(0,11,0,10,1.4);
+ }else if(name==='tide-relic'){
+  cyl(0,3,0,13,5,C.iron,'metal',0,0,10);
+  for(let j=0;j<7;j++){
+   const a=j*Math.PI*2/7;
+   tube([[Math.cos(a)*6,5,Math.sin(a)*6],[Math.cos(a)*12,14,Math.sin(a)*12],[Math.cos(a)*6,25,Math.sin(a)*6]],1.3,C.gold,'metal',9);
+  }
+  put(new T.SphereGeometry(8,12,9),'#5be4ed','soft',0,16,0);ring(0,25,0,7,1.4,C.gold,'metal',Math.PI/2)
+ }else if(name==='thermal'){
+  cyl(0,14,0,9,23,'#ff9b45','soft');
+  for(const y of [4,24])cyl(0,y,0,13,6,C.iron,'metal',0,0,11);
+  for(const x of [-7,7])for(const z of [-7,7])cyl(x,14,z,1.5,24,C.gold);
+  put(new T.OctahedronGeometry(6),'#ffd061','soft',0,29,0)
+ }else if(name==='seal'){
+  cyl(0,5,0,16,9,C.iron,'metal',0,0,14,8);
+  ring(0,10,0,12,1.7,C.gold,'metal',Math.PI/2);
+  put(new T.OctahedronGeometry(8),'#c197ff','soft',0,12,0);
+  for(let j=0;j<6;j++){const a=j*Math.PI/3;box(Math.cos(a)*15,10,Math.sin(a)*15,7,3,3,C.gold,'metal',0,-a)}
+ }else if(name==='sun-key'){
+  ring(0,27,0,9,2.4);box(0,10,0,5,19,4,C.gold,'metal',0,0,0,.8);
+  for(let y of [3,9])box(5,y,0,8,3,4,C.gold,'metal');
+  for(let j=0;j<7;j++){const a=j*Math.PI/7;box(Math.cos(a)*13,27+Math.sin(a)*13,0,7,2.8,3,C.gold,'metal',0,0,a)}
+  put(new T.OctahedronGeometry(5),'#ffdf64','soft',0,27,0);
  }else if(name==='seeds'){
   box(0,12,0,30,24,25,'#768e75','metal',0,0,0,1.9);box(0,25,0,32,3,27,'#b8aa77','metal',0,0,0,.8);box(0,29,0,10,5,6,C.gold,'metal',0,0,0,.7);
   plaque([[-10,-7],[-10,8],[10,8],[10,-7]],.3,C.paper,'soft',0,13,12.8);leaf(0,8,13.5,8,'#587b4c',-.2);
@@ -164,10 +199,34 @@ function build(name){
 }
 function model(name){if(name.startsWith('mechanism-'))return createQuestMechanism(name);const group=new T.Group(),spec=build(name);for(const item of spec.meshes){const m=new T.Mesh(item.geometry,item.material);m.receiveShadow=true;m.castShadow=true;group.add(m);}group.userData.triangles=spec.triangles;return group;}
 export function campaignObjectMetrics(){return questMechanismMetrics().concat([...templates].map(([name,t])=>({name,triangles:t.triangles,meshes:t.meshes.length,min:t.bounds.min.toArray(),max:t.bounds.max.toArray(),finite:t.meshes.every(m=>[...m.geometry.attributes.position.array,...m.geometry.attributes.normal.array].every(Number.isFinite))})));}
+const sideModels={thornMemories:'hunter-token',washRelics:'tide-relic',washBells:'bell',prisonRecords:'book',oubTestimony:'papers',thermalCores:'thermal',coreValves:'mechanism-valve',reaperSeals:'seal',sunKeys:'sun-key'};
+const sideArt=window.__bfSideArt=new WeakMap();
 let group,world,objects,actors=[],drawn=new WeakSet();
+function sideActor(g,pk){
+ const name=sideModels[pk.localItem?.id];if(!name)return;
+ const y=window.__BF3.floorAt(pk.x,pk.z,0,(pk.y0||0)+20);
+ const floor=Number.isFinite(y)&&Math.abs(y-(pk.y0||0))<38?y:pk.y0||0;
+ const node=new T.Group(),item=model(name);node.position.set(pk.x,floor+2,pk.z);
+ if(name!=='mechanism-valve')item.scale.setScalar(1.26);
+ node.add(item);group.add(node);sideArt.set(pk,floor);
+ actors.push({pk,node,item,name,size:item.scale.x});
+}
+function sidePose(a,g,dt){
+ const {pk,node,item,name}=a;
+ node.visible=Math.hypot(pk.x-g.p.x,pk.z-g.p.z)<1120;
+ if(!node.visible||!pk.taken)return;
+ const t=a.t=Math.min(1,(a.t||0)+(window.__BF3.meta.reduceMotion?1:dt*2));
+ if(name==='mechanism-valve')poseQuestMechanism(item,true,dt);
+ else if(name==='bell')item.rotation.z=Math.sin(t*Math.PI*4)*.51*(1-t);
+ else if(name==='thermal'||name==='seal'){item.position.y=-t*8;item.scale.setScalar(a.size*(1-.45*t))}
+ else{
+  const u=t*t*(3-2*t);item.position.set((g.p.x-pk.x)*u,28*u+Math.sin(t*Math.PI)*20,(g.p.z-pk.z)*u);
+  item.scale.setScalar(a.size*(1-u));item.visible=t<1;
+ }
+}
 export function syncCampaignObjects(scene,dt=1/60){
  const b=window.__BF3,g=b?.G,defs=window.BFCampaignObjects;
- const eligible=defs&&g&&!g.hub&&!g.trial&&!g.side&&!g.delve&&!g.devBriar&&g.area>=0&&g.zone>=0&&g.zone<8;
+ const eligible=defs&&g&&!g.hub&&!g.trial&&!g.delve&&!g.devBriar&&(g.side||g.area>=0)&&g.zone>=0&&g.zone<8;
  if(!eligible){
   if(group){
    group.removeFromParent();group=world=objects=null;actors=[];
@@ -175,27 +234,48 @@ export function syncCampaignObjects(scene,dt=1/60){
    templates.clear();
   }
   drawn=new WeakSet();window.__campaignObjectDrawn=drawn;window.__CAMPAIGN_OBJECT_STATS={total:0,visible:0,triangles:0,meshes:0,templates:templates.size,items:[]};return;}
- if(world!==g||objects!==g.storyObjects){
-  group?.removeFromParent();group=new T.Group();group.name='Campaign clues and supplies';world=g;objects=g.storyObjects;actors=[];drawn=new WeakSet();scene.add(group);
+ if(world!==g||objects!==(g.side?g.obstacles:g.storyObjects)){
+  group?.removeFromParent();group=new T.Group();group.name='Campaign clues and supplies';world=g;objects=g.side?g.obstacles:g.storyObjects;actors=[];drawn=new WeakSet();scene.add(group);
   const shared=new Map();
-  for(const o of objects||[]){const spec=defs.spec(o);if(!spec)continue;
+  if(g.side)for(const pk of g.pickups)sideActor(g,pk);
+  else for(const o of objects||[]){const spec=defs.spec(o);if(!spec)continue;
    if(spec.visualKey&&shared.has(spec.visualKey)){shared.get(spec.visualKey).aliases.push(o);continue;}
    const node=new T.Group(),coffer=spec.currencyOnly?createCoinCoffer():null,chest=spec.chest?createChestActor(spec.rarity):null,item=coffer?.root||chest?.root||model(spec.model);node.name=o.key;if(spec.size)item.scale.multiplyScalar(spec.size);
    if(spec.support){node.add(model(spec.support));item.position.y=spec.support==='bench'?35:33;}
-   node.add(item);group.add(node);const actor={o,node,item,spec,coffer,chest,aliases:[o]};actors.push(actor);if(spec.visualKey)shared.set(spec.visualKey,actor);
+   node.add(item);group.add(node);const actor={o,node,item,spec,coffer,chest,aliases:[o],base:item.position.y,size:item.scale.clone(),taken:defs.taken(o,g.storyState)};actors.push(actor);if(spec.visualKey)shared.set(spec.visualKey,actor);
   }
  }
  if(group.parent!==scene)scene.add(group);group.visible=true;let visible=0,triangles=0,meshes=0;
  for(const a of actors){
+  if(a.pk){sidePose(a,g,dt);continue}
   const {o,node,item,spec}=a;node.position.set(spec.offsetX&&Number.isFinite(o[spec.offsetX])?o[spec.offsetX]:o.x,o.y||0,o.z);node.rotation.y=o.artYaw||0;
+  // Lift sunken props to this storey's deck. Keep higher shelves and counters.
+  if(a.x!==node.position.x||a.z!==o.z||a.y!==o.y){
+   a.x=node.position.x;a.z=o.z;a.y=o.y;
+   const h=b.floorAt(a.x,a.z,0,(o.y||0)+35);
+   a.seat=Number.isFinite(h)&&h>(o.y||0)?h+1.5:(o.y||0);
+  }
+  node.position.y=a.seat;
   const external=spec.owner==='prison-cache'?!!(g.prison&&window.__PRISON_JOURNEY_ART?.root?.parent&&window.__PRISON_JOURNEY_ART.objects?.has('kd.cache')):!!(spec.owner&&window.BFCampaignCraft?.has(spec.owner));
   node.visible=!external&&Math.hypot(o.x-g.p.x,o.z-g.p.z)<1050&&Math.abs((o.y||0)-g.p.y)<650;
   for(const alias of a.aliases)drawn.add(alias);
   if(!node.visible)continue; // A culled owned model must not resurrect its old placeholder.
   const opened=!!g.storyState?.flags?.['event.'+(spec.openKey||o.key)];
   const chestVisible=a.coffer?animateCoinCoffer(a.coffer,opened,dt):a.chest?animateChest(a.chest,{x:0,y:0,z:0,opened},dt):true;
-  item.visible=chestVisible&&!defs.taken(o,g.storyState);if(spec.mechanism)poseQuestMechanism(item,!!(g.storyState?.flags?.['event.'+o.key]||g.storyState?.flags?.[o.key]),dt);drawn.add(o);visible++;
+  const taken=defs.taken(o,g.storyState);
+  if(spec.pickup&&taken&&!a.taken&&!window.__BF3.meta.reduceMotion&&Math.hypot(o.x-g.p.x,o.z-g.p.z)<210){
+   a.collect=0;a.dx=g.p.x-node.position.x;a.dz=g.p.z-node.position.z;
+  }
+  a.taken=taken;
+  if(!taken&&a.collect!=null){item.scale.copy(a.size);item.position.set(0,a.base,0);a.collect=null}
+  if(a.collect!=null&&a.collect<1){
+   const k=a.collect=Math.min(1,a.collect+Math.min(dt,.07)/.46),ease=k*k*(3-2*k);
+   item.position.set(a.dx*ease,a.base+(31-a.base)*ease+Math.sin(k*Math.PI)*23,a.dz*ease);
+   item.scale.copy(a.size).multiplyScalar(1-ease*ease);
+  }
+  item.visible=chestVisible&&(!taken||a.collect<1&&a.collect!=null);
+  if(spec.mechanism)poseQuestMechanism(item,!!(g.storyState?.flags?.['event.'+o.key]||g.storyState?.flags?.[o.key]),dt);drawn.add(o);visible++;
   node.traverseVisible(n=>{if(n.isMesh){meshes++;triangles+=(n.geometry.index?.count||n.geometry.attributes.position.count)/3;}});
  }
- window.__campaignObjectDrawn=drawn;window.__CAMPAIGN_OBJECT_STATS={total:actors.length,visible,triangles,meshes,templates:templates.size,items:actors.filter(a=>a.node.visible).map(a=>({key:a.o.key,model:a.spec.model,collected:!a.item.visible,opening:a.chest?.opening??a.coffer?.opening??0,aliases:a.aliases.map(o=>o.key),meshes:a.item.children.length,triangles:a.item.userData.triangles}))};
+ window.__campaignObjectDrawn=drawn;window.__CAMPAIGN_OBJECT_STATS={total:actors.length,visible,triangles,meshes,templates:templates.size,side:actors.filter(a=>a.pk&&a.node.visible).map(a=>a.name),items:actors.filter(a=>!a.pk&&a.node.visible).map(a=>({key:a.o.key,model:a.spec.model,collected:!a.item.visible,opening:a.chest?.opening??a.coffer?.opening??0,aliases:a.aliases.map(o=>o.key),meshes:a.item.children.length,triangles:a.item.userData.triangles}))};
 }

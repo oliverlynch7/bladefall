@@ -23,7 +23,7 @@ function motion({id,shape,tool},name,u){
   P['forearm'+side]=[-.09-Math.max(0,z)*.19-.096*hurt,0,0];
  }
  if(beast){
-  const ram=/thornboar|charger|prison_maw/.test(id),spit=/cragspitter|choir/.test(id),spring=/dustjackal|prison_hound/.test(id);
+  const ram=/thornboar|charger|prison_maw/.test(id),spit=/cragspitter|choir/.test(id),spring=/dustjackal|prison_hound|pet_(emberpup|cinder|shepherd|spiritwolf)/.test(id);
   const stride=spring?.527:id==='magmaskit'?.177:ram?.363:.257;
   for(const s of [-1,1]){
    const side=s>0?'R':'L',front=walk?(spring?.6*beat+s*.4*sway:s*sway):0;
@@ -36,6 +36,10 @@ function motion({id,shape,tool},name,u){
   P.head[0]+=(spit?-.31:ram?.396:.253)*w+(spit?.172:ram?-.274:-.128)*f+(walk?.083*beat:0);
   P.head[1]+=move==='maul'?.328*f:.05*w;
   P.tail=[.066*a+.137*r,.272*a+.396*r+.336*w,0];
+  if(id.startsWith('pet_')){
+   P.tail[1]+=.278*beat;P.head[2]+=.09*a;
+   if(id==='pet_stonewhelp')P.head[0]+=.32*f;
+  }
   P.jaw=[.083+.05*a+(spit?.435:.317)*w+.041*f,0,0];
   shift[1]+=(spring?.155:move==='crush'?.13:.035)*f-.052*w+(walk&&spring?.039*bounce:0);
   scale[1]-=.091*w;

@@ -299,7 +299,91 @@ def build_room_atlas(capture):
     print(f"Built {len(pages)} field maps.")
 
 
+# Cross the river on foot from the arrival court. All seven stations face north.
+# No quest gate or vertical link. Preserve the river on both sides of the bridge.
+SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
+               ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
+
+
+def south_plan():
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="-940 340 1880 1570">
+<rect x="-940" y="340" width="1880" height="1570" fill="#112d3d"/>
+<path fill="#4b4852" stroke="#c2a87b" stroke-width="6" d="M-920 350H920V890H150V1250H780V1860H-780V1250H-150V890H-920Z"/>
+<g fill="#fff1cd" font-family="system-ui" text-anchor="middle" font-size="30">
+<text y="430" font-size="48">Bellbridge • South crossing</text>
+<text y="510">Arrival • market and campaign roads to the north</text>
+<text x="-610" y="710">Class trials</text><text x="490" y="1060">Open water • no crossing</text>
+<path fill="none" stroke="#f1bc69" stroke-width="24" d="M0 560V1480M-610 1480H610"/>
+<text x="-420" y="1130">Level bridge • two ways</text><text y="1360" x="390">Challenge Court</text>
+<text x="-638" y="1370">Arcade</text>"""
+    for name, x in SOUTH_COURT:
+        z = 1670 - abs(x) // 4
+        svg += f'<path stroke="#f1bc69" stroke-width="8" d="M{x} 1480V{z}"/><text x="{x}" y="{z+58}">{name}</text>'
+    (OUT / 'south-crossing.svg').write_text(svg + '</g></svg>\n', encoding='utf-8')
+
+
+# The existing stage exits, branch choices, puzzles and catch ledges stay fixed.
+# Build over captured starting geometry to catch crossings at the wrong height.
+APPROACHES = [
+    ('Mill road', 'villageMill', 'Turn past the commons toward the beds. Keep both halves of the supply loop.', [[-116, 681], [34, 550], [100, 446], [0, 350], [-66, 190]]),
+    ('Patrol fork', 'camp', 'Leave Lewis along the outside of the grove, then choose camp or lookout.', [[0, 300], [-220, 275], [-580, 130], [-710, -125], [-575, -315], [-180, -665]]),
+    ('Wind-cut bend', 'approach', 'Enter by a dry bend, with the windbreak on the right and the rope ascent beyond.', [[0, 300, 0], [81, 81, 0], [66, -190, 0], [-137, -301, 0], [-330, -470, 0]]),
+    ('Mine switchback', 'arrival', 'Descend around the record yard to the prisoner gate. Keep the roof jump separate.', [[0, 330, 220], [276, 242, 220], [340, 61, 220], [302, -174, 220], [150, -347, 208], [0, -420, 192]]),
+    ('Sapper flank', 'arrival', 'Sweep west to the ram or climb the east wall. Both meet at the breach.', [[0, 450, 0], [-265, 370, 0], [-362, 199, 0], [-250, 11, 0], [-357, -229, 0], [-305, -430, 0], [0, -640, 0]]),
+    ('Cell descent', 'entry', 'Bend through the guard opening toward the roster, clear of the prison lift.', [[-180, 30, 300], [-90, -174, 284], [86, -365, 251], [42, -543, 212], [0, -670, 180], [240, -750, 180]]),
+    ('East shoulder', 'climb', 'Round the east ridge, turn back across the slope to the trail marker.', [[0, 300, 0], [200, 243, 12], [310, 93, 28], [260, -160, 43], [184, -377, 60], [80, -560, 86]]),
+    ('Split seam', 'entry', 'Wind between ice faces and descend to the papers. Preserve the water channels.', [[0, 300, 340], [195, 78, 320], [105, -220, 295], [-95, -444, 272], [-48, -620, 254], [180, -720, 240]]),
+    ('Receiving loop', 'entry', 'Leave the loading dock around the western foundry wall and return to the floor split.', [[-180, -80, 100], [-525, -380, 100], [-854, -478, 100], [-956, -755, 100], [-802, -958, 100], [-478, -1010, 100], [-180, -1150, 100]]),
+    ('Furnace apron', 'entry', 'Take the broad east approach or the western fault line, then converge before the lifts.', [[0, 300, 120], [322, 229, 120], [660, 20, 120], [886, -270, 120], [713, -434, 120], [402, -479, 120], [180, -940, 120]]),
+    ('Wreck shoal', 'wreck', 'Follow the hook of the wreck back to the beach. Keep the dive basin open.', [[-100, -500, 30], [-450, -307, 41], [-790, -480, 50], [-1150, -507, 78], [-1370, -683, 103], [-1330, -980, 125]]),
+    ('Headland', 'ascent', 'Step out to the sea-facing headland, then climb inland to the wind crossing.', [[910, -540, 151], [1260, -284, 178], [1600, -220, 196], [1840, -375, 207], [1950, -721, 218], [1740, -1050, 226]]),
+    ('Water garden', 'entry', 'Take the garden approach past the columns to the water fork. Do not span the moat.', [[0, 560, 120], [-259, 285, 120], [-520, 123, 120], [-575, -92, 120], [-380, -320, 120], [0, -760, 160]]),
+    ('Stacks', 'main', 'Round the east stacks at reading-room height. The maintenance descent stays independent.', [[0, 380, 120], [226, 125, 120], [290, -39, 120], [153, -245, 120], [-31, -359, 120], [0, -600, 120]]),
+    ('Siege landing', 'landing', 'Climb the exposed right flank and turn across the front of the defenses.', [[0, 650, 0], [263, 365, 22], [567, 283, 36], [714, 65, 54], [410, -13, 71], [285, -217, 85], [-100, -148, 101], [-475, -295, 120]]),
+    ('Service walk', 'vault', 'Reach the vault around the outer tower at 250. Stay below the higher spiral flights.', [[1460, -250, 250], [1540, -284, 250], [1640, -265, 250], [1777, -325, 250], [1830, -200, 250], [1797, -75, 250], [1860, 90, 250]]),
+]
+
+
+def approach_plan(capture):
+    from html import escape
+    rows = json.loads(Path(capture).read_text(encoding='utf-8'))
+    assert len(rows) == len(APPROACHES) == 16
+    page = ['<!doctype html><meta charset="utf-8"><title>Bladefall • Approach plans</title>',
+            '<style>body{background:#101a23;color:#f8ead3;font:16px/1.5 system-ui;max-width:1250px;margin:auto}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:24px}article{background:#192735;padding:20px}svg{background:#0f1721;width:100%;height:310px}h2{color:#ffcd74}small{color:#b2cad8}</style>',
+            '<h1>Approaches • Bellbridge campaign</h1><p>Gold shows the revised stretch. Blue shows existing routes. Dots mark the entrance and exit. Red marks quest objects. Heights are measured from ground level. Overlapping routes may be on different floors.</p><main>']
+    for i, (r, p) in enumerate(zip(rows, APPROACHES)):
+        name, key, note, path = p
+        plan = PLANS[i]
+        bounds = r['bounds']
+        x, z = bounds['minX'], bounds['minZ']
+        w, d = bounds['maxX']-x, bounds['maxZ']-z
+        page.append(f'<article><small>{escape(r["name"])}</small><h2>{name}</h2>{note}<svg viewBox="{x} {z} {w} {d}">')
+        def line(points, stroke, width):
+            coords = ' '.join(f'{a[0]:.0f},{a[1]:.0f}' for a in points if isinstance(a,list) and len(a)>=2)
+            page.append(f'<polyline points="{coords}" stroke="{stroke}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="{width}"/>')
+        for a in r['segments']:
+            page.append(f'<rect x="{a["x"]-a["w"]/2:.0f}" y="{a["z"]-a["d"]/2:.0f}" width="{a["w"]:.0f}" height="{a["d"]:.0f}" fill="#273b40"/>')
+        for a in r['paths'].values():
+            if a:
+                line(a, '#5097b5', 42)
+        line(path, '#ffcd74', 77)
+        for o in [r['start'],r['portal'],*r['objects']]:
+            if o:
+                color = '#ed8a73' if 'key' in o else '#f7f1bd'
+                page.append(f'<circle cx="{o["x"]:.0f}" cy="{o["z"]:.0f}" r="42" fill="{color}"/>')
+        heights = ' → '.join(str(t[2] if len(t)>2 else 0) for t in path)
+        page.append(f'</svg><p>{heights}</p>{escape(plan["idea"])}<p><small>Preserve • {escape(str(plan["protect"]))}</small></p></article>')
+    page.append('<article><h2>Side adventure crossings</h2>Keep both ends of each terrace road at the existing room lips. Slope the intervening treads only where they overlap. Preserve gaps, quest perches, return branches and guardian doors. Place quest objects at the destination on each approach, above the actual deck.</article>')
+    (OUT / 'approaches.html').write_text('\\n'.join(page) + '</main>\\n', encoding='utf-8')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--approaches']:
+        approach_plan(sys.argv[2])
+        sys.exit(0)
+    south_plan()
+    if sys.argv[1:2] == ['--south']:
+        sys.exit(0)
     if sys.argv[1:2] == ['--rooms']:
         build_room_atlas(sys.argv[2])
     else:

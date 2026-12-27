@@ -106,12 +106,15 @@ function tick(G,dt,host,players,complete){const m=G.briarMill;if(!m)return;const
  }
  if(f['briar.bridge'])m.bridge=Math.min(1,m.bridge+dt/1.6);
  m.wheel+=(f['briar.jam']?m.bridge*.7:Math.sin(G.time*3)*m.water*.12)*dt;
+ const held=!!m.owner&&!m.latched&&(Math.abs(m.x-PLATE.x)>=35||Math.abs(m.z-PLATE.z)>=35);
+ m.lift=Math.min(1,Math.max(0,(m.lift||0)+(held?1:-1)*dt*3.6));
+ m.carryHeight=(root.__BF3?.meta?.reduceMotion?Number(held):m.lift*m.lift*(3-2*m.lift))*24;
  sync(G);
 }
 function status(G){const m=G.briarMill;return m?{run:G.runSeed,area:G.area,x:m.x,z:m.z,owner:m.owner,plate:m.plate,water:m.water,bridge:m.bridge}:null;}
 function apply(G,s){const m=G.briarMill;if(!m||!s||s.run!==G.runSeed||s.area!==G.area||![s.x,s.z,s.plate,s.water,s.bridge].every(Number.isFinite))return;Object.assign(m,{x:s.x,z:s.z,owner:s.owner||null,plate:Math.max(0,Math.min(1,s.plate)),water:Math.max(0,Math.min(1,s.water)),bridge:Math.max(0,Math.min(1,s.bridge))});if(G.storyState.flags['briar.bridge'])m.bridgeSeen=true;sync(G);}
 function fallback(G,bx){const m=G.briarMill,w=root.__world3d?.();if(!m||root.__BRIAR_MILL_3D_ACTIVE&&root.HERO3D?.on&&root.HERO3D?.ready&&w?.on&&w?.ready)return;
- bx(m.x,31,m.z,66,62,66,'#a5804b');bx(PLATE.x,4-m.plate*3,PLATE.z,115,8,115,m.plate>.8?'#b9c87d':'#a89563');
+ bx(m.x,31+(m.carryHeight||0),m.z,66,62,66,'#a5804b');bx(PLATE.x,4-m.plate*3,PLATE.z,115,8,115,m.plate>.8?'#b9c87d':'#a89563');
  bx(300,37+(1-m.plate)*70,-1640,90,70,8,'#74664c');
  const a=(1-m.bridge)*Math.PI*.48;for(let i=0;i<11;i++){const d=20*i;bx(BRIDGE.x,8+Math.sin(a)*d,-2050-Math.cos(a)*d,190,8,18,'#aa8758');}
 }

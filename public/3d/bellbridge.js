@@ -22,11 +22,17 @@ window.BFBellbridge=(()=>{
   Object.assign(g.hubNpcs.find(n=>n.id==='drillmaster'),{x:609,z:-289});
   g.gates=g.gates.filter(q=>{const [x,z]=gates[q.zi];Object.assign(q,{x:q.zi<3&&!q.open?-890:x,z,y:height(z),road:q.zi<3,district:district(q.zi)});
    return (z>=-650||city.watch)&&(x<920||city.port)});
-  g.bounds={minX:-1180,maxX:city.port?2410:920,minZ:city.watch?-1900:-650,maxZ:890};
+  g.bounds={minX:-1180,maxX:city.port?2410:920,minZ:city.watch?-1900:-650,maxZ:1860};
   g.walls=[];
   function solid(x,z,w,d,h,id){g.walls.push({x,z,w,d,h,invisible:true,cameraSolid:id!=='parapet',hubFixture:id})}
   function floor(x,z,w,d){
    g.segments.push({x,z,w,d});g.rooms.push({x,z,w,d,monsters:[],encounter:false,cleared:true,citadel:true});
+  }
+  // South crossing, separate from the campaign and market. Keep mode unlocks intact.
+  floor(0,1070,300,360);floor(0,1555,1560,610);
+  for(const n of g.hubNpcs)if(n.district==='undercroft'){
+   if(n.id==='arcade')Object.assign(n,{x:-638,z:1370});
+   else n.z=1670-Math.floor(Math.abs(n.x)/4);
   }
   // Contiguous piers. Keep both banks visible even while their crossings are down.
   if(city.watch){floor(0,-830,370,360);floor(0,-1455,1520,890)}
@@ -57,7 +63,11 @@ window.BFBellbridge=(()=>{
     solid(-1187,z,14,158,460,'parapet');
    }else solid(-925,z,16,134,450,'parapet');
   }
-  rail(-914,(cursor+890)/2,12,890-cursor);rail(0,884,1840,12);
+  rail(-914,(cursor+890)/2,12,890-cursor);for(const sign of [-1,1]){
+   rail(sign*535,884,770,12);rail(sign*144,1070,12,360);
+   rail(sign*465,1256,630,12);rail(sign*774,1555,12,610);
+  }
+  rail(0,1854,1560,12);
   solid(-592,-225,20,65,90,'route-board');
   rail(914,-427,12,446);rail(914,459,12,862);
   if(!city.watch)solid(0,-641,372,20,450,'watch-repairs');
@@ -83,7 +93,7 @@ window.BFBellbridge=(()=>{
   }
   for(const [x,z] of [[1390,260],[1990,409],[2255,-475]])solid(x,z,124,48,172,'gantry');
   for(const [x,z] of [[-594,-110],[593,-289]])for(const s of [-1,1])solid(x,z+s*60,26,26,48,'barrel');
-  for(const x of [540,680])solid(x,710,35,49,155,'crownfall');
+  for(const x of [540,680])solid(x,1518,35,49,155,'crownfall');
   if(!city.smith)solid(-610,205,99,116,160,'shutter');
   if(!city.watch)solid(-610,375,99,116,160,'shutter');
   g.goalPos=g.gates.find(q=>q.open&&!q.done)||{x:0,z:30};

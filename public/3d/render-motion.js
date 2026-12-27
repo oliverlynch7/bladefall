@@ -14,9 +14,9 @@
   // Move the eye and weapon together over steps. Only filter the rendered
   // height on foot, never aim, jumping, landings, teleports or simulation.
   if(eyeDt!=null&&p.onGround&&!p.vy&&!p.climb&&!p.dragonRide&&!p.spectating){
-   const y=p.y;
-   if(last?.p===p&&last.world===world&&last.warp===old.warp&&Math.abs(y-last.y)<=14&&Math.hypot(p.x-last.x,p.z-last.z)<32){
-    const offset=Math.max(-12,Math.min(12,last.eye-y));
+   const y=p.y,graded=world.obstacles?.grades?.length>0,limit=graded?36:14;
+   if(last?.p===p&&last.world===world&&last.warp===old.warp&&Math.abs(y-last.y)<=limit&&Math.hypot(p.x-last.x,p.z-last.z)<32){
+    const offset=Math.max(graded?-18:-12,Math.min(12,last.eye-y));
     p.y+=offset*(1-follow(.30,eyeDt));
    }
    step={world,p,x:p.x,z:p.z,warp:old.warp,y,eye:p.y};

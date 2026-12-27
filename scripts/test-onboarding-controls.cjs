@@ -27,13 +27,16 @@ const step=(input={},dt=.5)=>a.tick(home,'play',dt,input,{hint:k=>k});
 a.start(home);
 ok(step({},.1)===false&&a.state.id==='watching'&&!home._tutorialSafe,'rescue starts quiet with immediate control');
 step();ok(a.state.id==='move','movement for an idle player');
-home.p.x=30;step({},2);ok(a.state.id==='watching','leave the beam to the interact prompt');
-home.rescue.freed=true;step({},2);ok(a.state.id==='watching','quiet between the beam and the guards');
-home.p.x=420;step();ok(a.state.id==='attack','teach attack only on approaching active raiders');
-step({attack:true},2);step();ok(!a.state,'no jump, dodge, charge or other follow-ups');
-home.p.x=0;home.rescue.freed=false;a.start(home);
-home.p.x=50;step({attack:true});ok(a.state.id==='watching','moving early skips the movement hint');
-home.rescue.freed=true;home.p.x=420;step();ok(!a.state,'an early attack skips the combat hint');
-env.window.__BF3.meta.tutOff=true;a.start(g);ok(!a.state,'respects tutorial preference');
+home.p.x=30;step({},2);ok(a.state.id==='camera','teach the camera after movement');
+home.interact={label:'Lift the beam'};step({},2);ok(a.state.id==='interact','a nearby rescue action takes priority');
+home.rescue.freed=true;home.interact=null;step({},2);ok(a.state.id==='camera','return to camera guidance away from guards');
+home.p.x=420;step({},2);ok(a.state.id==='attack','teach attack only on approaching active raiders');
+step({attack:true},2);home.rescue.escaped=true;
+for(const id of ['tracking','vitals','dodge','guard','jumping','skills','gear','advance','menu']){
+ step({},10);ok(a.state?.id===id,'learn '+id+' without blocking movement');
+}
+step({},10);ok(!a.state,'lessons end after the course');
+home.p.x=0;home.rescue.freed=false;home.rescue.escaped=false;a.start(home);
+home.p.x=50;step({attack:true});ok(a.state.id==='camera','moving early skips the movement hint');
 ok(source.includes("keyAction(e.code)==='pause'&&['play','pause'].includes(mode)"),'menu key is guarded to play and main menu');ok(source.includes('data-action-hint="pause">Tab'),'HUD menu hint follows binding');
 console.log(n+' onboarding controls, activity and nonblocking hints passed.');

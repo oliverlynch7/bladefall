@@ -3,7 +3,30 @@ import {campaignMaterial} from './campaign-materials.js?v=2187a';
 // Navigation inlay follows the authored primary route and the real floor below.
 // It stops at gaps; it never implies a bridge or changes collision.
 let active=null;
+function addGrades(parent,w){
+ const strips=w.obstacles?.grades;if(!strips?.length||w.hub||w.trial)return;
+ const positions=[],colors=[],uv=[];
+ const base=new T.Color(({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
+ for(const r of strips){
+  const xyz=(a,b,h)=>r.axis==='x'?[a,h,b]:[b,h,a];
+  const low=r.base+1.8,high=low+r.rise;
+  const a=xyz(r.start,r.left,low),b=xyz(r.start,r.right,low),c=xyz(r.end,r.right,high),d=xyz(r.end,r.left,high);
+  const draw=(p,q,v,light)=>{
+   const n=new T.Vector3().subVectors(new T.Vector3(...q),new T.Vector3(...p)).cross(new T.Vector3(...v).sub(new T.Vector3(...p)));
+   for(const h of n.y<0?[p,v,q]:[p,q,v]){positions.push(...h);colors.push(base.r*light,base.g*light,base.b*light);uv.push(h[0]/145,h[2]/145)}
+  };
+  draw(a,b,c,1);draw(a,c,d,1);
+  draw(a,d,xyz(r.end,r.left,low),.68);draw(b,c,xyz(r.end,r.right,low),.68)
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+ const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const mesh=new T.Mesh(geo,mat);mesh.name='Walkable grades';mesh.receiveShadow=true;parent.add(mesh);
+ const dispose=parent.userData.dispose;parent.userData.dispose=()=>{dispose?.();geo.dispose();mat.dispose()}
+}
 export function attachGeographyArt(parent,w){
+ addGrades(parent,w);
  window.__CAMPAIGN_GEOGRAPHY_ART=null;const geo=w.geography;if(!geo||geo.zone!=='palace'||w.hub||w.trial||w.side||w.endless||w.delve||w.bonus||w.arena||w.briarBeta||w.devKeep||w.shipScene==='voyage'||['void','restored'].includes(w.finalStage))return;
  const root=new T.Group();root.name='Campaign route inlay';parent.add(root);
  const palette={outskirts:'#9f9267',hollow:'#ba916b',keep:'#948064',frost:'#b4d6de',ember:'#9d825b',abyss:'#bbac87',palace:'#93b8be',castle:'#978893'};

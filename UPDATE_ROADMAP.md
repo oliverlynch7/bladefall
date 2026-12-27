@@ -4620,3 +4620,7 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Follow Ione’s sun and moon engravings. Turn the gallery under your feet to cross to the Sky Library or follow either side to the hidden atlas.
 - Shelter the scholars under a blue awning for a healing spring, or cross the rising street straight to the protective screens.
 - Take the west roofs to the hand that broke the nave. Jump between plates, brace against the shake and split the crown to open the armor. A missed brace costs a grip. The orb is still reachable by either tactic.
+
+### 2.471.1 · West garden steps
+
+- The waterworks island rises to the garden now. A sidestep off the walkway can no longer leave a checkpoint on a floor underneath the west patio.

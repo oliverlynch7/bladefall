@@ -129,7 +129,13 @@ function apply(G,zone){
  if(zone==='palace'){
   if(a===0){
    // A continuous low garden island supports terraces; the height-gated routes stay above it.
-   floor('garden-island',-1340,-1200,35,1400,1720);floor('market-quay',1430,-1330,35,1200,1600);geo.fall='recover';
+   // The north end used to continue under the raised garden walk.
+   // End the lower island at the first riser so a fall cannot leave
+   // a valid checkpoint underneath the patio and its solid foundation.
+   floor('garden-island',-1340,-741,35,1400,802);
+   for(let i=0;i<8;i++)floor('waterworks-rise-'+i,-1340,-1180-i*78,67+i*15,1400,80);
+   floor('garden-apron',-1340,-1915,176,1400,289);
+   floor('market-quay',1430,-1330,35,1200,1600);geo.fall='recover';
    floor('forecourt',0,60,120,1390,1350);floor('fountain-square',0,-1440,200,780,600);
    floor('west-garden-patio',-1340,-2110,180,640,650);floor('east-garden-patio',1600,-1200,160,850,1100);
    floor('sun-terrace',0,-3820,420,1320,680);floor('palace-threshold',0,-4590,460,1090,360);

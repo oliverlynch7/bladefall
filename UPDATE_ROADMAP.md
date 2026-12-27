@@ -4590,3 +4590,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Follow the two gold tails above the east roof for a swing over the sentry. Single blue tails mark the shaded walk below. Both reach the side ladder. Look for the empty cage farther along the outer ridge.
 - At the Last Crossing, ride the winch on the left. Get the red brake between you and the Marksman. A direct hit releases a stone cart, dropping the west stairs. A miss leaves the brake in play. The original approaches and cable remain open.
 - Tested three assisted Mage chapter clears, exposure on the swing, an early drop, the guarded ledge and a real arrow releasing the brake. Checked four update rates for the shuttle, party obstruction, missed shots, late state and interruptions. Updated an old readiness test to reflect optional transport orders.
+
+### 2.467.0 · Ruined Keep
+
+- Read the sapper’s plan after meeting Grant. Follow the ram under fire or slip up the scullery stairs to cut the winch. The breach patrol responds to how you got inside. The east arrow post still works.
+- Check the papers by the cells before raising a signal. A wrong order brings a short defense on the upper landing. Choose a hiding place for the four survivors and look for them after the Fallen.
+- Local tests covered both breach warnings, four signal outcomes, old lift saves, combat and equipment regressions. Assisted Mage runs from the Marksman checkpoint cleared all three approaches, including the larder and chapel routes.

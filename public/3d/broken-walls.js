@@ -18,12 +18,17 @@ const ESCORT_HP=90;
 const towers=[[-540,420,0],[540,420,0],[-930,-2640,0],[930,-2640,0],[-1860,-3750,80],[420,-4360,0]];
 const latchReady=clock=>{let t=clock%5;if(t<0)t+=5;return t>.15&&t<2.25;};
 // One definition for the warning and the actual spawn, including its side and height.
-function waveEntry(wave){const time=[0,1.5,11,21][wave]||0,side=wave%2?-1:1,z=Math.max(-2900,Math.min(-1850,-1650-time/30*1250-250));return {side,z,x:side*430};}
-function warning(k){if(!k||k.retryT>0||k.away>.1)return null;const wave=(k.waves||0)+1,at=[0,1.5,11,21][wave];return at!=null&&k.elapsed>=at-1.5&&k.elapsed<at?{wave,...waveEntry(wave)}:null;}
+function waveEntry(wave,flank=-1){const time=[0,1.5,11,21][wave]||0,side=wave%2?flank:-flank,z=Math.max(-2900,Math.min(-1850,-1650-time/30*1250-250));return {side,z,x:side*430};}
+function warning(k){if(!k||k.retryT>0||k.away>.1)return null;const wave=(k.waves||0)+1,at=[0,1.5,11,21][wave];return at!=null&&k.elapsed>=at-1.5&&k.elapsed<at?{wave,...waveEntry(wave,k.flank)}:null;}
 function destination(G){
  const f=G.storyState?.flags||{},k=G.keep?.remote||status(G),p=G.p,ob=key=>G.storyObjects.find(o=>o.key===key),near=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
  const guards=group=>near(G.enemies.filter(e=>e.keepGuard===group&&!e.dead&&e.hp>0));
  if(!f['rk.help'])return G.storyNpcs.find(n=>n.id==='grant');
+ if(!f['rk.arrow']&&G.sortie){
+  if(p.x<-505&&p.z<-330&&p.z>-970&&p.y<315)return {x:-727,y:12,z:p.z>-550?-553:-862,navLabel:'Scullery stairs'};
+  if(p.x< -292&&p.y>=315&&p.z> -1130)return ob('rk.inside');
+  if(f['rk.ram']&&p.x<345&&p.x>-280)return {x:44,z:root.BFKeepSiege.ramZ(G.sortie)+88,y:0,navLabel:'Push from behind the ram'};
+ }
  if(!f['rk.arrow']){if(p.y<100&&p.z<=-870)return {x:267,z:p.z< -1030?-970:-730,y:0,navLabel:'Return around the arrow post'};
  if(p.y<100&&p.x>=695&&p.z<=-235)return {x:852,z:-640,y:118,navLabel:'Climb to the arrow post'};
  if(p.y<100)return {x:850,z:-350,y:28,navLabel:'Stairs to the arrow post'};const e=guards('arrow');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Clear the arrow-post guards'}:ob('rk.arrow');}
@@ -48,10 +53,10 @@ function destination(G){
  return G.portal||G.goalPos;
 }
 const live=(G,group)=>(G.enemies||[]).filter(e=>e.keepGuard===group&&!e.dead&&e.hp>0).length;
-function status(G){const k=G.keep||{};return {clock:k.clock,elapsed:k.elapsed,away:k.away,waves:k.waves,escortHp:[...(k.escortHp||[ESCORT_HP,ESCORT_HP,ESCORT_HP])],retryT:k.retryT||0,escortHitT:k.escortHitT||0,arrow:live(G,'arrow'),post:live(G,'post'),breach:live(G,'breach'),trial:live(G,'trial'),trialSpawned:k.trialSpawned,trialWarn:k.trialWarn||0};}
+function status(G){const k=G.keep||{};return {flank:k.flank,clock:k.clock,elapsed:k.elapsed,away:k.away,waves:k.waves,escortHp:[...(k.escortHp||[ESCORT_HP,ESCORT_HP,ESCORT_HP])],retryT:k.retryT||0,escortHitT:k.escortHitT||0,arrow:live(G,'arrow'),post:live(G,'post'),breach:live(G,'breach'),trial:live(G,'trial'),trialSpawned:k.trialSpawned,trialWarn:k.trialWarn||0};}
 function available(key,G,remote){const s=remote||status(G);if(key==='rk.arrow')return !s.arrow;if(key==='rk.key')return !s.post;if(key==='rk.timing')return latchReady(s.clock);return true;}
 function ready(s){return s.flags['rk.breach.done']&&s.flags['rk.cells'];}
-function quest(s,k){const f=s.flags;return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'The group retreated. Return to the bell to try again':k?.away>.1?'Stay in the breach court to protect the group':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
+function quest(s,k){const f=s.flags;return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']&&f['rk.ram']?'Walk behind the ram · stay by the crossbar':!f['rk.arrow']&&f['rk.sapper']?'Choose a breach · ram, scullery stairs or arrow post':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'The group retreated. Return to the bell to try again':k?.away>.1?'Stay in the breach court to protect the group':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
 
 function target(G,e,fallback){
  if(!e.keepEscort||!G.storyState?.flags?.['rk.breach.start']||G.storyState.flags['rk.breach.done']||(G.keep?.remote||G.keep)?.retryT>0)return fallback;
@@ -84,7 +89,7 @@ for(const [type,x,z,y,group]of [['caster',660,-980,150,'arrow'],['grunt',850,-95
 for(const [x,z,y]of towers)G.obstacles.push({kind:'col',x,z,y0:y,w:112,d:112,h:y+268,invisible:true,keepTower:true});
 G.bounds={minX:-2440,maxX:1850,minZ:-4900,maxZ:680};G.progressEnd=-4800;G.startPos={x:0,z:450};G.lastSafe={x:0,z:450,y:0};G.portalPos={x:0,z:-4630,y:0};G.goalPos={...G.portalPos};Object.assign(G.p,{x:0,z:450,y:0,vy:0});
 }
-function sync(a){const {G,state:s,openWay}=a,f=s.flags,k=G.keep;if(!k)return;const opened={gate:f['rk.gate'],cells:f['rk.cells'],workshop:f['rk.workshop'],chamber:f['rk.chamber']};G.obstacles=G.obstacles.filter(o=>!o.keepBlock||!opened[o.keepBlock]);if(f['rk.gate'])Object.assign(G.storyNpcs.find(n=>n.id==='grant'),{x:-180,z:f['rk.breach.done']?-3100:-1760,y:0});if(ready(s)){G.qs['rk.keep']=1;openWay();}}
+function sync(a){const {G,state:s,openWay}=a,f=s.flags,k=G.keep;if(!k)return;k.flank=f['rk.battered']?1:-1;const opened={gate:f['rk.gate'],cells:f['rk.cells'],workshop:f['rk.workshop'],chamber:f['rk.chamber']};G.obstacles=G.obstacles.filter(o=>!o.keepBlock||!opened[o.keepBlock]);if(f['rk.gate'])Object.assign(G.storyNpcs.find(n=>n.id==='grant'),{x:-180,z:f['rk.breach.done']?-3100:-1760,y:0});if(ready(s)){G.qs['rk.keep']=1;openWay();}}
 function tick(a,dt){const {G,state:s,host,spawn,complete,toast,players}=a,k=G.keep;if(!k)return;k.clock+=dt;if(!host){if(k.remote){k.remote.clock=k.clock;k.remote.trialWarn=Math.max(0,(k.remote.trialWarn||0)-dt);}return;}const f=s.flags;
 k.escortHp ||= [ESCORT_HP,ESCORT_HP,ESCORT_HP];k.escortHitT=Math.max(0,(k.escortHitT||0)-dt);
 if(f['rk.breach.start']&&!f['rk.breach.done']){
@@ -99,7 +104,7 @@ if(f['rk.breach.start']&&!f['rk.breach.done']){
   if(k.away>4&&(k.elapsed>0||k.waves>0)){k.away=0;k.elapsed=0;k.waves=0;k.escortHp.fill(ESCORT_HP);k.retryT=2;for(const e of G.enemies)if(e.keepGuard==='breach')e.dead=true;toast('The group pulled back to cover. Return to the breach to try again.');}
   else if(inside){
    k.elapsed=Math.min(30,k.elapsed+dt);const wave=k.elapsed>=21?3:k.elapsed>=11?2:k.elapsed>=1.5?1:0;
-   if(wave>k.waves){k.waves=wave;const {side,z:entryZ}=waveEntry(wave);
+   if(wave>k.waves){k.waves=wave;const {side,z:entryZ}=waveEntry(wave,k.flank);
     for(let i=0;i<(wave===1?3:2);i++){const e=spawn(i===1?'caster':'grunt',side*(360+i*70),entryZ-i*32,false);e.keepGuard='breach';e.keepEscort=i!==1;e.active=true;e.dropT=0;}
     toast('Attackers at the '+(side<0?'west':'east')+' gap! Protect the group.');
    }
@@ -113,7 +118,7 @@ function actors(G,s,remote){const k=remote||G.keep,f=s.flags,t=f['rk.breach.done
 function shards(s){return [{id:'RK-01',x:-1710,z:-1640,y:320},...(s.flags['rk.trial.done']?[{id:'RK-02',x:-1470,z:-3890,y:80}]:[])];}
 function draw(a,t){const {G,state:s,bx,remote}=a;if(!G.keep)return;const f=s.flags,k=remote||G.keep;for(const [id,x,z,y,w,h]of [['gate',0,-930,0,440,180],['cells',0,-4100,0,450,220],['workshop',1450,-2770,0,300,150]]){for(const dx of [-w/2,w/2])bx(x+dx,y+h/2,z,18,h,20,'#565b50');bx(x,y+h,z,w+20,14,25,'#b5a17c');if(!f['rk.'+(id==='gate'?'gate':id)]&&!root.BFCampaignCraft?.has('keep-portcullis-'+id))for(let i=0;i<10;i++)bx(x-w/2+20+i*(w-40)/9,y+h/2,z,8,h,8,'#50574e');}
 if(!f['rk.chamber']){for(let i=0;i<9;i++)bx(-1050,160,-3540+i*35,8,160,8,'#50574e');bx(-1050,244,-3400,24,16,330,'#b5a17c');}
-for(const o of G.storyObjects){if(root.__KEEP_JOURNEY_ART?.objects?.has(o.key))continue;if(root.BFCampaignObjects?.drawn(o))continue;if(o.returnObject)continue;const y=o.y;if(o.kind==='timing'){bx(o.x,y+30,o.z,70,60,65,'#665943');const phase=(k.clock||0)%5,green=latchReady(k.clock||0);bx(o.x+Math.sin(phase*Math.PI*.4)*25,y+66,o.z,12,10,12,green?'#93ccad':'#bd9270');}
+for(const o of G.storyObjects){if(o.kind==='sortie')continue;if(root.__KEEP_JOURNEY_ART?.objects?.has(o.key))continue;if(root.BFCampaignObjects?.drawn(o))continue;if(o.returnObject)continue;const y=o.y;if(o.kind==='timing'){bx(o.x,y+30,o.z,70,60,65,'#665943');const phase=(k.clock||0)%5,green=latchReady(k.clock||0);bx(o.x+Math.sin(phase*Math.PI*.4)*25,y+66,o.z,12,10,12,green?'#93ccad':'#bd9270');}
 else if(o.kind==='tools'){if(!f['rk.tools']){bx(o.x,y+18,o.z,65,36,35,'#87704f');for(let j=0;j<4;j++)bx(o.x-22+j*14,y+43,o.z,5,23,5,'#d4ceab');}}
 else if(o.kind==='bell'){for(const dx of [-45,45])bx(o.x+dx,y+70,o.z,12,140,12,'#755e42');bx(o.x,y+140,o.z,110,12,16,'#ae9267');bx(o.x,y+108,o.z,40,40,30,'#b5a374');bx(o.x,y+82,o.z,65,12,42,'#9a8050');}
 else if(o.kind==='shield'){bx(o.x,y+24,o.z,45,48,38,'#636554');if(!f['rk.trial.start']){bx(o.x,y+65,o.z,48,60,9,'#967c4b');bx(o.x,y+62,o.z+6,34,48,5,'#4a354c');bx(o.x,y+61,o.z+10,7,38,4,'#c7af78');}}else if(o.kind==='wheel'){bx(o.x,y+45,o.z,16,90,16,'#635440');for(const [dx,dy]of [[0,30],[0,-30],[30,0],[-30,0]])bx(o.x+dx,y+75+dy,o.z,dx?10:48,dy?10:48,8,'#b29e79');}else if(o.kind==='bow'){bx(o.x,y+32,o.z,110,12,16,'#75613e');bx(o.x,y+25,o.z,18,50,65,'#5b5041');if(!f['rk.arrow'])bx(o.x,y+39,o.z+15,105,2,2,'#cfbf92');}else{bx(o.x,y+20,o.z,60,40,45,'#696a58');bx(o.x,y+44,o.z,35,8,12,'#b8ad87');}}

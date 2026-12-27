@@ -1,0 +1,174 @@
+import {district,clamp,trail} from './chapter-art.js?v=2465';
+const iron='#313448',band='#687289',honey='#efb456',rim='#ffde91',oak='#774336',ash='#ba7850',deep='#422730',red='#ae353e',brick='#8a6258',silk='#ffedbd',blue='#3288cf';
+let active;
+function siege(art,g,k){
+ const {mesh,person}=art;
+ mesh(({box,drum,rail,gem})=>{
+  for(const [i,{x,z,h,w,d}] of k.boards.entries()){
+   box(deep,x,h-10,z,w,10,d-1);box(i%2?ash:oak,x,h-3,z,w,6,d-1);
+   for(const side of [-1,1])box(honey,x+side*(w/2-8),h+.4,z,4,1,7);
+  }
+  // Oven with glowing grate and staggered brickwork, copper pans on hooks.
+  box(iron,-852,45,-568,74,90,118);
+  box('#ff9140',-813,33,-568,4,46,65);
+  for(let j=0;j<6;j++)box(iron,-807,29,-599+j*12,6,48,3);
+  for(let j=0;j<4;j++){
+   box(j%2?brick:oak,-848,68+j*12,-568,82,11,118);
+   for(const s of [-1,1])box(brick,-853,j*16+8,-568+s*49,85,15,21);
+  }
+  box(deep,-866,151,-568,42,81,52);box(brick,-866,190,-568,54,17,66);
+  for(const z of [-614,-565,-522]){
+   drum('#be5f3a',-826,120,z,32,20,32);drum(honey,-826,131,z,36,4,36);
+   drum(deep,-826,133,z,29,2.5,29);gem('#f59b4a',-826,134,z,24,9,24);
+  }
+  box(ash,-584,55,-586,64,9,147);
+  for(const z of [-653,-518]){
+   box(oak,-571,68,z,12,136,12);box(oak,-606,26,z,9,52,11);
+  }
+  rail(iron,[-572,133,-653],[-572,133,-518],4);
+  for(let j=0;j<4;j++){
+   const z=-633+j*29;
+   box(honey,-573,120,z,3,29,4);
+   drum(j%2?ash:band,-573,100,z,24,7,24,0,0,1.57);
+   drum(iron,-577,100,z,18,4,18,0,0,1.57);
+   gem(silk,-596,66,z,37,17,22);
+   box(ash,-595,73,z,21,2,3,0,-.21);
+  }
+  for(const side of [-1,1]){
+   const x=-727+side*69;
+   rail(oak,[x,55,-567],[x,380,-861],5);
+   for(let j=0;j<5;j++)box(deep,x,37+j*75,-576-65*j,9,55,9);
+  }
+  box(iron,-365,363,-925,20,61,40);
+  drum(honey,-365,398,-920,45,36,45,0,0,1.57);
+  for(const dx of [-17,17])drum(iron,dx-365,398,-920,56,6,56,0,0,1.57);
+  // Bow slit atop the arrow post, paper plan at the fork.
+  for(const z of [-910,-844])box(brick,556,178,z,38,65,40);
+  box(band,555,220,-876,46,17,119);
+  box(oak,-109,21,-521,37,42,46);box(silk,-109,43,-521,36,3,44);
+  for(let j=0;j<3;j++)box(oak,-118+j*9,45,-518,3,1,j===1?32:18);
+  gem(red,-120,45,-536,9,6,9);
+ });
+ const chain=mesh(({rail})=>{rail(honey,[-353,397,-921],[-213,164,-930],4);rail(iron,[-340,406,-921],[-197,167,-930],3)});
+ const cart=mesh(({box,rail,drum,gem})=>{
+  for(const side of [-1,1]){
+   const x=side*49;
+   box(oak,x,31,0,14,19,158);
+   for(const z of [-49,49]){
+    drum(deep,x,22,z,44,17,44,0,0,1.57);
+    drum(ash,x,22,z,38,19,38,0,0,1.57);
+    drum(honey,x,22,z,15,24,15,0,0,1.57);
+    rail(iron,[x,33,z],[side*19,97,z],5);rail(honey,[0,96,z],[side*19,58,z],2.8);
+   }
+   box(iron,side*18,98,0,9,10,130);
+  }
+  for(const z of [-49,49])box(oak,0,98,z,58,14,18);
+  box(honey,0,47,78,140,8,9);
+  for(let i=0;i<9;i++)box(i%2?oak:ash,76,61,-42+i*21,10,96,20);
+  for(const y of [19,64,103])box(iron,76,y,42,15,9,196);
+  for(let i=0;i<7;i++)gem(honey,66,65,-36+i*26,8,8,8);
+ });
+ const head=mesh(({drum,box,gem,rail})=>{
+  drum(oak,0,0,0,40,168,40,1.57);
+  for(const z of [-76,-46,41,81])drum(iron,0,0,z,44,12,44,1.57);
+  gem(honey,0,0,-91,55,55,54);
+  for(const s of [-1,1]){
+   rail(rim,[s*18,10,-88],[s*39,24,-89],7);
+   rail(honey,[s*39,24,-89],[s*32,33,-109],5);
+   box(red,s*16,6,-105,9,6,10,0,0,s*.25);
+  }
+  drum(rim,0,0,85,27,7,27,1.57);
+ });
+ return dt=>{
+  const f=g.storyState.flags;
+  art.root.visible=g.p.z>-2170;
+  chain.visible=!f['rk.gate'];
+  const z=window.BFKeepSiege.ramZ(k);
+  cart.position.set(44,0,z);
+  head.position.set(44,58,z-22*clamp((k.push-4)/.42));
+  person('sapper','roadmason',art.root.visible?{x:-150,y:k.down?-17:0,z:-524,yaw:.65}:null,dt,
+   {seated:k.down?1:0,expression:k.down?'w':'d'},{name:'Nell',hair:'#4e2734',cut:'bun',chin:'none',cloth:'#925440',prop:'mallet',gesture:'forge'});
+ };
+}
+function gallery(art,g,k){
+ const {mesh}=art;
+ const flags=[-470,-310].map((x,i)=>{
+  mesh(({box,drum,rail})=>{
+   drum(iron,x,189,-2044,38,18,38);drum(honey,x,201,-2044,25,6,25);
+   box(oak,x,273,-2044,8,169,8);drum(honey,x,362,-2044,14,11,14);
+   rail(silk,[x-14,209,-2044],[x-14,345,-2044],1.5);
+   box(iron,x,346,-2044,50,6,6);
+   drum(honey,x-13,225,-2044,27,13,27,1.57);
+  });
+  return mesh(({box,gem})=>{
+   const c=i?red:blue;
+   for(let j=0;j<7;j++){
+    const h=i?56:62-9*(3-Math.abs(3-j));
+    box(c,4+j*8,-h/2,Math.sin(j)*2,8.3,h,3);
+   }
+   box(rim,28,-3,0,56,5,6);
+   if(i)gem(silk,28,-28,2,28,32,8);
+   else for(const s of [-1,1])box(silk,28+s*8,-21,4,6,25,4,0,0,-s*.75);
+  },x,272,-2044);
+ });
+ mesh(({box,gem,rail,drum})=>{
+  for(const {x,z,y,w,d,h} of k.posts){
+   box(iron,x,y+h/2,z,w,h,d);
+   for(let j=0;j<3;j++){
+    box(j%2?band:brick,x,y+13+25*j,z,w+2,23,d+2);
+    box(iron,x+14*(j%2?1:-1),y+13+25*j,z,3,24,d+4);
+   }
+   box(honey,x,y+h-4,z,w+6,8,d+6);
+  }
+  // Larder grain sacks, a weighing beam, and a chapel with votive candles.
+  for(let j=0;j<4;j++){
+   gem(j%2?silk:ash,-345+j*35,447,-3616,39,38,38);
+   drum(oak,-345+j*35,462,-3616,11,11,11);
+   for(const s of [-1,1]){
+    const x=293+s*(28+j*12);
+    drum(silk,x,447+j*3,-3616,7,21+j*6,7);
+    gem('#ffb13b',x,463+j*6,-3616,7,13,7);
+   }
+  }
+  for(const s of [-1,1]){
+   box(deep,293+s*57,501,-3636,13,160,18);
+   rail(honey,[293+s*57,578,-3636],[293,637,-3636],8);
+   box(blue,293+s*22,530,-3636,41,147,5);
+  }
+  box(rim,293,521,-3626,35,35,7,0,0,.785);
+  box(silk,293,521,-3620,22,22,7,0,0,.785);
+  for(const z of [-3740,-3314])box(band,419,458,z,49,196,50);
+  box(iron,419,560,-3527,59,34,495);
+  for(let i=0;i<6;i++)box(oak,404+i*17,353,-3527,16,12,425);
+ });
+ return ()=>{
+  const f=g.storyState.flags;
+  art.root.visible=g.p.z< -1110;
+  for(const [i,m] of flags.entries()){
+   const raised=f['event.kd.signal.'+(i?'red':'blue')];
+   m.position.y+=((raised?343:272)-m.position.y)*.15;
+   m.rotation.y=.08*Math.sin(k.age*3+i);
+  }
+ };
+}
+function courtyard(art,g,k){
+ return dt=>{
+  const f=g.storyState.flags,t=k.rescue;
+  for(let i=0;i<4;i++){
+   const side=f['kd.larder']?-1:f['kd.chapel']?1:i<2?-1:1;
+   const p=trail([[side*435,0,-504],[side*359,0,-539],[side*(167+i*43),0,-650,0]],(t-.21*i)*95);
+   const id=i===2&&g.bellbridgeVisit?'keeper':'prison_escape'+i;
+   art.person('survivor'+i,id,t>.21*i?p:null,dt,{expression:'h'});
+  }
+ };
+}
+export function syncSortie(scene,g,dt){
+ const k=g?.sortie;
+ if(active&&(k!==active.k||active.art.root.parent!==scene)){active.art.dispose();active=null}
+ if(!k||k.scene!==g.enemies||g.hub)return;
+ if(!active){
+  const art=district(scene,'Ruined Keep');
+  active={k,art,tick:(g.area===0?siege:g.area===1?gallery:courtyard)(art,g,k)};
+ }
+ active.tick(dt);
+}

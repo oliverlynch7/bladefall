@@ -708,6 +708,13 @@
           "region": "keep",
           "title": "Ellis escaped north",
           "text": "The prisoners confirm the note: Professor Ellis escaped toward Frostfell before transport. The Legion wants him for his knowledge of the King’s early research. First, make the way out safe for this group."
+        },
+        {
+          "type": "note",
+          "id": "kd.orders",
+          "region": "keep",
+          "title": "Folded inside the orders",
+          "text": "Show the blue fork with this seal to send the reserve to North Gate. Red calls them to the lift. Both halyards hang in the west gallery."
         }
       ],
       "when": [
@@ -879,6 +886,177 @@
           "region": "keep",
           "title": "Dry store",
           "text": "A rare chest piece was kept above the floodwater. The store is empty now."
+        }
+      ]
+    },
+    "kd.signal.blue": {
+      "once": true,
+      "when": [
+        {
+          "flag": "kd.free",
+          "is": true
+        },
+        {
+          "flag": "kd.signal",
+          "is": false
+        },
+        {
+          "flag": "kd.lift.open",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "kd.signal",
+          "value": true
+        },
+        {
+          "type": "conditional",
+          "id": "kd.checkseal",
+          "when": [
+            {
+              "flag": "kd.papers",
+              "is": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "flag",
+              "id": "kd.decoy",
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "conditional",
+          "id": "kd.checkseal",
+          "when": [
+            {
+              "flag": "kd.papers",
+              "is": false
+            }
+          ],
+          "effects": [
+            {
+              "type": "flag",
+              "id": "kd.alarm",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "kd.signal.red": {
+      "once": true,
+      "when": [
+        {
+          "flag": "kd.free",
+          "is": true
+        },
+        {
+          "flag": "kd.signal",
+          "is": false
+        },
+        {
+          "flag": "kd.lift.open",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "kd.signal",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "kd.alarm",
+          "value": true
+        }
+      ]
+    },
+    "kd.stood": {
+      "once": true,
+      "when": [
+        {
+          "flag": "kd.transfer",
+          "is": true
+        },
+        {
+          "flag": "kd.alarm",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "kd.stood",
+          "value": true
+        }
+      ]
+    },
+    "kd.larder": {
+      "once": true,
+      "when": [
+        {
+          "flag": "kd.transfer",
+          "is": true
+        },
+        {
+          "flag": "kd.shelter",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "kd.shelter",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "kd.larder",
+          "value": true
+        },
+        {
+          "type": "note",
+          "id": "kd.shelter",
+          "region": "keep",
+          "title": "Inside the larder",
+          "text": "All four are behind the grain chests. They’ll come through the west court when the hall is safe."
+        }
+      ]
+    },
+    "kd.chapel": {
+      "once": true,
+      "when": [
+        {
+          "flag": "kd.transfer",
+          "is": true
+        },
+        {
+          "flag": "kd.shelter",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "kd.shelter",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "kd.chapel",
+          "value": true
+        },
+        {
+          "type": "note",
+          "id": "kd.shelter",
+          "region": "keep",
+          "title": "In the chapel",
+          "text": "The four are safe behind the stone altar. After the fight, look for them in the east court."
         }
       ]
     }

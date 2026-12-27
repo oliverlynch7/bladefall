@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "keep",
-  "status": "Broken Walls playable; The Dungeons and The Fallen remain next",
+  "status": "Broken Walls and the siege yard",
   "npcs": {
     "grant": {
       "name": "Grant",
@@ -557,6 +557,147 @@
         {
           "flag": "rk.trial.start",
           "is": true
+        }
+      ]
+    },
+    "rk.sapper": {
+      "once": true,
+      "when": [
+        {
+          "flag": "rk.help",
+          "is": true
+        },
+        {
+          "flag": "rk.gate",
+          "is": false
+        },
+        {
+          "flag": "rk.arrow",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "rk.sapper",
+          "value": true
+        },
+        {
+          "type": "note",
+          "id": "rk.sapper",
+          "region": "keep",
+          "title": "Nell’s sketch of the gate",
+          "text": "Stand behind the captured ram and follow its wheels under fire. Or go west through the scullery, climb past the ovens and cut the winch on the parapet. Grant’s plan at the east arrow post still works."
+        }
+      ]
+    },
+    "rk.ram": {
+      "once": true,
+      "when": [
+        {
+          "flag": "rk.help",
+          "is": true
+        },
+        {
+          "flag": "rk.gate",
+          "is": false
+        },
+        {
+          "flag": "rk.arrow",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "rk.ram",
+          "value": true
+        }
+      ]
+    },
+    "rk.battered": {
+      "once": true,
+      "when": [
+        {
+          "flag": "rk.help",
+          "is": true
+        },
+        {
+          "flag": "rk.gate",
+          "is": false
+        },
+        {
+          "flag": "rk.arrow",
+          "is": false
+        },
+        {
+          "flag": "rk.ram",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "rk.battered",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "rk.gate",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "rk.arrow",
+          "value": true
+        },
+        {
+          "type": "note",
+          "id": "rk.breach.side",
+          "region": "keep",
+          "title": "The ram broke through",
+          "text": "The crash drew the east watch. They’ll be first through the gap when you ring the bell."
+        }
+      ]
+    },
+    "rk.inside": {
+      "once": true,
+      "when": [
+        {
+          "flag": "rk.help",
+          "is": true
+        },
+        {
+          "flag": "rk.gate",
+          "is": false
+        },
+        {
+          "flag": "rk.arrow",
+          "is": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "rk.inside",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "rk.gate",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "id": "rk.arrow",
+          "value": true
+        },
+        {
+          "type": "note",
+          "id": "rk.breach.side",
+          "region": "keep",
+          "title": "A quiet way in",
+          "text": "The arrow crew is still watching the road. Expect the kitchen watch through the west gap when you ring the bell."
         }
       ]
     }

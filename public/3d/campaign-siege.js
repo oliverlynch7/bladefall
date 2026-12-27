@@ -173,7 +173,11 @@ function cast(g,s,api){
  a.yaw=atan2(g.p.x-a.x,g.p.z-a.z);
  if(a.t>4.4){s.actors=s.actors.filter(x=>x!==a);s.king=null}
 }
-function actors(g){return inScene(g,g?._siege)?g._siege.actors:null}
+function actors(g){
+ const group=inScene(g,g?._siege)?g._siege.actors:null;
+ const column=g?.sortie?.actors;
+ return column?.length&&g.sortie.scene===g.enemies?(group?.length?group.concat(column):column):group;
+}
 function stand(g,s,api){
  const p=g.p,r=g.rescue;
  if(r&&!r.escaped&&r.freed&&!s.roof&&p.x>-987){

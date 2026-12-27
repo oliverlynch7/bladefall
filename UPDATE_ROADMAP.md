@@ -4636,3 +4636,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Take cover among the King’s own guard as he tears open the command hall. Follow either aisle past the falling blades. The stair below the breach offers a way back up.
 - Strike on gold eight times to charge Ian’s Blade, or keep tapping. The duel retains its own checkpoint.
 - Local assisted Mage reached the ending from a seven-clear save on the fifth duel attempt. Separate checks covered pillar cover, the fall and return, keyboard timing and shared party beats.
+
+### 2.474.0 · Class training
+
+- The first two choices arrive in Briar Town on the tested route. Character levels accelerate early class ranks by up to 75%. Large awards taper as each threshold is crossed. Check the class record or Drillmaster for your bonus.
+- Existing classes keep earned ranks, choices and their progress toward the next rank. No change to hero XP or loot.
+- Fresh assisted Mage campaigns on both curves reached the ending. Rank 10 moved from Sunspire to Frostfell. A separate two-switch route reached the Sunspire return at Mage 10, Ranger 10 and Warrior 7. The new full Mage run needed 16 retries at the King. Duel pacing remains under review.

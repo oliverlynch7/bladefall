@@ -1318,6 +1318,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./transit.js?v=2458"></script>
 <script src="./bellbridge.js?v=2456"></script>
 <script src="./healer.js?v=2444"></script>
+<script src="./class-training.js?v=2474"></script>
 <script src="./springfall.js?v=2444"></script>
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
@@ -1347,7 +1348,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.473.0-binding';
+const VERSION3D='2.474.0-training';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -2980,14 +2981,14 @@ const TRIALS={
     tips:['Time favors the patient — and the deadly.','Freeze and fell all 24. Then bend time itself.']}
 };
 const CHARACTER_XP=lv=>Math.round(135+Math.max(1,lv)*90+Math.pow(Math.max(1,lv),2)*5);
-const RANK_XP=r=>Math.round(150*Math.pow(Math.max(1,r),1.7));
+const RANK_XP=BFTraining.need;
 const OFFCLASS_MUL=0.6;                                   // off-family weapons: -40% damage + no ability riders
 let queueSubclass=false;
 function classState(id){ let cs=meta.classes[id]; const fresh=!cs;
-  if(fresh) cs=meta.classes[id]={xp:0,rank:1,sub:null,v2:1};
+  if(fresh) cs=meta.classes[id]={xp:0,rank:1,sub:null,v2:1,training:1};
   if(cs.rank==null||cs.rank<1) cs.rank=1;
   if(CLASS2[id] && !cs.v2){ cs.v2=1; cs.ch=cs.ch||{}; cs.sub=null; }   // migrate choices without erasing earned rank or XP
-  return cs; }
+  return BFTraining.migrate(cs); }
 function curClass(){ return CLASSES[meta.classId]||CLASSES.warrior; }
 /* ── C1/C2: OFF-CLASS WEAPONS ARE BLOCKED, AND THE BLOCK TEACHES ────────────
    Replaces the old soft system, where equipping off-class simply multiplied your damage down: you
@@ -3034,7 +3035,9 @@ function curSkills(cid){ cid=cid||meta.classId; const C=CLASSES[cid]; if(!C) ret
   for(let i=0;i<3;i++){ const pid=(cs.mix&&cs.mix[i+1])||cs.sub; out.push(skillsOf(pid)[i]||C.skills[1+i]); }
   return out; }
 function skillUnlocked(i){ const cs=classState(meta.classId); if(i>=1&&!cs.sub) return false; const S=curSkills(); return S[i]?cs.rank>=S[i].rank:false; }
-function gainClassXp(n){ if(G?.devKeep||!Number.isFinite(n)||n<=0)return; const cs=classState(meta.classId),previousRank=cs.rank; if(cs.rank>=10||n<=0) return; if(inBeginnerTrial()&&cs.rank===1&&G.trialKills<3)n=Math.min(n,Math.max(0,RANK_XP(1)-1-cs.xp));
+function gainClassXp(n){ if(G?.devKeep||!Number.isFinite(n)||n<=0)return; const cs=classState(meta.classId),previousRank=cs.rank; if(cs.rank>=10||n<=0) return;
+  n=BFTraining.award(cs,G?.p?.level,n);
+  if(inBeginnerTrial()&&cs.rank===1&&G.trialKills<3)n=Math.min(n,Math.max(0,RANK_XP(1)-1-cs.xp));
   if(inBeginnerTrial()&&cs.rank>=2)n=Math.min(n,Math.max(0,RANK_XP(cs.rank)-1-cs.xp));
   cs.xp+=n; let up=false;
   while(cs.rank<10 && cs.xp>=RANK_XP(cs.rank)&&(!inBeginnerTrial()||cs.rank<2)){ cs.xp-=RANK_XP(cs.rank); cs.rank++; up=true;
@@ -6631,7 +6634,7 @@ const HELP_ENTRIES=[
  {cat:'Gear',title:'Chests and mimics',get body(){return 'Better chests offer better chances of rare gear. Each chest gives one equipment item. The reveal plays automatically, then compares your reward with equipped gear. Enemy-dropped chests can be mimics: be ready for a fight.';}},
  {cat:'Gear',title:'The Forge (Smith)',body:'Fuse two unequipped pieces of the same category and rarity into one random item of the next rarity. There is no gold fee. Your character must meet the new rarity’s level requirement. The Forge shows a color-coded level guide.'},
  {cat:'Classes & Skills',title:'How your hero grows',body:'Character XP raises your level. Your health and power grow automatically. Equip stronger gear as you travel. Your class rank unlocks new skills and passives.'},
- {cat:'Classes & Skills',title:'Class ranks, skills and mana',body:'Class XP ranks up your equipped class. Rank 2 unlocks your first skill; later ranks offer more skills and passive choices. Hotbar padlocks show locked skills. The top-left number is mana cost; the countdown shows recharge time.'},
+ {cat:'Classes & Skills',title:'Class ranks, skills and mana',body:'Class XP trains your equipped class. Choose skills at ranks 2, 4, 6 and 8. Each character level after the first gives 5% more class XP through rank 5, up to 75%. The bonus tapers off at ranks 6 and 7 and ends at rank 8. Hotbar padlocks show locked skills. The top-left number is mana cost; the countdown shows recharge time.'},
  {cat:'Classes & Skills',title:'Changing classes and choices',body:'Visit the Drillmaster to equip an unlocked class or reset your skill choices for gold. Each class keeps its own rank and cosmetic selection. Changing classes does not reset your character level.'},
  {cat:'Classes & Skills',title:'Earned class appearances',body:'At class ranks 5 and 10, new looks unlock at the Stylist. Equip the class you want to style first. Its selected look is remembered when you switch away. These rewards change appearance, not combat stats.'},
  {cat:'The Hub',title:'The Stylist',body:'Change your name, eye color and facial features for gold, or choose an unlocked appearance for your equipped class. Preview earned styles before choosing.'},
@@ -22094,7 +22097,7 @@ function openClasses(back){
       tree+=`<div class="buildrank ${reached?'reached':''}">${opt(a,pA)}<div class="rankorb"><span>RANK</span><b>${rank}</b></div>${opt(b,pB)}</div><div class="buildspine"></div>`; }
     tree+=`<div class="buildcap ${cs.rank>=10?'':'locked'}"><div class="bticon">♛</div><div class="stitle">Mastered Discipline <span class="srank">RANK 10 · CAPSTONE${cs.rank>=10?' · ACTIVE':''}</span></div><div class="sdesc">Your chosen discipline's defining passive reaches its final strength.</div></div>`;
   }
-  showOverlayHTML(`<div class="card buildtree classviewer" style="--class:${classCol}"><div class="buildhead"><p class="ovkicker">Your Class Records · Read Only</p><h2 class="ovh">${C.icon} ${C.disp} Build</h2><p class="ovsub">Rank ${cs.rank}/10 · ${meta.masterSeal?'Your <b style="color:#f0d78a">Drillmaster\'s Seal</b> lets you equip &amp; respec right here.':'Chosen options are highlighted. Visit the Drillmaster to change them.'}</p><div class="ctabs">${tabRow}</div><div class="buildlegend"><span class="owned"><i></i>chosen</span><span><i></i>not chosen</span><span class="locked"><i></i>future rank</span></div></div><div class="buildscroll"><details><summary>Skills and stats explained</summary><p>Skills are actions you use. Passives work automatically. Cooldown is the wait before using a skill again; mana is what it costs. Basic hits restore a little mana; stop casting for 4 seconds to recover faster. A stack is one repeatable bonus, up to the limit in its description. Class rank unlocks choices; character level strengthens your hero.</p></details>${tree}</div><div class="viewerfoot">${meta.masterSeal?`${(meta.classUnlocked[view]&&view!==meta.classId)?`<button class="bigbtn" id="clsEquip">${C.icon} Equip ${C.disp}</button>`:''}${(cs.rank>=2&&(cs.sub||c2def(view)))?`<button class="bigbtn ghost" id="clsRespec">✚ Respec</button>`:''}`:''}<button class="bigbtn ghost" id="backBtn">Back to Pause Menu</button></div></div>`);
+  showOverlayHTML(`<div class="card buildtree classviewer" style="--class:${classCol}"><div class="buildhead"><p class="ovkicker">Your Class Records · Read Only</p><h2 class="ovh">${C.icon} ${C.disp} Build</h2><p class="ovsub">Rank ${cs.rank}/10 · ${cs.rank<10?BFTraining.status(cs,G?.p?.level)+' · ':''}${meta.masterSeal?'Your <b style="color:#f0d78a">Drillmaster\'s Seal</b> lets you equip &amp; respec right here.':'Chosen options are highlighted. Visit the Drillmaster to change them.'}</p><div class="ctabs">${tabRow}</div><div class="buildlegend"><span class="owned"><i></i>chosen</span><span><i></i>not chosen</span><span class="locked"><i></i>future rank</span></div></div><div class="buildscroll"><details><summary>Skills and stats explained</summary><p>Skills are actions you use. Passives work automatically. Cooldown is the wait before using a skill again; mana is what it costs. Basic hits restore a little mana; stop casting for 4 seconds to recover faster. A stack is one repeatable bonus, up to the limit in its description. Class rank unlocks choices; character level strengthens your hero.</p></details>${tree}</div><div class="viewerfoot">${meta.masterSeal?`${(meta.classUnlocked[view]&&view!==meta.classId)?`<button class="bigbtn" id="clsEquip">${C.icon} Equip ${C.disp}</button>`:''}${(cs.rank>=2&&(cs.sub||c2def(view)))?`<button class="bigbtn ghost" id="clsRespec">✚ Respec</button>`:''}`:''}<button class="bigbtn ghost" id="backBtn">Back to Pause Menu</button></div></div>`);
   document.querySelectorAll('.ctab[data-c]').forEach(b=>b.onclick=()=>{ openClasses._sel=b.dataset.c; SFX.pickup(); openClasses(back); });
   if(meta.masterSeal){
     const eq=document.getElementById('clsEquip'); if(eq) eq.onclick=()=>{ if(trainerEquipClass(view)){ SFX.pickup(); toast('⚔️ Now playing as '+C.disp,'#f0d78a'); openClasses(back); } };
@@ -22229,6 +22232,7 @@ function openTrainer(back){
       <div class="cchead"><span class="ccicon">${un?C.icon:'🔒'}</span>
         <div class="ccname">${C.disp}${sel?'<span class="ccbadge">Equipped</span>':''}</div></div>
       <div class="ccrank">${un?path:hint}</div>
+      ${un&&cs.rank<10?'<div class="cctraining" style="color:#b5e6d9;font-size:13px">'+BFTraining.status(cs,G?.p?.level)+'</div>':''}
       <div class="ccfams">${fams}</div>
       <div class="ccbtns">${btns}</div>
     </div>`; };

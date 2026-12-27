@@ -31,16 +31,16 @@ function element(){
 function paint(){
  const el=element();el.hidden=!state;document.body.classList.toggle('portal-travelling',!!state);document.body.classList.toggle('portal-leaving',state?.phase==='out');document.body.classList.toggle('portal-loading',state?.phase==='hold');
  if(!state)return;
- const road=!!onRoad(state.world);
- el.querySelector('.portal-transit-vortex').hidden=road;
- el.querySelector('small').textContent=road?(state.world.rescue?'BRIAR TOWN':'THE ROAD TO BELLBRIDGE'):'PASSING THROUGH THE RIFT';
+ const road=!!onRoad(state.world),passage=state.passage;
+ el.querySelector('.portal-transit-vortex').hidden=road||!!passage;
+ el.querySelector('small').textContent=passage|| (road?(state.world.rescue?'BRIAR TOWN':'THE ROAD TO BELLBRIDGE'):'PASSING THROUGH THE RIFT');
  el.dataset.phase=state.phase;el.dataset.reduced=String(reduced());el.style.setProperty('--portal-accent',state.profile.color);el.querySelector('strong').textContent=state.profile.name;
 }
 function clear(){if(timer!=null)clearTimeout(timer);timer=null;state=null;paint();}
 function cue(s){if(s.sounded)return;s.sounded=true;try{cfg.cue?.();}catch(_){}}
 function depart(g,options={}){
  if(!g?.p||g.p.dead||g.p.downed||state)return null;
- const s={id:++serial,world:g,stamp:stamp(g),phase:'out',at:now(),profile:{...profile(g),...(options.name?{name:options.name}:{}),...(options.color?{color:options.color}:{})},sounded:!!options.cued};state=s;paint();if(!options.cued)cue(s);return s;
+ const s={id:++serial,passage:options.passage,world:g,stamp:stamp(g),phase:'out',at:now(),profile:{...profile(g),...(options.name?{name:options.name}:{}),...(options.color?{color:options.color}:{})},sounded:!!options.cued};state=s;paint();if(!options.cued)cue(s);return s;
 }
 function run(g,fn,options={}){
  if(committing)return fn();if(state||now()<cancelUntil)return false;
@@ -53,7 +53,7 @@ function run(g,fn,options={}){
 }
 function cover(g){
  const sounded=state?.sounded||false;if(timer!=null)clearTimeout(timer);timer=null;
- state={id:++serial,world:g,stamp:stamp(g),phase:'hold',at:now(),profile:profile(g),sounded};paint();
+ state={id:++serial,passage:state?.passage||g?.frontier?.passage,world:g,stamp:stamp(g),phase:'hold',at:now(),profile:profile(g),sounded};paint();
  // Automatic network/load arrivals stay silent; the local interaction owns its one cue.
 }
 function reveal(g){
@@ -63,7 +63,7 @@ function reveal(g){
  if(now()-state.at<(reduced()?100:280))return false;clear();return true;
 }
 function pose(p){
- if(!state||state.world?.p!==p||reduced()||onRoad(state.world))return null;
+ if(!state||state.world?.p!==p||reduced()||state.passage||onRoad(state.world))return null;
  const t=clamp((now()-state.at)/(state.phase==='out'?190:280));
  if(state.phase==='out'){const k=t*t;return {scale:1-k*.9,lift:18*k,turn:k*.45};}
  if(state.phase==='in'){const k=1-Math.pow(1-t,3);return {scale:.12+.88*k,lift:14*(1-k),turn:-.3*(1-k)};}

@@ -1,3 +1,4 @@
+import {buildKingdom,buildFerry} from './frontier-art.js?v=2442';
 import {buildTrialArt} from './trial-art3d.js?v=2427';
 import {attachGeographyArt,updateGeographyArt} from './campaign-geography-art.js?v=2187a';
 import {attachCampaignCraft,updateCampaignCraft} from './campaign-craft-scene.js?v=2342';
@@ -2064,6 +2065,18 @@ export function syncWorld(scene){
   let world = null;
   try { world = window.__BF_WORLD && window.__BF_WORLD(); } catch(e){}
   if(!world || !world.deco) return false;
+  if(world.frontier){
+    const current=world.frontier;
+    if(group?.userData.frontier!==current){
+      clearWorld(scene);clearMobs();clearProps();
+      for(const k of ['__HUB_ART_ACTIVE','__HOLLOW_ART_ACTIVE','__KEEP_ART_ACTIVE','__FROST_ART_ACTIVE','__DEEP_ART_ACTIVE','__BRIAR_BETA_ART'])window[k]=false;
+      group=buildKingdom(current);group.userData.frontier=current;
+      scene.add(group);WORLD3D.built='frontier:'+current.id;
+      WORLD3D.counts={floorTiles:current.walks.length+current.streets.length};WORLD3D.ready=true;
+    }
+    group.userData.animateKingdom();
+    return true;
+  }
   if(world.briarBeta){
     if(!briarTreesReady())loadBriarTrees();
     const key='briar-beta:'+world.briarBeta.id+':'+briarTreesReady();
@@ -2115,6 +2128,7 @@ export function syncWorld(scene){
   try {
     buildWorld(scene, world);
     installCityRoad(group,liveScene);
+    if(group&&world.hubArt?.eastQuay)buildFerry(group,world.hubArt.eastQuay);
     clearMobs();          // a new level must not inherit the previous zone's pooled creatures
     clearProps();         // ...nor its chests
     WORLD3D.built = sig;updateCampaignCraft(world);updateGeographyArt(world);

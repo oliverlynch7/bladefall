@@ -4435,3 +4435,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Search the bag with / and combine gear names, families, rarity, slot, tier or traits. Enter equips the only eligible match. Use the down arrow to choose among several.
 - Switch back to the piece just returned to the bag. The shortcut uses the same eligibility and inventory checks as Equip. Improved narrow layouts and kept capacity and save data unchanged.
 - Added filter checks and a staged browser journey in harness/ux/bag.js. Tested a pre-update Mage separately with a full bag, repeated swaps, locked equipment, sale and keyboard navigation.
+
+## 2.442.0 · The Drowned Kingdom · 2026-12-26
+
+- Added a solo excursion via the chain ferry on Bellbridge’s east quay or the Waystone. The danger stays fixed. Ring the landing bell to leave and keep your finds.
+- Fight the Chain Warden on the rooftops, save Nessa before or after draining the market, and follow the twin arches toward the royal court. Rescues and sluice progress survive a return visit.
+- Bait Admiral Voss’s anchor into masonry or ride a moving barge. The first victory lights a ship lantern back in Bellbridge and restores the court ferry.
+- Checked both rescue orders, cover, falling masonry, barge contact, old saves and repeat rewards. The browser journey uses assisted setup and damage. Separate level 26 Mage simulations use actual wand attacks in the duel.

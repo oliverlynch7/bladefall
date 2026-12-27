@@ -4523,3 +4523,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - The masons restore the northern lift after Ruined Keep. Ride up through the clouds to Snowbound Peaks. Turn back freely before arrival or skip on a return visit, even before beating the chapter.
 - Return to the Watchtower landing. The interact key now waits for a separate choice on campaign replays. The lift respects reduced motion and uses the existing checkpoint and travel locks.
+
+### 2.456.0 · The Emberdeep line
+
+- Meet Foreman Bram beyond the Watchtower bell after Frostfell. Travel past the farms, into the long tunnel and through the glow of the Iron Halls. The downhill train brings you back to the siding in solo play.
+- Regroup at an open station when your party leader calls for a departure. The group still enters together. Journeys use the original unlocks, inventory and checkpoint rules.

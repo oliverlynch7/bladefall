@@ -1,5 +1,5 @@
-import {buildCity,workshop} from './bellbridge-art.js?v=2455';
-import {installTransit} from './transit3d.js?v=2455';
+import {buildCity,workshop} from './bellbridge-art.js?v=2456';
+import {installTransit} from './transit3d.js?v=2456';
 import {buildRiverTown} from './bellbridge-river.js?v=2438';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
@@ -301,7 +301,7 @@ export function updateHubArt(w,t){
   active.scene.fog?.color.set('#bbe1f5').lerp(haze,night);
   updateLocalLights(active,active.lamps,p,360,700+3200*night,low,true);
   active.upgrades.userData.tick(t,window.__BF_META?.()||{});
-  active.animateCity(t,p);active.transit.tick();
+  active.animateCity(t,p);active.transit.tick(active);
   if(!window.__BF_META?.().reduceMotion)active.tide.value=t;
   animateWaystone(active.waystone,t,window.__BF_META?.()||{});
   for(const m of active.animated){if(m.userData.portal)m.material.uniforms.time.value=t*.6;else{m.rotation.y=t*.25;m.position.y=66+Math.sin(t*1.1)*2;}}

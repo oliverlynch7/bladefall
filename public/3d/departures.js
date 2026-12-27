@@ -9,7 +9,7 @@
   ['Windward Road','Follow the blue cloth past the milestones.','Break the Brute’s blockade at the city gate.'],
   ['Shield Causeway','Head south past the forge to the red shields.','Free the prisoners in Hollow Pass to reopen the causeway.'],
   ['High lift','Take the stairs north. Turn left at the bell.','Free the masons in Ruined Keep to rebuild the high road.'],
-  ['Freight siding','Take the stairs. Go around the bell to the siding.','The mountain patrol must clear Frostfell for the freight crew.'],
+  ['Freight siding','Climb the north stairs. Foreman Bram waits on the far side of the bell.','The mountain patrol must clear Frostfell for the freight crew.'],
   ['Tidewatch pier','Cross the eastern bridge and turn north for the nearer pier.','Bring iron from Emberdeep to mend the harbor winch.'],
   ['Sunspire berth','Cross the harbor to the far pier beneath the ochre flags.','Clear Storm Coast so the Sunspire crew can sail again.'],
   ['Watchtower road','Take the high stairs. Keep right of the bell.','Reach Sunspire so the sentries can find a road to the castle.']
@@ -24,7 +24,7 @@
   return rows;
  }
  function arrive(g,i){
-  if(!g?.hubArt?.city||i<0||i>3)return;
+  if(!g?.hubArt?.city||i<0||i>4||i>=3&&!g.gates.some(q=>q.zi===i&&q.open&&!q.side))return;
   const west=i<roads.length;
   const p=west?{x:-753,y:0,z:roads[i]}:{x:sites[i][0],y:72,z:-1600};
   Object.assign(g.p,p,{yaw:west?Math.PI/2:0,vx:0,vz:0,vy:0,onGround:true});

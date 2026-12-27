@@ -35,5 +35,20 @@ for(const id of Object.keys(T.routes).map(Number)){
   assert(start({repeat:true,reduce}));T.skip();T.step(g,.001);T.step(g,17);T.cancel();
   assert.equal(commits,before+2);assert(!T.current&&panels===0);
  }
+ if(T.routes[id].home){
+  const before=commits;
+  assert(start({inbound:true,repeat:true}));
+  const origin={...g.transit.pos};
+  T.step(g,.75);
+  assert(g.transit.pos.z>origin.z&&g.transit.pos.yaw===0);
+  T.step(g,60);
+  assert(!g.transit&&!T.current);assert.equal(commits,before+1);
+ }
+ const valid=()=>true;
+ T.invite(g,id,valid,()=>{});assert.equal(panels,1);
+ T.watch(g,true);assert.equal(panels,1);
+ T.watch({},true);assert.equal(panels,0);
+ T.invite(g,id,valid,()=>{});T.invite(g,null,valid,()=>{});
+ assert.equal(panels,0);
 }
 console.log('Transit routes',Object.keys(T.routes),'locked, stale, interrupted, canceled, reduced, full and replay trips OK');

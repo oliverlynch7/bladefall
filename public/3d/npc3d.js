@@ -1,7 +1,7 @@
 import {npcEntries,npcSceneKey,waystationScene} from './npc-roster.js?v=2309';
 import * as T from './three.module.js';
-import {makeCharacter} from './npc-character.js?v=2438';
-import {CAST,canonical} from './npc-personas.js?v=2438';
+import {makeCharacter} from './npc-character.js?v=2456';
+import {CAST,canonical} from './npc-personas.js?v=2456';
 const records=new Map(),visible=new Set();
 let group,currentWorld=null,currentScene='';
 
@@ -9,6 +9,7 @@ export function buildNpcActor(id){return makeCharacter(id);}
 
 function entriesFor(g){
  const entries=npcEntries(g,{campaign:!!window.__BF3?.isCampaignAdventure?.(),thomasPose:waystationScene(g)?window.BFSocial?.npcPose('thomas'):null});
+ if(g.hubArt?.city?.foreman)entries.push(g.hubArt.city.foreman);
  if(g.arena){
   const station=g.hubNpcs?.find(n=>n.id==='arenamaster');
   if(station)entries.push({...station,x:station.x+68,y:g.arenaSpawn?.y||0,z:station.z-22});

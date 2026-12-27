@@ -1296,14 +1296,14 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./guided-tutorial.css?v=2437">
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
-<link rel="stylesheet" href="./departures.css?v=2455">
-<script src="./departures.js?v=2455"></script>
-<script src="./transit.js?v=2455"></script>
-<script src="./bellbridge.js?v=2454"></script>
+<link rel="stylesheet" href="./departures.css?v=2456">
+<script src="./departures.js?v=2456"></script>
+<script src="./transit.js?v=2456"></script>
+<script src="./bellbridge.js?v=2456"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
 <script src="./frontier.js?v=2443"></script>
-<script src="./homecoming.js?v=2438"></script>
+<script src="./homecoming.js?v=2456"></script>
 <script src="./guided-tutorial.js?v=2454"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
@@ -1325,7 +1325,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.455.0-high-lift';
+const VERSION3D='2.456.0-emberdeep-line';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6144,11 +6144,27 @@ function bindFieldOffer(n){
   button.closest('section').outerHTML=fieldOffer(n,true);
  };
 }
+function gatherAtStation(gate){
+ if(!MP.active||!MP.isHost||!G?.hub)return;
+ const zi=BFTransit.allowed(G,gate)?gate.zi:null;
+ if(zi===null&&G.rallyStop==null)return;
+ G.rallyStop=zi;
+ for(const c of MP.conns)if(c.open)try{c.send({t:'station',zi});}catch(_){}
+}
+function arriveByTrain(){
+ const town=G,gate=town.inbound;delete town.inbound;
+ if(!BFTransit.allowed(town,gate)||!window.__HUB_ART_ACTIVE||!three3DLive())return;
+ const stepOff=()=>{if(G===town){releaseKeyboard();resumePlay();updateInteract();}};
+ if(!BFTransit.start(town,gate,{inbound:true,repeat:true,reduce:travelReduced(),commit:stepOff,back:stepOff}))return;
+ releaseKeyboard();showGameUI(false);mode='journey';G.interact=null;
+ if(document.pointerLockElement)document.exitPointerLock();
+}
+function travelReduced(){return !!meta.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;}
 function rideFromTown(gate,area){
  const town=G,zi=gate.zi;
  if(mode!=='menu'||!BFTransit.allowed(town,gate)||zi>(meta.zoneMax||0)||BFTransit.current)return;
  if(MP.guest()){wsResume();toast('Your party leader starts the journey from the station.');return;}
- const back=()=>{if(G===town){releaseKeyboard();wsResume();updateInteract();}};
+ const back=()=>{if(G===town){gatherAtStation(null);releaseKeyboard();wsResume();updateInteract();}};
  const commit=()=>{
   if(G!==town)return;
   if(!BFTransit.allowed(G,gate)||zi>(meta.zoneMax||0))return back();
@@ -6156,7 +6172,7 @@ function rideFromTown(gate,area){
   G.arrivalPassage=BFTransit.routes[zi].title;
   BF_LOADING.tick(G,mode);
  };
- const repeat=!!(meta.zoneDone?.[ZONES[zi].id]||meta.zoneSeen?.[ZONES[zi].id]),reduce=!!meta.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const repeat=!!(meta.zoneDone?.[ZONES[zi].id]||meta.zoneSeen?.[ZONES[zi].id]),reduce=travelReduced();
  if(!window.__HUB_ART_ACTIVE||!three3DLive()){commit();return;}
  if(!BFTransit.start(town,gate,{repeat,reduce,commit,back}))return;
  releaseKeyboard();showOverlay(false);showGameUI(false);mode='journey';G.interact=null;
@@ -16590,6 +16606,15 @@ const MP={
       try{ persist(); }catch(e){}
     } },
   onGuestData(d){
+    if(d.t==='station'){
+      if(!this.guest()||this.pvp)return;
+      const town=G;
+      BFTransit.invite(town,d.zi,()=>G===town&&mode==='play'&&MP.guest()&&!BF_LOADING.active,zi=>{
+        releaseKeyboard();BFDepartures.arrive(G,zi);G.camYaw=G.p.yaw=Math.PI;updateInteract();
+      });
+      return;
+    }
+    if(d.t==='zone')BFTransit.dismiss();
     if(G?.trialSession&&(d.t==='special'||d.t==='arena'))return; // only a receipted hub/zone exit may end a party trial
     if(d.t==='zone'||d.t==='arena'||d.t==='special'||d.t==='trial') this.ensureGuestReady();
     if(d.hydra&&G?.hydraArena)BFHydra.apply(G,d.hydra,briarEpoch());
@@ -17714,6 +17739,9 @@ function validActivity(v){return ['Paused','In menus','Talking','Inspecting','Pl
 function playerActivity(){if(pauseState().protected)return 'Paused';const m=backgroundMenuMode||mode;return m==='npc'?'Talking':m==='inspection'?'Inspecting':m==='chess'?'Playing chess':liveMenuWorld===G&&['pause','menu','journal','mirror'].includes(m)?'In menus':'';}
 function menuDamageWarning(){let e=document.getElementById('menuDamage');if(!e){e=document.createElement('div');e.id='menuDamage';e.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:9999;box-shadow:inset 0 0 110px 35px #e32626aa;border:5px solid #e54b4b88';e.setAttribute('aria-live','assertive');document.body.append(e);}e.textContent='';e.hidden=false;clearTimeout(menuDamageWarning.timer);menuDamageWarning.timer=setTimeout(()=>e.hidden=true,450);}
 function update(dt){
+ BFTransit.watch(G,MP.active&&!MP.isHost);
+ if(mode==='play'&&G?.rallyStop!=null)gatherAtStation(null);
+ if(mode==='play'&&G?.inbound&&!BF_LOADING.active)arriveByTrain();
  if(mode==='journey'){
   if(MP.active)MP.tick(dt);
   if(mode==='journey'){G.time+=dt;BFTransit.step(G,dt);}
@@ -19824,12 +19852,13 @@ function showRoadBoard(back=wsResume){
  document.getElementById('backBtn').onclick=back;
 }
 function openGateEntry(g){ const Z=ZONES[g.zi], sd=g.side?Z.side:null, artId=(sd?sd.id:Z.id);
+  if(BFTransit.allowed(G,g))gatherAtStation(g);
   if(!g.side&&g.open&&meta.zoneDone?.[Z.id]){openCampaignEntry(g.zi,wsResume,g);return;}
   openLevelEntry({
     icon:`<img class="lecrestimg" src="${destinationArt(artId)}" alt="">`,   // the same stylized destination art the Waystone travel menu uses
     name:(sd?sd.name:Z.name),ride:BFTransit.allowed(G,g)?BFTransit.routes[g.zi].action:null,passage:g.road?BFDepartures.routes[g.zi][0]:undefined,
     kicker:(sd?'Hidden Trial Chamber':((G?.hubArt?.city?BFDepartures.routes[g.zi][0]:'Campaign Gate')+' · Tier '+Z.tier)),
-    desc:(sd?sd.blurb:Z.blurb),
+    desc:(sd?sd.blurb:g.zi===4&&G.hubArt?.city&&g.open?'Foreman Bram has a freight car going to the Iron Halls. Stay aboard through the long tunnel. '+Z.blurb:Z.blurb),
     col:(g.side?'#c47bff':(ZONE_ACCENT[Z.id]||'#e8a33d')),
     locked:!g.open, lockMsg:G?.hubArt?.city?BFDepartures.routes[g.zi][2]:'Clear '+((ZONES[g.zi-1]&&ZONES[g.zi-1].name)||'the road')+' first',
     onEnter:()=>{ if(g.side) enterSide(g.zi); else openCampaignEntry(g.zi,wsResume,g); } });
@@ -20162,7 +20191,14 @@ function openHub(){
   ensureClassWeapon(meta.hero);persist();
   const cityReturn=isCampaignAdventure()&&mode!=='title'?G.zone:null;
   enterWaystation();
-  if(cityReturn!==null)BFDepartures.arrive(G,cityReturn);
+  if(cityReturn!==null){
+    BFDepartures.arrive(G,cityReturn);
+    const route=BFTransit.routes[cityReturn];
+    if(route&&G.hubArt?.city){
+      G.arrivalPassage=route.home?.title||route.title;
+      if(route.home&&!MP.active)G.inbound=G.gates.find(q=>q.zi===cityReturn&&q.open&&!q.side);
+    }
+  }
   window.__bfWarmRegion?.(ZONES[meta.zoneMax||0]?.id);
 }
 /* Phase 20: the hub gets its OWN look — a warm golden-hour home, NOT the grey/grassy
@@ -20294,6 +20330,13 @@ function rebuildWaystationSanctum(){
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){
     if(g.road)continue;
+    if(g.zi===4&&!g.side){
+      if(g.open){
+       G.hubArt.city.foreman={id:'railbram',name:'Foreman Bram',x:66,y:72,z:-1707,task:'build'};
+       solid(80,-1707,22,21,136,'foreman');
+      }
+      solid(0,-1820,293,154,202,'siding');continue;
+    }
     if(g.zi===3&&!g.side){
       for(const s of [-1,1])solid(g.x+85*s,-1798,16,143,161,'lift-post');
       solid(g.x,-1740,144,12,135,'lift-rail');continue;
@@ -21244,6 +21287,8 @@ function updateInteract(){
     for(const n of G.hubNpcs) if(!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas')))consider(n.x,n.z,110,()=>({anchorNpc:n,x:n.x,z:n.z,y:(n.y||0)+(n.direct?155:142),service:n.role||'',label:(hubGateLocked(n)?(n.name+' — clear a zone first'):(n.verb||('Talk to '+n.name))),act:hubGateLocked(n)?(()=>toast('The '+n.name+' is an optional trial, and harder than the road. Clear a zone first.')):n.direct?n.open:()=>openNpcTalk(n)}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(0,30,100,()=>({x:0,z:30,y:92,label:'Use the Waystone · Heal & travel',act:activateHubWaystone}));
     if(G.hubArt?.city){
+     const rail=G.hubArt.city.foreman;
+     if(rail)consider(rail.x,rail.z,82,()=>({x:rail.x,y:157,z:rail.z,label:'Foreman Bram · Emberdeep',service:'Freight train to the Iron Halls',button:'TRAIN',act:()=>openGateEntry(G.gates.find(q=>q.zi===4&&!q.side))}));
      const {x,z}=BFDepartures.board;
      consider(x,z,92,()=>({x,z,y:125,label:'Read the route board',button:'ROADS',service:'Quartermaster · Mark a departure',act:()=>showRoadBoard()}));
     }
@@ -22655,7 +22700,7 @@ function openPauseV2(){
     <section class="pausegroup pauseutility"><div class="pausegrouplabel">Menu &amp; Navigation</div><div class="navgrid">
         ${navCard('optBtn','icons/settings.png','Settings','Audio, view, and controls')}
         ${navCard('multiplayerBtnP','icons/multiplayer.svg','Multiplayer',MP.active?'Room code and party options':'Host or join with friends')}
-        ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : beforeBellbridge()?'':navCard('qmenu','icons/title-leave.png','Quit to Hub','Return to the Waystation')}
+        ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : beforeBellbridge()?'':navCard('qmenu','icons/title-leave.png','Quit to Hub',isCampaignAdventure()&&G.zone===4?'Return on the freight train':'Return to the Waystation')}
         ${navCard('titleBtnP',`icons/title-screen-exit.png?v=${VERSION3D}`,'Title Screen','Save and leave the game')}
       </div></section>
     <div class="hallLinks"><button class="bigbtn ghost" id="hallBtn">Hall of Deeds</button><button class="bigbtn ghost" id="roadBtn">Road stories</button><button class="bigbtn ghost" id="helpBtn">Help &amp; controls</button><button class="bigbtn ghost" id="menuGuideBtn">Menu guide</button></div>
@@ -22675,7 +22720,11 @@ function openPauseV2(){
   { const rb=document.getElementById('recBtn'); if(rb) rb.onclick=()=>openRecords(openPauseV2); }
   const skipTraining=document.getElementById('skipTraining');
   if(skipTraining)skipTraining.onclick=()=>{resumeGameAudio(false);skipTrial();};
-  else if(!beforeBellbridge())document.getElementById('qmenu').onclick=()=>{ persist(); resumeGameAudio(false); openHub(); };
+  else if(!beforeBellbridge()){
+    const leave=document.getElementById('qmenu');
+    if(isCampaignAdventure()&&BFTransit.routes[G.zone])leave.dataset.passage=BFTransit.routes[G.zone].home?.title||BFTransit.routes[G.zone].title;
+    leave.onclick=()=>{persist();resumeGameAudio(false);openHub();};
+  }
   document.getElementById('menuGuideBtn').onclick=()=>BFMenuTour.start(()=>{});
   meta.tutSeen=meta.tutSeen||{};
 }
@@ -26809,7 +26858,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2455"></script>
+<script type="module" src="./hero3d.js?v=2456"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

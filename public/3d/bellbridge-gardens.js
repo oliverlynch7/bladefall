@@ -84,7 +84,7 @@ export function plantCity(kit,city){
   for(let j=0;j<5;j++){
    const x=s*(247+114*j);
    ivy(x,57,-994,47,96);
-   if(j%2===1)tree(s<0?(j===1?-165:-783):x,-40,-2050,1.42,leaf,false);
+   if(j%2===1)tree(s<0?(j===1?-236:-783):x,-40,-2050,1.42,leaf,false);
   }
  }
  for(const {x,z} of city.plots)if(x>1000){

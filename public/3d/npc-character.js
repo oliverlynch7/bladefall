@@ -1,4 +1,4 @@
-import {persona} from './npc-personas.js?v=2438';
+import {persona} from './npc-personas.js?v=2456';
 import {sketch} from './npc-ink.js?v=2412a';
 import {portrait} from './npc-portrait.js?v=2412a';
 import {tailor} from './npc-tailor.js?v=2412a';

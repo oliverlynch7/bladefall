@@ -24,3 +24,6 @@
 #bfJourney>i{position:absolute;background:#ffda8a;height:3px;left:0;right:0;bottom:0;transform:scaleX(var(--travel,0));transform-origin:left}
 body.bf-aboard :is(#toast,#hubtags,#mapCaption,#localMap,#questbox,#aerthGift){display:none!important}
 @media(max-width:520px){#bfJourney{padding:10px;gap:8px}#bfJourney b{font-size:15px}#bfJourney small{font-size:10px}#bfJourney button{padding:5px 8px;font-size:12px}}
+
+#bfRally{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid #af8c54;border-radius:8px;background:#0e1c2aed;box-shadow:0 7px 26px #06222e77;color:#fff0cf;font:16px Georgia;max-width:88vw;width:max-content;box-sizing:border-box;z-index:18;pointer-events:auto}
+#bfRally button{font:700 14px system-ui;color:#102638;background:#ffd588;border:1px solid #ffe1aa;border-radius:5px;padding:10px 14px;cursor:pointer}

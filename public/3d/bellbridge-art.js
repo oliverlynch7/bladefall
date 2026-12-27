@@ -1,5 +1,5 @@
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2437';
-import {plantCity} from './bellbridge-gardens.js?v=2455';
+import {plantCity} from './bellbridge-gardens.js?v=2456';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -451,6 +451,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   const vert=w<d,n=Math.ceil(Math.max(w,d)/87),len=Math.max(w,d)/n;
   for(let j=0;j<n;j++){
    const a=(j-(n-1)/2)*len,xx=x+(vert?0:a),zz=z+(vert?a:0),y=window.BFBellbridge.height(zz),quay=xx>921;
+   if(zz===-1894&&Math.abs(xx)<98)continue;
    box(xx,y+14,zz,vert?14:len-.5,29,vert?len-.5:14,quay?wood:stone);
    box(xx,y+30,zz,vert?18:len-.2,6,vert?len-.2:18,quay?'#cc9350':'#e0cb9f');
    if(j%2===0){
@@ -509,7 +510,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Tidewatch. Wide drag chain and raised drawbridge become a continuous walkable pier.
  rigHarbor({box,post,part,lamp});
  finishMasonry({box,post,pennant,lamp},city);
- if(city.watch)for(const x of [0,463])for(const side of [-1,1]){
+ if(city.watch)for(const x of [463])for(const side of [-1,1]){
    const px=x+side*66;
    post(px,117,-1798,14,90,14,wood);
    post(px,153,-1798,22,7,22,gold);
@@ -541,7 +542,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Rows of half-timbered homes climb the far bank. Leave sightlines to the river and docks.
  for(let i=0;i<13;i++){
   const x=-1700+i*233,z=-2132-rand(i,6)*250;
-  if(Math.abs(x+463)<310)continue;
+  if(Math.abs(x+463)<310||Math.abs(x)<212)continue;
   house(x,0,z,190,200+rand(i,8)*244,180,i%2?slate:'#a54434');
   planted.push({x:x+110,z:z+14,y:0,h:240,variant:i%2});
  }

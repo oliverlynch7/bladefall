@@ -4,7 +4,7 @@ window.BFHomecoming=(()=>{
   ['Bellbridge is free','Thomas and your neighbors made it inside.',[-94,177,661,0,68,-103]],
   ['The forge is burning','The Smith has come home from Hollow Pass.',[-390,113,111,-601,56,208]],
   ['The high road reopens','The masons have rebuilt the stairs. The Stylist is back.',[92,152,-343,0,112,-1015]],
-  ['A fire on the pass','The mountain patrol has signaled the way to Emberdeep.',[115,198,-1499,0,168,-1795]],
+  ['The freight line reopens','Foreman Bram can take you to Emberdeep. Find him behind the bell.',[115,198,-1499,0,168,-1795]],
   ['Tidewatch lowers the bridge','Emberdeep iron holds the winch. The harbor is open.',[698,171,-16,1140,54,-88]],
   ['Sails on the horizon','The Sunspire ferry has returned to Tidewatch.',[1822,150,-181,1920,86,-841]],
   ['The last signal','The sentries have marked the road to Duskmoor.',[305,168,-1459,463,158,-1765]],

@@ -1,6 +1,7 @@
 import {NPC_LOOKS,NPC_ALIASES} from './npc-looks.js?v=2344';
 
 export const CAST={...NPC_LOOKS,
+ railbram:{...NPC_LOOKS.jack,name:'Foreman Bram',role:'Bellbridge freight foreman',cloth:'#29546a',leather:'#613e33',accent:'#f4bd4a',metal:'#ae7d4e'},
  townkite:{...NPC_LOOKS.lewis,name:'Robin',cloth:'#2699ae',accent:'#f1c854'},
  townskip:{...NPC_LOOKS.beth,name:'Nia',cloth:'#b93e48',accent:'#ffe3a3'},
  roadtrader:{...NPC_LOOKS.quartermaster,name:'Nell',cloth:'#267872',metal:'#e8ba79',leather:'#513735',accent:'#ffcf76'},
@@ -15,6 +16,7 @@ export const canonical=id=>NPC_ALIASES[id]||id;
 // Complexion, hair, cut, facial hair, headpiece, tailoring, keepsake or
 // trade tool, build, relative height, resting intent, gesture, cadence.
 const designs={
+ railbram:'a96d4d 3c2825 wave fork cap coat wrench 115 114 f mend 89',
  townkite:'be7e4d 482615 curl none band vest none 92 97 j open 118',
  townskip:'efbb88 9f401d braid none flowers wool none 90 94 h care 116',
  roadtrader:'c27852 59233a braid none scarf coat purse 98 99 h open 103',

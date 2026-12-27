@@ -3,19 +3,25 @@
 (function(root){
  'use strict';
  const routes={
-  3:{title:'The high lift',action:'Board lift',time:6.2,steps:['Bellbridge · North tower','Above the cloud line','Frostfell · Snowbound Peaks']}
+  3:{title:'The high lift',action:'Board lift',time:6.2,steps:['Bellbridge · North tower','Above the cloud line','Frostfell · Snowbound Peaks']},
+  4:{title:'The Emberdeep line',action:'Board freight train',time:7.8,steps:['Bellbridge · Freight siding','Under the mountain','Emberdeep · Iron Halls'],home:{title:'The return train',time:2.8,steps:['The wheat valley','North viaduct','Bellbridge · Freight siding']}}
  };
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
- function point(id,t){
+ function point(id,t,inbound=false){
   // Ramp out of the lower station before climbing above the far bank.
   const u=t-Math.sin(2*Math.PI*t)/(2*Math.PI)*.68;
   if(id===3)return {x:-463,z:-1808-1740*u,y:76+1500*u,yaw:Math.PI};
+  if(id===4)return {x:0,z:-1828-(inbound?1340*(1-u):5640*u),y:116,yaw:inbound?0:Math.PI};
  }
  function camera(r){
   if(!r)return;
   const {x,y,z}=r.pos;
   const portrait=innerHeight>innerWidth;
+  if(r.id===4){
+   const d=r.inbound?-1:1,lean=r.reduce||r.inbound?0:smooth((r.t-.19)/.08)*(1-smooth((r.t-.31)/.075));
+   return {from:[x+lean*169,y+127+lean*32,z+d*(193-lean*82)],look:[x-lean*60,y+58,z-d*42],fov:portrait?60:53};
+  }
   if(r.id===3){
    const sweep=r.reduce?0:smooth((r.t-.32)/.19)*(1-smooth((r.t-.68)/.25));
    const lift=228;
@@ -24,6 +30,7 @@
  }
  let current=null,panel,owner;
  const allowed=(g,q)=>!!(g?.hubArt?.city&&!g.riftHall&&!g.sparringRoom&&!g.p?.dead&&!g.p?.downed&&q?.open&&!q.side&&routes[q.zi]&&g.gates.includes(q));
+ const tripInfo=r=>r.inbound?routes[r.id].home:routes[r.id];
  function close(r){
   if(r!==current)return;
   current=null;panel?.remove();panel=null;owner.transit=null;owner=null;
@@ -36,7 +43,7 @@
   close(r);r.back();
  }
  function skip(){
-  if(current?.repeat&&!current.waiting)current.elapsed=routes[current.id].time;
+  if(current?.repeat&&!current.waiting)current.elapsed=tripInfo(current).time;
  }
  function key(e){
   if(!current||e.ctrlKey||e.metaKey||['F5','F11'].includes(e.code))return;
@@ -44,16 +51,16 @@
   else if(e.code==='Space'&&!e.repeat){e.preventDefault();skip();}
   if(e.code!=='Tab'&&e.code!=='Enter')e.stopImmediatePropagation();
  }
- function start(g,gate,{repeat=false,reduce=false,back,commit}){
+ function start(g,gate,{repeat=false,reduce=false,inbound=false,back,commit}){
   if(current||!allowed(g,gate))return false;
-  const id=gate.zi,info=routes[id];
-  owner=g;const r=current=g.transit={gate,id,t:0,elapsed:0,pos:point(id,0),repeat,reduce,commit,back,stage:-1};
+  const id=gate.zi,info=tripInfo({id,inbound});if(!info)return false;
+  owner=g;const r=current=g.transit={gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,commit,back,stage:-1};
   panel=document.createElement('aside');panel.id='bfJourney';
   panel.setAttribute('aria-label',info.title);
-  panel.innerHTML='<div><small></small><b></b></div><section>'+(repeat?'<button type="button" data-skip>Skip ride</button>':'')+'<button type="button" data-cancel>Go back</button></section><i></i>';
+  panel.innerHTML='<div><small></small><b></b></div><section>'+(repeat&&!inbound?'<button type="button" data-skip>Skip ride</button>':'')+'<button type="button" data-cancel>'+(inbound?'Step off':'Go back')+'</button></section><i></i>';
   panel.querySelector('small').textContent=info.title;
   panel.querySelector('[data-cancel]').onclick=cancel;
-  if(repeat)panel.querySelector('[data-skip]').onclick=skip;
+  if(repeat&&!inbound)panel.querySelector('[data-skip]').onclick=skip;
   document.body.appendChild(panel);document.body.classList.add('bf-aboard');
   addEventListener('keydown',key,true);step(g,0);return true;
  }
@@ -62,13 +69,41 @@
   if(owner!==g){close(r);return;}
   if(r.waiting||document.hidden)return;
   if(!allowed(g,r.gate))return cancel();
-  const info=routes[r.id];
+  const info=tripInfo(r);
   r.elapsed+=Math.max(0,dt);r.t=clamp(r.elapsed/info.time);
-  r.pos=point(r.id,r.t);const stage=r.t<.39?0:r.t<.76?1:2;
+  r.pos=point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
   if(r.stage!==stage){r.stage=stage;panel.querySelector('b').textContent=info.steps[stage];}
   panel.style.setProperty('--travel',r.t);
   if(r.t===1){r.waiting=true;close(r);r.commit();}
  }
- const api={routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
+ // Guests can gather while the leader is deciding. The usual party
+ // zone packet still handles entry, including guests without this route.
+ let rally=null;
+ function dismiss(){
+  if(!rally)return;
+  clearTimeout(rally.timer);rally.node.remove();rally=null;
+ }
+ function invite(g,id,valid,join){
+  dismiss();
+  if(!Number.isInteger(id)||!routes[id]||!g?.hubArt?.city||g.riftHall||g.sparringRoom)return;
+  const gate=g.gates.find(q=>q.zi===id&&!q.side);
+  const node=document.createElement('aside');node.id='bfRally';node.setAttribute('role','status');
+  node.innerHTML='<span></span><button type="button">Regroup</button>';
+  const note=node.querySelector('span'),button=node.querySelector('button');
+  note.textContent='Party leader · '+routes[id].title;
+  if(!allowed(g,gate)){button.hidden=true;note.textContent+=' · You’ll travel together.';}
+  button.onclick=()=>{
+   if(rally?.node!==node)return;
+   if(!valid()||!allowed(g,gate))return dismiss();
+   join(id);
+   button.hidden=true;note.textContent='At the station · Waiting for the leader';
+  };
+  document.body.appendChild(node);
+  rally={g,node,timer:setTimeout(dismiss,32000)};
+ }
+ function watch(g,active){
+  if(rally&&(rally.g!==g||!active))dismiss();
+ }
+ const api={invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
  if(typeof module==='object')module.exports=api;else root.BFTransit=api;
 })(globalThis);

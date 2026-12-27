@@ -1,3 +1,4 @@
+import {siding,wagon,hauler,railway,trainLight} from './railway3d.js?v=2456';
 import * as T from './three.module.js';
 // Built into the same render pass as the town. A car and station remain on
 // the street, but the upper station and weather exist only while the ride is active.
@@ -149,28 +150,47 @@ function highCountry(root,k,r,owned){
  return (r)=>{flakes.position.set(-463,1292-r.t*259,-3330);mat.opacity=Math.min(1,Math.max(0,(r.t-.42)*4));};
 }
 export function installTransit(root,owned,city,gates,at,label,workshop){
- const platform=workshop(root,owned);
- const gate=gates.find(q=>q.zi===3);liftStation(platform,at,label,!!gate?.open);
- if(gate?.open)cableway(platform);
+ const platform=workshop(root,owned),vehicles=new Map();
+ function add(id,name,station,build){
+  const open=!!gates.find(q=>q.zi===id&&!q.side)?.open;
+  station(platform,at,label,open);
+  if(!open)return;
+  const cart=new T.Group();cart.name=name;root.add(cart);
+  const k=workshop(cart,owned);build(k);k.finish();
+  const {x,y,z}=window.BFTransit.point(id,0);cart.position.set(x,y,z);
+  vehicles.set(id,cart);
+ }
+ add(3,'High lift',liftStation,cabin);
+ const ridge=new T.Group();root.add(ridge);
+ if(vehicles.has(3)){const k=workshop(ridge,owned);cableway(k);k.finish();}
+ add(4,'Emberdeep freight',siding,wagon);
+ const engine=new T.Group();
+ if(vehicles.has(4)){
+  vehicles.get(4).add(engine);const k=workshop(engine,owned);hauler(k);k.finish();
+ }
  platform.finish();
- const cart=new T.Group();cart.name='High lift';root.add(cart);
- if(gate?.open){const k=workshop(cart,owned);cabin(k);k.finish();}
- cart.position.set(-463,76,-1808);
  let last,trip,move,parts=[];
  function release(){
   if(!trip)return;
+  const cart=vehicles.get(last.id),p=window.BFTransit.point(last.id,0);
+  cart.position.set(p.x,p.y,p.z);ridge.visible=engine.visible=true;
   root.remove(trip);for(const o of parts)o.dispose?.();parts=[];last=trip=move=null;
  }
- function tick(){
+ function tick(active){
   const r=window.__BF3?.G?.transit;
-  if(last!==r){
-   release();last=r;
-   if(r){
-    trip=new T.Group();trip.name='Beyond Bellbridge';root.add(trip);
-    const k=workshop(trip,parts);move=highCountry(trip,k,r,parts);k.finish();
-   }else cart.position.set(-463,76,-1808);
+  if(last!==(r||null)){
+   release();
+   if(r&&vehicles.has(r.id)){
+    ridge.visible=r.id===3;engine.visible=!r.inbound;
+    last=r;trip=new T.Group();trip.name='Beyond Bellbridge';root.add(trip);
+    const k=workshop(trip,parts);
+    move=(r.id===3?highCountry:railway)(trip,k,r,parts);k.finish();
+   }
   }
-  if(r){const p=r.pos;cart.position.set(p.x,p.y,p.z);move?.(r);}
+  if(!last)return;
+  const p=r.pos;vehicles.get(r.id).position.set(p.x,p.y,p.z);
+  if(r.id===4)trainLight(active,r);
+  move?.(r);
  }
  return {tick,release};
 }

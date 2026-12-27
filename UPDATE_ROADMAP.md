@@ -4506,3 +4506,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Try the new practice route on the right side of the Sparring Hall, just past the bestiary. The floor below offers a quick retry.
 - Keep moving toward a reachable lip on a short jump to pull up. Release or back away to drop. Gates, maze walls, incidental props and ordinary falls stay out of the catch system.
 - Interact to take the crane rope. Hold and release the key or tap again to launch. Jump also releases. A narrow timber finishes the crossing with free movement and no balance meter.
+
+### 2.453.0 · Bellglass Run
+
+- The unlocked north exit of the Deep Ice Caves now has an optional second way down. Look for the teal and orange pennants to the right of the gate.
+- Steer with your movement keys or stick. Lean forward for speed and pull back to brake. The left snow shelf is forgiving. The right arch cracks if you linger.
+- Carry speed into the officer fight. A missed turn returns you to a bend, and retrying the fight starts in the cavern. In a party, start together and choose your own lines.

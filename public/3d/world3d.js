@@ -1789,7 +1789,7 @@ function buildWoodsSignalCanopy(world){
  window.__WOODS_SIGNAL_3D_ACTIVE=true;
 }
 
-import {dress} from './realm-light.js?v=2437';
+import {dress} from './realm-light.js?v=2453';
 import {stabilizeWorld} from './scenery-stability.js?v=2433';
 // Request at most the next campaign kit. A hint cannot build a scene or
 // change readiness. These are the same single-flight loaders used on entry.

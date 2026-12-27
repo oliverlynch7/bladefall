@@ -287,6 +287,8 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    const t=(i%16+offset)/bays;
    const x=i%32<16?minX+t*(maxX-minX):(s>0?minX-205:maxX+205);
    const z=i%32<16?(s>0?minZ-235:maxZ+235):minZ+t*(maxZ-minZ);
+   // Bellglass Run comes down through the southern skyline.
+   if(g.iceRun&&key==='ice'&&z>maxZ&&Math.abs(x)<435)continue;
    const base=Math.max(0,...anchors.filter(r=>Math.hypot(r.x-x,r.z-z)<1400).map(r=>r.y||0))-86;
    if(castle){
     const v=i%3?dark:trim;

@@ -1114,6 +1114,13 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
 <script src="./traversal.js?v=2452"></script>
+<script src="./spillway.js?v=2453"></script>
+<style>
+#spillwayHint{position:fixed;z-index:27;left:50%;top:11%;transform:translateX(-50%);padding:8px 17px;text-align:center;max-width:64vw;pointer-events:none;color:#e4fbff;font:600 clamp(11px,1.3vw,16px)/1.3 system-ui;letter-spacing:.02em;background:linear-gradient(110deg,#061824de,#173445eb);border-block:1px solid #91dbe7;border-radius:4px;box-shadow:0 6px 14px #001b3044}
+#spillwayHint strong{display:block;font-size:.78em;letter-spacing:.12em;color:#ffdc89;text-transform:uppercase;margin-bottom:2px}
+body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toast,#inventoryDock,#aerthGift,#adventureSkills,#bLMB,#bSpace,#bDodge,#bAttack,#bGuard,#bJump,#bAuto,#bSk0,#bSk1,#bSk2,#bSk3){visibility:hidden!important}
+@media(max-width:640px){#spillwayHint{top:17%;width:max-content;padding:4px 10px}}
+</style>
 <script src="./fieldcraft.js?v=2450"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
@@ -1315,7 +1322,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.452.0-high-wire';
+const VERSION3D='2.453.0-bellglass';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3770,7 +3777,44 @@ function buildIceCaves(){
  Object.assign(G.storyObjects.find(o=>o.key==='ic.free'),{blockedLabel:'Clear the laboratory guards first',blockedText:'The guards still hold Ellis.'});
  briarPending=null;G._storyEpoch=null;briarEpoch();briarSync();
 }
-function drawIceCaves(t){if(inIceCaves())BFIceCaves.draw({G,state:adventureStoryState(),bx},t);}
+function spillwayOpen(){return inIceCaves()&&!!G.portal&&BFIceCaves.ready(adventureStoryState());}
+function drawIceCaves(t){
+ if(!inIceCaves())return;
+ BFIceCaves.draw({G,state:adventureStoryState(),bx},t);
+ if(spillwayOpen())BFSpillway.draw(bx);
+}
+function startSpillway(){
+ if(!G.frostOfficers||G.iceRun)return;
+ BFField.resetControls(G);
+ if(!BFSpillway.begin(G))return;
+ // Only the ride opens the rear wall. Its side piers remain solid in combat.
+ const wall=G.walls.find(w=>w.caveWall&&w.z===945&&w.x===0);
+ if(wall){
+  G.walls.splice(G.walls.indexOf(wall),1,...[-1,1].map(d=>({...wall,x:d*590,w:710})),{...wall,w:470,invisible:true,cameraSolid:false});
+  // The geography pass adds a second perimeter of painted ice spires.
+  const cuts=o=>o.z>900&&Math.abs(o.x)<180;
+  G.deco=G.deco.filter(o=>!(cuts(o)&&(o.craftId?.startsWith('geo-officers-ice-face')||o.geographyFallback?.startsWith('officers-ice-face'))));
+  for(const o of G.walls)if(o.geographyBoundary&&cuts(o))o.cameraSolid=false;
+  G._obsDirty=true;G._obsIdx=null;
+ }
+ updateInteractPrompt();
+}
+function spillwayHint(){
+ const r=G?.iceRun;let el=document.getElementById('spillwayHint');
+ if(!r?.active||mode!=='play'||backgroundMenuMode){
+  if(el){el.remove();document.body.classList.remove('downhill');}
+  return;
+ }
+ if(!el){el=document.createElement('div');el.id='spillwayHint';el.innerHTML='<strong></strong><span></span>';document.body.appendChild(el);document.body.classList.add('downhill');}
+ const title=r.reset?'Back to the last bend':r.s<2000?'Bellglass Run':r.s>=3600?'Officer approach':r.fast?'Breaking arch':'Snow shelf';
+ const text=r.reset?(r.broken?'The ice gave way. Keep your speed up.':'Off the edge. Steer toward the pennants.'):
+ r.s<1170?controlKey('left')+' / '+controlKey('right')+' or stick to steer  ·  '+controlKey('down')+' or pull back to brake':
+ r.s<2000?'← Snow shelf     ·     Breaking arch →':
+ r.s<3600?(r.fast?(r.s<3214?'Keep moving through the arch':'Clear! Bear left'):'Follow the teal flags'):
+ r.s<4310?'Bank right →':r.s<5100?'← Turn back left':'Ready your weapon';
+ if(el.firstChild.textContent!==title)el.firstChild.textContent=title;
+ if(el.lastChild.textContent!==text)el.lastChild.textContent=text;
+}
 function buildSnowbound(){
  BFSnowbound.build({G,seg:vseg,plat:vplat,solid:vsolid,spawn:spawnEnemy});
  briarPending=null;G._storyEpoch=null;briarEpoch();briarSync();
@@ -6674,14 +6718,15 @@ function securePendingSecret(){
     if(!meta.sideFound[ps.id]){ meta.sideFound[ps.id]=true; meta.secretsFound=(meta.secretsFound||0)+1; grantIansShard(ps.id); checkCosmetics(); persist();
       toast('✦ '+ps.name+' secured — its portal now waits in the hub','#c47bff','event-secret-rift'); } }
 }
-function nextArea(partyActor=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!partyActor)return;
+function nextArea(partyActor=false,ice=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!partyActor)return;
+ if(ice&&!spillwayOpen())return;
  if(inLongAscent()&&!BFLongAscent.ready(adventureStoryState()))return;
  if(inCastleGates()&&!BFCastleGates.ready(adventureStoryState()))return;
   if(G?.marbleArena&&!adventureStoryState().flags['mc.answer'])return;
   if(G.endless){ endlessDescend(); return; }                  // Endless: the portal drops you a floor deeper
   if(G.delve){ delveDescend(); return; }                      // The Endless Dungeon: the exit is the way DOWN
   if(G.bonusActive){ endBonus('✨ Sprint complete!'); return; }
-  if(MP.active&&!MP.isHost&&isCampaignAdventure()){MP.hostConn?.send({t:'campaignAdvance',zone:G.zone,area:G.area});return;}
+  if(MP.active&&!MP.isHost&&isCampaignAdventure()){MP.hostConn?.send({t:'campaignAdvance',zone:G.zone,area:G.area,ice});return;}
   securePendingSecret();
   if(!G.trial&&G.area>=0)window.BFAerth?.finish(G,G.areaName||curZone()?.name);
   if(!G.tookDamage) meta.flawlessStages=(meta.flawlessStages||0)+1;
@@ -6708,7 +6753,7 @@ function nextArea(partyActor=false){ if(!G||G.hub||G.kingFinal||G.p?.downed&&!pa
     }
     G.area=na;
   }
-  loadArea(); captureCampaignCheckpoint(); musicForScene(); SFX.pickup();
+  loadArea(); captureCampaignCheckpoint(); if(ice)startSpillway(); musicForScene(); SFX.pickup();
   toast(G.area<0?'Progress saved — '+Z.boss.name+' awaits.':'Part complete — progress saved.');
   if(MP.active) MP.onEnter(G.zone);                           // co-op: synchronize the exact district, including area -1 (boss room)
 }
@@ -10209,6 +10254,7 @@ const BOSS_ARENAS={
 function loadStage(i){
   if(!G||G.hub)return;
   BFDragonRiding.stop(G,true);
+  G.iceRun=null;if(G.p){G.p.skating=null;G.p.glideOut=0;}
   cancelDeathTransition();
   BFChestReveal.clear();
   G.marbleArena=null;G.bruteArena=null; G.marksmanArena=null; G.fallenArena=null; G.frostOfficers=null;G.colossusArena=null;G.hydraArena=null;G._hydraPaid=false;G._hydraIntro=false;G._hydraHit=-1;G._biteSeq=-1;document.getElementById('bosshpwrap').classList.remove('officer-team'); loadStageRaw(i); applyEditsNow(); }
@@ -14332,7 +14378,7 @@ function classCastCompanionOrder(){
 
 }
 function useSkill(i){
-  if(mode!=='play'||!G||!Number.isInteger(i)||i<0||i>3) return; const p=G.p; if(p.dead||p.downed||p._pvpDead||p.dragonRide||p.climb) return;
+  if(mode!=='play'||!G||!Number.isInteger(i)||i<0||i>3) return; const p=G.p; if(p.dead||p.downed||p._pvpDead||p.dragonRide||p.climb||p.skating) return;
   if(c2def()){ const S=c2CurSkills(), s=S[i]; const cs=classState(meta.classId);
     if(!s){ const nx=c2NextChoice(); if(nx){ queueChoiceRank=nx; toast('Pick your rank-'+nx+' option first'); } else toast('🔒 Skill '+(i+1)+' unlocks at a later rank'); return; }
     if(p.skillCd[i]>0) return;
@@ -16466,7 +16512,10 @@ const MP={
       else if(d.t==='sound'){this.recvSound(d,c);}
       else if(d.t==='cfx'){ this.recvCombat(d,c); }         // a guest's projectiles/skill rings — render + relay to others
       else if(d.t==='mark'){ this.recvMark(d,c); }          // a guest's world ping — draw + relay to the rest of the party
-      else if(d.t==='campaignAdvance'&&isCampaignAdventure()&&G.portal&&d.zone===G.zone&&d.area===G.area){const q=this.peers[c._pid];if(BFPartyFeedback.alive(q)&&q.zone===this.zone&&q.area===G.area&&q.last<1&&Math.hypot(q.x-G.portal.x,q.z-G.portal.z)<170)nextArea(true);}
+      else if(d.t==='campaignAdvance'&&isCampaignAdventure()&&G.portal&&d.zone===G.zone&&d.area===G.area){const q=this.peers[c._pid];if(BFPartyFeedback.alive(q)&&q.zone===this.zone&&q.area===G.area&&q.last<1){
+        if(d.ice&&spillwayOpen()&&BFSpillway.near({x:q.tx,y:q.ty,z:q.tz}))nextArea(true,true);
+        else if(!d.ice&&Math.hypot(q.x-G.portal.x,q.z-G.portal.z)<170)nextArea(true);
+       }}
       else if(d.t==='campaignRetry'&&isCampaignAdventure()&&d.zone===G.zone&&d.area===G.area&&(mode==='dead'||mode==='dying'||this._wiped)){restartCampaignCheckpoint();}
       else if(d.t==='specialAdvance'&&d.kind==='prison'&&G?.escape&&G.floorCleared&&this.peers[c._pid]?.zone===this.zone){const q=this.peers[c._pid];if(G.portal&&dXZ(q.x,q.z,G.portal.x,G.portal.z)<120)delveDescend();}
       else if(d.t==='specialAdvance'&&d.kind==='endless'&&G&&G.endless&&G.floorCleared){ endlessDescend(); }
@@ -16553,7 +16602,7 @@ const MP={
           securePendingSecret();if(BFHubDialogue.active?.external)BFHubDialogue.close(false,true);G.area=d.area;
           if(d.qs)G.qs=checkpointClone(d.qs);
           if(d.rseed!=null) G.runSeed=d.rseed;
-          try{ loadArea();if(d.story)briarApply(d.story,true);captureCampaignCheckpoint();if(entering&&d.story?.checkpointStory){meta.run.campaign.storyState=checkpointClone(d.story.checkpointStory);persist();}this.onEnter(d.zone); musicForScene(); mode='play'; showOverlay(false); showGameUI(true); skillbarUpdate(); hudUpdate(); }
+          try{ loadArea();if(d.story)briarApply(d.story,true);captureCampaignCheckpoint();if(d.ice)startSpillway();if(entering&&d.story?.checkpointStory){meta.run.campaign.storyState=checkpointClone(d.story.checkpointStory);persist();}this.onEnter(d.zone); musicForScene(); mode='play'; showOverlay(false); showGameUI(true); skillbarUpdate(); hudUpdate(); }
           catch(e){ console.error('co-op room sync failed',e); }
         }else {
           if(d.qs){G.qs=checkpointClone(d.qs);if(meta.run?.campaign)meta.run.campaign.qs=checkpointClone(d.qs);persist();questUpdate();}
@@ -16591,7 +16640,7 @@ const MP={
   // ---- called from enterZone (both roles) ----
   onEnter(zi,restart=false){if(G?.trialSession){this.zone=this.TRIAL;if(this.isHost)for(const c of this.conns)try{c.send(partyTrialPacket());}catch(e){}return;} this._wiped=false;this._killed={};this.kills=[];this._gotEn=false;this.zone=zi;if(G?.p?.downed){G.p.hp=0;this.anchorDowned();}delete G?._spectatorCam; this.seed=(G&&G.areaSeed)||0; this.rseed=(G&&G.runSeed)||0;   // rseed = the per-run dungeon/mob seed — guests adopt it so we get the SAME map + mobs
     if(zi!==this.HUB)this.trialReceipt=null;
-    if(this.isHost) this.conns.forEach(c=>{try{c.send({t:'zone',trialEnd:this.trialReceipt,zone:zi,hall:!!G?.riftHall,area:(G&&!G.hub&&typeof G.area==='number')?G.area:null,seed:this.seed,rseed:this.rseed,pvp:this.pvp?1:0,restart,qs:isCampaignAdventure()?G.qs:undefined,story:briarPacket()});}catch(e){}}); },
+    if(this.isHost) this.conns.forEach(c=>{try{c.send({t:'zone',trialEnd:this.trialReceipt,zone:zi,hall:!!G?.riftHall,area:(G&&!G.hub&&typeof G.area==='number')?G.area:null,seed:this.seed,rseed:this.rseed,pvp:this.pvp?1:0,restart,ice:!!G?.iceRun?.active,qs:isCampaignAdventure()?G.qs:undefined,story:briarPacket()});}catch(e){}}); },
   specialMsg(kind){
     if(!G) return null;
     kind=kind||(G.endless?'endless':G.sprintFun&&G.bonusActive?'sprint':G.bossRush?'gauntlet':null);
@@ -16754,6 +16803,7 @@ const MP={
       const pp={ ...BFFaceOptions.appearance(q.face),pausedSafe,dragonRide:q.riding?{}:null,sitting:!!q.sitting,lookTier:q.lookTier, cosmetics:q.cosmetics, peerId:q.id, cid:q.cid||'', x:q.x, y:q.y||0, z:q.z, yaw:q.yaw||0, vx:q.motion?q.motion.vx:(mv2>0.2?60:0), vz:q.motion?.vz||0, vy:q.motion?.vy||0, onGround:q.motion?.ground!==false, combatPose:q.motion?.pose||null, emote:q.motion?.emote?{...q.motion.emote,t:q.motion.emote.t+(performance.now()-q.motion.emote.stamp)/1000}:null,
         climb:q.climb,weaponAction:q.weaponAction,skin:q.skin||'knight', weapon:pw, runAnim:t*7, atkTimer:q.at||0, dodgeTimer:q.dodge?0.2:0, invuln:0, hurtFlash:0,
         dead:false, downed:!!q.downed, swingCombo:q.sc||0, saberSwingT:q.sb||0, swingId:q.si||0, chargeAmt:q.ca||0, throwHideT:q.th||0, throwHideArche:q.ta||null, hairStyle:q.hair||'short', hairColor:q.hairc||'#3a2a1c' };
+      if(G.iceRun&&q.z>906&&!q.downed)pp.skating={lean:Math.min(1,Math.max(-1,pp.vx/360)),duck:q.x>32&&q.z>3140&&q.z<4320};
       const chessPose=window.BFSocial?.peerPose?.(q);if(chessPose)Object.assign(pp,chessPose);
       if(pausedSafe||q.downed)Object.assign(pp,{weaponAction:null,vx:0,vy:0,vz:0,combatPose:null,emote:null,atkTimer:0,dodgeTimer:0,saberSwingT:0,chargeAmt:0,throwHideT:0});
       try{ drawHero3(pp,t); }
@@ -17729,6 +17779,15 @@ function updateWorld(dt){
     if((e._noLand||0)>0){ e._noLand-=dt; e.vy=0; }
   }
   if(MP.active) MP.tick(dt);                                    // co-op presence sync (opt-in; no-op in single-player)
+  if(G.iceRun?.active){
+    input.jumpEdge=input.dodgeEdge=input.attackEdge=false;
+    if(!backgroundMenuMode&&!G.p.dead&&!G.p.downed){
+      G.time+=dt;
+      BFSpillway.step(G,dt,moveX(),moveZ());
+      if(!G.iceRun.active){G.interact=null;questUpdate();hudUpdate();SFX.pickup();}
+    }
+    return;
+  }
   if(MP.active && MP.pvp && G.enemies && G.enemies.some(e=>!e.bot)){ G.enemies=G.enemies.filter(e=>e.bot); G.boss=null; }   // PvP duel: clear campaign enemies but KEEP arena bots
   if(G.arena){ arenaHazardTick(dt); arenaPickupTick(dt); }     // Arena: lava/hazard damage -> respawn; powerup orbs
   if(G.trial) trialTeachTick(dt);                              // tutorial level: just-in-time verb teaching
@@ -17861,8 +17920,9 @@ function updateWorld(dt){
     // (proportional to how fast you were going) instead of halting on a dime. Ice pushes it to a real slide.
     const ice=(G.haz==='slick')?(p.slide||0):0,coasting=!p.onGround&&p.airCarry>0;
     // Carry rope momentum with time-based drag. Keep ordinary air and ice handling intact.
-    const fr=coasting?Math.exp(-5.8*dt):.865+ice*.11,cut=4-ice*3.7;
-    const acc=coasting?.855*(1-fr)/Math.max(.00001,fr*dt):8*(1-ice*.55);
+    const glide=p.glideOut>0&&p.onGround&&!p.castPlantT;
+    const fr=glide?Math.exp(-(mz>0?8:1.65)*dt):coasting?Math.exp(-5.8*dt):.865+ice*.11,cut=4-ice*3.7;
+    const acc=glide?2.6:coasting?.855*(1-fr)/Math.max(.00001,fr*dt):8*(1-ice*.55);
     /* Thornwild drags on the TOP SPEED, not on acceleration: braking and turning still feel like
        yours, you are simply wading. Slowing acceleration instead reads as input lag, which is the
        one thing a movement hazard must never feel like. */
@@ -17871,15 +17931,17 @@ function updateWorld(dt){
        cannot walk out of is a stun, and these are supposed to be the weakest thing in the zone. */
     p.chillAura=Math.max(0,(p.chillAura||0)-dt*1.1);
     moveSpd*=(1-thorn*0.34)*(1-Math.min(0.28,p.chillAura*0.28));
-    if(!ice&&p.onGround&&isCampaignAdventure()&&!p.dragonRide&&!p.castPlantT)window.BFField?.drive(p,mx,mz,dt,meta.classId);
+    if(!glide&&!ice&&p.onGround&&isCampaignAdventure()&&!p.dragonRide&&!p.castPlantT)window.BFField?.drive(p,mx,mz,dt,meta.classId);
     const gain=!ice&&p.onGround&&!p.dragonRide&&!p.castPlantT?BFField.response(p,mx,mz,moveSpd):1;
     if(mx!==0) p.vx+=mx*moveSpd*dt*acc*gain; p.vx*=fr; if(Math.abs(p.vx)<cut) p.vx=0;
     if(mz!==0) p.vz+=mz*moveSpd*dt*acc*gain; p.vz*=fr; if(Math.abs(p.vz)<cut) p.vz=0;
+    if(glide)moveSpd=Math.max(moveSpd,Math.min(480,Math.hypot(p.vx,p.vz)));
     if(!p.onGround&&p.airCarry>0)moveSpd=Math.max(moveSpd,p.airCarry);
     const sp=Math.hypot(p.vx,p.vz); if(sp>moveSpd){ p.vx*=moveSpd/sp; p.vz*=moveSpd/sp; }
     if(Math.hypot(mx,mz)>0.2){ const ty=Math.atan2(p.vx,p.vz); let d=ty-p.yaw;
       while(d>Math.PI)d-=6.283; while(d<-Math.PI)d+=6.283; p.yaw+=d*Math.min(1,dt*(!ice&&p.onGround?18:14)); }
   }
+  if(p.glideOut>0)p.glideOut=Math.max(0,p.glideOut-dt);
   // Keep the blink strike facing its victim through recovery; movement must not undo it next frame.
   if(p._unseenFacing){
     p._unseenFacing.remaining-=dt;
@@ -21104,6 +21166,10 @@ function updateInteract(){
   if(G?.p?.dragonRide){G.interact={x:G.p.x,y:G.p.y+120,z:G.p.z,label:G.p.onGround?'Dismount dragon':'Land dragon',act:toggleDragonRide};updateInteractPrompt();return;}
   if(G?.devKeep){G.interact=devBeta().interact();updateInteractPrompt();return;}
   let it=null; const p=G.p;
+  if(spillwayOpen()&&BFSpillway.near(p)){
+   G.interact={...BFSpillway.gate,label:'Ride the ice spillway',button:'SLIDE',service:'Optional descent to the officers  ·  Steer left first',act:()=>warpTo(()=>nextArea(false,true))};
+   updateInteractPrompt();return;
+  }
   const crossing=BFTraversal.interaction(G);
   if(crossing){G.interact=crossing;updateInteractPrompt();return;}
   // Buffer only nearby dialogue and its first choices, before the player presses E.
@@ -24820,7 +24886,7 @@ function partyLanding(q){
  }return null;
 }
 function partyTravelTick(dt){
- const p=G?.p,q=partySelected(),allowed=mode==='play'&&MP.active&&!MP.pvp&&p&&p.hp>0&&!p.downed&&!G.voyage&&!G.kingFinal&&!_edOpen();
+ const p=G?.p,q=partySelected(),allowed=mode==='play'&&MP.active&&!MP.pvp&&p&&p.hp>0&&!p.downed&&!G.voyage&&!G.iceRun?.active&&!G.kingFinal&&!_edOpen();
  if(!allowed){partyCancel();return;}
  if(partyChannel){
   const same=partyChannel.scene===MP.combatScene()&&q?.id===partyChannel.id;
@@ -24841,7 +24907,7 @@ function partyHud(){
 }
 
 function drawNavigation(c){
- if(window.BFAerth?.shot)return;
+ if(G?.iceRun?.active||window.BFAerth?.shot)return;
  if(!G||mode!=='play')return;
  let main=meta.objectiveArrows!==false?(G.bonusActive?sprintGuideTarget():BFExpedition.guide(G,BFPartyNavigation.target(G))):null;
  // The nearby action dock replaces the direction marker once you reach this target.
@@ -24934,9 +25000,10 @@ function render(t){
   if(mode==='inspection'&&document.getElementById('deepRoom')?.open)return;
   window.BFFieldFocus?.present(G,mode==='play'&&!backgroundMenuMode);
   window.BFSiege?.present(G,mode,backgroundMenuMode);
-  window.BFAerth?.frame(G,mode==='play'&&!backgroundMenuMode,MP.active,meta,G&&curZone()?.id);
+  window.BFAerth?.frame(G,!G?.iceRun?.active&&mode==='play'&&!backgroundMenuMode,MP.active,meta,G&&curZone()?.id);
   if(mode!=='play')window.BFNpcNames?.clear();
   document.body.classList.toggle('sprint-racing',!!G?.bonusActive&&mode==='play');
+  spillwayHint();
   BFDragonRiding.hud(G,mode==='play'&&!backgroundMenuMode,controlHint,toggleDragonRide);
   if(G)G.peerDefenses=MP.active?Object.values(MP.peers).filter(q=>q.zone===MP.zone&&(q.area==null||q.area===G.area)&&q.hp>0&&!q.downed&&q.last<3).map(q=>({x:q.x,y:q.y||0,z:q.z,yaw:q.yaw||0,cid:q.cid,warp:q.def?.warp||0,shieldHp:q.def?.shield?1:0,guardT:q.def?.guard?1:0})):[];
   try{ if(window.__hero3dPoseSweep) window.__hero3dPoseSweep(_poseKeep); }catch(e){}
@@ -25065,7 +25132,14 @@ function render(t){
   // Trial foreground geometry can clear the sightline in place. Keep the
   // same follow point, projection and zoom through both sides of a doorway.
   if(G)G._trialCutaway=!!(G.trialLook&&meta.camMode==='far'&&!_ed?.on&&!p.spectating&&!G.cameraSolids?.length);
-  if(G&&(G._trialCutaway||meta.camMode==='fps')){
+  if((G?.iceRun?.active||G?.p?.glideOut>0)&&meta.camMode==='far'){
+    const mix=G.iceRun?.active?1:Math.min(1,G.p.glideOut/.68);
+    // Look down the slope without turning the view into the next bend.
+    G.eye={x:cx,y:cyy+296+mix*50,z:cz+330-mix*4};
+    VIEW=mLookAt([cx,G.eye.y,G.eye.z],[cx,cyy+26-mix*26,cz-4-mix*92],[0,1,0]);
+    PROJ=mPersp((50+mix*8)*Math.PI/180,VW/VH,12,2400);
+  }
+  if(G&&(G.iceRun?.active||G._trialCutaway||meta.camMode==='fps')){
     G._cameraBoom=null;G.cameraObstruction=0;
   }else if(G?.p&&G.eye&&meta.camMode!=='fps'&&(!G.hub||G.sparringRoom||G.hubArt?.city)&&!_ed?.on&&!G.shore?.ballista?.aiming){
     const target={x:p.x,y:p.y+34+(p.dragonRide?24:0),z:p.z};let desired=G.eye;
@@ -26671,7 +26745,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2452"></script>
+<script type="module" src="./hero3d.js?v=2453"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

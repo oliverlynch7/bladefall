@@ -50,7 +50,8 @@ import * as THREE from './three.module.js';
 import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
-import { WORLD3D, syncWorld } from './world3d.js?v=2433';
+import { syncSpillway } from './spillway3d.js?v=2453';
+import { WORLD3D, syncWorld } from './world3d.js?v=2453';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -2092,28 +2093,31 @@ function releaseTraversal(anim){
  anim.crossPose=null;
 }
 function poseTraversal(p,wrap,anim,reduced){
- const c=p.climb,beam=Number.isFinite(p.balance);
+ const c=p.climb,skate=p.skating,beam=!!skate||Number.isFinite(p.balance);
  if(!c&&!beam||p.dead||p.downed)return;
  const state=anim.crossPose={bones:[],hidden:[]};
  const bone=name=>{const b=wrap.getObjectByName(name);if(b)state.bones.push([b,b.quaternion.clone()]);return b;};
  for(const name of ['WeaponPalmGrip','PirateFlintlock','PirateSaber']){
   const o=wrap.getObjectByName(name);if(o){state.hidden.push([o,o.visible]);o.visible=false;}
  }
- const rope=c?.type==='rope',q=c?.q||0,f=beam?p.balance:0;
+ const rope=c?.type==='rope',q=c?.q||0,f=skate?skate.lean:beam?p.balance:0;
  const raise=rope?1:beam?0:Math.sin(q*Math.PI);
  const sway=beam?(reduced?0:Math.sin((p.runAnim||0)*.7)*.04)+f*.17:0;
- bone('Torso')?.rotateX(beam?.05:rope?-q*.22:raise*.37);
+ bone('Torso')?.rotateX(skate?(skate.duck?.53:.36):beam?.05:rope?-q*.22:raise*.37);
  bone('Body')?.rotateZ(-sway);
  for(const side of ['L','R']){
    const sign=side==='L'?1:-1;
    for(const name of ['UpperArm','LowerArm','Fist'])bone(name+side);
    const thigh=bone('UpperLeg'+side),calf=bone('LowerLeg'+side);
-   if(beam)thigh?.rotateZ(-sign*.074);
+   if(skate){
+     thigh?.rotateZ(-sign*.15);thigh?.rotateX(-.34+sign*.22);
+     calf?.rotateX(.52-sign*.23);
+   }else if(beam)thigh?.rotateZ(-sign*.074);
    else{
     thigh?.rotateX(rope?-.28+sign*.19+q*.47:-.45-raise*(sign>0?.84:.16));
     calf?.rotateX(rope?.64:.84*raise);
    }
-   const hand=beam?[sign*1.06,1.48+sign*sway,.17]:rope?[sign*.38,2.04,.47]:
+   const hand=skate?[sign*.85,1.01+sign*sway,-sign*.5]:beam?[sign*1.06,1.48+sign*sway,.17]:rope?[sign*.38,2.04,.47]:
      [sign*.43,Math.max(.91,Math.min(2.04,(c.height+3)/20)),.64];
    armTo(wrap,side,wrap.localToWorld(new THREE.Vector3(...hand)),
     wrap.localToWorld(new THREE.Vector3(sign*.93,1.12,.12)),null,beam||rope?1:Math.min(1,(1-q)*3));
@@ -2168,6 +2172,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(_syncedFrame !== _frameNo){
       _syncedFrame = _frameNo;
       syncWorld(scene);
+      syncSpillway(scene,window.__BF3?.G,window.__BF3?.meta?.reduceMotion);
       syncArenaArt(scene);
       syncCombatArt(scene,cam);
       syncMobs(scene, dt, cam);
@@ -2229,7 +2234,7 @@ export function drawHero3D(p, t, firstPass=true){
     const storyWalk=_isLocal&&window.BFAerth?.partner?.walk;
     const transit=_isLocal&&window.__BF3?.G?.expedition?.active;
     const aboard=transit&&['cart','cage','lift','chute'].includes(transit.route.kind);
-    playFor(aboard?{...p,onGround:true,vx:0,vz:0}:storyWalk?{...p,onGround:true,vx:46,vz:0}:p, anim);
+    playFor(aboard||p.skating?{...p,onGround:true,vx:0,vz:0}:storyWalk?{...p,onGround:true,vx:46,vz:0}:p, anim);
     if(anim.mixer) anim.mixer.update(dt);
     movingCombatLegs(p,anim,dt);
     const cosmeticLocal=_isLocal||(!rec&&window.__BF3?.mode==='mirror'),cosmeticMeta=window.__BF_META?.(),cosmeticClass=cosmeticLocal?cosmeticMeta?.classId:p.cid;
@@ -2252,7 +2257,7 @@ export function drawHero3D(p, t, firstPass=true){
     applyWeaponAction(p,wrap,anim,rec?rec.model:HERO3D.model,dt);
     applyEmotePose(p,wrap,anim);
     downedPose(p,wrap,anim,dt);
-    if(!p._portrait&&(p.climb||Number.isFinite(p.balance)))poseTraversal(p,wrap,anim,window.__BF3?.meta.reduceMotion);
+    if(!p._portrait&&(p.climb||p.skating||Number.isFinite(p.balance)))poseTraversal(p,wrap,anim,window.__BF3?.meta.reduceMotion);
     else if(!p._portrait&&window.__BF3?.meta.camMode!=='fps')
       window.BFField?.pose(wrap,p,_isLocal?window.__BF3?.meta.classId:p.classId,dt,window.__BF3?.G,window.__BF3?.meta.reduceMotion);
     if(p.sitting&&window.BFSocial?.seatHeight){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){wrap.position.y+=window.BFSocial.seatHeight-hip.getWorldPosition(new THREE.Vector3()).y;wrap.updateMatrixWorld(true);}}

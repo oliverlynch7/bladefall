@@ -180,7 +180,7 @@ function drift(key,p){
  return {mesh,tick,dispose(){geo.dispose();m.dispose()}}
 }
 
-import {buildDistrict} from './district-art.js?v=2426';
+import {buildDistrict} from './district-art.js?v=2453';
 export function dress(scene,root,w){
  const g=window.__BF3?.G;
  if(!g||g.briarDistrict&&!w.bonus&&!g.voyage||g.devBriar||g.devKeep)return;

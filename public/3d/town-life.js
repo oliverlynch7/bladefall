@@ -199,7 +199,7 @@ function create(scene,g,city){
     if(!low)person('roadmason',site.x-41,z,2.82,false,{mend:.5},'guild-mason');
    }
    if(orders.patients&&orders.built.includes('garden')&&Math.hypot(g.p.x+711,g.p.z+590)<145&&t%16<4&&!bubble.visible)
-    speak('Nell, the abbey cuttings took!',-698,121,-590);
+    speak('Nell, the Springfall cuttings took!',-698,121,-590);
   }
   if(!city.watch)person('roadmason',-87,-524,PI,false,{work:window.BFHomecoming.hammer(t)});
   else{

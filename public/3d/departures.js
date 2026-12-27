@@ -7,7 +7,7 @@
  const routes=[
   ['Harvest Road','Beyond the mill, follow the wheat sheaves home.','Open the city gate.'],
   ['Windward Road','Follow the blue cloth past the milestones.','Break the Brute’s blockade at the city gate.'],
-  ['Shield Causeway','Head south past the forge to the red shields.','Free the prisoners in Hollow Pass to reopen the causeway.'],
+  ['Shield Causeway','Head south past the forge to the red shields.','Free the prisoners in Hollow Canyon to reopen the causeway.'],
   ['High lift','Take the stairs north. Turn left at the bell.','Free the masons in Ruined Keep to rebuild the high road.'],
   ['Freight siding','Climb the north stairs. Foreman Bram waits on the far side of the bell.','The mountain patrol must clear Frostfell for the freight crew.'],
   ['Tidewatch pier','Take the eastern bridge and turn north. The Grey Petrel flies blue flags at the first pier.','Bring iron from Emberdeep to mend the harbor winch.'],

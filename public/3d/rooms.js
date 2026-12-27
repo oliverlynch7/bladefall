@@ -30,7 +30,7 @@ const plans=[
  -1912 -2296 1080 1110 channel rootsW
  58 -3122 1460 1020 green crateE
  -31 -4437 1190 982 crown archW`,
- // Hollow Pass. Twin shoulders on the near bank and an exposed far rim.
+ // Hollow Canyon. Twin shoulders on the near bank and an exposed far rim.
  `-42 138 866 788 bendW tentE
  60 -360 892 561 forkN cairnW
  -1070 -1490 794 803 bankW cartE

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2455"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
+<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2479"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
 <script src="./combat-detail-sfx.js?v=2281"></script>
@@ -1083,9 +1083,10 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 #dragonFlight[hidden]{display:none}#dragonFlight strong{display:block;font-size:15px}#dragonFlight progress{display:block;width:100%;height:12px;margin:7px 0;accent-color:#f7c15b}#dragonFlight small{display:block;color:#d3e6e5;margin:5px 0;line-height:1.5}#dragonFlight button{border:1px solid #d9b46e;border-radius:6px;background:#e3b659;color:#1d2025;padding:6px 12px;cursor:pointer;font-weight:bold}
 </style>
 <link rel="stylesheet" href="./bag-menu.css?v=2445">
-<link rel="stylesheet" href="./adventure-hud.css?v=2478">
+<link rel="stylesheet" href="./adventure-hud.css?v=2479">
 <script src="./treasure.js?v=2449"></script>
-<script src="./adventure-hud.js?v=2444"></script>
+<script src="./weapon-portraits.js?v=2479"></script>
+<script src="./adventure-hud.js?v=2479"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
 <script src="./excursions.js?v=2436"></script>
@@ -1102,7 +1103,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./expeditions.js?v=2469"></script>
-<script src="./road-legacy.js?v=2446"></script>
+<script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
 <script src="./hearth.js?v=2434"></script>
@@ -1115,7 +1116,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
-<script src="./campaign-siege.js?v=2473"></script>
+<script src="./campaign-siege.js?v=2479"></script>
 <script src="./siege-art.js?v=2440"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
@@ -1152,7 +1153,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <div id="pethud" class="hide"><img id="pethudimg" alt=""><div><div class="petname" id="pethudname">Companion</div><div class="pethplabel" id="pethudhp">100 / 100 HP</div><div class="pethpbar"><i id="pethudfill"></i></div></div></div>
 <div id="hubtags" class="hide"></div>
 <div id="questbox" class="hide"></div>
-<div id="bosshpwrap"><div id="bossname"><span class="ico ico-event-boss-skull" style="width:20px;height:20px;vertical-align:-5px;margin-right:5px"></span><span id="bossnametx">Boss</span></div><div id="bosshp"><i></i></div><div id="bosscue" hidden style="margin-top:5px;font:600 12px/1.4 system-ui;text-shadow:0 2px 3px #000"></div></div>
+<div id="bosshpwrap"><div id="bossname"><span class="ico ico-event-boss-skull" style="width:20px;height:20px;vertical-align:-5px;margin-right:5px"></span><span id="bossnametx">Boss</span></div><div id="bosshp"><i></i><span id="bossHPValue" hidden></span></div><div id="bosscue" hidden style="margin-top:5px;font:600 12px/1.4 system-ui;text-shadow:0 2px 3px #000"></div></div>
 <div id="combo"></div>
 <div id="bonustimer" style="position:absolute;left:60%;top:calc(env(safe-area-inset-top) + 18px);transform:translateX(-50%);z-index:5;pointer-events:none;font-weight:900;font-size:20px;color:#ffd24a;letter-spacing:.06em;text-shadow:0 2px 10px #000;display:none;background:#101626d9;border:1px solid #d8ad58;border-radius:12px;padding:5px 14px;"></div>
 <style>@media(max-width:650px){#bonustimer{left:auto!important;right:10px!important;top:calc(env(safe-area-inset-top) + 196px)!important;transform:none!important;font-size:15px!important;padding:4px 9px!important}}</style>
@@ -1206,7 +1207,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./sprint-race.js?v=2255"></script>
 <link rel="stylesheet" href="./sprint-race.css?v=2255">
 <link rel="stylesheet" href="./hub-dialogue.css?v=2428">
-<script src="./voice-content.js?v=2421k"></script>
+<script src="./voice-content.js?v=2479"></script>
 <script src="./dialogue-speech.js?v=2081-2033"></script>
 <script src="./render-motion.js?v=2478a"></script>
 <script src="./quest-panels.js?v=2365"></script>
@@ -1215,7 +1216,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./hub-tour.css?v=2434">
 <script src="./hub-tour.js?v=2436"></script>
 <script src="./controller.js?v=2323"></script>
-<script src="./ui-icons.js?v=2087"></script>
+<script src="./ui-icons.js?v=2479"></script>
 <script src="./face-options.js?v=2411d"></script>
 <script src="./stylist.js?v=2435"></script>
 <script src="./character-stats.js?v=2434"></script>
@@ -1233,7 +1234,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./rift-shards.js?v=2444"></script>
 <script src="./abyssal-heart.js?v=2353"></script>
 <script src="./trial-themes.js?v=2315"></script>
-<script src="./rift-hall.js?v=2076"></script>
+<script src="./rift-hall.js?v=2479"></script>
 <script src="./brute-encounter.js?v=2465"></script>
 <script src="./marksman-encounter.js?v=2466"></script>
 <script src="./quarry.js?v=2466"></script>
@@ -1242,7 +1243,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-geography.js?v=2478"></script>
 <script src="./campaign-district-data.js?v=2357"></script>
 <script src="./campaign-districts.js?v=2357"></script>
-<script src="./campaign-patrols.js?v=2360"></script>
+<script src="./campaign-patrols.js?v=2479"></script>
 <script src="./campaign-hunts.js?v=2365"></script>
 <script src="./home-bell-defense.js?v=2153"></script>
 <script src="./briar-combat.js?v=2342"></script>
@@ -1254,9 +1255,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./world-plan.js?v=2410f"></script><script src="./crossroads.js?v=2410f"></script>
 <script src="./briar-district.js?v=2420u"></script>
 <script src="./campaign-interaction.js?v=2185"></script>
-<script src="./hollow-cliffs.js?v=2421k"></script>
+<script src="./hollow-cliffs.js?v=2479"></script>
 <script src="./hanging-survey.js?v=2466"></script>
-<script src="./lost-canyon.js?v=2466"></script>
+<script src="./lost-canyon.js?v=2479"></script>
 <script src="./keep-siege.js?v=2467"></script>
 <script src="./broken-walls.js?v=2467"></script>
 <script src="./prison-dungeons.js?v=2467"></script>
@@ -1314,26 +1315,26 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./home-rescue.js?v=2465"></script>
 <script src="./bakers-row.js?v=2465"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
-<script src="./departures.js?v=2477"></script>
+<script src="./departures.js?v=2479"></script>
 <script src="./transit.js?v=2458"></script>
-<script src="./bellbridge.js?v=2456"></script>
+<script src="./bellbridge.js?v=2479"></script>
 <script src="./healer.js?v=2475"></script>
 <script src="./class-training.js?v=2474"></script>
 <script src="./prestige.js?v=2475"></script>
 <link rel="stylesheet" href="./prestige.css?v=2475">
-<script src="./springfall.js?v=2444"></script>
+<script src="./springfall.js?v=2479"></script>
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
 <script src="./frontier.js?v=2461"></script>
-<script src="./homecoming.js?v=2462"></script>
-<script src="./guild.js?v=2462"></script>
-<script src="./allies.js?v=2464"></script>
+<script src="./homecoming.js?v=2479"></script>
+<script src="./guild.js?v=2479"></script>
+<script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2464"></script>
 <script src="./guided-tutorial.js?v=2461"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
-<script src="./briar-beta.js?v=2131"></script>
+<script src="./briar-beta.js?v=2479"></script>
 <script src="./inspection-lab.js?v=2261"></script>
 <script src="./priority-sfx.js?v=2210"></script>
 <link rel="stylesheet" href="./menu-atlas.css?v=2437">
@@ -1350,7 +1351,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.478.2-aftercare';
+const VERSION3D='2.479.0-riftlight';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1412,7 +1413,7 @@ function loadJSON(k){ try{return BFSaveSafety.parse(localStorage.getItem(k));}ca
 const GLOBAL_FIELDS=['nativeResolution','showFps','readingSize','objectiveArrows','friendArrows','legacyHubDialogue','dialogueVol','dialogueVoice','dialogueTTS','narrationOn','narrationVol','unlockedSkins','selectedSkin','achievements','soundOn','showArmor','autoAttack','autoKeep','autoBag','autoSellEquipment','camMode','camV2','lookSens','fpsFov','shoulderZoom','overheadZoom','renderDist','silhouette','quality','particles','tutDone','hubTutDone','tutSeen','tut','tutOff',
   'totalKills','bossKills','kingKills','tyrantKills','magicBossKills','rangedBossKills','legendaryFound','flawlessStages','maxLevel',
   'beatNormal','beatHardcore','beatHitless','jetpack','diff','cosmetics','cosEquipped','zonesCleared','elitesKilled','secretsFound','musicOn','musicVol','sfxVol','progressPlayerSound','progressClassSound','combatDetailAudio','actionDetailAudio',
-  'introSeen','zoneSeen','shadeSeen','endlessBest','sprintBest','sprintBests','dmgNumbers','originSeen','keybinds','controller','padOff','shakeOff','motionTrails','reduceMotion','bossRushBest','bossRushBestBrutal','bossRushCleared','arcadeOwned'];
+  'introSeen','zoneSeen','shadeSeen','endlessBest','sprintBest','sprintBests','dmgNumbers','bossHPNumbers','enemyHPNumbers','originSeen','keybinds','controller','padOff','shakeOff','motionTrails','reduceMotion','bossRushBest','bossRushBestBrutal','bossRushCleared','arcadeOwned'];
 const MODE_FIELDS=['allyBook','guildJobs','frontier','bellbridge','fieldBook','starterPractice','campaignLootDeals','riftWelcomeSeen','chestRecords','classLooks','hubDialogue','returnVisits','riftOpen','riftHallStory','riftShards','campaignNgHp','campaignNgDmg','gold','run','ngPlus','bestStage','lastNgHp','lastNgDmg','stash','descent','perks','perkV2','classId','classes','hero','bank','zoneMax','zoneDone','classUnlocked','trialsDone','sideFound','sideDone','socks','bagSlots','hubUpgrades','petOwned','petActive','petNames','petTrain','petLabel','heroName','gender','skinTone','eyeShape','faceAdjust','eyeColor','mouthStyle','browStyle','hairStyle','hairColor','optionalDone','optionalProgress','iansShards','iansComplete','masterSeal','masterSealSeen','companionWhistle','secretSense'];
 let _g=loadJSON(GKEY);
 if(!_g){ // migrate: prefer the old single 3D save, else the 2D save, so skins/achievements carry over
@@ -1423,7 +1424,7 @@ if(!_g){ // migrate: prefer the old single 3D save, else the 2D save, so skins/a
 _g.legacyHubDialogue=_g.legacyHubDialogue||_g.hubDialogue||{};
 const meta=Object.assign({
   starterPractice:null,
-  motionTrails:false,soundOn:true,musicOn:true,musicVol:1,sfxVol:1,showArmor:true,autoAttack:false,autoKeep:false,autoBag:true,autoSellEquipment:false,camMode:'shoulder',lookSens:1,fpsFov:92,shoulderZoom:1,overheadZoom:1,renderDist:1,silhouette:true,dmgNumbers:true,
+  motionTrails:false,soundOn:true,musicOn:true,musicVol:1,sfxVol:1,showArmor:true,autoAttack:false,autoKeep:false,autoBag:true,autoSellEquipment:false,camMode:'shoulder',lookSens:1,fpsFov:92,shoulderZoom:1,overheadZoom:1,renderDist:1,silhouette:true,dmgNumbers:true,bossHPNumbers:true,enemyHPNumbers:false,
   unlockedSkins:['knight'],selectedSkin:'knight',achievements:{},
   totalKills:0,bossKills:0,kingKills:0,tyrantKills:0,magicBossKills:0,rangedBossKills:0,legendaryFound:0,flawlessStages:0,maxLevel:1,
   beatNormal:false,beatHardcore:false,beatHitless:false,jetpack:true,diff:'normal',cosmetics:{},cosEquipped:{cape:null,trail:null,glow:null},
@@ -3064,6 +3065,7 @@ function normWeapon(w){ if(!w) return w; if(w.intrinsic) return intrinsicWeapon(
   const a=ARCHES[w.arche];
   if(a){ w.art=a.art; w.chg=a.chg||null; w.reaper=a.reaper||false; w.anyClass=!!a.anyClass; w.ians=!!a.ians; w.cls=a.cls; w.sch=a.sch;   // re-derive art/charge/class/damage-type from the (possibly remapped) archetype so old saves gain the finalized behavior
     if(a.ians) w.name=iansBladeName();
+    if(w.arche==='holyscepter'&&w.name==='Cracked Abbey Scepter')w.name='Cracked Springfall Scepter';
     if(a.el && !w.el) w.el=a.el;
     if(a.cls==='ranged') w.proj=Object.assign({},a.proj); }   // refresh proj from the archetype so migrated items gain finalized behavior (e.g. wand seek)
   else if(LEGACY_ART[w.art]) w.art=LEGACY_ART[w.art];               // unknown archetype: at least fold a retired art
@@ -3160,7 +3162,7 @@ function makeWeapon(aid,rid,nameOverride){
 function startWeapon(){ const w=makeWeapon('sword','common','Rusty Sword'); w.dmg=11; w.blade='#bcae8a'; return w; }
 /* Every class starts with a battered weapon of ITS OWN specialty — below-common junk
    (~62% of a rolled common) that makes the first real drop feel like a real upgrade. */
-const CLASSSTART={healer:['holyscepter','Cracked Abbey Scepter'],pyromancer:['firestaff','Splintered Cinder Staff'],warrior:['sword','Rusty Sword'],ranger:['shortbow','Cracked Shortbow'],mage:['firestaff','Splintered Staff'],reaper:['scythe','Notched Scythe'],paladin:['sword','Squire’s Sword'],necromancer:['firestaff','Cracked Bonestaff'],ninja:['sword','Rusty Tanto'],berserker:['axe','Notched Axe'],pirate:['flintlock','Old Flintlock'],chronomancer:['firestaff','Cracked Hourglass'],monk:['fist','Bare Fists'],stormcaller:['firestaff','Cracked Rod'],warlock:['firestaff','Cracked Hexstaff'],skylancer:['javelin','Bent Sky Spear'],bladedancer:['sword','Dull Dancing Blade'],beastmaster:['bow','Weathered Hunting Bow']};
+const CLASSSTART={healer:['holyscepter','Cracked Springfall Scepter'],pyromancer:['firestaff','Splintered Cinder Staff'],warrior:['sword','Rusty Sword'],ranger:['shortbow','Cracked Shortbow'],mage:['firestaff','Splintered Staff'],reaper:['scythe','Notched Scythe'],paladin:['sword','Squire’s Sword'],necromancer:['firestaff','Cracked Bonestaff'],ninja:['sword','Rusty Tanto'],berserker:['axe','Notched Axe'],pirate:['flintlock','Old Flintlock'],chronomancer:['firestaff','Cracked Hourglass'],monk:['fist','Bare Fists'],stormcaller:['firestaff','Cracked Rod'],warlock:['firestaff','Cracked Hexstaff'],skylancer:['javelin','Bent Sky Spear'],bladedancer:['sword','Dull Dancing Blade'],beastmaster:['bow','Weathered Hunting Bow']};
 function isIntrinsicLoot(w){ return !!(w&&(w.intrinsic||['scythe','fist','flintlock'].includes(w.art)||['scythe','voidscythe','fist','flintlock'].includes(w.arche))); }
 function intrinsicWeapon(cid){
   const spec={pyromancer:['firestaff','Palm Flames'],monk:['fist','Bare Fists'],reaper:['scythe',"Reaper’s Scythe"],pirate:['flintlock','Flintlock & Saber']}[cid];
@@ -3355,7 +3357,7 @@ const STAGES=[
   {name:'The Outskirts',theme:'plains',sky:[0.32,0.46,0.62],ground:'#8a8445',aw:760,ad:520,grunts:6,flyers:0,type:'normal'},
   {name:'Black Woods',theme:'forest',sky:[0.10,0.18,0.16],ground:'#263c28',aw:800,ad:540,grunts:5,flyers:3,mix:{toxling:2},type:'normal'},
   {name:'The Brute',theme:'badlands',sky:[0.14,0.10,0.10],ground:'#33231f',aw:700,ad:500,grunts:2,flyers:1,type:'miniboss',boss:'brute'},
-  {name:'Hollow Pass',theme:'canyon',sky:[0.14,0.12,0.09],ground:'#352a1e',aw:820,ad:540,grunts:5,flyers:2,mix:{sparkling:3},type:'normal'},
+  {name:'Hollow Canyon',theme:'canyon',sky:[0.14,0.12,0.09],ground:'#352a1e',aw:820,ad:540,grunts:5,flyers:2,mix:{sparkling:3},type:'normal'},
   {name:'Hollow Marksman',theme:'canyon',sky:[0.12,0.10,0.07],ground:'#312718',aw:760,ad:540,grunts:2,flyers:2,type:'miniboss',boss:'archer'},
   {name:'Ruined Keep',theme:'ruins',sky:[0.11,0.09,0.19],ground:'#2a2440',aw:840,ad:560,grunts:5,flyers:3,mix:{shadeling:2,toxling:2},type:'normal'},
   {name:'The Fallen',theme:'dungeon',sky:[0.16,0.11,0.17],ground:'#3a2440',aw:720,ad:520,grunts:3,flyers:2,type:'miniboss',boss:'warden'},
@@ -3383,7 +3385,7 @@ const ZONES=[
            {stage:1,name:'Black Woods',seed:2,quests:[{id:'ok3',k:'fetch',item:'Tangleroot',n:5,d:'Gather 5 Tangleroot'}]}],
     side:{id:'thornwood',name:'The Thornwood',icon:'🌲',stage:1,seed:311,trial:'berserker',blurb:'Something older than the road grows in here.'},
     boss:{stage:2,name:'The Brute',mus:'boss_brute'}},
-  {id:'hollow',name:'Hollow Pass',icon:'🏜️',tier:2,haz:'gusts',mus:'hollow',blurb:'Dry canyons that swallow the careless.',
+  {id:'hollow',name:'Hollow Canyon',icon:'🏜️',tier:2,haz:'gusts',mus:'hollow',blurb:'Dry canyons that swallow the careless.',
     areas:[{stage:3,name:'Winding Cliffs',quests:[{id:'hp.cliffs',k:'story',n:1,d:'Follow the prisoners through Winding Cliffs'}]},
            {stage:3,name:'Lost Canyon',seed:2,quests:[{id:'lc.rescue',k:'story',n:1,d:'Free the holding-yard prisoners'}]}],
     side:{id:'sunkenwash',name:'The Sunken Wash',icon:'🦴',stage:3,seed:312,trial:'ninja',blurb:'The canyon floor gave way a long time ago.'},
@@ -3535,7 +3537,7 @@ function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:
 // J remains Attack for existing players; Journal defaults to remappable N.
 // Live Briar opening. Authored actions are shared; inventory and reward receipts stay personal.
 let briarBook=null,briarPending=null,briarSequence=0;
-async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':['iron-halls','great-furnace'].includes(id)?'2469':id==='snowbound-peaks'?'2468':['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2465':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
+async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':['iron-halls','great-furnace'].includes(id)?'2469':id==='snowbound-peaks'?'2468':['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2479':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
 const briarReady=Promise.all(['briar-foundation','rift-hall','hollow-cliffs','lost-canyon','broken-walls','prison-dungeons','snowbound-peaks','deep-ice-caves','iron-halls','great-furnace','shipwreck-shore','thunder-cliffs','palace-courtyard','sky-library','sunspire-orb','castle-gates','long-ascent','final-king','return-visits'].map(loadStoryBook)).then(books=>{briarBook={...books[0],npcs:Object.assign({},...books.map(b=>b.npcs)),nodes:Object.assign({},...books.map(b=>b.nodes)),events:Object.assign({},...books.map(b=>b.events))};return briarBook}).catch(e=>{console.warn(e);return null});
 function inBlackWoods(){return isCampaignAdventure()&&G.zone===0&&G.area===1;}
 function inLongAscent(){return isCampaignAdventure()&&G.zone===7&&G.area===1;}
@@ -4776,7 +4778,7 @@ const ENEMY={
   caster:{hp:20,dmg:10,speed:52,r:13,h:42,xp:22,color:'#8a6ab0',kind:'caster',shot:{count:1,spread:0,speed:430,size:7,color:'#c47bff',shape:'orb',el:'arcane',glow:1},shootCd:2.5},
   charger:{hp:34,dmg:12,speed:58,r:17,h:30,xp:20,color:'#a84a2a',kind:'charger'},   // rust-red (Phase 18: moved OFF the chest's brown-gold so mimics own that palette)
   mimic:{hp:110,dmg:16,speed:74,r:29,h:86,xp:60,color:'#6b4a2a',kind:'charger',look:'mimic',noSplit:true},   // Phase 18: the chest that bites — 2-3x a zone mob's HP, charger lunge AI, scales per tier like everyone
-  // ── Hollow Pass canyon bestiary (Phase 14) — distinct silhouettes + behaviours, not palette swaps ──
+  // ── Hollow Canyon bestiary (Phase 14) — distinct silhouettes + behaviours, not palette swaps ──
   dustjackal:{hp:24,dmg:11,speed:82,r:14,h:26,xp:19,color:'#caa46a',kind:'charger',look:'jackal'},   // lean pack hunter: fast, low HP, telegraphed POUNCE (charger ram) — space it or it bleeds you in numbers
   cragspitter:{hp:46,dmg:13,speed:26,r:18,h:42,xp:28,color:'#9a8a6a',kind:'caster',look:'spitter',   // squat boulder-lobber: hurls ARCING rocks you sidestep; slow, tanky, kill-priority
     shot:{count:1,spread:0,speed:300,size:10,color:'#b0946a',shape:'rock',gravity:540,glow:0},shootCd:2.9},
@@ -5353,7 +5355,7 @@ function setFlatLights(){ // menus, item/skin previews, title: even, readable
   gl.uniform3f(U.uL,0.45,0.78,0.42); gl.uniform1f(U.uAmb,0.58); gl.uniform1f(U.uDif,0.46); gl.uniform3f(U.uKey,1,1,1);
   gl.uniform3f(U.uPC0,0,0,0); gl.uniform3f(U.uPC1,0,0,0); gl.uniform3f(U.uPC2,0,0,0); gl.uniform3f(U.uPC3,0,0,0); }
 function setSceneLights(p,t){ // gameplay: low cold ambient + a carried light + the nearest wall torches
-  // Zone identity includes LIGHT: Hollow Pass is a sunlit desert canyon, not a torch-lit crypt.
+  // Zone identity includes LIGHT: Hollow Canyon is a sunlit desert canyon, not a torch-lit crypt.
   if(G && G.hub){
     gl.uniform3f(U.uL,0.3,0.85,0.42); gl.uniform1f(U.uAmb,0.50); gl.uniform1f(U.uDif,0.30); gl.uniform3f(U.uKey,1.10,0.94,0.72); }
   else if(G && !G.trial && !G.side && curZone().id==='hollow' && !(STAGES[G.stageIndex]||{}).boss){
@@ -6413,11 +6415,11 @@ function abbeyOffer(back=wsResume){
  const line=s.won?'“Flour on the table again. Thanks to you, the hospice has its first hot loaves.”':
   s.safe?'“The travelers are safe across the bridge. The engineer still holds the cloister.”':
   s.water?'“The wheel turns! Take the steps by the cage. Linn needs help getting the wounded out.”':
-  '“See that dust in the channel? The Legion took the springs above our mill. A novice sent word from the abbey. She’s trapped up there with the wounded.”';
+  '“See that dust in the channel? The Legion took the springs above our mill. A novice sent word from Springfall. She’s trapped up there with the wounded.”';
  showOverlayHTML(`<div class="card" style="max-width:570px;text-align:left">
-  <p class="ovkicker">Bellbridge · West mill · Optional journey</p><h2 class="ovh">Springfall Abbey</h2>
+  <p class="ovkicker">Bellbridge · West mill · Optional journey</p><h2 class="ovh">Springfall</h2>
   <p class="ovsub">${line}</p><div class="hint" style="border-left:3px solid #75cfab;padding:8px 14px;margin:14px 0;text-align:left;line-height:1.65">
-  <b style="color:#9ee9b4">Ada · Bellbridge miller</b><br>${s.won?'The hospice carriage runs again.':'Follow the channel upstream. Bring your Hollow Pass gear.'}<br>
+  <b style="color:#9ee9b4">Ada · Bellbridge miller</b><br>${s.won?'The hospice carriage runs again.':'Follow the channel upstream. Bring your Hollow Canyon gear.'}<br>
   ${isPermadeath()?'Death erases this character.':'Return by the mill road to keep your loot.'}</div>
   ${MP.active?'<p class="hint">The mill road is a solo journey. Return outside party play to set out.</p>':'<button class="bigbtn" id="abbeyGo">Follow the mill road</button>'}
   <button class="bigbtn ghost" id="backBtn">Stay in Bellbridge</button></div>`);
@@ -6513,27 +6515,27 @@ const frontierKit={
  winIsles(){
   const bonus=awardGold(335);meta.hero=snapOf(G.p);bankNow();checkCosmetics();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('My ship! Take her pennant. Meet me at the bow for the express home.','Rook · +1 Guild Seal · +'+bonus+'g');
+  SFX.win();frontierKit.tell('My ship! Take her pennant. Meet me at the bow for the express home.','Rook · +1 Supply Crate · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  winMarsh(){
   const bonus=awardGold(310);meta.hero=snapOf(G.p);bankNow();checkCosmetics();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('We found the letters! Take the boat behind the chapel. Your Marsh Lantern glow is in the Wardrobe.','Postmaster Ina · +1 Guild Seal · +'+bonus+'g');
+  SFX.win();frontierKit.tell('We found the letters! Take the boat behind the chapel. Your Marsh Lantern glow is in the Wardrobe.','Postmaster Ina · +1 Supply Crate · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  winAbbey(){
   const bonus=awardGold(185);
   meta.hero=snapOf(G.p);bankNow();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('Nell and Bram are safe. Our hospice is open again.','Novice Linn · +1 Guild Seal · +'+bonus+'g');
+  SFX.win();frontierKit.tell('Nell and Bram are safe. Our hospice is open again.','Novice Linn · +1 Supply Crate · +'+bonus+'g');
   questUpdate();hudUpdate();
  },
  win(){
   const bonus=awardGold(420);
   meta.hero=snapOf(G.p);bankNow();
   document.getElementById('bosshpwrap').classList.remove('on');
-  SFX.win();frontierKit.tell('The ship lantern now lights Bellbridge. Take the ferry at the north quay.','Admiral defeated · +1 Guild Seal · +'+bonus+'g');
+  SFX.win();frontierKit.tell('The ship lantern now lights Bellbridge. Take the ferry at the north quay.','Admiral defeated · +1 Supply Crate · +'+bonus+'g');
   questUpdate();hudUpdate();
  }
 };
@@ -7010,7 +7012,7 @@ function showClearReward(Z,bonus,found,newSeals=0){
       <div class="vsrow"><span>Clear reward</span><b style="color:#ffd24a">+${bonus}g</b></div>
       <div class="vsrow"><span>Progress banked</span><b>Level ${G.p.level}</b></div>
       <div class="vsrow"><span>Now open</span><b>${NZ.icon} ${NZ.name}</b></div></div>
-    ${newSeals?'<p class="hint">+2 Guild Seals · Rebuild Bellbridge at the Waystone</p>':''}
+    ${newSeals?'<p class="hint">+2 Supply Crates · Rebuild Bellbridge at the Waystone</p>':''}
     ${G._cityNews?'<p class="ovsub" style="max-width:510px;margin:14px auto;color:#ffe1a0">'+G._cityNews+'</p>':''}
     ${found?BFLegendMenu.button(meta,found):""}${fieldOffer((G.homecoming?.zone??G.zone)+2,true)}<button class="bigbtn" id="hubBtn">${G.zone===0?'Enter Bellbridge':'Return to the Waystation'}</button></div>`);
   bindLegends(()=>showClearReward(Z,bonus,found,newSeals),found);bindFieldOffer((G.homecoming?.zone??G.zone)+2);document.getElementById('hubBtn').onclick=G.hub?wsResume:openHub;
@@ -7206,7 +7208,7 @@ function saltMob(theme,majority){ const pool=(THEMEMOBS[theme]||['grunt']).filte
   const mk=(ENEMY[majority]||{}).kind, diff=pool.filter(m=>ENEMY[m].kind!==mk);
   const arr=diff.length?diff:pool; return arr.length?arr[Math.floor(saltRoll()*arr.length)]:majority; }
 const SCAPES={
-  /* HOLLOW PASS (Phase 14 deep-dive) — a real canyon JOURNEY, several minutes end to end:
+  /* HOLLOW CANYON (Phase 14 deep-dive) — a real canyon JOURNEY, several minutes end to end:
      entry gorge (arch landmark) -> north corridor -> a FORK (low slot-canyon road OR a high
      ledge road, rejoining = a loop) -> the Mesa (bone-pile checkpoint, a cragspitter perched)
      -> a chasm crossing -> the expanded PILLAR field (bone hunt, galewisps diving) -> the
@@ -7711,7 +7713,7 @@ const SCAPES={
    Phase 0's spatial index made affordable. Blocky is not a compromise: this is a voxel game and a
    stepped canyon wall reads as intentional.
 
-   ONE ZONE ONLY. Hollow Pass is a canyon, which is what a heightfield does best, and it measured as
+   ONE ZONE ONLY. Hollow Canyon is a canyon, which is what a heightfield does best, and it measured as
    the most corridor-like zone in the game (aspect 2.76). The other seven keep their hand-authored
    generators untouched, so if this looks worse, nothing is lost by not adopting it. */
 /* Which zones use terrain-first generation. One entry today, deliberately: the approach has to be
@@ -9393,7 +9395,7 @@ function updateHydra(dt){
  }
  if(BFHydra.inAttack(G,p)&&G._hydraHit!==h.seq){G._hydraHit=h.seq;const e=G.enemies.find(e=>e.hydraIndex===h.head);hurtPlayer(h.attackDamage||scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8,h.x,h.z,foeHit(e,'the hydra’s '+h.kind));}
  const cue=BFBossTactics.cue(G,BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss,{jump:controlHint('jump'),dodge:controlHint('dodge')}),cueNode=document.getElementById('bosscue');cueNode.hidden=!cue;if(cue){cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}
- updateBossTactic(BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss);const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);document.getElementById('bossnametx').textContent='Free the Sea Hydra · '+BFHydra.live(G).length+' chains';const es=G.enemies.filter(e=>e.hydraChain);document.querySelector('#bosshp > i').style.width=(es.reduce((n,e)=>n+Math.max(0,e.hp),0)/(h.totalHp||1)*100)+'%';
+ updateBossTactic(BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss);const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);document.getElementById('bossnametx').textContent='Free the Sea Hydra · '+BFHydra.live(G).length+' chains';const es=G.enemies.filter(e=>e.hydraChain);setBossHealth(es.reduce((n,e)=>n+(e.dead?0:Math.max(0,e.hp)),0),h.totalHp);
  if(h.freed&&!G._hydraPaid){G._hydraPaid=true;gainXp(480);awardGold(700);adventureStoryState().notes['tc.hydra.free']={region:'storm',title:'The sea is its own again',text:'All three restraints are broken. The hydra returned to the sea. The stone climb beyond its ledges leads toward Sunspire.'};musicCue('hydra_release');toast('The hydra is free. The climb to Sunspire is open.');openWay();journalNoticeSync();}
  if(!G._hydraIntro){G._hydraIntro=true;toast('Cut the slack chains while another head attacks. Resting heads expose a weaker joint.');}questUpdate();
 }
@@ -13029,7 +13031,7 @@ function questMarkInteract(consider){
     if(m.done) continue;
     if(m.k === 'kindle') consider(m.x, m.z, 110, function(){ return {x:m.x, z:m.z, y:m.y+60,
       label:m.requires&&!G.qs[m.requires]?'Recover the caravan charter before signalling':(m.label||'Kindle the brazier'), act:function(){
-        if(m.requires&&!G.qs[m.requires]){toast('The missing charter is in the hidden rim alcove. Recover it before signalling the pass.');return;}
+        if(m.requires&&!G.qs[m.requires]){toast('The missing charter is in the hidden rim alcove. Recover it before signalling the canyon.');return;}
         m.done = true; m.lit = true; questBump(m.q, 1); SFX.pickup();
         burst(m.x, m.y+50, m.z, '#ffb347', 22);
         addText(m.x, m.y+90, m.z, 'LIT', 'var(--amber)', true); }}; });
@@ -18936,7 +18938,7 @@ const AMBIENT={
   frost:{c:'#e6f7ff',vy:-40,n:2.4,g:1},           // snow drifting down
   volcano:{c:'#ff9a4a',vy:46,n:2.4,g:1,e:1},       // embers rising, glowing
   forest:{c:'#9fd84a',vy:-14,n:1.6},               // spores/pollen
-  plains:{c:'#d6e6a4',vy:-12,n:1.4},               // Hollow Pass pollen drifting up
+  plains:{c:'#d6e6a4',vy:-12,n:1.4},               // Hollow Canyon pollen drifting up
   void:{c:'#c9a6ff',vy:14,n:1.6,e:1},              // arcane motes
   apex:{c:'#dcc0ff',vy:16,n:1.6,e:1},
   marble:{c:'#ffe6a0',vy:12,n:1.8,e:1},            // Sunspire golden light motes
@@ -18969,13 +18971,30 @@ function onBossActivate(e){ SFX.boss();
       const text=[STORY.boss[Z.boss.stage],tip].filter(Boolean).join(' ');if(text)addJournalNote(id,Z.boss.name,text);
     }
   } }
+const hpDigits=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+function healthValue(now,max){
+  // Fractional damage shouldn't make a living enemy read as dead.
+  return hpDigits.format(Math.ceil(Math.min(max,Math.max(0,now))))+' / '+hpDigits.format(Math.ceil(max));
+}
+function setBossHealth(now,max){
+  const text=document.getElementById('bossHPValue'),bar=text.parentElement;
+  const valid=Number.isFinite(now)&&Number.isFinite(max)&&max>0;
+  const show=meta.bossHPNumbers!==false&&valid;
+  bar.firstElementChild.style.width=(valid?Math.min(1,Math.max(0,now/max))*100:0)+'%';
+  if(text.hidden===show){text.hidden=!show;bar.classList.toggle('numbered',show)}
+  if(show){
+    const value=healthValue(now,max)+' HP';
+    if(text.textContent!==value)text.textContent=value;
+  }
+}
 function updateBossBar(e){
  if(e.frostOfficer)e=BFBossTactics.focus(G,e,playerAimYaw(G.p));
  if(G?.escape?.layoutVersion>=12)document.getElementById('bossnametx').textContent=BFPrisonDungeon.boss(G.floor)?.name||e.label;
  updateBossTactic(e);
  const cueNode=document.getElementById('bosscue'),cue=e.captain?BFIsles.cue(e):e.choir?BFMarsh.cue(e):e.gear&&G.frontierId==='abbey'?BFSpringfall.cue(e):e.hook?BFFrontier.cue(e):isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
  if(cueNode){cueNode.hidden=!cue||cue.safe&&document.getElementById('bossOpening')?.dataset.state==='open'||cue.text===document.getElementById('bossTactic')?.textContent;if(cue){if(cueNode.textContent!==cue.text)cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}}
- if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Hollowed Officers · '+live.length+' / 3';document.querySelector('#bosshp > i').style.width=(team.reduce((n,q)=>n+(q.dead?0:q.hp),0)/team.reduce((n,q)=>n+q.maxHp,0)*100)+'%';return;}document.querySelector('#bosshp > i').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'; }
+ if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Hollowed Officers · '+live.length+' / 3';setBossHealth(team.reduce((n,q)=>n+(q.dead?0:Math.max(0,q.hp)),0),team.reduce((n,q)=>n+q.maxHp,0));return;}
+ setBossHealth(e.hp,e.maxHp); }
 function dangerRing(x,y,z,r,color,alpha=1,arc=Math.PI,dx=0,dz=1){
   const n=Math.max(8,Math.ceil(28*arc/Math.PI)),base=Math.atan2(dz,dx),step=arc*2/n;
   if(arc<Math.PI)for(const side of [-1,1])for(let k=1;k<=8;k++){const a=base+arc*side;bx(x+Math.cos(a)*r*k/8,y+4,z+Math.sin(a)*r*k/8,4,2,4,color,color,alpha);}
@@ -21260,7 +21279,7 @@ const BESTIARY_INFO={
   charger:{name:'Ravager',tell:'Pauses, lines up, then rushes straight ahead.',lore:'A rust-red beast bred by the badlands to break shield lines.'},
   dustjackal:{name:'Dust Jackal',tell:'A fast pounce follows its brief crouch.',lore:'Canyon pack hunters that learned to follow the wind between ruined posts.'},
   cragspitter:{name:'Crag Spitter',tell:'Lobs slow arcing rocks from long range.',lore:'A stone-fed canyon brute that grinds cliff fragments into ammunition.'},
-  galewisp:{name:'Gale Wisp',tell:'Rises before diving sharply at its target.',lore:'The last breath of travelers who never escaped Hollow Pass.'},
+  galewisp:{name:'Gale Wisp',tell:'Rises before diving sharply at its target.',lore:'The last breath of travelers who never escaped Hollow Canyon.'},
   bones:{name:'Risen Bones',tell:'Gets back up once. Watch the corpse.',lore:'Old watchmen pulled upright when the dream rattled their graves.'},
   revenant:{name:'Revenant',tell:'Signals a quick forward lunge.',lore:'A fallen soldier still trying to finish an order it no longer remembers.'},
   sentinel:{name:'Sentinel',tell:'Raises the alarm - wakes everything nearby.',lore:'An empty suit of keep armor animated by a duty that outlived its wearer.'},
@@ -21280,7 +21299,7 @@ const BESTIARY_INFO={
   royalarcanist:{name:'Royal Arcanist',tell:'Fires spreading volleys of arcane bolts.',lore:'The court mage kept casting after the court—and then the world—went dark.'},
   sparkling:{name:'Arc Spark',tell:'A quick flying attacker infused with Arcane power.',lore:'Loose palace magic condensed around a restless core.'},
   brute:{name:'The Brute',tell:'Bait a charge into a cart or stone to break its guard. Strike while it is staggered; jump its ground waves.',lore:'It was livestock once. The nightmare made its anger larger than its body.'},
-  archer:{name:'Hollow Marksman',tell:'Draw her arrow into stone or spoil her aim from behind. Jump by the gold winch on the west perch to chase her across.',lore:'A Hollowed watcher ordered to stop prisoners escaping through the pass.'},
+  archer:{name:'Hollow Marksman',tell:'Draw her arrow into stone or spoil her aim from behind. Jump by the gold winch on the west perch to chase her across.',lore:'A Hollowed watcher ordered to stop prisoners escaping through the canyon.'},
   warden:{name:'The Fallen',tell:'Flank his blade, deflect a thrust with a late strike, or make him stab a pillar.',lore:'A Hollowed champion ordered to prevent anyone leaving the prison. The name remembers a person who lost their freedom, not their courage.'},
   sorcerer:{name:'Frost Sorcerer',tell:'Break the link with the shield officer. An isolated caster takes extra damage when gathering ice.',lore:'A scholar who studied Frostfell until the ancient cold began studying him.'},
   colossus:{name:'The Colossus',tell:'Turn a cooling valve to expose its armor. Strike the cooled joints; stop the repair crew.',lore:'A mountain-sized guardian forced upright by heat, stone, and nightmare.'},
@@ -21296,7 +21315,7 @@ const BESTIARY_SPECIAL={
 };
 const BESTIARY_PLACES={
   dummy:'Sparring Hall · Waystation training court',goblin:'Abyssal Descent · treasure rooms',mimic:'Campaign · disguised chests',slimelet:'Wherever a Slime splits',bosscrystal:'Boss arenas · shield phases',
-  brute:'Briar Town · Black Woods',archer:'Hollow Pass · boss arena',warden:'Ruined Keep · boss arena',sorcerer:'Frostfell · officer battle',colossus:'Emberdeep · boss arena',king:'Special boss encounters',tyrant:'Castle Duskmoor · tower peak',
+  brute:'Briar Town · Black Woods',archer:'Hollow Canyon · boss arena',warden:'Ruined Keep · boss arena',sorcerer:'Frostfell · officer battle',colossus:'Emberdeep · boss arena',king:'Special boss encounters',tyrant:'Castle Duskmoor · tower peak',
   prison_pike:'Endless Dungeon · Prison Break',prison_hound:'Endless Dungeon · Prison Break',prison_vessel:'Endless Dungeon · Prison Break',prison_guard:'Endless Dungeon · Prison Break',
   prison_bell:'Endless Dungeon · tier 1 boss',prison_maw:'Endless Dungeon · tier 2 boss',prison_unbound:'Endless Dungeon · tier 3 boss'
 };
@@ -21915,7 +21934,7 @@ function guildBoard(back=wsResume,picked=null){
    window.__saveStatus={ok:false};persist();
    if(!window.__saveStatus?.ok){
     meta.guildJobs=saved;c.built=prior;delete c.work[id];
-    toast('Could not save the order. You kept your seals.');return;
+    toast('Could not save the project. You kept your crates.');return;
    }
    town.walls.push(BFGuild.footprint(j));
    const pos={x:j.x,y:0,z:j.z+73};
@@ -21926,7 +21945,7 @@ function guildBoard(back=wsResume,picked=null){
    wsResume();
    noise({dur:.085,vol:.05});tone({f0:1180,f1:550,dur:.28,vol:.09,type:'triangle'});
    burst(j.x,56,j.z,'#efcd70',13);
-   toast(j.title+' · Crew hired · '+BFGuild.ledger(meta).left+' seals left');
+   toast(j.title+' · Crew hired · '+BFGuild.count(BFGuild.ledger(meta).left)+' left');
   };
  }
 }
@@ -21940,9 +21959,9 @@ function guildService(j,back=wsResume){
   add('Rest by the river',()=>{
    town.p.hp=effMaxHp(town.p);town.p.mana=town.p.maxMana;
    meta.hero=snapOf(town.p);persist();wsResume();SFX.pickup();
-   toast(c.patients?'Nell and Bram have brought cuttings from the abbey.':'Health and mana restored.');
+   toast(c.patients?'Nell and Bram have brought cuttings from Springfall.':'Health and mana restored.');
   });
-  add('Take the mill path · Springfall Abbey',BFSpringfall.unlocked(meta)?()=>abbeyOffer(again):null);
+  add('Take the mill path · Springfall',BFSpringfall.unlocked(meta)?()=>abbeyOffer(again):null);
  }else if(j.id==='workshop'){
   add('Compare and equip gear',()=>openBag(again));
   add('Combine equipment at the forge',c.smith?()=>openForge(again):null);
@@ -21950,7 +21969,7 @@ function guildService(j,back=wsResume){
   for(const [id,name] of Object.entries(BFGuild.regions)){
    const book={drowned:frontierOffer,abbey:abbeyOffer,marsh:mailOffer,isles:packetOffer}[id];
    const unlocked=id==='drowned'||(id==='abbey'?BFSpringfall:BFMarsh).unlocked(meta);
-   add(name+(meta.frontier?.[id]?.won?' · Cleared':unlocked?' · Set out':id==='abbey'?' · Clear Hollow Pass':' · Clear Emberdeep'),unlocked?()=>book(again):null);
+   add(name+(meta.frontier?.[id]?.won?' · Cleared':unlocked?' · Set out':id==='abbey'?' · Clear Hollow Canyon':' · Clear Emberdeep'),unlocked?()=>book(again):null);
   }
  }else if(j.id==='market'){
   add('Quartermaster · Equipment',()=>openShop(again));
@@ -21962,7 +21981,7 @@ function guildService(j,back=wsResume){
   }
  }
  const hint=j.id==='stage'?'Choose the music for this visit to Bellbridge.':j.id==='garden'?
-  (c.patients?'Nell and Bram have planted their first abbey cuttings.':'Rest here. The path to Springfall opens after Hollow Pass.'):j.desc;
+  (c.patients?'Nell and Bram have planted their first Springfall cuttings.':'Rest here. The path to Springfall opens after Hollow Canyon.'):j.desc;
  showOverlayHTML(`<div class="card guild-card">
   <p class="ovkicker">Bellbridge · ${j.place}</p><h2 class="ovh">${j.title}</h2><p class="ovsub">${hint}</p>
   ${rows.map((r,i)=>'<button class="bigbtn" data-service="'+i+'" '+(r.go?'':'disabled')+'>'+String(r.label).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</button>').join('')}
@@ -22218,11 +22237,11 @@ function trainerClassGroups(){
  const campaign=BFRiftShards.regions.map(r=>r.classId).filter(id=>CLASSES[id]&&!starters.includes(id)&&!CLASSES[id].shopUnlock);
  for(const id of CLASSIDS)if(id!=='healer'&&!starters.includes(id)&&!campaign.includes(id)&&!CLASSES[id].shopUnlock)campaign.push(id);
  const charters=CLASSIDS.filter(id=>CLASSES[id].shopUnlock).sort((a,b)=>(CLASSES[a].charter||9000)-(CLASSES[b].charter||9000)||CLASSIDS.indexOf(a)-CLASSIDS.indexOf(b));
- return [{id:'starters',title:'Starter classes',detail:'Choose your first fighting style.',ids:starters},{id:'campaign',title:'Campaign classes',detail:'Find a region’s 5 Rift Shards, then win its trial in the Rift Hall. Listed in adventure order.',ids:campaign},{id:'abbey',title:'Springfall Abbey',detail:'Follow the empty millrace after Hollow Pass. Five Abbey shards teach you to heal.',ids:['healer']},{id:'charters',title:'Gold charters',detail:'Buy these optional classes with gold.',ids:charters}];
+ return [{id:'starters',title:'Starter classes',detail:'Choose your first fighting style.',ids:starters},{id:'campaign',title:'Campaign classes',detail:'Find a region’s 5 Rift Shards, then win its trial in the Rift Hall. Listed in adventure order.',ids:campaign},{id:'abbey',title:'Springfall',detail:'Follow the empty millrace after Hollow Canyon. Five Springfall shards teach you to heal.',ids:['healer']},{id:'charters',title:'Gold charters',detail:'Buy these optional classes with gold.',ids:charters}];
 }
 function trainerClassHint(cid){
  if(cid==='healer'){
-  const left=BFSpringfall.missing(meta);return (5-left.length)+'/5 Abbey Rift Shards'+(left.length?' · '+left[0].label:'');
+  const left=BFSpringfall.missing(meta);return (5-left.length)+'/5 Springfall Rift Shards'+(left.length?' · '+left[0].label:'');
  }
  const C=CLASSES[cid];if(!C)return '';
  if(C.shopUnlock)return `Buy the <b>${C.disp} Charter</b> — <b>${(C.charter||9000).toLocaleString()}g</b>`;
@@ -22887,24 +22906,13 @@ function openWeaponStudio(back){
   buildStudioPanel();
   studioSetWeapon('scythe');
 }
-// weapon ART -> reference-icon file (bundled in /3d/weapon-icons/). Fire/frost/etc. swords use the affinity refs.
-const ART_ICON={sword:'sword',great:'greatsword',axe:'battleaxe',hammer:'warhammer',knives:'knives',dagger:'knives',
-  bow:'longbow',cross:'crossbow',javelin:'javelins',staff:'staff',rod:'staff',wand:'wand',scepter:'wand',orb:'wand',
-  spellblade:'spellblade',scythe:'scythe'};
-function studioIconFor(w){
-  if(!w) return null;
-  const affinitySpellblades={venomedge:'aff_venom_sword',umbrablade:'aff_void_sword',sunblade:'aff_holy_sword',lightbringer:'aff_holy_sword'};
-  if(affinitySpellblades[w.arche]) return affinitySpellblades[w.arche];
-  if(w.art==='sword'&&w.el){ const m={fire:'aff_fire_sword',ice:'aff_frost_sword',poison:'aff_venom_sword',arcane:'aff_arcane_sword',holy:'aff_holy_sword',void:'aff_void_sword'}; if(m[w.el]) return m[w.el]; }
-  return ART_ICON[w.art]||null;
-}
 function studioSetWeapon(arche){ if(!studio) return; studio.arche=arche;
   const w=makeWeapon(arche,'epic'); normWeapon(w); studio.p.weapon=w; studio.p.atkTimer=0; studio.proj.length=0;
   const nm=document.getElementById('wsName'); if(nm) nm.textContent=(ARCHES[arche]?ARCHES[arche].disp:arche)+' — '+(w.cls==='ranged'?'Ranged':'Melee')+(w.el?' · '+w.el:'');
   document.querySelectorAll('#wsList .wsbtn').forEach(b=>b.classList.toggle('sel',b.dataset.a===arche));
   const card=document.getElementById('wsIconCard'), img=document.getElementById('wsIconImg'), cap=document.getElementById('wsIconCap');
-  const ic=studioIconFor(w);
-  if(card&&img){ if(ic){ img.src='icons/items/weapons/'+ic+'.png?v='+VERSION3D; if(cap) cap.textContent=ARCHES[arche]?ARCHES[arche].disp:arche; card.classList.remove('hide'); } else { card.classList.add('hide'); } }
+  const ic=itemStaticAv(w);
+  if(card&&img){ if(ic){ img.src=ic; if(cap) cap.textContent=ARCHES[arche]?ARCHES[arche].disp:arche; card.classList.remove('hide'); } else { card.classList.add('hide'); } }
 }
 function studioSwing(){ if(!studio) return; const p=studio.p; if(p.atkTimer>0) return; p.swingId=(p.swingId||0)+1;
   const w=p.weapon;
@@ -23089,6 +23097,21 @@ function startRebind(id,slot,rerender){
   window.addEventListener('pointerdown',onPointer,true);
   window.addEventListener('contextmenu',onContext,true);
 }
+function hpNumberOptions(){
+  return [['bossHPNumbers','Boss HP numbers',meta.bossHPNumbers!==false],['enemyHPNumbers','Enemy HP numbers',meta.enemyHPNumbers===true]]
+    .map(([key,label,on])=>`<button class="bigbtn ghost" id="${key}" aria-pressed="${on}">${label} · ${on?'On':'Off'}</button>`).join('');
+}
+function bindHPNumbers(){
+  for(const key of ['bossHPNumbers','enemyHPNumbers']){
+    const button=document.getElementById(key);
+    if(button)button.onclick=()=>{
+      const on=button.getAttribute('aria-pressed')!=='true';
+      meta[key]=on;persistGlobal();
+      button.setAttribute('aria-pressed',String(on));
+      button.textContent=button.textContent.split(' · ')[0]+' · '+(on?'On':'Off');
+    };
+  }
+}
 function openPause(){
   beginPause();
   resumeGameAudio(true);
@@ -23112,6 +23135,7 @@ function openPause(){
       <button class="bigbtn ghost" id="fsBtn">${fullscreenLabel()}</button>
       <button class="bigbtn ghost" id="armFxBtn">🩻 Armor shown: ${meta.showArmor?'On':'Off'}</button>
       <button class="bigbtn ghost" id="dmgNumBtn">🔢 Damage numbers: ${meta.dmgNumbers!==false?'On':'Off'}</button>
+      ${hpNumberOptions()}
       <button class="bigbtn ghost" id="qualBtn">🎬 Graphics: ${qLabel()}</button>
       <button class="bigbtn ghost" id="particlesBtn">✨ Particles: ${meta.particles!==false?'On':'Off'}</button>
       <button class="bigbtn ghost" id="keybindsBtn">⌨️ Key Bindings</button>
@@ -23142,6 +23166,7 @@ function openPause(){
   bindCameraZoom();var _fv=document.getElementById('fovSlider'); if(_fv) _fv.addEventListener('input',()=>{ meta.fpsFov=BFCameraControls.fov({fpsFov:_fv.value}); var fv=document.getElementById('fovVal'); if(fv) fv.textContent=meta.fpsFov+'°'; persistGlobal(); });
   var _rd0=document.getElementById('rdSlider'); if(_rd0) _rd0.addEventListener('input',()=>{ meta.renderDist=parseFloat(_rd0.value)||1; var rv=document.getElementById('rdVal'); if(rv) rv.textContent=Math.round(meta.renderDist*100)+'%'; persistGlobal(); });
   document.getElementById('armFxBtn').onclick=()=>{ meta.showArmor=!meta.showArmor; persist(); openPause(); };
+  bindHPNumbers();
   { const _dn=document.getElementById('dmgNumBtn'); if(_dn) _dn.onclick=()=>{ meta.dmgNumbers=(meta.dmgNumbers===false); persistGlobal(); openPause(); }; }
   { const _qb=document.getElementById('qualBtn'); if(_qb) _qb.onclick=()=>{ cycleQuality(); openPause(); }; }
   { const _pt=document.getElementById('particlesBtn'); if(_pt) _pt.onclick=()=>{ meta.particles=(meta.particles===false); persistGlobal(); openPause(); }; }
@@ -23167,7 +23192,7 @@ function organizePauseSettings(query){
     ['Controls & camera',['keybindsBtn','padBtn','camBtn','sensSlider','fovSlider','cameraZoomSlider']],
     ['Graphics & appearance',['qualBtn','rdSlider','fsBtn','particlesBtn','armFxBtn','resolutionBtn','fpsBtn']],
     ['Audio & voices',['musSlider','sfxSlider','narrationOn','narrationSlider','dialogueVoice','dialogueTTS','dialogueVolSlider','rewardSoundplayer','rewardSoundclass','actionDetailRow','combatDetailRow','rewardPreviewLink']],
-    ['Accessibility & guidance',['readingSizeBtn','shakeBtn','reduceMoBtn','dmgNumBtn','objectiveArrowsBtn','friendArrowsBtn','tutTogBtn']],
+    ['Accessibility & guidance',['readingSizeBtn','shakeBtn','reduceMoBtn','dmgNumBtn','bossHPNumbers','enemyHPNumbers','objectiveArrowsBtn','friendArrowsBtn','tutTogBtn']],
     ['Help & tutorial',['helpBtn','playtestBtn','skipTrialBtn','jetBtn']]
   ];
   for(const [title,ids]of groups){const section=document.createElement('details');section.className='settingsSection';section.open=openPauseSettingsV2.section===title;const summary=document.createElement('summary');summary.innerHTML=uiIcon(['settings-controls','settings-graphics','settings-audio-voices','settings-accessibility','settings-help'][groups.findIndex(g=>g[0]===title)])+' '+title;section.append(summary);const contents=document.createElement('div');contents.className='settingsContents';section.append(contents);card.insertBefore(section,back);
@@ -23195,6 +23220,7 @@ function openPauseSettingsV2(fromTitle){
       <button class="bigbtn ghost" id="fsBtn">${fullscreenLabel()}</button>
       <button class="bigbtn ghost" id="armFxBtn">🩻 Armor shown: ${meta.showArmor?'On':'Off'}</button>
       <button class="bigbtn ghost" id="dmgNumBtn">🔢 Damage numbers: ${meta.dmgNumbers!==false?'On':'Off'}</button>
+      ${hpNumberOptions()}
       <div class="setrow"><label for="qualBtn">Graphics quality</label><select id="qualBtn">${[['high','High · most detail'],['medium','Medium · balanced'],['low','Low · best performance']].map(([id,label])=>`<option value="${id}" ${(meta.quality||'high')===id?'selected':''}>${label}</option>`).join('')}</select></div>
       <button class="bigbtn ghost" id="resolutionBtn">3D resolution: ${meta.nativeResolution===true?'Native display':'Auto · smoother play'}</button>
       <button class="bigbtn ghost" id="fpsBtn" aria-pressed="${meta.showFps===true}">FPS counter: ${meta.showFps===true?'On':'Off'}</button>
@@ -23230,6 +23256,7 @@ function openPauseSettingsV2(fromTitle){
   bindCameraZoom();const fv=document.getElementById('fovSlider'); if(fv) fv.addEventListener('input',()=>{ meta.fpsFov=BFCameraControls.fov({fpsFov:fv.value}); const v=document.getElementById('fovVal'); if(v) v.textContent=meta.fpsFov+'°'; persistGlobal(); });
   const rd=document.getElementById('rdSlider'); if(rd) rd.addEventListener('input',()=>{ meta.renderDist=parseFloat(rd.value)||1; const v=document.getElementById('rdVal'); if(v) v.textContent=Math.round(meta.renderDist*100)+'%'; persistGlobal(); });
   document.getElementById('armFxBtn').onclick=()=>{ meta.showArmor=!meta.showArmor; persist(); openPauseSettingsV2(); };
+  bindHPNumbers();
   document.getElementById('dmgNumBtn').onclick=()=>{ meta.dmgNumbers=(meta.dmgNumbers===false); persistGlobal(); openPauseSettingsV2(); };
   {const qb=document.getElementById('qualBtn');if(qb)qb.onchange=e=>{if(!['high','medium','low'].includes(e.target.value))return;meta.quality=e.target.value;persistGlobal();resize();openPauseSettingsV2();};}
   { const pt=document.getElementById('particlesBtn'); if(pt) pt.onclick=()=>{ meta.particles=(meta.particles===false); persistGlobal(); toast(meta.particles!==false?'✨ Particles: On':'✨ Particles: Off'); openPauseSettingsV2(); }; }
@@ -25453,11 +25480,16 @@ function drawHpBar3(e){
   const namedElite=!!(e.campaignElite||e.legendGuardian);
   const s=project(e.x,(e.y||0)+(e.h||38)+(namedElite?32:18),e.z);
   if(!s||s[0]<-60||s[0]>VW+60||s[1]<-40||s[1]>VH+40||!BFEnemyHealth.visible(G,e,G.time||0))return;
-  hpBars.push({x:s[0],y:s[1],f:Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp))),elite:namedElite,raider:!!(e.briarRole||e.homeRaid||e.patrolGroup),name:e.label&&!/^(elite|boss)$/i.test(e.label)?e.label:(e.elite?'Elite ':'')+bestiaryName(e.type||'enemy'),level:e.dummy?0:enemyEncounterLevel(e),dummy:!!e.dummy,training:!!(e.dummy||e.practice)});
+  hpBars.push({x:s[0],y:s[1],hpText:meta.enemyHPNumbers===true&&e.maxHp>0?healthValue(e.hp,e.maxHp):null,f:Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp))),elite:namedElite,raider:!!(e.briarRole||e.homeRaid||e.patrolGroup),name:e.label&&!/^(elite|boss)$/i.test(e.label)?e.label:(e.elite?'Elite ':'')+bestiaryName(e.type||'enemy'),level:e.dummy?0:enemyEncounterLevel(e),dummy:!!e.dummy,training:!!(e.dummy||e.practice)});
   if(e.st){const keys=[];for(const k in e.st){const n=Math.floor(e.st[k]);if(n>=1)keys.push([k,n]);}
     if(keys.length){statPips.push({x:s[0],y:s[1]-30*DPR,keys});}}
 }
 
+function drawHealthValue(c,b){
+  c.save();c.textAlign='center';c.textBaseline='middle';c.font='bold '+(11*DPR)+'px system-ui,sans-serif';
+  c.lineJoin='round';c.lineWidth=2.8*DPR;c.strokeStyle='#220f1d';c.fillStyle='#fff9ed';
+  c.strokeText(b.hpText,b.x,b.y+8*DPR);c.fillText(b.hpText,b.x,b.y+8*DPR);c.restore();
+}
 let hpBars=[], statPips=[];
 const hpCanvas=document.createElement('canvas');hpCanvas.id='enemyhealth'; // tiny 2D overlay for enemy hp bars
 hpCanvas.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4;width:100%;height:100%;';
@@ -25516,21 +25548,25 @@ function drawHpBars(){
       if(b.ping!=null){c.font='9px system-ui';c.fillStyle=b.ping<60?'#54d06a':b.ping<130?'#e8c23d':'#e8453d';c.fillText(b.ping+'ms',0,20);}
       c.restore();continue;
     }
+    if(b.hpText){
+      c.font='bold '+(11*DPR)+'px system-ui,sans-serif';
+      b.numberWidth=Math.ceil(c.measureText(b.hpText).width+14*DPR);
+    }
     if(b.elite){
-      const w=104*DPR,h=8*DPR;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold '+(12*DPR)+'px system-ui,sans-serif';
+      const w=Math.max(104*DPR,b.numberWidth||0),h=(b.hpText?16:8)*DPR;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold '+(12*DPR)+'px system-ui,sans-serif';
       c.lineWidth=3*DPR;c.strokeStyle='#13151c';c.strokeText('◆ '+b.name+' · Lv '+b.level,b.x,b.y-7*DPR);c.fillStyle='#f0c36c';c.fillText('◆ '+b.name+' · Lv '+b.level,b.x,b.y-7*DPR);
       c.fillStyle='#161923';c.fillRect(b.x-w/2-2*DPR,b.y-2*DPR,w+4*DPR,h+4*DPR);c.strokeStyle='#a47a37';c.lineWidth=DPR;c.strokeRect(b.x-w/2-DPR,b.y-DPR,w+2*DPR,h+2*DPR);
-      c.fillStyle='#e8453d';c.fillRect(b.x-w/2,b.y,w*b.f,h);continue;
+      c.fillStyle='#e8453d';c.fillRect(b.x-w/2,b.y,w*b.f,h);if(b.hpText)drawHealthValue(c,b);continue;
     }
     if(!b.pet&&b.name){c.textAlign='center';c.textBaseline='alphabetic';c.font='bold '+(10*DPR)+'px system-ui,sans-serif';c.lineWidth=3*DPR;c.strokeStyle='#13151c';c.strokeText(b.name+(b.training&&!b.dummy?'':' · Lv '+b.level),b.x,b.y-6*DPR);c.fillStyle='#ead6af';c.fillText(b.name+(b.training&&!b.dummy?'':' · Lv '+b.level),b.x,b.y-6*DPR);}
     if(b.pet&&b.name){   // ally pet: small name label above its bar
       c.textAlign='center'; c.textBaseline='alphabetic'; c.font='bold 9px system-ui,sans-serif';
       c.fillStyle='rgba(0,0,0,0.6)'; c.fillText(b.name, b.x+0.6, b.y-4.4);
       c.fillStyle='#9be7b0'; c.fillText(b.name, b.x, b.y-5); }
-    const width=(b.pet?32:62)*DPR,height=(b.pet?3:6)*DPR;
+    const width=Math.max((b.pet?32:62)*DPR,b.numberWidth||0),height=(b.hpText?16:b.pet?3:6)*DPR;
     c.fillStyle='#171b24';c.fillRect(b.x-width/2-2,b.y-2,width+4,height+4);
     c.fillStyle='#4a2426';c.fillRect(b.x-width/2,b.y,width,height);
-    c.fillStyle=b.pet?'#55d78b':b.training&&!b.dummy?'#aeb7bf':'#ed4845';c.fillRect(b.x-width/2,b.y,width*b.f,height); }
+    c.fillStyle=b.pet?'#55d78b':b.training&&!b.dummy?'#aeb7bf':'#ed4845';c.fillRect(b.x-width/2,b.y,width*b.f,height);if(b.hpText)drawHealthValue(c,b); }
   // elemental status icons: the same readable voxel emblems used by affinity/status tooltips
   c.textAlign='center'; c.textBaseline='middle'; c.font='bold 8px system-ui,sans-serif';
   for(const sp of statPips){ const n=sp.keys.length, pw=19, tot=n*pw, x0=sp.x-tot/2, y=sp.y-9;
@@ -26376,6 +26412,8 @@ function itemStaticAv(item){
     return 'icons/armor_'+item.slot+'_'+item.rarity+'.png?v='+VERSION3D;
   }
   if(item.cls){
+    const portrait=window.BFWeaponPortrait?.(item);
+    if(portrait)return portrait;
     const map={sword:'sword',saber:'sword',dagger:'knives',axe:'battleaxe',great:'greatsword',hammer:'warhammer',scythe:'scythe',flameblade:'flameblade',frostbrand:'frostbrand',runeblade:'runeblade',venomedge:'aff_venom_sword',umbrablade:'aff_void_sword',sunblade:'aff_holy_sword',lightbringer:'aff_holy_sword',voidscythe:'voidscythe',iansblade:'iansblade',bow:'longbow',crossbow:'crossbow',knives:'knives',javelin:'javelins',staff:'staff',wand:'wand',spellblade:'spellblade',firestaff:'firestaff',frostwand:'frostwand',arcaneorb:'arcaneorb',stormrod:'stormrod',plaguestaff:'plaguestaff',holyscepter:'holyscepter'};
     const aff={fire:'fire',ice:'frost',poison:'venom',arcane:'arcane',holy:'holy',void:'void'};
     // Dedicated signature-weapon portraits; legacy archetypes retain the same artwork.
@@ -27417,7 +27455,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./mob3d.js?v=2471":"./mob3d.js?v=2478a","./mob3d.js?v=2469":"./mob3d.js?v=2478a","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2465","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2478","./district-art.js?v=2455":"./district-art.js?v=2478","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2478a","./mob3d.js?v=2418f":"./mob3d.js?v=2478a","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2478a","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2478a","./mob3d.js?v=2216":"./mob3d.js?v=2478a","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2478a","./mob3d.js?v=2311":"./mob3d.js?v=2478a","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
+<script type="importmap">{"imports":{"./mob3d.js?v=2471":"./mob3d.js?v=2478a","./mob3d.js?v=2469":"./mob3d.js?v=2478a","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2465","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2478","./district-art.js?v=2455":"./district-art.js?v=2478","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2478a","./mob3d.js?v=2418f":"./mob3d.js?v=2478a","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2478a","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2478a","./mob3d.js?v=2216":"./mob3d.js?v=2478a","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2478a","./mob3d.js?v=2311":"./mob3d.js?v=2478a","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -27433,13 +27471,13 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2473"></script>
+<script type="module" src="./hero3d.js?v=2479"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data
      layer the game depends on at load to replay saved edits, and a fault in the UI must never be
      able to stop a level from applying them. Loaded last, and inert until F2. -->
 <script type="module" src="./editor_mode.js"></script>
-<script src="./visual-qa.js?v=1968"></script>
+<script src="./visual-qa.js?v=2479"></script>
 </body>
 </html>

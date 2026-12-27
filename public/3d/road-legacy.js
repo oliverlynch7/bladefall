@@ -3,7 +3,7 @@
 'use strict';
 const clamp=(n,a,b)=>Number.isInteger(n)?Math.max(a,Math.min(b,n)):a;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const region=['Briar','Hollow Pass','the Keep','Frostfell','Emberdeep','Storm Coast','Sunspire','Castle Duskmoor'];
+const region=['Briar','Hollow Canyon','the Keep','Frostfell','Emberdeep','Storm Coast','Sunspire','Castle Duskmoor'];
 function read(raw){return extras(raw)}
 function book(m){return (m.fieldBook??=root.BFDeeds.read()).road??=read()}
 function award(g,tag,name,note,c='#efcb88'){root.BFAerth?.award(g,tag,name,note,c,.12)}

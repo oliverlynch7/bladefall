@@ -4,7 +4,7 @@ import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
 import {claimSurface} from './surface-regions.js?v=1972';
-/* Hollow Pass: warm sandstone canyon scenery over the authored collision surfaces. */
+/* Hollow Canyon: warm sandstone canyon scenery over the authored collision surfaces. */
 import * as THREE from './three.module.js';
 import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 const kit=new Map(),dummy=new THREE.Object3D(),CHUNK=400;
@@ -23,7 +23,7 @@ export function loadHollow(){
 }
 const material=campaignMaterial('stone',{vertexColors:true}),woodMaterial=campaignMaterial('wood',{vertexColors:true});
 export function buildHollow(scene,w){
-  const root=new THREE.Group();root.name='Hollow Pass · The Wind-carved Canyon';
+  const root=new THREE.Group();root.name='Hollow Canyon · The Wind-carved Canyon';
   const bins=new Map(),obstacles=new WeakSet(),ribbons=[],owned=[],windbreaks=[],occluders=new Map();let floors=0,source=null;
   function add(name,x,y,z,sx=1,sy=sx,sz=sx,color=null,rot=0,finish='stone'){const cell=Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK),key=cell+'|'+name+'|'+(finish||'');if(!bins.has(key))bins.set(key,{cell,name,finish,list:[]});bins.get(key).list.push({x,y,z,sx,sy,sz,color,rot,source});}
   const block=(x,y,z,ww,h,d,c)=>add(Math.min(ww,h,d)<=2?'timber':'stone',x,y,z,ww,h,d,c);

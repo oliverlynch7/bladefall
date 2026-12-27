@@ -5,7 +5,7 @@ window.BFBellbridge=(()=>{
   'The gates are open. Thomas and the neighbors reached Bellbridge. The Beastkeeper has led the animals to the market pens.',
   'The Smith came home with the prisoners. The forge is lit again in Bellbridge Market.',
   'The Stylist is back at work. With the Smith’s tools, the freed masons have shored up the watchtower stairs. The high road to Frostfell is open.',
-  'The patrol has cleared the pass. Foreman Bram has reopened the freight line behind the Watchtower bell.',
+  'The patrol has cleared the canyon. Foreman Bram has reopened the freight line behind the Watchtower bell.',
   'New iron from the furnace has replaced the broken winch. The harbor bridge is down. Take ship for Storm Coast.',
   'The shipping lanes are clear. The Sunspire ferry sails from Tidewatch.',
   'From the watchtower the sentries have marked a way to Castle Duskmoor.'
@@ -122,7 +122,7 @@ window.BFBellbridge=(()=>{
   if(near&&g._cityHint!==near)toast({
    watch:'Stairs collapsed · Free the masons in Ruined Keep to rebuild the high road.',
    port:'Winch broken · Bring iron back from Emberdeep to lower the bridge.',
-   smith:'Forge cold · Find the Smith among the prisoners in Hollow Pass.',
+   smith:'Forge cold · Find the Smith among the prisoners in Hollow Canyon.',
    stylist:'Shop shuttered · The Stylist was taken to Ruined Keep.'
   }[near]);
   g._cityHint=near;

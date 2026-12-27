@@ -334,7 +334,7 @@ export function buildBriarBetaArt(world){
   // The linkage makes the weight-operated gate legible from the yard.
   beam([-475,8,-490],[-600,8,-700],3,'#c4aa6c');
  }else{
-  sign(0,160,-4620,'HOLLOW PASS →');sign(-600,130,-1100,'LOGGING CAMP');
+  sign(0,160,-4620,'HOLLOW CANYON →');sign(-600,130,-1100,'LOGGING CAMP');
   // The abandoned timber watch gives the optional climb a visible destination
   // from the northern trail. Its beams support the actual collision decks.
   const watch=s.plats.filter(q=>q.id.startsWith('watch'));

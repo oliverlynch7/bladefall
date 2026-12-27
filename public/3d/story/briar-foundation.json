@@ -857,7 +857,7 @@
         },
         {
           "id": "prisoners",
-          "text": "What are they doing out here?",
+          "text": "Why are they headed for Hollow Canyon?",
           "next": "briar.lewis.prisoners",
           "effects": [],
           "when": [],
@@ -912,7 +912,7 @@
       }
     },
     "briar.lewis.prisoners": {
-      "text": "They took prisoners north toward Hollow Pass. The guards know their names, but show no mercy.",
+      "text": "They took prisoners north. The guards know their names, but show no mercy.",
       "choices": [
         {
           "id": "route",

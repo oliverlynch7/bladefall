@@ -1,6 +1,6 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
-import {syncTown} from './town-life.js?v=2465';
+import {syncTown} from './town-life.js?v=2479';
 import {syncLastHall} from './last-hall-art.js?v=2473';
 import {syncCommandRoad} from './command-road-art.js?v=2472';
 import {syncNave} from './nave-art.js?v=2471';
@@ -13,7 +13,7 @@ import {syncQuarry} from './quarry-art.js?v=2466';
 import {syncSurvey} from './hanging-survey-art.js?v=2466';
 import {syncBakery} from './bakers-row-art.js?v=2465';
 import {syncLife} from './aerth-world.js?v=2432';
-import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2450';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2479';
 import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2450';
 import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2450';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
@@ -34,7 +34,7 @@ import {weaponTint} from './weapon-style.js?v=2030';
 import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
 import {syncCosmetics,disposeCosmetics,cosmeticStats} from './cosmetic3d.js?v=2461';
 import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2435';
-import {syncRiftShards} from './rift-shard3d.js?v=1997';
+import {syncRiftShards} from './rift-shard3d.js?v=2479';
 import {syncNpcs} from './npc3d.js?v=2458';
 import {syncProjectiles} from './projectile3d.js?v=2450';
 import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.js?v=2259';
@@ -63,7 +63,7 @@ import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
-import { WORLD3D, syncWorld } from './world3d.js?v=2462';
+import { WORLD3D, syncWorld } from './world3d.js?v=2479';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2471';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -2070,7 +2070,7 @@ function peerRig(p, key){
    which is the same guard the local hero has always used. */
 function armPeer(rec, p){
   const w = p && p.weapon, a = w ? w.art : null, r = w ? w.rarity : null;
-  const key=[a,r,w?.intrinsic,w?.arche,w?.lineage].join('|');
+  const key=[a,r,w?.intrinsic,w?.arche,w?.lineage,w?.el].join('|');
   if(rec.arming || key===rec.weaponKey) return;
   rec.art = a; rec.rar = r; rec.weaponKey=key; rec.arming = true;
   queueEquip(() => equipWeapon(rec.holder, { model: rec.model, weapon: w || null }))
@@ -2092,7 +2092,7 @@ function showOnly(node){
 let _lastArt = null, _lastRar = null, _reArming = false, _frameDt = 1 / 60, _syncedFrame = -1;
 let _lastWeaponKey=null;
 function syncLocalEquipment(){
-  const w=window.__BF3?.G?.p?.weapon,key=[HERO3D.model,w?.art,w?.rarity,w?.intrinsic,w?.arche,w?.lineage].join('|');
+  const w=window.__BF3?.G?.p?.weapon,key=[HERO3D.model,w?.art,w?.rarity,w?.intrinsic,w?.arche,w?.lineage,w?.el].join('|');
   if(!actor||!HERO3D.ready||_reArming||key===_lastWeaponKey)return;
   _lastWeaponKey=key;_lastArt=w?.art;_lastRar=w?.rarity;_reArming=true;
   equipForClass().finally(()=>{_reArming=false;});
@@ -2452,12 +2452,12 @@ window.__hero3dPreview = (canvas, opts={}) => {
    rec.mixer=new THREE.AnimationMixer(clone);const idle=g.animations?.find(a=>/idle/i.test(a.name));if(idle){rec.mixer.clipAction(idle).play();rec.mixer.update(.01);}
    rec.weaponKey=null;rec.gripState={};
   }
-  const gear=opts.weapon,weaponKey=[gear?.art,gear?.rarity,gear?.intrinsic,gear?.arche].join('|');
+  const gear=opts.weapon,weaponKey=[gear?.art,gear?.rarity,gear?.intrinsic,gear?.arche,gear?.lineage,gear?.el].join('|');
   if(rec.weaponKey!==weaponKey){
    rec.weaponKey=weaponKey;
    const holder=rec.holder,current=()=>_pv===rec&&rec.holder===holder&&rec.weaponKey===weaponKey;
    queueEquip(()=>current()?equipWeapon(holder,{model:want,weapon:gear||null}):null).then(()=>{
-    if(current()){rec.fittedLook=null;rec.bounds=null}
+    if(current()){colorWeapon(holder,gear);rec.fittedLook=null;rec.bounds=null}
    }).catch(e=>console.warn('Creator weapon preview',e));
   }
   const lt=opts.lookTier||0,lk=(opts.classId||'warrior')+':'+lt;

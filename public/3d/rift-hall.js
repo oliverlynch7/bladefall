@@ -1,7 +1,7 @@
 /* Personal Hall access. World conversations never transfer another player's shards. */
 (function(root){
  'use strict';
- const names=['Briar Town','Hollow Pass','Ruined Keep','Frostfell','Emberdeep','Storm Coast','Sunspire Palace','Castle Duskmoor'];
+ const names=['Briar Town','Hollow Canyon','Ruined Keep','Frostfell','Emberdeep','Storm Coast','Sunspire Palace','Castle Duskmoor'];
  const classes=['Berserker','Ninja','Reaper','Chronomancer','Pyromancer','Pirate','Paladin','Necromancer'];
  function normalize(value){return [...new Set((Array.isArray(value)?value:[]).filter(id=>root.BFRiftShards.regions.some(r=>r.id===id)))].sort()}
  function frames(meta,zones,trials){return root.BFRiftShards.regions.map((r,i)=>{

@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const themes=[
  ['Keep Briar safe','Push the raiders away from the farms so the neighbors can gather supplies.','Guard the forest route','Cut down the patrols searching for the fleeing villagers.','Raid leader'],
- ['Clear the cliff paths','Thin the patrols blocking the climb through Hollow Pass.','Cover the rescued travelers','Keep the canyon paths clear while the prisoners escape.','Cliff captain'],
+ ['Clear the cliff paths','Thin the patrols blocking the climb through Hollow Canyon.','Cover the rescued travelers','Keep the canyon paths clear while the prisoners escape.','Cliff captain'],
  ['Break the siege patrol','Drive the Legion away from the Keep workshops.','Protect the prison exit','Clear the patrols hunting the freed prisoners.','Prison captain'],
  ['Secure the mountain camps','Clear hostile creatures and patrols around the climb.','Protect the escape from the caves','Thin the enemies that could follow Ellis out of the mountain.','Mountain hunter'],
  ['Disrupt the weapon crews','Defeat the Legion troops guarding its weapon supply.','Cut off furnace support','Stop the troops protecting the furnace while the workers escape.','Forge captain'],

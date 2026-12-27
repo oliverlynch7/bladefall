@@ -6,7 +6,7 @@ const people={
  bren:{name:'Bren',role:'Toll keeper',gear:'Tower shield',color:'#e9b66e',hp:138,dmg:7,reach:53,speed:151,cycle:1.55,
   need:'Clear the western camp in Black Woods. Free Bren by the tent and silence the signal for the relief watch.',style:'Steps into a charge and stops it with his shield. Needs 7½ seconds to brace again. Slow against archers.'},
  nell:{name:'Nell Reed',role:'Field medic',gear:'Linen satchel',color:'#94dac1',hp:78,dmg:4,reach:42,speed:207,cycle:1.85,
-  need:'Guide both patients to safety in Springfall Abbey.',style:'Below 46% health, Nell reaches you and binds wounds for 12% every 21 seconds. A hit interrupts her.'},
+  need:'Guide both patients to safety in Springfall.',style:'Below 46% health, Nell reaches you and binds wounds for 12% every 21 seconds. A hit interrupts her.'},
  tess:{name:'Tess',role:'Surveyor',gear:'Rope bow',color:'#f8cc7c',hp:76,dmg:7,reach:318,speed:193,cycle:1.55,
   need:'Free the north prisoners in Lost Canyon and find her map case.',style:'Snares runners. Shooting downhill doubles the snare. Backs away when surrounded.'},
  orin:{name:'Orin',role:'Foundry hand',gear:'Forge hammer',color:'#ff956b',hp:121,dmg:15,reach:60,speed:169,cycle:2.28,

@@ -76,7 +76,12 @@ const icons=new WeakMap();
 function canShow(w,name){return !!w&&!w.intrinsic&&(w.art==='cross'||!!WEAPON_GRIPS[name])}
 // Take one square still from the portrait renderer. Never create another GL context.
 function treasureIcon(gear,img,lookup){
- if(!gear?.arche||!img||view||disabled)return;
+ if(!gear?.arche||!img)return;
+ const portrait=window.BFWeaponPortrait?.(gear);
+ if(portrait){
+  img.src=portrait;img.alt=gear.name||'';img.classList.add('find-model');return;
+ }
+ if(view||disabled)return;
  const name=lookup(gear);
  if(!canShow(gear,name))return;
  let copy;

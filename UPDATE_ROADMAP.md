@@ -4678,3 +4678,11 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Aftercare on Mend and Echoing Mend now absorbs one hit without requiring an active Shelter. The three-second limit and 6% cap stay the same.
 - Carry the upgrade through party messages when the sender has it equipped. The recipient still checks the caster and owns their HP.
 - Verified self-healing, both directions of a local WebRTC pair, expiry, an ordinary unupgraded cast and an older Mage reload. Extended the regression coverage to the party relay and player damage path. Refreshed older co-op fixtures for travel, allies and shipwreck rescue.
+
+### 2.479.0 · Riftlight
+
+- Springfall, Hollow Canyon and Supply Crates now appear throughout travel, rewards, rebuilding and training. Kept existing saves, costs and first-clear receipts. Shortened Lewis’s original recording and matched the dialogue.
+- Rebuilt the purple Rift Shard with split facets, a luminous seam, a broken setting and orbiting chips. Rendered its HUD and journal icon from the same geometry.
+- Baked 475 item portraits from the actual Three.js weapon rigs. The bag, equipment, treasure, forge, shop and studio share them. The build script lives in harness/weapon-portraits.js. Retained class art for unarmed attacks. Equipment now refreshes its appearance when the affinity changes.
+- Search settings for “HP numbers” to control boss and enemy values separately. Boss numbers are enabled by default, including the shared meters for officers and chains.
+- Staged browser checks covered an old Mage save, a repeated load, equipment colors, the shop and bag, buying and retaining the garden, a Springfall shard pickup, the Brute, Hollowed Officers and Sea Hydra bars, saved settings and a narrow screen. No campaign replay or new unlockable classes in this patch.\n

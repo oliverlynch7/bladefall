@@ -231,7 +231,7 @@ function hunt(g,s,api){
   if(exposed)cue(s,'The Marksman can see the high rope. Keep moving.','The hanging survey');
   const a={...point(x,z,y+45),type:'archer',hp:1,maxHp:1,active:true,h:78,r:24,shotW:1.75,shotAim:{},yaw:0,age:0};
   s.actors.push(a);s.archer=a;s.danger=true;
-  if(!j)cue(s,s.i===2?'The Marksman has the ridge. Get behind stone.':'Lead her shot into the cage guards.','Hollow Pass');
+  if(!j)cue(s,s.i===2?'The Marksman has the ridge. Get behind stone.':'Lead her shot into the cage guards.','Hollow Canyon');
  }
  const a=s.archer;if(!a)return;
  a.age+=api.dt;s.danger=true;a.shotW=max(0,1.75-a.age);a.shotReleaseT=a.age>1.75?max(0,2.14-a.age):0;

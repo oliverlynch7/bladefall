@@ -98,7 +98,7 @@ const replay={G:{zone:6,p:{level:14}},SFX:{win(){}},showGameUI(){},zoneOf:()=>({
 vm.createContext(replay);vm.runInContext(reward,replay);
 for(const seals of [0,2]){
  replay.showClearReward({name:'Sunspire',id:'palace',boss:{name:'Colossus'}},710,null,seals);
- assert.match(replay.last,/hubBtn/);assert.equal(replay.last.includes('+2 Guild Seals'),!!seals);
- replay.again();assert.equal(replay.last.includes('+2 Guild Seals'),!!seals);
+ assert.match(replay.last,/hubBtn/);assert.equal(replay.last.includes('+2 Supply Crates'),!!seals);
+ replay.again();assert.equal(replay.last.includes('+2 Supply Crates'),!!seals);
 }
 console.log('Replay, first clear and reward detail redraw passed');

@@ -246,12 +246,12 @@
     "briar.lewis.prisoners": {
       "id": "briar.lewis.prisoners",
       "speaker": "lewis",
-      "text": "They took prisoners north toward Hollow Pass. The guards know their names, but show no mercy.",
-      "sha256": "97a5f9cd732277a7a1d9d52282206d261a4a237b3d56884f59d0e9bbbc0a9566",
+      "text": "They took prisoners north. The guards know their names, but show no mercy.",
+      "sha256": "846aec39bc2a86162792966c8d01645a7e3de32d6b11725f26278aaec845bd2e",
       "file": "public/3d/story/briar-foundation.json",
-      "audio": "./npc-voices/briar.lewis.prisoners-97a5f9cd7322.mp3",
+      "audio": "./npc-voices/briar.lewis.prisoners-846aec39bc2a.mp3",
       "option": "B",
-      "audio_sha256": "f41e9a0057b8685cfe1ca6f924db9148e9d8be77881a9181d8ceb1d88c124131"
+      "audio_sha256": "09806065eecdc3b833b529b72c7276e07e18bc7c004f894cd064bb725a4d1f14"
     },
     "briar.lewis.waiting": {
       "id": "briar.lewis.waiting",

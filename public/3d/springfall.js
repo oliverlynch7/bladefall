@@ -4,7 +4,7 @@
 'use strict';
 const {hypot,abs,min,max,atan2,PI}=Math;
 const pt=(x,z,y=0)=>({x,z,y}),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
-const name='Springfall Abbey',mill=pt(-439,119),start=pt(-132,864),west=pt(-485,387),east=pt(395,268);
+const name='Springfall',mill=pt(-439,119),start=pt(-132,864),west=pt(-485,387),east=pt(395,268);
 const lift=pt(0,83),top=128,ward=pt(15,-218,top),threshold=pt(0,-1012,top),
  wheel=pt(-333,-1490,top),home=pt(0,-1895,top);
 const path=[ward,pt(366,-218,top),pt(366,-704,top),pt(0,-704,top),pt(0,-966,top)];
@@ -123,7 +123,7 @@ function interact(g,api){
  function use(q,label,act,range=94){
   return dist(q,p)<range&&abs(p.y-q.y)<47?{...q,y:q.y+49,label,act}:null;
  }
- if(!r)return g.hubArt?.westMill?use(mill,'Miller Ada · Springfall Abbey',api.abbey,96):null;
+ if(!r)return g.hubArt?.westMill?use(mill,'Miller Ada · Springfall',api.abbey,96):null;
  const s=r.state;
  return use(start,'Mill road · Return to Bellbridge',api.leave,110)||
   (!s.west&&use(west,'Open the meadow sluice',()=>{

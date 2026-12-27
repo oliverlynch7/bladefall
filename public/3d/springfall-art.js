@@ -18,7 +18,7 @@ export function buildMiller(root,q){
 }
 export function buildAbbey(r){
  const root=new T.Group(),{kit,node,batch}=yard(root),a=kit(root),{box,post,part,rope,lamp,flag}=a;
- root.name='Springfall Abbey';
+ root.name='Springfall';
  const s=r.state,points=window.BFSpringfall;
  // Chalk cliffs, sedges, meadows and a distant blue-green horizon.
  box('#3d9eaa',0,-25,-500,9000,12,8700,0,'water');

@@ -2,7 +2,7 @@
 window.BFHomecoming=(()=>{
  const scenes=[
   ['Bellbridge is free','Thomas and your neighbors made it inside.',[-94,177,661,0,68,-103]],
-  ['The forge is burning','The Smith has come home from Hollow Pass.',[-390,113,111,-601,56,208]],
+  ['The forge is burning','The Smith has come home from Hollow Canyon.',[-390,113,111,-601,56,208]],
   ['The high road reopens','The masons have rebuilt the stairs. The Stylist is back.',[92,152,-343,0,112,-1015]],
   ['The freight line reopens','Foreman Bram can take you to Emberdeep. Find him behind the bell.',[115,198,-1499,0,168,-1795]],
   ['Tidewatch lowers the bridge','Emberdeep iron holds the winch. The harbor is open.',[698,171,-16,1140,54,-88]],
@@ -30,7 +30,7 @@ window.BFHomecoming=(()=>{
   const [title,line]=scenes[s.zone];
   panel=document.createElement('aside');
   panel.id='homecoming';panel.role='status';
-  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.seals?'  ·  +2 Guild Seals at the Waystone':'')+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
+  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.seals?'  ·  +2 Supply Crates at the Waystone':'')+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
    const el=document.createElement(tag);el.textContent=text;panel.append(el);
   }
   document.body.append(panel);

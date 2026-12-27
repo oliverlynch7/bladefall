@@ -8,7 +8,7 @@ function onRoad(g){
  return g&&g.zone===0&&!g.trial&&!g.hub&&!g.side&&!g.delve&&!g.bossRush&&!g.endless&&!g.arena&&!g.escape&&!g.bonusActive&&(g.rescue||g.blackWoods||g.bruteArena);
 }
 function profile(g){
- const zones=[['Briar Town','#8ee0a1'],['Hollow Pass','#efbe74'],['Ruined Keep','#91baff'],['Frostfell','#9ae5ff'],['Emberdeep','#ffac72'],['Storm Coast','#88def1'],['Sunspire','#ffe7a2'],['Castle Duskmore','#c6a3ff']];
+ const zones=[['Briar Town','#8ee0a1'],['Hollow Canyon','#efbe74'],['Ruined Keep','#91baff'],['Frostfell','#9ae5ff'],['Emberdeep','#ffac72'],['Storm Coast','#88def1'],['Sunspire','#ffe7a2'],['Castle Duskmore','#c6a3ff']];
  if(g?.hub)return g.riftHall?{name:'Rift Hall',color:'#bc9aff'}:g.sparringRoom?{name:'Sparring Room',color:'#edbe76'}:{name:'The Waystation',color:'#8ee3e0'};
  if(typeof g?.trial==='string'&&g.trial)return {name:(g.trial[0].toUpperCase()+g.trial.slice(1))+' Trial',color:({pyromancer:'#ffad70',paladin:'#ffe6a0',reaper:'#c39aff',necromancer:'#9be6b2',ninja:'#f3949e',berserker:'#efac77',pirate:'#88dfd4',chronomancer:'#9aefe2'})[g.trial]||'#a6d8ff'};
  if(g?.sprintFun||g?.bonusActive)return {name:'Treasure Sprint',color:'#ffdf80'};

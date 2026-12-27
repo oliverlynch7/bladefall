@@ -229,3 +229,9 @@ body.adventure-hud{--hud-edge:#76958b;--hud-panel:#12252eed;--hud-gold:#efd794;-
  .adventure-hud #bPing{right:calc(var(--touch-edge) + 123px);top:62px;bottom:auto}
  .adventure-hud #interactprompt:not(.hide){width:min(255px,calc(100vw - 164px - var(--touch-edge)))}
 }
+
+/* Keep the value inside the meter so boss cues keep their own line. */
+#bosshpwrap #bosshp.numbered{position:relative;height:18px;isolation:isolate;background:#230f1c;box-sizing:border-box}
+#bosshpwrap #bosshp.numbered>i{background:linear-gradient(#ff8f60 0,#dc3d31 32%,#a61c30 80%,#fc653b)}
+#bossHPValue:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;color:#fff8df;font:800 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.035em;text-shadow:-1px -1px 1px #200815,1px -1px 1px #200815,-1px 1px 1px #200815,1px 1px 1px #200815}
+@media(max-width:600px){#bossHPValue:not([hidden]){font-size:11px;letter-spacing:0}}\n

@@ -38,7 +38,7 @@
   for(const key of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[key]=[];
   Object.assign(G,{haz:'gusts',thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,vertical:true,canyonWind:{vanes:[],zones:[],time:0}});
   G.cliffs={revision:2193,paths,signs,bridge:false,bridgeWalkable:false,bridgeInitialized:false,bridgeLowerAt:-Infinity,ridge:false,cargoSteps,cargoOpen:false,cargoReleaseAt:-Infinity,cartReady:false,cartInitialized:false,cartMoveAt:Infinity};
-  G.areaName='Hollow Pass · Winding Cliffs';G.campaignLayout={revision:2004,experience:{title:'Winding Cliffs',objectives:['Follow the prisoner trail','Lower the freight bridge','Open the canyon lift']}};
+  G.areaName='Hollow Canyon · Winding Cliffs';G.campaignLayout={revision:2004,experience:{title:'Winding Cliffs',objectives:['Follow the prisoner trail','Lower the freight bridge','Open the canyon lift']}};
   const rooms=[['Cliff Refuge',0,180,700,750],['Split Trail',0,-400,750,520],['Broken Cart',-1000,-1450,620,850],['Climber’s Rest',850,-1150,560,500],['Bridge Works',0,-2450,850,600],['Far Landing',0,-3150,650,420],['Legion Lookout',-450,-3900,850,760],['Canyon Lift',0,-4600,850,550]];
   for(const [name,x,z,w,d]of rooms){G.rooms.push({name,x,z,w,d,y:0,monsters:[],encounter:false,cleared:true});if(name!=='Climber’s Rest')seg(x,z,w,d);}
   // A short rail siding remains on the near bank; the loaded cart never blocks

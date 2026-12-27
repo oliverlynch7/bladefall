@@ -5,7 +5,7 @@
  function mount(a){
   api=a;document.body.classList.add('adventure-hud');
   const gold=$('hudGold');const row=$('lvlbadge').parentElement;row.classList.add('hud-class-row');row.append(gold);row.after($('weapontag'));$('hudDetails').hidden=true;
-  const shard=document.createElement('div');shard.id='riftShardHud';shard.hidden=true;shard.setAttribute('role','status');shard.setAttribute('aria-live','polite');shard.innerHTML='<img src="icons/ui/item-rift-shard.png" alt=""><span>Rift Shards</span><b data-shard-count></b>';$('mapCaption').append(shard);
+  const shard=document.createElement('div');shard.id='riftShardHud';shard.hidden=true;shard.setAttribute('role','status');shard.setAttribute('aria-live','polite');shard.innerHTML='<img src="icons/ui/riftlight.webp?v=2479" alt=""><span>Rift Shards</span><b data-shard-count></b>';$('mapCaption').append(shard);
   const captionSize=new ResizeObserver(()=>{const r=$('mapCaption').getBoundingClientRect();if(r.height)document.body.style.setProperty('--hud-map-caption-bottom',r.bottom+'px');});captionSize.observe($('mapCaption'));
   const fps=document.createElement('output');fps.id='fpsCounter';fps.hidden=true;fps.setAttribute('aria-label','Frames per second');fps.setAttribute('aria-live','off');document.body.append(fps);
   const dock=document.createElement('div');dock.id='adventureCombat';
@@ -35,7 +35,7 @@
   const el=$('riftShardHud');if(!el)return;el.hidden=!visible||!progress;if(el.hidden)return;
   const count=Math.min(5,Math.max(0,(Number(progress.banked)||0)+(Number(progress.pending)||0))),text=count+' / 5';
   const value=el.querySelector('[data-shard-count]');if(value.textContent!==text)value.textContent=text;
-  el.classList.toggle('ready',!!progress.ready);el.title=progress.classId==='healer'?(progress.ready?'Healer is available at the Drillmaster.':'Find the five Healer shards at Springfall Abbey.'):progress.ready?'Your class trial is ready in the Rift Hall.':progress.pending?'Clear this part to secure newly found shards.':'Find five matching shards to open a class trial.';
+  el.classList.toggle('ready',!!progress.ready);el.title=progress.classId==='healer'?(progress.ready?'Healer is available at the Drillmaster.':'Find the five Healer shards at Springfall.'):progress.ready?'Your class trial is ready in the Rift Hall.':progress.pending?'Clear this part to secure newly found shards.':'Find five matching shards to open a class trial.';
  }
  function paint(d){
   const o=d.item,old=d.equipped,rar=d.rarity||{};

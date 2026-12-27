@@ -4518,3 +4518,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Find the route board beside the Quartermaster or in the shop. Mark a departure, see which crews or supplies are missing, and follow your chosen marker on foot.
 - Walk out past the paired towers on Harvest Road, Windward Road and Shield Causeway. The routes to Briar Town, Hollow Pass and Ruined Keep have their own approaches and return points.
 - The Waystone, equipment stops and chapter replay choices remain available. Look for the lift frame above the Watchtower and sails above Tidewatch as the city reopens.
+
+### 2.455.0 · Frostfell high lift
+
+- The masons restore the northern lift after Ruined Keep. Ride up through the clouds to Snowbound Peaks. Turn back freely before arrival or skip on a return visit, even before beating the chapter.
+- Return to the Watchtower landing. The interact key now waits for a separate choice on campaign replays. The lift respects reduced motion and uses the existing checkpoint and travel locks.

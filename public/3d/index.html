@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2454"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
+<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2455"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
 <script src="./combat-detail-sfx.js?v=2281"></script>
@@ -1296,8 +1296,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./guided-tutorial.css?v=2437">
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
-<link rel="stylesheet" href="./departures.css?v=2454">
-<script src="./departures.js?v=2454"></script>
+<link rel="stylesheet" href="./departures.css?v=2455">
+<script src="./departures.js?v=2455"></script>
+<script src="./transit.js?v=2455"></script>
 <script src="./bellbridge.js?v=2454"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
@@ -1324,7 +1325,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.454.0-westgate';
+const VERSION3D='2.455.0-high-lift';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6143,12 +6144,31 @@ function bindFieldOffer(n){
   button.closest('section').outerHTML=fieldOffer(n,true);
  };
 }
+function rideFromTown(gate,area){
+ const town=G,zi=gate.zi;
+ if(mode!=='menu'||!BFTransit.allowed(town,gate)||zi>(meta.zoneMax||0)||BFTransit.current)return;
+ if(MP.guest()){wsResume();toast('Your party leader starts the journey from the station.');return;}
+ const back=()=>{if(G===town){releaseKeyboard();wsResume();updateInteract();}};
+ const commit=()=>{
+  if(G!==town)return;
+  if(!BFTransit.allowed(G,gate)||zi>(meta.zoneMax||0))return back();
+  enterZone(zi,area);
+  G.arrivalPassage=BFTransit.routes[zi].title;
+  BF_LOADING.tick(G,mode);
+ };
+ const repeat=!!(meta.zoneDone?.[ZONES[zi].id]||meta.zoneSeen?.[ZONES[zi].id]),reduce=!!meta.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!window.__HUB_ART_ACTIVE||!three3DLive()){commit();return;}
+ if(!BFTransit.start(town,gate,{repeat,reduce,commit,back}))return;
+ releaseKeyboard();showOverlay(false);showGameUI(false);mode='journey';G.interact=null;
+ if(document.pointerLockElement)document.exitPointerLock();
+}
 function openCampaignEntry(zi,back=wsResume,gate=null){
+ const ride=BFTransit.allowed(G,gate);
  const passage=gate?.road?BFDepartures.routes[zi][0]:undefined;
  const Z=ZONES[zi];if(!Z||zi>(meta.zoneMax||0))return;
  window.__bfWarmRegion?.(Z.id);
  if(!meta.zoneDone?.[Z.id]){
-  const travel=()=>portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id],passage});
+  const travel=()=>ride?rideFromTown(gate,0):portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id],passage});
   const offer=fieldOffer(zi+1);
   if(!offer){travel();return;}
   const origin=G;releaseKeyboard();mode='menu';showGameUI(false);
@@ -6162,7 +6182,8 @@ function openCampaignEntry(zi,back=wsResume,gate=null){
  showOverlayHTML(`<div class="card narrow" data-dialogue-menu><p class="ovkicker">Completed campaign level</p><h2 class="ovh">${Z.name}</h2><p class="ovsub">Where would you like to start?</p><div class="replay-destinations">${entries.map(e=>`<button class="bigbtn ghost" data-replay-area="${e.area}" style="text-align:left;margin:10px 0"><strong>${e.area<0?'⚔':'◇'} ${e.title}</strong><small style="display:block;font-size:13px;margin-top:6px;color:#d8dfdb">${e.detail}</small></button>`).join('')}</div><p class="dialogue-key-hint">W / S or ↑ / ↓ · ${controlHint('interact')} choose</p><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
  const card=document.querySelector('[data-dialogue-menu]');
  if(passage)card.dataset.passage=passage;
- for(const button of card.querySelectorAll('[data-replay-area]'))button.onclick=()=>{if(used||G!==world||mode!=='menu'||!button.isConnected||!meta.zoneDone?.[Z.id])return;used=true;enterZone(zi,Number(button.dataset.replayArea));};
+ if(ride)card.dataset.ride='1';
+ for(const button of card.querySelectorAll('[data-replay-area]'))button.onclick=()=>{if(used||G!==world||mode!=='menu'||!button.isConnected||!meta.zoneDone?.[Z.id])return;used=true;const area=Number(button.dataset.replayArea);if(ride)rideFromTown(gate,area);else enterZone(zi,area);};
  document.getElementById('backBtn').onclick=()=>{if(used||G!==world||!card.isConnected)return;used=true;back();};
  BFHubDialogue.selectFirst(card);
 }
@@ -11058,7 +11079,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(keyAction(e.code)==='fullscreen'&&!BFMenuKeys.typing(e.target)){e.preventDefault();if(!e.repeat)toggleFullscreen();return;}
-  if(mode==='npc'||mode==='hubtour')return;
+  if(mode==='npc'||mode==='hubtour'||mode==='journey')return;
   if(mode==='menu'&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!BFMenuKeys.typing(e.target)&&!keyAction(e.code)){
     const search=document.querySelector('#ovcard #bagSearch');
     if(search){e.preventDefault();search.focus();search.select();return;}
@@ -11115,6 +11136,8 @@ window.addEventListener('keydown',e=>{
   if(act==='ping'){ e.preventDefault(); if(mode==='play'&&!e.repeat){ initAudio(); dropPing(); } return; }
   if(act==='interact'){if(mode==='play'&&!e.repeat){
     e.preventDefault();initAudio();doInteract();
+    // A replay menu opened by this press must not also accept the same key.
+    if(mode==='menu'&&document.querySelector('[data-dialogue-menu]'))e.stopPropagation();
     if(G?.grip?.type==='rope'&&!G.grip.release)G.grip.code=e.code;
   }return;} },true);
 // Hold and release on a keyboard, or tap once to attach and again to launch.
@@ -17691,6 +17714,12 @@ function validActivity(v){return ['Paused','In menus','Talking','Inspecting','Pl
 function playerActivity(){if(pauseState().protected)return 'Paused';const m=backgroundMenuMode||mode;return m==='npc'?'Talking':m==='inspection'?'Inspecting':m==='chess'?'Playing chess':liveMenuWorld===G&&['pause','menu','journal','mirror'].includes(m)?'In menus':'';}
 function menuDamageWarning(){let e=document.getElementById('menuDamage');if(!e){e=document.createElement('div');e.id='menuDamage';e.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:9999;box-shadow:inset 0 0 110px 35px #e32626aa;border:5px solid #e54b4b88';e.setAttribute('aria-live','assertive');document.body.append(e);}e.textContent='';e.hidden=false;clearTimeout(menuDamageWarning.timer);menuDamageWarning.timer=setTimeout(()=>e.hidden=true,450);}
 function update(dt){
+ if(mode==='journey'){
+  if(MP.active)MP.tick(dt);
+  if(mode==='journey'){G.time+=dt;BFTransit.step(G,dt);}
+  return;
+ }
+ if(BFTransit.current)BFTransit.step(null,0);
  if((mode==='play'&&!backgroundMenuMode)||(pausedMenuWorld&&pausedMenuWorld!==G))pausedMenuWorld=null;
  if(pauseState().frozen){BFGuidedTutorial.suspend();pollGamepad(dt);return;}
  if(mode!=='play'){BFGuidedTutorial.suspend();partyHud();}
@@ -19780,6 +19809,7 @@ function openLevelEntry(o){
     </div></div>`);
   document.getElementById('leBack').onclick=wsResume;
   const go=document.getElementById('leGo'); if(go&&o.passage)go.dataset.passage=o.passage;
+  if(go&&o.ride){go.dataset.ride='1';go.textContent=o.ride;}
   if(go) go.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; o.onEnter(); };
 }
 function showRoadBoard(back=wsResume){
@@ -19797,7 +19827,7 @@ function openGateEntry(g){ const Z=ZONES[g.zi], sd=g.side?Z.side:null, artId=(sd
   if(!g.side&&g.open&&meta.zoneDone?.[Z.id]){openCampaignEntry(g.zi,wsResume,g);return;}
   openLevelEntry({
     icon:`<img class="lecrestimg" src="${destinationArt(artId)}" alt="">`,   // the same stylized destination art the Waystone travel menu uses
-    name:(sd?sd.name:Z.name),passage:g.road?BFDepartures.routes[g.zi][0]:undefined,
+    name:(sd?sd.name:Z.name),ride:BFTransit.allowed(G,g)?BFTransit.routes[g.zi].action:null,passage:g.road?BFDepartures.routes[g.zi][0]:undefined,
     kicker:(sd?'Hidden Trial Chamber':((G?.hubArt?.city?BFDepartures.routes[g.zi][0]:'Campaign Gate')+' · Tier '+Z.tier)),
     desc:(sd?sd.blurb:Z.blurb),
     col:(g.side?'#c47bff':(ZONE_ACCENT[Z.id]||'#e8a33d')),
@@ -20130,9 +20160,9 @@ function openHub(){
   }
   if(!meta.introSeen){meta.introSeen=true;persistGlobal();}
   ensureClassWeapon(meta.hero);persist();
-  const westReturn=isCampaignAdventure()&&G.zone<3&&mode!=='title'?G.zone:null;
+  const cityReturn=isCampaignAdventure()&&mode!=='title'?G.zone:null;
   enterWaystation();
-  if(westReturn!==null)BFDepartures.arrive(G,westReturn);
+  if(cityReturn!==null)BFDepartures.arrive(G,cityReturn);
   window.__bfWarmRegion?.(ZONES[meta.zoneMax||0]?.id);
 }
 /* Phase 20: the hub gets its OWN look — a warm golden-hour home, NOT the grey/grassy
@@ -20264,6 +20294,10 @@ function rebuildWaystationSanctum(){
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){
     if(g.road)continue;
+    if(g.zi===3&&!g.side){
+      for(const s of [-1,1])solid(g.x+85*s,-1798,16,143,161,'lift-post');
+      solid(g.x,-1740,144,12,135,'lift-rail');continue;
+    }
     const scale=g.side?10:34,z=g.z-(g.side?12:34);
     for(const s of [-1,1])solid(g.x+s*1.5*scale,z,.7*scale,.8*scale,(g.y||0)+5*scale,'gate-'+g.zi);
     solid(g.x,z-5,2.5*scale,14,260,'threshold-'+g.zi);
@@ -21213,7 +21247,7 @@ function updateInteract(){
      const {x,z}=BFDepartures.board;
      consider(x,z,92,()=>({x,z,y:125,label:'Read the route board',button:'ROADS',service:'Quartermaster · Mark a departure',act:()=>showRoadBoard()}));
     }
-    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96+(g.y||0),label:(g.open?((g.road?'Travel to ':'Enter ')+nm):('🔒 '+nm)),service:G.hubArt?.city?(g.open?BFDepartures.routes[g.zi][0]:BFDepartures.routes[g.zi][2]):'',button:G.hubArt?.city?(g.open?'TRAVEL':'INFO'):null,act:()=>openGateEntry(g)}; });
+    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96+(g.y||0),label:(g.open?(BFTransit.allowed(G,g)?BFTransit.routes[g.zi].action+' · '+nm:(g.road?'Travel to ':'Enter ')+nm):('🔒 '+nm)),service:G.hubArt?.city?(g.open?BFDepartures.routes[g.zi][0]:BFDepartures.routes[g.zi][2]):'',button:G.hubArt?.city?(g.open?'TRAVEL':'INFO'):null,act:()=>openGateEntry(g)}; });
     if(inReturnHub())consider(610,710,112,()=>({x:610,z:710,y:155,label:MP.active?'Crownfall · Solo only':BFExpedition.cleared(meta)?'Crownfall · Play as the bosses':'Crownfall · Clear the campaign first',act:()=>MP.active?toast('Enter Crownfall in solo play.'):BFExpedition.cleared(meta)?visitTides('crown'):toast('Defeat the Abyss King to unlock Crownfall.')}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(-806,644,70,()=>({x:-806,z:644,y:60,label:'???',act:()=>openCheatMenu(wsResume)}));   // the Tinkerer's cardboard-box pile in the SW glade corner
   }
@@ -23733,7 +23767,7 @@ function drawLanternCourtEntities(t){
     }
   }
   for(const g of G.gates){
-    if(g.open&&!g.road){const y=(g.y||0)+(g.side?24:52);bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
+    if(g.open&&!g.road&&!BFTransit.routes[g.zi]){const y=(g.y||0)+(g.side?24:52);bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
   }
   for(let i=0;i<7;i++){const a=t*.18+i*.898;bx(Math.cos(a)*43,50+Math.sin(t+i)*12,30+Math.sin(a)*43,1.4,1.4,1.4,'#f4d59c','#eac17c',.6);}
 }
@@ -25240,7 +25274,7 @@ function render(t){
       G.eye=eye;VIEW=mLookAt([eye.x,eye.y,eye.z],[target.x,target.y,target.z],[0,1,0]);PROJ=mPersp(62*Math.PI/180,VW/VH,3,4600);
     }
   }
-  const cinema=BFHomecoming.camera(G,mode,meta)||window.BFAerth?.camera(G,G?.eye);
+  const cinema=BFTransit.camera(G?.transit)||BFHomecoming.camera(G,mode,meta)||window.BFAerth?.camera(G,G?.eye);
   if(G&&(cinema||talkFocus))G._trialCutaway=false;
   if(cinema&&!talkFocus){const {from,look,fov}=cinema;VIEW=mLookAt(from,look,[0,1,0]);PROJ=mPersp(fov*Math.PI/180,VW/VH,3,7000);G.eye={x:from[0],y:from[1],z:from[2]};}
   if(G?.eye&&meta.camMode!=='fps'&&!talkFocus&&!tourCamera&&!chessCamera&&!shoreSight&&!cinema&&!p.spectating&&!_ed?.on)
@@ -26775,7 +26809,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2454"></script>
+<script type="module" src="./hero3d.js?v=2455"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

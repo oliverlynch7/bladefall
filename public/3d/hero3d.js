@@ -51,7 +51,7 @@ import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
-import { WORLD3D, syncWorld } from './world3d.js?v=2454';
+import { WORLD3D, syncWorld } from './world3d.js?v=2455';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -2205,6 +2205,8 @@ export function drawHero3D(p, t, firstPass=true){
     const wrap = rec ? rec.wrap : HERO3D._wrap;
     const anim = rec ? rec.anim : _localAnim;
 
+    const journey=_isLocal&&window.__BF3?.G?.transit;
+    if(journey)p={...p,...journey.pos,vx:0,vy:0,vz:0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);
@@ -2292,7 +2294,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(!firstPass)scene.background=null;
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
-    const fp=_isLocal&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
+    const fp=_isLocal&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
     if(fp&&p.climb&&wrap.visible){hidden.push(wrap);wrap.visible=false;}
     const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;

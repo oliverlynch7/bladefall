@@ -24,9 +24,10 @@
   return rows;
  }
  function arrive(g,i){
-  if(!g?.hubArt?.city||i<0||i>=roads.length)return;
-  const p={x:-753,y:0,z:roads[i]};
-  Object.assign(g.p,p,{yaw:Math.PI/2,vx:0,vz:0,vy:0,onGround:true});
+  if(!g?.hubArt?.city||i<0||i>3)return;
+  const west=i<roads.length;
+  const p=west?{x:-753,y:0,z:roads[i]}:{x:sites[i][0],y:72,z:-1600};
+  Object.assign(g.p,p,{yaw:west?Math.PI/2:0,vx:0,vz:0,vy:0,onGround:true});
   g.cam={...p};g.camYaw=g.p.yaw;g.camPitch=.16;g.lastSafe={...p};
  }
  function crossing(g){

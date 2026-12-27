@@ -215,7 +215,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    for(let j=-2;j<=2;j++)for(const s of [-1,1])cluster(o.x+j*23,39,o.z+s*24,.8);
    if(o.z<100)tree(o.x,39,o.z,153);else for(const s of [-1,1])lamp(o.x+s*47,62,o.z)
   }
-  for(const gate of g.gates||[])if(!gate.side&&!gate.road){
+  for(const gate of g.gates||[])if(!gate.side&&!gate.road&&!window.BFTransit?.routes[gate.zi]){
    const x=gate.x,z=gate.z;
    pennant(x-76,1+(gate.y||0),z-12,flags[gate.zi]||cloth,152);
    for(const s of [-1,1])cluster(x+s*69,2+(gate.y||0),z-16,.85)

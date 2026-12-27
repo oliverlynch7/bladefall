@@ -12,3 +12,15 @@
 .pass-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}
 .pass-actions .bigbtn{margin:0;width:100%;font-size:14px}
 @media(max-width:650px){.pass-layout{grid-template-columns:1fr;gap:6px;margin:5px 0}.pass-chart svg{max-height:30vh}.pass-list{grid-template-columns:1fr 1fr}.pass-list button{padding:6px;gap:5px}.pass-list small{display:none}.pass-info{font-size:13px}.pass-info b{font-size:16px}.pass-card .ovh{font-size:20px}.pass-actions .bigbtn{padding:9px 5px;min-height:40px}}
+
+/* Let the rest of the view belong to the landscape. */
+#bfJourney{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:min(530px,93vw);box-sizing:border-box;padding:13px 17px;background:linear-gradient(115deg,#142836f5,#091722ef);border:1px solid #b5965a;border-radius:8px;box-shadow:0 6px 32px #04101988;color:#fff4d3;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;pointer-events:auto}
+#bfJourney small{display:block;font:700 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#eec888;margin:0 0 4px}
+#bfJourney b{font:18px Georgia,serif}
+#bfJourney section{display:flex;gap:7px;flex-shrink:0}
+#bfJourney button{border:1px solid #728892;background:#142938;border-radius:5px;color:#e9f6ff;cursor:pointer;font:650 13px system-ui;min-height:40px;padding:7px 12px;touch-action:manipulation}
+#bfJourney button[data-skip]{background:#f2ca80;color:#10202b;border-color:#fde1a5}
+#bfJourney button:hover,#bfJourney button:focus-visible{outline:2px solid #fff7c5;outline-offset:1px}
+#bfJourney>i{position:absolute;background:#ffda8a;height:3px;left:0;right:0;bottom:0;transform:scaleX(var(--travel,0));transform-origin:left}
+body.bf-aboard :is(#toast,#hubtags,#mapCaption,#localMap,#questbox,#aerthGift){display:none!important}
+@media(max-width:520px){#bfJourney{padding:10px;gap:8px}#bfJourney b{font-size:15px}#bfJourney small{font-size:10px}#bfJourney button{padding:5px 8px;font-size:12px}}

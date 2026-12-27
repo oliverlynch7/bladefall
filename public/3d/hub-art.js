@@ -1,4 +1,5 @@
-import {buildCity} from './bellbridge-art.js?v=2454';
+import {buildCity,workshop} from './bellbridge-art.js?v=2455';
+import {installTransit} from './transit3d.js?v=2455';
 import {buildRiverTown} from './bellbridge-river.js?v=2438';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
@@ -90,10 +91,11 @@ export function buildHubArt(scene,w){
 
   const planted=[];
   const animateCity=buildCity(root,owned,w.hubArt.city,label,at,planted,w.gates);
+  const transit=installTransit(root,owned,w.hubArt.city,w.gates,at,label,workshop);
   const palette=['#b99d60','#7997a2','#87927a','#9eb8bf','#be8357','#9f83b0','#c6ad75','#907daa'];
   const icons=['outskirts','hollow','keep','frost','ember','abyss','palace','castle'];
   for(const g of w.gates||[]){
-    if(g.road)continue;
+    if(g.road||window.BFTransit.routes[g.zi])continue;
     if(g.side){at(g.x,g.z,0,()=>{add('arch',0,1,-12,10);panel(texture('./icons/destinations/'+(w.hubArt.sideIcons[g.zi]||'thornwood')+'.png'),0,31,0,28,34,.9)});continue;}
     const col=palette[g.zi%8];
     at(g.x,g.z,0,()=>{
@@ -275,8 +277,8 @@ export function buildHubArt(scene,w){
   let plantedTriangles=0,plantedDraws=0;for(const group of [grove])group?.traverse(o=>{if(o.isInstancedMesh){plantedTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*o.count;plantedDraws++;}});
   triangles+=plantedTriangles;
   const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:w.gates.length,hubAnvil:Number(w.hubArt.city.smith),drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
-  active={scene,key,fill,adjustedLights,animateCity,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
-  root.userData.dispose=()=>{disposed=true;pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
+  active={scene,key,fill,adjustedLights,animateCity,transit,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
+  root.userData.dispose=()=>{disposed=true;transit.release();pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
   return {group:root,counts};
 }
 const moon=new THREE.Color('#7ea7ff'),haze=new THREE.Color('#26375b');
@@ -299,7 +301,7 @@ export function updateHubArt(w,t){
   active.scene.fog?.color.set('#bbe1f5').lerp(haze,night);
   updateLocalLights(active,active.lamps,p,360,700+3200*night,low,true);
   active.upgrades.userData.tick(t,window.__BF_META?.()||{});
-  active.animateCity(t,p);
+  active.animateCity(t,p);active.transit.tick();
   if(!window.__BF_META?.().reduceMotion)active.tide.value=t;
   animateWaystone(active.waystone,t,window.__BF_META?.()||{});
   for(const m of active.animated){if(m.userData.portal)m.material.uniforms.time.value=t*.6;else{m.rotation.y=t*.25;m.position.y=66+Math.sin(t*1.1)*2;}}

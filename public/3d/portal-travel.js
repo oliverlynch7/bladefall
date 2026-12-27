@@ -53,7 +53,7 @@ function run(g,fn,options={}){
 }
 function cover(g){
  const sounded=state?.sounded||false;if(timer!=null)clearTimeout(timer);timer=null;
- state={id:++serial,passage:state?.passage||g?.frontier?.passage,world:g,stamp:stamp(g),phase:'hold',at:now(),profile:profile(g),sounded};paint();
+ state={id:++serial,passage:state?.passage||g?.arrivalPassage||g?.frontier?.passage,world:g,stamp:stamp(g),phase:'hold',at:now(),profile:profile(g),sounded};if(g?.arrivalPassage)delete g.arrivalPassage;paint();
  // Automatic network/load arrivals stay silent; the local interaction owns its one cue.
 }
 function reveal(g){
@@ -72,7 +72,7 @@ function pose(p){
 function cancel(){const out=state?.phase==='out';clear();if(out){cancelUntil=now()+400;cfg.cancelOut?.();}}
 function installButtons(){for(const type of ['pointerdown','mousedown'])window.addEventListener(type,e=>{if(state&&!e.target.closest?.('#loadRetry')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('click',e=>{
  if(state&&!committing&&!e.target.closest?.('#loadRetry')){e.preventDefault();e.stopImmediatePropagation();return;}
- const b=e.target.closest?.('#leGo,#descBtn,#brNormal,#brBrutal,#prresume,#hallTrial,#riftHallTravel,#hubBtn,#qmenu,#brHub,#sprintHub,#prisonHome,[data-replay-area],[data-tr]');if(!b||b.disabled||b.dataset.portalCommit==='1'||!cfg.world?.()?.p)return;
+ const b=e.target.closest?.('#leGo,#descBtn,#brNormal,#brBrutal,#prresume,#hallTrial,#riftHallTravel,#hubBtn,#qmenu,#brHub,#sprintHub,#prisonHome,[data-replay-area],[data-tr]');if(!b||b.disabled||b.closest('[data-ride]')||b.dataset.portalCommit==='1'||!cfg.world?.()?.p)return;
  e.preventDefault();e.stopImmediatePropagation();if(state)return;
  cfg.release?.();run(cfg.world(),()=>{b.dataset.portalCommit='1';try{b.click();}finally{delete b.dataset.portalCommit;}},{valid:()=>b.isConnected,passage:b.closest('[data-passage]')?.dataset?.passage,name:b.closest('.card')?.querySelector('.ovh')?.textContent?.trim()});
  },true);

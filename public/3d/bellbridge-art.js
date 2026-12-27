@@ -1,10 +1,10 @@
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2437';
-import {plantCity} from './bellbridge-gardens.js?v=2454';
+import {plantCity} from './bellbridge-gardens.js?v=2455';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
 const rand=(x,z)=>{const n=Math.sin(x*12.99+z*71.28)*43214;return n-Math.floor(n)};
-function workshop(root,owned,focus=null){
+export function workshop(root,owned,focus=null){
  const batches=new Map(),stamp=new T.Object3D();
  const geometries={
   leaf:()=>new T.IcosahedronGeometry(.5,0),cube:()=>new T.BoxGeometry(),stone:()=>new T.DodecahedronGeometry(.5),
@@ -258,18 +258,6 @@ function westernRoads(kit,city,gates,label,at,planted,house){
  for(let i=0;i<6;i++)box(b.x+7,53+i*6,b.z,1.6,1.5,21+i%3*6,wood);
  box(b.x,104,b.z,27,8,86,slate,0,0,-.15);
  at(b.x+10,b.z,Math.PI/2,()=>label('Roads',0,120,0,79));
- // A tall twin headframe marks the mountain lift even before the work crew returns.
- for(const s of [-1,1]){
-  const x=-465+s*74;
-  box(x,257,-1935,23,500,29,wood);
-  for(let j=0;j<7;j++)box(x,97+j*64,-1935,31,8,33,gold);
-  part('tip',x,531,-1935,65,81,65,slate,0,Math.PI/4);
-  for(let j=0;j<3;j++)box(-465,156+j*112,-1936,174,11,12,wood,0,0,s*.64);
-  for(const v of [1,.82])part('ring',x,485,-1919,90*v,90*v,10,gold);
-  for(let i=0;i<5;i++)box(x,485,-1918,76,3,4,wood,0,0,i*Math.PI/5);
-  box(x,581,-2121,4,4,459,char,.43);
- }
- box(-465,449,-1935,218,22,36,wood);
  // Paired red lanterns and lateen sails identify the harbor mouth.
  for(const s of [-1,1]){
   post(1790+s*200,195,-862,13,561,13,wood);
@@ -553,13 +541,14 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Rows of half-timbered homes climb the far bank. Leave sightlines to the river and docks.
  for(let i=0;i<13;i++){
   const x=-1700+i*233,z=-2132-rand(i,6)*250;
+  if(Math.abs(x+463)<310)continue;
   house(x,0,z,190,200+rand(i,8)*244,180,i%2?slate:'#a54434');
   planted.push({x:x+110,z:z+14,y:0,h:240,variant:i%2});
  }
  const roadSigns=westernRoads({box,part,post,lamp,tower,pennant},city,gates,label,at,planted,house);
  // Gatehouses shelter each route. Their aprons use the material and colours of the road ahead.
  for(const g of gates){
-  if(g.road)continue;
+  if(g.road||window.BFTransit.routes[g.zi])continue;
   const {x,z,y,zi}=g;
   const roof=['#b4492e','#d78442','#754534','#578ab6','#933729','#147790','#d2923d','#573864'][zi];
   for(const s of [-1,1]){

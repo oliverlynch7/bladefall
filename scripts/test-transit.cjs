@@ -52,3 +52,24 @@ for(const id of Object.keys(T.routes).map(Number)){
  assert.equal(panels,0);
 }
 console.log('Transit routes',Object.keys(T.routes),'locked, stale, interrupted, canceled, reduced, full and replay trips OK');
+
+for(const open of [false,true])for(const abbey of [false,true])for(const drowned of [false,true]){
+ const g={hubArt:{city:{}},gates:[{zi:7,open}]};
+ const m={frontier:{abbey:{won:abbey},drowned:{won:drowned}}},copy=JSON.stringify(m);
+ const crew=g.hubArt.city.crew=T.muster(g,m);
+ assert.equal(crew.length,open?3+Number(abbey)+Number(drowned):0);
+ assert.equal(crew.some(n=>n.id==='nessa'),open&&drowned);
+ assert.equal(crew.some(n=>n.id==='linn'),open&&abbey);
+ assert.equal(crew.some(n=>n.standard),open);
+ for(let i=0;i<=60;i++){
+  const pos=T.point(7,i/60);g.transit={id:7,pos};
+  const rows=[...T.column(g),pos];
+  for(const n of rows){
+   assert.equal(n.y,T.roadHeight(n.z));
+   assert(Math.abs(n.x-pos.x)<113);
+   for(const q of rows)if(q!==n)assert(Math.hypot(n.x-q.x,n.z-q.z)>43);
+  }
+ }
+ assert.equal(JSON.stringify(m),copy);
+}
+console.log('All 8 muster combinations at 61 positions, party width, separation, progression and return passed');

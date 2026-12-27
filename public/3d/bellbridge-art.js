@@ -1,5 +1,5 @@
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2457';
-import {plantCity} from './bellbridge-gardens.js?v=2456';
+import {plantCity} from './bellbridge-gardens.js?v=2458';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -451,7 +451,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   const vert=w<d,n=Math.ceil(Math.max(w,d)/87),len=Math.max(w,d)/n;
   for(let j=0;j<n;j++){
    const a=(j-(n-1)/2)*len,xx=x+(vert?0:a),zz=z+(vert?a:0),y=window.BFBellbridge.height(zz),quay=xx>921;
-   if(zz===-1894&&Math.abs(xx)<98)continue;
+   if(zz===-1894&&(Math.abs(xx)<98||Math.abs(xx-463)<155))continue;
    if(zz===-764&&(Math.abs(xx-1510)<109||Math.abs(xx-2110)<120))continue;
    box(xx,y+14,zz,vert?14:len-.5,29,vert?len-.5:14,quay?wood:stone);
    box(xx,y+30,zz,vert?18:len-.2,6,vert?len-.2:18,quay?'#cc9350':'#e0cb9f');
@@ -511,12 +511,6 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Tidewatch. Wide drag chain and raised drawbridge become a continuous walkable pier.
  rigHarbor({box,post,part,lamp});
  finishMasonry({box,post,pennant,lamp},city);
- if(city.watch)for(const x of [463])for(const side of [-1,1]){
-   const px=x+side*66;
-   post(px,117,-1798,14,90,14,wood);
-   post(px,153,-1798,22,7,22,gold);
-   part('flare',px,169,-1798,40,20,40,char,Math.PI);
-  }
   if(!city.port)for(let j=0;j<10;j++){
   box(939+j*4,7+j*17.5,-88,12,18,215,wood,0,0,-.22);
   box(1109+j*18,0,-88,17.6,3,218,j%2?'#ad7040':'#965737');
@@ -543,7 +537,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Rows of half-timbered homes climb the far bank. Leave sightlines to the river and docks.
  for(let i=0;i<13;i++){
   const x=-1700+i*233,z=-2132-rand(i,6)*250;
-  if(Math.abs(x+463)<310||Math.abs(x)<212||x>857)continue;
+  if(Math.abs(x+463)<310||Math.abs(x)<212||Math.abs(x-463)<271||x>857)continue;
   box(x,-60,z,255,118,223,'#645152');
   box(x,-1,z,264,7,231,'#caa772');
   for(const s of [-1,1])part('stone',x+s*73,-62,z-103,196,115,144,'#685953');

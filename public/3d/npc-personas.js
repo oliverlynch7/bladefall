@@ -1,6 +1,8 @@
 import {NPC_LOOKS,NPC_ALIASES} from './npc-looks.js?v=2344';
 
 export const CAST={...NPC_LOOKS,
+ nessa:{...NPC_LOOKS.skip,name:'Nessa',role:'Bell ringer',cloth:'#245881',accent:'#ddb057',metal:'#88bcba'},
+ linn:{...NPC_LOOKS.grace,name:'Novice Linn',role:'Springfall infirmary',cloth:'#227f81',accent:'#fff1cc',metal:'#d8c29a'},
  railbram:{...NPC_LOOKS.jack,name:'Foreman Bram',role:'Bellbridge freight foreman',cloth:'#29546a',leather:'#613e33',accent:'#f4bd4a',metal:'#ae7d4e'},
  townkite:{...NPC_LOOKS.lewis,name:'Robin',cloth:'#2699ae',accent:'#f1c854'},
  townskip:{...NPC_LOOKS.beth,name:'Nia',cloth:'#b93e48',accent:'#ffe3a3'},
@@ -16,6 +18,8 @@ export const canonical=id=>NPC_ALIASES[id]||id;
 // Complexion, hair, cut, facial hair, headpiece, tailoring, keepsake or
 // trade tool, build, relative height, resting intent, gesture, cadence.
 const designs={
+ nessa:'a76c48 382832 braid none scarf coat coil 95 101 f scout 93',
+ linn:'c38860 522b25 bun none veil gown remedy 93 98 t care 109',
  railbram:'a96d4d 3c2825 wave fork cap coat wrench 115 114 f mend 89',
  townkite:'be7e4d 482615 curl none band vest none 92 97 j open 118',
  townskip:'efbb88 9f401d braid none flowers wool none 90 94 h care 116',

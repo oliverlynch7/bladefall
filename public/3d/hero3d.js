@@ -23,7 +23,7 @@ import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
 import {syncCosmetics,disposeCosmetics,cosmeticStats} from './cosmetic3d.js?v=2227a';
 import {PALMS,WEAPON_GRIPS,attachGrip,restoreGripPose,captureGripPose,poseWeaponGrip,armTo} from './weapon-grips.js?v=2435';
 import {syncRiftShards} from './rift-shard3d.js?v=1997';
-import {syncNpcs} from './npc3d.js?v=2456';
+import {syncNpcs} from './npc3d.js?v=2458';
 import {syncProjectiles} from './projectile3d.js?v=2450';
 import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.js?v=2259';
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
-import { WORLD3D, syncWorld } from './world3d.js?v=2457';
+import { WORLD3D, syncWorld } from './world3d.js?v=2458';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 
@@ -2206,7 +2206,7 @@ export function drawHero3D(p, t, firstPass=true){
     const anim = rec ? rec.anim : _localAnim;
 
     const journey=_isLocal&&window.__BF3?.G?.transit;
-    if(journey)p={...p,...journey.pos,vx:0,vy:0,vz:0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
+    if(journey)p={...p,...journey.pos,vx:0,vy:0,vz:journey.id===7?-150:0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);

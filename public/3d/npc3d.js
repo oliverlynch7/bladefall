@@ -1,14 +1,15 @@
 import {npcEntries,npcSceneKey,waystationScene} from './npc-roster.js?v=2309';
 import * as T from './three.module.js';
-import {makeCharacter} from './npc-character.js?v=2456';
-import {CAST,canonical} from './npc-personas.js?v=2456';
+import {makeCharacter} from './npc-character.js?v=2458';
+import {CAST,canonical} from './npc-personas.js?v=2458';
 const records=new Map(),visible=new Set();
 let group,currentWorld=null,currentScene='';
 
-export function buildNpcActor(id){return makeCharacter(id);}
+export function buildNpcActor(id,standard=false){return makeCharacter(id,standard);}
 
 function entriesFor(g){
  const entries=npcEntries(g,{campaign:!!window.__BF3?.isCampaignAdventure?.(),thomasPose:waystationScene(g)?window.BFSocial?.npcPose('thomas'):null});
+ if(g.hubArt?.city?.crew?.length)entries.push(...window.BFTransit.column(g));
  if(g.hubArt?.city?.foreman)entries.push(g.hubArt.city.foreman);
  if(g.arena){
   const station=g.hubNpcs?.find(n=>n.id==='arenamaster');
@@ -43,7 +44,7 @@ export function syncNpcs(scene,dt){
  const reduced=!!window.__BF3?.meta?.reduceMotion;
  for(const n of entries){
   const key=n.instance||n.id;let r=records.get(key);
-  if(!r){r=buildNpcActor(n.id);group.add(r.root);records.set(key,r);r.chessAnim={};}
+  if(!r){r=buildNpcActor(n.id,n.standard);group.add(r.root);records.set(key,r);r.chessAnim={};}
   const chess=waystationScene(g)?window.BFSocial?.npcPose(n.id):null;
   window.__restoreChessNpc?.(r.chessAnim);
   let x=n.x+(['shade','sunspire_orb','abyss_king','arenamaster'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),h=heightOf(g,r.profile);
@@ -77,7 +78,7 @@ export function syncNpcs(scene,dt){
   const facing=lookAt?Math.atan2(lookAt.x-x,lookAt.z-z):walking?Math.atan2(x-r.lastX,z-r.lastZ):face;
   let turn=facing-r.root.rotation.y;
   const yaw=r.root.rotation.y+Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,delta*6);
-  const moving=chess?!!chess.walking:!!(n.walking||r.lastX!=null&&Math.hypot(r.lastX-x,r.lastZ-z)>.05)&&window.__BF3?.mode==='play';
+  const moving=chess?!!chess.walking:n.march||!!(n.walking||r.lastX!=null&&Math.hypot(r.lastX-x,r.lastZ-z)>.05)&&window.__BF3?.mode==='play';
   r.visualAt=now;r.lastX=x;r.lastZ=z;
   r.root.scale.setScalar(h/r.nativeH);
   r.root.position.set(chess?.x??x,n.id==='abyss_king'?(g.boss?.y??0):(chess?.y??n.y??0),chess?.z??z);

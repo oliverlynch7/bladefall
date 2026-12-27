@@ -129,7 +129,11 @@ function backdrop(root,owned,map,night,sea){
     vec3 c=texture2D(pan,vec2(u,v)).rgb;
     c=mix(c,vec3(.46,.72,.87),.38*(1.-smoothstep(.3,.65,v)));
     c=mix(c,vec3(.016,.23,.73),smoothstep(.84,1.02,v));
-    if(sea.w!=0.){
+    if(sea.w<=-1.&&sea.x==0.){
+     float smoke=sin(21.*n.y+7.*n.x+3.*cos(11.*n.z))*.034;
+     vec3 fire=mix(vec3(.95,.34,.13),vec3(.052,.024,.079),smoothstep(.01,.54,n.y+smoke));
+     c=mix(c,fire,-sea.w-1.);
+    }else if(sea.w!=0.){
      bool east=sea.w>0.;
      float a=smoothstep(-.06,.58,n.y);
      vec3 haze=east?vec3(1.,.75,.43):vec3(.39,.57,.71);
@@ -171,7 +175,9 @@ function river(root,owned,night,sea){
   c=mix(c,vec3(.78,.97,.94),.85*(1.-smoothstep(0.,8.,abs(bank-7.-a*4.))));
   float farSea=smoothstep(880.,2200.,length(cameraPosition-p));
   c=mix(c,vec3(.11,.67,.82),farSea);
-  if(abs(sea.w)>.0001){
+  if(sea.w<=-1.&&sea.x==0.){
+   c=mix(c,vec3(.143,.04,.066)*(.97+a*.3+b*.19),-sea.w-1.);
+  }else if(abs(sea.w)>.0001){
    vec2 delta=p.xz-sea.xy;
    float side=abs(dot(delta,vec2(cos(sea.z),-sin(sea.z))));
    float wake=dot(delta,vec2(-sin(sea.z),-cos(sea.z)));

@@ -130,6 +130,22 @@ function accessories(p,b){
  const {width:w,prop,accent:a,cloth:c,leather:l,metal:m}=p;
  const {line,box,oval,band,gem,ring}=b;
  const x=-8*w;
+ if(prop==='standard'){
+  // A back harness keeps the pole with Grant's stride and frees his sword arm.
+  box(l,0,49,-10,9,11,4);
+  for(const s of [-1,1])line(l,[[s*5,50,-13],[s*9,65,-3],[s*11,55,7]],1.4);
+  line(wood,[[0,35,-15],[9,150,-15]],1.8);
+  for(const y of [44,58,102,149])oval(gold,(y-35)*.078,y,-15,2.3,2.5,2.3);
+  gem(gold,9,156,-15,4,8,3);
+  for(let j=0;j<5;j++)box(j===0||j===4?gold:'#a22b39',33,106+j*9,-15,27,4.6,.54);
+  for(const s of [-1,1])gem(cream,33,124,-15+s,11,13,.66);
+ }
+ if(p.id==='nessa'){
+  // The rescued bell ringer carries the ship lantern on her pack.
+  ring(brass,0,55,-18,5,5,2);oval('#fff3a7',0,45,-18,6,8,6);
+  for(const y of [37,53])box(gold,0,y,-18,7,1.4,6);
+  for(const s of [-1,1])line(brass,[[s*5,38,-22],[s*5,53,-22]],.95);
+ }
  if(prop==='quiver'){
   line(l,[[-5,39,-8],[-15,67,-10]],4.7);
   for(let i=0;i<4;i++){

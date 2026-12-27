@@ -6,13 +6,37 @@
   3:{title:'The high lift',action:'Board lift',time:6.2,steps:['Bellbridge · North tower','Above the cloud line','Frostfell · Snowbound Peaks']},
   4:{title:'The Emberdeep line',action:'Board freight train',time:7.8,steps:['Bellbridge · Freight siding','Under the mountain','Emberdeep · Iron Halls'],home:{title:'The return train',time:2.8,steps:['The wheat valley','North viaduct','Bellbridge · Freight siding']}},
   5:{title:'The Grey Petrel',action:'Board the Grey Petrel',time:7,steps:['Tidewatch · Breakwater','Beyond the lighthouse','Storm Coast · Shipwreck Shore']},
-  6:{title:'The Gilded Kite',action:'Board the Gilded Kite',time:7.4,steps:['Tidewatch · East berth','The sapphire strait','Sunspire · Palace harbor']}
+  6:{title:'The Gilded Kite',action:'Board the Gilded Kite',time:7.4,steps:['Tidewatch · East berth','The sapphire strait','Sunspire · Palace harbor']},
+  7:{title:'The last muster',action:'March with the column',time:8.2,steps:['Watchtower · Roll call','The shattered highway','Castle Duskmoor · Outer wall']}
  };
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
+ function roadHeight(z){return 72+Math.max(0,Math.min(136,(-z-1900)*.098));}
+ function muster(g,m){
+  if(!g.hubArt?.city||!g.gates.some(q=>q.zi===7&&!q.side&&q.open))return [];
+  // The campaign has already secured the Keep, the laboratory and the furnace.
+  // The two side stories change the company but never gate the road.
+  const crew=[['grant','Grant',-51,-85],['martin','Martin',57,-82],['ellis','Professor Ellis',-86,15]];
+  if(m.frontier?.drowned?.won)crew.push(['nessa','Nessa',83,31]);
+  if(m.frontier?.abbey?.won)crew.push(['linn','Linn',22,-157]);
+  return crew.map(([id,name,x,z],i)=>({id,name,standard:id==='grant',dx:x,dz:z,task:i===1?'build':'watch',x:463+(i%2?1:-1)*(i===4?92:74),y:72,z:-1720-Math.floor(i/2)*59}));
+ }
+ function column(g){
+  const crew=g.hubArt?.city?.crew||[],r=g.transit;
+  if(r?.id!==7)return crew;
+  return crew.map(n=>{
+   const z=r.pos.z+n.dz;
+   return {...n,x:r.pos.x+n.dx-13,z,y:roadHeight(z),march:true,walking:true,_yaw:Math.PI};
+  });
+ }
  function point(id,t,inbound=false){
   // Ramp out of the lower station before climbing above the far bank.
   const u=t-Math.sin(2*Math.PI*t)/(2*Math.PI)*.68;
+  if(id===7){
+   const walk=t-.09*Math.sin(2*Math.PI*t)/(2*Math.PI);
+   const z=-1752-1260*walk;
+   return {x:463,z,y:roadHeight(z),yaw:Math.PI};
+  }
   if(id===5||id===6){
    // The heading is tangent to the course, including the turn out of port.
    const east=id===6;
@@ -29,6 +53,11 @@
   if(!r)return;
   const {x,y,z}=r.pos;
   const portrait=innerHeight>innerWidth;
+  if(r.id===7){
+   const u=r.reduce?0:smooth((r.t-.14)/.36)*(1-smooth((r.t-.64)/.32));
+   const side=103*u;
+   return {from:[x+side,y+119+38*u,z+(portrait?345:272)],look:[x,y+102+28*u,z-105],fov:portrait?65:59};
+  }
   if(r.id===5||r.id===6){
    const east=r.id===6,u=r.pos.u;
    const pan=r.reduce?0:smooth((u-.035)/.21)*(1-smooth((u-.455)/.3));
@@ -124,6 +153,6 @@
  function watch(g,active){
   if(rally&&(rally.g!==g||!active))dismiss();
  }
- const api={invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
+ const api={roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
  if(typeof module==='object')module.exports=api;else root.BFTransit=api;
 })(globalThis);

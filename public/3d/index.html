@@ -1297,8 +1297,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
-<script src="./departures.js?v=2457"></script>
-<script src="./transit.js?v=2457"></script>
+<script src="./departures.js?v=2458"></script>
+<script src="./transit.js?v=2458"></script>
 <script src="./bellbridge.js?v=2456"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
@@ -1325,7 +1325,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.457.0-tidewatch';
+const VERSION3D='2.458.0-muster';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -19852,13 +19852,14 @@ function showRoadBoard(back=wsResume){
  document.getElementById('backBtn').onclick=back;
 }
 function openGateEntry(g){ const Z=ZONES[g.zi], sd=g.side?Z.side:null, artId=(sd?sd.id:Z.id);
+  const crew=g.zi===7&&g.open?G.hubArt?.city?.crew:null;
   if(BFTransit.allowed(G,g))gatherAtStation(g);
   if(!g.side&&g.open&&meta.zoneDone?.[Z.id]){openCampaignEntry(g.zi,wsResume,g);return;}
   openLevelEntry({
     icon:`<img class="lecrestimg" src="${destinationArt(artId)}" alt="">`,   // the same stylized destination art the Waystone travel menu uses
     name:(sd?sd.name:Z.name),ride:BFTransit.allowed(G,g)?BFTransit.routes[g.zi].action:null,passage:g.road?BFDepartures.routes[g.zi][0]:undefined,
     kicker:(sd?'Hidden Trial Chamber':((G?.hubArt?.city?BFDepartures.routes[g.zi][0]:'Campaign Gate')+' · Tier '+Z.tier)),
-    desc:(sd?sd.blurb:g.zi===4&&G.hubArt?.city&&g.open?'Foreman Bram has a freight car going to the Iron Halls. Stay aboard through the long tunnel. '+Z.blurb:Z.blurb),
+    desc:(sd?sd.blurb:crew?.length?'Grant leads the column. Martin’s crew will shore up the road while Ellis reads the way ahead. '+(crew.some(n=>n.id==='nessa')?'Nessa carries the ship lantern. ':'')+(crew.some(n=>n.id==='linn')?'Linn brings dressings from Springfall. ':'')+'They’ll hold the approach while you enter the castle.':g.zi===4&&G.hubArt?.city&&g.open?'Foreman Bram has a freight car going to the Iron Halls. Stay aboard through the long tunnel. '+Z.blurb:Z.blurb),
     col:(g.side?'#c47bff':(ZONE_ACCENT[Z.id]||'#e8a33d')),
     locked:!g.open, lockMsg:G?.hubArt?.city?BFDepartures.routes[g.zi][2]:'Clear '+((ZONES[g.zi-1]&&ZONES[g.zi-1].name)||'the road')+' first',
     onEnter:()=>{ if(g.side) enterSide(g.zi); else openCampaignEntry(g.zi,wsResume,g); } });
@@ -20323,6 +20324,7 @@ function rebuildWaystationSanctum(){
   G.deco=[{x:0,z:120,w:1840,d:1540,h:1,y0:-4,c:'#82765e',kind:'hubArt'}];
   G.hubArt={version:2,lamps:[],sideIcons:ZONES.map(Z=>Z.side?.id||'thornwood')};
   BFBellbridge.build(G,meta);
+  G.hubArt.city.crew=BFTransit.muster(G,meta);
   if(BFSpringfall.unlocked(meta))G.hubArt.westMill={...BFSpringfall.mill,flow:BFSpringfall.record(meta).water};
   G.hubArt.eastQuay={...BFFrontier.dock,lit:BFFrontier.record(meta).won};
   G.walls.push({x:890,z:BFFrontier.dock.z,w:28,d:77,h:68,invisible:true,hubFixture:'chain-drum'});
@@ -20330,6 +20332,12 @@ function rebuildWaystationSanctum(){
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){
     if(g.road)continue;
+    if(g.zi===7&&!g.side){
+      for(const s of [-1,1])solid(g.x+s*161,-1802,52,144,357,'signal-tower');
+      solid(g.x,-1748,268,14,241,'muster-line');
+      for(const n of G.hubArt.city.crew)solid(n.x+13,n.z,26,22,141,'company');
+      continue;
+    }
     if((g.zi===5||g.zi===6)&&!g.side){
       for(const d of [-1,1])solid(g.x+d*102,-682,23,154,149,'mooring');
       solid(g.x,-715,191,22,151,'gangplank');continue;
@@ -26862,7 +26870,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2457"></script>
+<script type="module" src="./hero3d.js?v=2458"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

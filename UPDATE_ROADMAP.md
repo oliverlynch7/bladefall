@@ -4533,3 +4533,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - After Emberdeep, board the blue-flagged Grey Petrel past the lighthouse to Shipwreck Shore. Clear Storm Coast to take the Gilded Kite east to the palace steps. The playable crossing and its crew challenge remain on the coast.
 - Watch the wakes, haze and shore change with your course. On a return visit you can skip the voyage. Returning to Bellbridge brings you back to your own pier.
+
+### 2.458.0 · The last muster
+
+- Look for the red pennants behind the Watchtower after Sunspire. Grant carries the standard, Martin brings tools and Professor Ellis joins the march to Castle Duskmoor. The column holds the road when you reach the gates.
+- Nessa and Novice Linn can join the march after their respective expeditions. Both rescues remain optional. Board again to skip the march on a later visit.

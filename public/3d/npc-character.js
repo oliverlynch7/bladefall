@@ -1,7 +1,7 @@
-import {persona} from './npc-personas.js?v=2456';
+import {persona} from './npc-personas.js?v=2458';
 import {sketch} from './npc-ink.js?v=2412a';
 import {portrait} from './npc-portrait.js?v=2412a';
-import {tailor} from './npc-tailor.js?v=2412a';
+import {tailor} from './npc-tailor.js?v=2458';
 
 // Brow lift, slope, lid opening, lip corners, head pitch, cant, forward lean.
 // w worried, t tender, d direct, f firm, j playful, r relieved, g grieving,
@@ -48,8 +48,9 @@ function oracle(p,b){
  };
  return actor;
 }
-export function makeCharacter(id){
+export function makeCharacter(id,standard=false){
  const p=persona(id),b=sketch();
+ if(standard&&id==='grant')p.prop='standard';
  if(id==='sunspire_orb')return oracle(p,b);
  tailor(p,b);portrait(p,b);
  const actor=b.finish(p),j=b.joints,state=actor.face.state,v=[...intent[p.rest]],pose=poses[p.gesture];

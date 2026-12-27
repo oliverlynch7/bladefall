@@ -78,7 +78,7 @@ function open(m,locked,api){
 function extraTick(g,b,m,api){
  if(g._road?.scene!==g.enemies)g._road={scene:g.enemies,camps:[]};
  const r=g._road,p=g.p,[a,c,d]=b.choices;
- if(!p||p.dead||p.downed||p.hp<=0)return;
+ if(!p||p.dead||p.downed||p.hp<=0){for(const v of sites(r.path)){v.started=null;v.phase=0}return}
  for(let i=0;i<3;i++)if(!b.choices[i]&&!(b.seen&1<<i)&&m.zoneDone?.[letters[i][0]]){
   b.seen|=1<<i;award(g,'New dispatch',letters[i][1],'Pause → Road stories to decide.');api.save();break;
  }
@@ -108,65 +108,131 @@ function extraTick(g,b,m,api){
  petTick(g,b,m,api);
 }
 // Hand-placed crossings end outside the excursion. Its puzzle and reward remain untouched.
-const crossings=[["warrior","Break the orchard wall",[-484,-740,0],[-1140,-1720,0],"mara.healing"],
- ["ranger","Cut the spring’s rope ladder",[-622,-1520,0],[-1320,-1650,0],"hp.trail"],
- ["mage","Read the gaoler’s seal",[-542,-2146,0],[128,-2490,0],"rk.breach.done"],
- ["mage","Restore the iceway",[-817,-724,143],[-2020,-1005,220],null],
- ["warrior","Smash the slag wall",[-674,-1595,100],[-1920,-2340,160],"ih.flint.met"],
- ["ranger","Drop the wreck’s rigging",[-1340,-995,137],[-1890,-1230,40],"sc.met"],
- ["mage","Restore the sunway",[416,-1346,200],[1780,-880,160],"pc.met"],
- ["warrior","Break through the store wall",[1270,-1780,150],[1910,-2240,220],"cg.met"]];
+const crossings=[["warrior","Break · Orchard wall",[-484,-740,0],[-1140,-1720,0],"mara.healing"],
+ ["ranger","Release · Spring ladder",[-509,-1790,0],[-1320,-1650,0],"hp.trail"],
+ ["mage","Awaken · Gaoler’s seal",[-542,-2146,0],[128,-2490,0],"rk.breach.done"],
+ ["mage","Awaken · Iceway",[-917,-724,144],[-2020,-1005,220],null],
+ ["warrior","Break · Kiln wall",[-574,-1595,100],[-1920,-2340,160],"ih.flint.met"],
+ ["ranger","Release · Wreck rigging",[-1290,-1082,136],[-1890,-1230,40],"sc.met"],
+ ["mage","Awaken · Sunway",[416,-1346,200],[1780,-880,160],"pc.met"],
+ ["warrior","Break · Store wall",[1370,-1780,150],[1910,-2240,220],"cg.met"]];
 const colors={warrior:'#ffb25a',ranger:'#77f8af',mage:'#83ddff'};
+// The second approach ends at the same archive. Both share one saved bit
+// and the original excursion reward. No story flag or door is changed here.
+const otherWays={
+ 3:['ranger','Release · Lower the ice ladder',[-929,-529,143]],
+ 6:['warrior','Break · Topple the sun dial support',[529,-1151,200]]
+};
+const trained=(id,kind)=>Array.isArray(families[id])&&families[id].includes(kind);
+const point=([x,z,y])=>({x,z,y});
+const sites=v=>v?.other?[v,v.other]:v?[v]:[];
+const live=(g,v)=>g._road?.scene===g.enemies&&sites(g._road.path).includes(v);
+function valid(p,v,api){
+ return p&&p.onGround&&!p.downed&&!p.dead&&!p.dragonRide&&p.hp>0&&
+  Math.abs(v.a.y-p.y)<46&&gap(p,v.a)<=(v.kind==='ranger'?195:83)&&api.clear(p,v.a);
+}
+function begin(g,v,api,p,id){
+ if(!live(g,v)||v.opened||!valid(p,v,api)||sites(g._road.path).some(q=>q.started!=null))return;
+ if(v.kind==='ranger'&&gap(v.a,p)<74)return;
+ if(!id)api.pose(v);
+ if(api.guest){api.request(v.kind);return}
+ v.started=g.time;v.origin={x:p.x,y:p.y,z:p.z};v.by=id;v.phase=0;
+}
+function peerBegin(g,api,id,kind){
+ const v=sites(g._road?.path).find(q=>q.kind===kind),p=id&&api.peer(id);
+ if(v&&p&&trained(p.cid,kind))begin(g,v,api,p,id);
+}
+function partyTick(g,m,api){
+ if(g._road?.scene!==g.enemies)g._road={scene:g.enemies,camps:[]};
+ routeTick(g,book(m),m,api);
+}
+function wire(g){
+ const v=g._road?.path;
+ if(!v||g._road.scene!==g.enemies)return null;
+ return sites(v).map(s=>[+!!s.opened,+!!s.cracked,Math.round(s.phase*100),s.phase?s.origin:null]);
+}
+function receive(g,m,api,packet){
+ // Never use remote coordinates as destinations. Rebuild from this scene's layout.
+ g._roadPacket=packet;
+ partyTick(g,m,api);
+}
+function sync(g,v,data,api){
+ if(!Array.isArray(data))return;
+ const [open,crack,phase,origin]=data;
+ if(open&&!v.opened){v.openTime=g.time;api.spark(v.a,v.color)}
+ v.opened=!!open;v.cracked=!!crack;
+ v.phase=origin?clamp(phase,0,100)/100:0;
+ v.started=v.phase?g.time:null;v.origin=origin;
+}
 function routeTick(g,b,m,api){
  const c=crossings[g.zone],r=g._road;
- if(g.area!==0||!c||!g._wild?.place||g._wild.scene!==g.enemies||g.voyage||c[4]&&!g.storyState?.flags?.[c[4]]){r.path=null;return}
- const [kind,label,from,to]=c;
+ if(g.area!==0||!c||!g._wild?.place||g._wild.scene!==g.enemies||g.voyage||
+   (api.guest?!Array.isArray(g._roadPacket):c[4]&&!g.storyState?.flags?.[c[4]])){r.path=null;return}
  if(!r.path){
-  const point=([x,z,y])=>({x,z,y});
-  const a=point(from),z=point(to);
-  if(!api.landing(a)||!api.landing(z))return;
-  r.path={kind,label,a,z,allowed:families[m.classId]?.includes(kind),color:colors[kind],opened:!!(b.shortcuts&1<<g.zone),phase:0};
+  const make=([kind,label,from])=>{
+   const a=point(from),z=point(c[3]);
+   if(!api.landing(a)||!api.landing(z))return;
+   return {kind,label,a,z,color:colors[kind],opened:!api.guest&&!!(b.shortcuts&1<<g.zone),phase:0};
+  };
+  r.path=make(c);
+  if(!r.path)return;
+  if(otherWays[g.zone])r.path.other=make(otherWays[g.zone]);
  }
- const v=r.path;v.allowed=families[m.classId]?.includes(kind);
- if(v.started==null)return;
- if(gap(g.p,v.a)>245||Math.abs(g.p.y-v.a.y)>90||v.kind==='mage'&&(!g.p.onGround||gap(g.p,v.a)>95)){
-  v.started=null;v.phase=0;return;
+ const group=sites(r.path);
+ for(const [i,v] of group.entries()){
+  v.allowed=trained(m.classId,v.kind);
+  if(api.guest){sync(g,v,g._roadPacket[i],api);continue}
+  if(v.started==null)continue;
+  const p=v.by?api.peer(v.by):g.p;
+  const still=valid(p,v,api)&&trained(v.by?p.cid:m.classId,v.kind)&&
+   gap(p,v.origin)<=(v.kind==='mage'?6:v.kind==='warrior'?19:44)&&
+   (v.kind!=='ranger'||gap(p,v.a)>=74);
+  if(!still){
+   if(!v.by)api.cancel?.(v);
+   v.started=null;v.phase=0;continue;
+  }
+  v.phase=Math.min(1,(g.time-v.started)/(v.kind==='mage'?1.45:v.kind==='ranger'?.7:.5));
+  if(v.phase<1)continue;
+  v.started=null;v.phase=0;
+  if(v.kind==='warrior'&&!v.cracked){
+   v.cracked=true;api.spark(v.a,v.color);return;
+  }
+  if(!api.landing(v.z)||!group.every(s=>api.landing(s.a)))return;
+  for(const s of group){s.opened=true;s.openTime=g.time;}
+  b.shortcuts|=1<<g.zone;api.spark(v.a,v.color);api.save();
+  award(g,'Passage opened',g._wild.place.title,'The way back is secure. Use the crossing to travel.',v.color);
+  return;
  }
- v.phase=Math.min(1,(g.time-v.started)/(kind==='mage'?1.45:kind==='ranger'?.7:.5));
- if(v.phase<1)return;
- v.started=null;v.phase=0;
- if(kind==='warrior'&&!v.cracked){
-  v.cracked=true;api.spark(v.a,v.color);return;
- }
- v.opened=true;b.shortcuts|=1<<g.zone;api.spark(v.a,v.color);api.save();
- award(g,'Passage opened',g._wild.place.title,'Use the crossing to visit the hidden trail.',v.color);
 }
 function interact(g,api){
  const r=g._road,p=g.p;
- if(r?.scene!==g.enemies||!p.onGround||p.dragonRide||p.downed||p.dead)return;
- if(r.lift){
+ if(!r||r.scene!==g.enemies||!p.onGround||p.dragonRide||p.downed||p.dead)return;
+ if(!api.party&&r.lift){
   const i=r.lift.findIndex(q=>gap(q,p)<78&&Math.abs(q.y-p.y)<58);
   if(i>=0)return {...r.lift[i],label:'Engineer’s lift · '+(i?'Outer court':'Arrow post'),act:()=>api.go(r.lift[1-i],"Engineer’s lift")};
  }
- const v=r.path;if(!v||v.started!=null)return;
- const back=v.opened&&gap(p,v.z)<68,q=back?v.z:v.a,dist=gap(q,p);
- if(Math.abs(q.y-p.y)>46||dist>(!v.opened&&v.kind==='ranger'?195:83)||!api.clear(p,q))return;
+ const group=sites(r.path);if(!group.length||group.some(q=>q.started!=null))return;
+ const back=r.path.opened&&gap(p,r.path.z)<68;
+ const v=back?r.path:group.filter(s=>Math.abs(p.y-s.a.y)<46&&api.clear(p,s.a)&&
+   gap(p,s.a)<=(!s.opened&&s.kind==='ranger'?195:83)).sort((a,b)=>gap(p,a.a)-gap(p,b.a))[0];
+ if(!v)return;
+ const q=back?v.z:v.a,dist=gap(q,p);
+ if(back&&(Math.abs(p.y-q.y)>46||!api.clear(p,q)))return;
  const make=(label,act)=>({...q,y:q.y+69,label,act});
  if(v.opened){
   const dest=back?v.a:v.z,name=back?'Return to the road':g._wild.place.title;
   return make('Cross to '+(back?'the main road':name),()=>{
+   if(!live(g,v)||!v.opened||p.dead||p.downed||!p.onGround||gap(p,q)>83||Math.abs(p.y-q.y)>46||!api.clear(p,q))return;
    if(g.enemies.some(e=>!e.dead&&e.hp>0&&e.active&&gap(p,e)<250&&Math.abs(p.y-e.y)<80)){
     award(g,'Crossing','Finish the fight','The crossing is safe after combat.');return;
    }
    if(api.landing(dest))api.go(dest,name);
   });
  }
- if(!v.allowed)return make('Inspect · '+v.label,()=>award(g,'Class technique',v.kind[0].toUpperCase()+v.kind.slice(1)+' training required','Return with '+Object.keys(families).filter(k=>families[k].includes(v.kind)).map(api.className).join(', ')+'.',v.color));
+ if(!v.allowed)return make('Inspect · '+v.label,()=>award(g,'Class technique',v.kind[0].toUpperCase()+v.kind.slice(1)+' training required','Return with '+Object.keys(families).filter(k=>trained(k,v.kind)).map(api.className).join(', ')+'.',v.color));
+ if(v.kind==='ranger'&&dist<74)return make('Release · Step back for a clear shot',()=>award(g,'Ranger','Step back from the cord','Take a clear shot from several paces away.',v.color));
  return make(v.cracked?'Strike the exposed seam':v.label,()=>{
-  if(v.started!=null||p.dead||p.downed)return;
-  if(v.kind==='ranger'&&dist<74){award(g,'Ranger','Step back from the cord','Take a clear shot from several paces away.',v.color);return}
-  v.started=g.time;v.origin={x:p.x,y:p.y,z:p.z};
-  api.pose(v);
+  if(v.allowed)begin(g,v,api,p);
  });
 }
 // Each path is a sequence of reachable runes, followed by a physical crossing.
@@ -180,8 +246,8 @@ const families={
 };
 const techniques={
  warrior:['Break cracked stone','Break the fissured footing to release the bars.','crush','#ffad62','L'],
- ranger:['Shoot the pulley','Shoot through the bronze ring to sever the rope.','shot','#88ecaf','R'],
- mage:['Wake the ward','Channel power into the ancient locking stone.','beam','#83d9ff','C']
+ ranger:['Release the pulley','Shoot through the bronze ring to sever the rope.','shot','#88ecaf','R'],
+ mage:['Awaken the ward','Channel power into the ancient locking stone.','beam','#83d9ff','C']
 };
 const paths={
  warrior:['Breach','Strike the split foundation.','crush','#ffb060','L'],
@@ -195,6 +261,7 @@ const paths={
  ranger:['Cut the cord','Shoot the pulley from the western sight.','shot','#95e39d','L'],
  beastmaster:['Scent trail','Follow the paw prints to a crawl space.','burrow','#efd39a','CL'],
  skylancer:['Updraft','Leap from the wind vane.','vault','#96f3ff','R'],
+ healer:['Mend the seal','Restore both halves of the broken seal.','bridge','#92efcf','CR'],
  mage:['Star key','Align the blue lenses to wake the old mechanism.','beam','#84cfff','LC'],
  necromancer:['Ask the fallen','Wake the keeper at the skull and follow the soul light.','spirit','#8df7ce','LR'],
  warlock:['Veil door','Join the two halves of the rift.','phase','#de89ff','RL'],
@@ -286,14 +353,15 @@ function fieldNotes(d,node,b,m,api){
   const art=node(d,'article','');node(art,'h3',q[0]+' · '+(b.routes[m.classId].toString(2).split('1').length-1)+' / 8');
   node(art,'p','Your signature route · '+q[1]);
   const pass=node(d,'article','');node(pass,'h3','Road crossings · '+b.shortcuts.toString(2).replaceAll('0','').length+' / 8');
-  node(pass,'p','In the first part of each region, look for a cracked stone, a suspended target or blue crystals. A crossing stays open to every class once unlocked.');
+  node(pass,'p','Each region has an optional route. Strike a split seam twice, step back to shoot a bronze ring or stand still to awaken the three carved lines. Once open, anyone can cross.');
   crossings.forEach(([kind,label],i)=>{
-   if(families[m.classId].includes(kind)||(b.shortcuts&1<<i))node(pass,'p',region[i]+' · '+(b.shortcuts&1<<i?'Open':label));
+   const ways=[[kind,label],otherWays[i]].filter(q=>q&&trained(m.classId,q[0])).map(q=>q[1]);
+   if(ways.length||(b.shortcuts&1<<i))node(pass,'p',region[i]+' · '+(b.shortcuts&1<<i?'Open':ways.join(' or ')));
   });
   for(const k of families[m.classId])node(art,'p',k[0].toUpperCase()+k.slice(1)+' · '+techniques[k][0]+' in any field archive.');
   node(art,'p','All paths reach the same page. You can also use the handwheel and lever or the crawl space.');
  }
 }
-root.BFRoad={read,book,tick,hall,open,interact,families,techniques,crossings,paths,mark,friends,greet,petWin};
+root.BFRoad={read,book,tick,hall,open,interact,partyTick,peerBegin,wire,receive,sites,otherWays,families,techniques,crossings,paths,mark,friends,greet,petWin};
 if(typeof module!=='undefined')module.exports=root.BFRoad;
 })(globalThis);

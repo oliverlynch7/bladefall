@@ -1087,7 +1087,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./expeditions.js?v=2436"></script>
-<script src="./road-legacy.js?v=2444"></script>
+<script src="./road-legacy.js?v=2446"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
 <script src="./hearth.js?v=2434"></script>
@@ -1260,7 +1260,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./frost-officers.js?v=2421k"></script>
 <script src="./story-authority.js?v=2325"></script>
 <script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2444"></script>
-<script src="./campaign-journey.js?v=2421g"></script>
+<script src="./campaign-journey.js?v=2446"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
 <script src="./party-navigation.js?v=2436"></script>
@@ -1302,7 +1302,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.445.0-bag-favorites';
+const VERSION3D='2.446.0-fieldcraft';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6123,7 +6123,7 @@ function loadArea(){
   clearWorldTexts();
   if(G?.rescue){BFGuidedTutorial.stop();G.rescue=null;}
   if(!G||G.hub)return;
-  G.care=null;G._siege=null;G.rooms421=null;G.expedition=null;G._road=G._footing=G._lastSlip=null;G._footingAt=0;
+  G.care=null;G._siege=null;G.rooms421=null;G.expedition=null;G._roadPacket=G._road=G._footing=G._lastSlip=null;G._footingAt=0;
   G._brittle=null;G._assist=null;G._flare=null;G._nextAssist=0;G._kick=null;G._impactHold=0;G._tracks=null;
   cancelPortalWarp();
   BFChestReveal.clear();
@@ -16282,6 +16282,10 @@ const MP={
       if(d.t==='hello'){ c._pid=d.p.id; this.peers[d.p.id]=this.mkPeer(d.p); const pm=this.placeMsg(); if(pm) try{c.send(pm);}catch(e){} if(IN_ARENA && this.teams) this.assignTeams();
         try{ mpHideBanner(); toast('⚔️ '+(d.p.name||'Your friend')+' joined the arena!','#7de08a'); }catch(e){} }
       else if(d.t==='pos'){ c._pid=d.p.id; const q=this.peers[d.p.id]; if(q) this.applyPos(q,d.p); else this.peers[d.p.id]=this.mkPeer(d.p); }
+      else if(d.t==='fieldcraft'){
+        if(c._pid&&MP.active&&MP.isHost&&isCampaignAdventure()&&G.area===0&&d.scene===this.worldStateScene())
+          BFRoad.peerBegin(G,roadKit(),c._pid,d.kind);
+      }
       else if(d.t==='hit'){ this.hostApplyHit(d,c); }
       else if(d.t==='status'){ this.hostApplyStatus(d,c); }
       else if(d.t==='enemyEffect'){ this.hostApplyEnemyEffect(d,c); }
@@ -16325,7 +16329,7 @@ const MP={
   broadcast(){ const all=[this.selfState()]; for(const id in this.peers) all.push(this.snap(this.peers[id]));
     const now=G?G.time:0; this.kills=this.kills.filter(k=>now-k.ts<1.5);   // keep a short kill window so a dropped packet is still caught
     const ek=this.kills.map(k=>[k.m,k.t,k.el,k.bo,k.xp]);
-    const msg={t:'state',scene:this.worldStateScene(),players:all, en:this.enemySnap(), ek,social:window.BFSocial?.snapshot(true)};if(inBriar())msg.millStatus=BFBriarJourney.status(G);if(inBriar()&&G.homeBell)msg.bellStatus=BFHomeBellDefense.status(G,adventureStoryState());if(G?.escape)msg.prison=BFPrisonRun.packet();if(inPrison())msg.prisonLift=BFPrison.status(G);if(G?.trialSession)msg.trialProgress={session:G.trialSession,cid:G.trial,kills:G.trialKills||0,complete:!!G.trialCompleted};if(G?.hydraArena)msg.hydra=BFHydra.snapshot(G,briarEpoch());if(inSkyLibrary())msg.libraryLens=BFSkyLibrary.status(G);if(inIronHalls())msg.ironDrive={clock:G.iron.clock,sledZ:G.iron.sledZ,sledHitCycle:G.iron.sledHitCycle??null};if(G?.voyage)msg.voyage=BFShipCrossing.snapshot(G.voyage);if(G?.bruteArena)msg.bruteWaves=(G.shockwaves||[]).filter(w=>w.orchardId).map(w=>({orchardId:w.orchardId,arc:w.arc,dirX:w.dirX,dirZ:w.dirZ,x:w.x,z:w.z,y:w.y,r:w.r,maxR:w.maxR,dmg:w.dmg,life:w.life,spd:w.spd,fxType:'brute'}));
+    const msg={t:'state',scene:this.worldStateScene(),players:all, en:this.enemySnap(), ek,social:window.BFSocial?.snapshot(true)};if(isCampaignAdventure()&&G.area===0)msg.fieldcraft=BFRoad.wire(G);if(inBriar())msg.millStatus=BFBriarJourney.status(G);if(inBriar()&&G.homeBell)msg.bellStatus=BFHomeBellDefense.status(G,adventureStoryState());if(G?.escape)msg.prison=BFPrisonRun.packet();if(inPrison())msg.prisonLift=BFPrison.status(G);if(G?.trialSession)msg.trialProgress={session:G.trialSession,cid:G.trial,kills:G.trialKills||0,complete:!!G.trialCompleted};if(G?.hydraArena)msg.hydra=BFHydra.snapshot(G,briarEpoch());if(inSkyLibrary())msg.libraryLens=BFSkyLibrary.status(G);if(inIronHalls())msg.ironDrive={clock:G.iron.clock,sledZ:G.iron.sledZ,sledHitCycle:G.iron.sledHitCycle??null};if(G?.voyage)msg.voyage=BFShipCrossing.snapshot(G.voyage);if(G?.bruteArena)msg.bruteWaves=(G.shockwaves||[]).filter(w=>w.orchardId).map(w=>({orchardId:w.orchardId,arc:w.arc,dirX:w.dirX,dirZ:w.dirZ,x:w.x,z:w.z,y:w.y,r:w.r,maxR:w.maxR,dmg:w.dmg,life:w.life,spd:w.spd,fxType:'brute'}));
     if(G&&isCampaignAdventure()&&!this.pvp)msg.links=window.BFDuet?.snapshot(G);
     if(G&&(this._chestSentWorld!==G||this._chestSentCount!==G.chests?.length||performance.now()-(this._chestSentAt||0)>700)){const chests=coopChestSnapshot();if(chests)msg.chests=chests;this._chestSentWorld=G;this._chestSentCount=G.chests?.length;this._chestSentAt=performance.now();}
     const signature=G?briarEpoch()+':'+(G.storyState?.revision||0):'';if(this._storySig!==signature||performance.now()-(this._storySent||0)>700){msg.story=briarPacket();this._storySig=signature;this._storySent=performance.now();} this.conns.forEach(c=>{try{c.send(msg)}catch(e){}}); },
@@ -16415,7 +16419,7 @@ const MP={
     else if(d.t==='state'){if(!this.acceptWorldState(d))return;if(inBriar()&&d.millStatus)BFBriarJourney.apply(G,d.millStatus);if(d.social)window.BFSocial?.apply(d.social);if(G?.trialSession&&d.trialProgress?.session!==G.trialSession||!G?.trialSession&&d.trialProgress)return;if(inSkyLibrary()&&d.libraryLens)G.library.remote=d.libraryLens;if(inPrison()&&d.prisonLift)BFPrison.apply(G,d.prisonLift);if(inIronHalls()&&d.ironDrive){G.iron.remote={...(G.iron.remote||{}),...d.ironDrive};if(Number.isFinite(d.ironDrive.clock))G.iron.clock=d.ironDrive.clock;}if(inBriar()&&G.homeBell&&d.bellStatus){const was=G.homeBell.remote;G.homeBell.remote=d.bellStatus;if(!was||was.wave!==d.bellStatus.wave||was.alive!==d.bellStatus.alive||was.open!==d.bellStatus.open)questUpdate();} const live={}; d.players.forEach(s=>{ if(s.id===this.myId) return; live[s.id]=1;
         if(this.peers[s.id]) this.applyPos(this.peers[s.id],s); else this.peers[s.id]=this.mkPeer(s); });
       for(const id in this.peers){ if(!live[id]) delete this.peers[id]; }
-      if(d.en){this.applyEnemies(d.en, d.ek);if(G?.bruteArena&&d.bruteWaves)syncOrchardWaves(d.bruteWaves);}if(d.story)briarApply(d.story);if(d.chests)applyCoopChests(d.chests);if(d.links&&isCampaignAdventure())window.BFDuet?.receive(G,d.links,this,linkKit());if(d.trialProgress)applyTrialProgress(d.trialProgress); }
+      if(d.en){this.applyEnemies(d.en, d.ek);if(G?.bruteArena&&d.bruteWaves)syncOrchardWaves(d.bruteWaves);}if(d.story)briarApply(d.story);if(isCampaignAdventure()&&G.area===0&&'fieldcraft' in d)BFRoad.receive(G,meta,roadKit(),d.fieldcraft);if(d.chests)applyCoopChests(d.chests);if(d.links&&isCampaignAdventure())window.BFDuet?.receive(G,d.links,this,linkKit());if(d.trialProgress)applyTrialProgress(d.trialProgress); }
     else if(d.t==='revive'){ if(d.id===this.myId&&d.scene===this.combatScene()) this.reviveSelf('An ally pulled you up!'); }
     else if(d.t==='wipe'){ if(d.scene===this.combatScene())this.doWipe(); }
     else if(d.t==='pcontrol'){if(d.id===this.myId)this.takePvpControl(d);}
@@ -17589,6 +17593,7 @@ function updateWorld(dt){
   if(!MP.active&&(isCampaignAdventure()||inBeginnerTrial()))window.BFArts?.tick(G,meta);
   if(inBeginnerTrial()&&!MP.active&&!meta.tutOff)window.BFHearth?.lesson(G,meta,true,controlHint);
   if(isCampaignAdventure()&&G.area>=0)window.BFWild?.tick(G,meta,trailKit());else G._wild=null;
+  if(MP.active&&isCampaignAdventure()&&G.area===0)BFRoad.partyTick(G,meta,roadKit());
   if(!MP.active&&isCampaignAdventure()&&G.area>=0){
    BFRoad.tick(G,meta,roadKit());
    if(G.expedition){BFExpedition.tick(G,dt,expeditionKit());BFHidden.tick(G,expeditionKit());BFAction.tick(G,expeditionKit())}
@@ -20827,12 +20832,38 @@ function expeditionKit(){
  };
 }
 function roadKit(){
- return {save:persist,petName:id=>meta.petNames?.[id]||PETS[id]?.name||id,mana:n=>gainMana(G.p,n,false),clear:(a,b)=>!losBlocked(a.x,a.z,b.x,b.z),go:(q,name)=>trailKit().go(q,name),className:id=>CLASSES[id]?.disp||id,
-  landing:q=>Math.abs(floorAt(q.x,q.z,G.p.r,q.y+10)-q.y)<=12,
+ return {save:persist,party:MP.active,guest:MP.guest(),petName:id=>meta.petNames?.[id]||PETS[id]?.name||id,mana:n=>gainMana(G.p,n,false),
+  clear:(a,b)=>!losBlocked(a.x,a.z,b.x,b.z,a.y,b.y),className:id=>CLASSES[id]?.disp||id,
+  request(kind){if(MP.guest())try{MP.hostConn?.send({t:'fieldcraft',scene:MP.worldStateScene(),kind})}catch{}},
+  peer(id){
+   const q=MP.peers[id];
+   if(!q||q.last>=2||q.zone!==G.zone||q.area!==G.area||q.riding||q.downed||!q.motion?.ground)return;
+   return {x:q.tx,y:q.ty,z:q.tz,hp:q.hp,cid:q.cid,onGround:true};
+  },
+  go(q,name){
+   const world=G,p=G.p;
+   if(p.downed||p.dead)return;
+   portalTraverse(()=>{
+    if(G!==world||p.dead||p.downed||!this.landing(q))return;
+    const y=floorAt(q.x,q.z,p.r,q.y+10);
+    Object.assign(p,{x:q.x,y,z:q.z,vx:0,vy:0,vz:0,onGround:true});
+    resolveObstacles(p,p.r,y);p.warpSerial=(p.warpSerial||0)+1;
+    G.lastSafe={x:p.x,y:p.y,z:p.z};burst(p.x,y+25,p.z,'#b5e5d0',20);
+   },{name,passage:'HIDDEN TRAIL',color:'#d3b577'});
+  },
+  landing(q){
+   const y=floorAt(q.x,q.z,G.p.r,q.y+10);
+   if(!Number.isFinite(y)||Math.abs(y-q.y)>12)return false;
+   const probe={x:q.x,y,z:q.z,r:G.p.r,h:G.p.h,vx:0,vz:0};
+   resolveObstacles(probe,probe.r,y);
+   return Math.hypot(probe.x-q.x,probe.z-q.z)<5;
+  },
+  cancel(v){const p=G.p;if(p.combatPose?.serial===v.poseId)p.combatPose=null;},
   pose(v){
    const p=G.p,kind=v.kind;
    p.yaw=Math.atan2(v.a.x-p.x,v.a.z-p.z);
    p.combatPose={serial:-Math.round(G.time*1000),clip:kind==='mage'?'Spell2':kind==='ranger'?'Bow_Shoot':v.cracked?'Attack2':'Attack',remaining:kind==='mage'?1.4:.52};
+   v.poseId=p.combatPose.serial;
    if(kind==='mage')SFX.magic('ice');else if(kind==='warrior')SFX.slash();else SFX.shoot();
   },
   spark(q,c){burst(q.x,q.y+40,q.z,c,18);SFX.pickup()},
@@ -20916,7 +20947,7 @@ function updateInteract(){
   if(!it&&!MP.active&&G.expedition)it=BFExpedition.interact(G,expeditionKit());
   if(!it&&BFDragonRiding.allowed(G)&&meta.petActive==='sunwing'&&G.pet?.id==='sunwing'&&G.p.onGround&&!G.pet.dead&&Math.hypot(G.pet.x-p.x,G.pet.z-p.z)<180)it={x:G.pet.x,y:G.pet.y+80,z:G.pet.z,label:'Mount Sunspire Dragon',act:toggleDragonRide};
   if(!it&&!MP.active&&(inReturnHub()||isCampaignAdventure()))it=window.BFRefuge?.interact(G,meta,visitRefuge);
-  if(!it&&!MP.active&&isCampaignAdventure()&&(G._road?.lift||G._road?.path))it=BFRoad.interact(G,roadKit());
+  if(!it&&isCampaignAdventure()&&(G._road?.lift||G._road?.path))it=BFRoad.interact(G,roadKit());
   if(!it&&isCampaignAdventure())it=window.BFWild?.interaction(G,meta,trailKit());
   if(!it&&isCampaignAdventure()&&G.area>=0)it=BFRoadStories.interaction(G,meta.fieldBook,t=>{
    const book=meta.fieldBook||(meta.fieldBook=BFDeeds.read());book.traces||=[];
@@ -26416,7 +26447,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2440","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2443","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2443","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2440","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2440","./mob3d.js?v=2216":"./mob3d.js?v=2440","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2440","./mob3d.js?v=2311":"./mob3d.js?v=2440"}}</script>
+<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2446","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2443","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2434","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2432","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2443","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2351","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2426","./mob3d.js?v=2339":"./mob3d.js?v=2440","./keep-art.js?v=2342":"./keep-art.js?v=2343","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2440","./mob3d.js?v=2216":"./mob3d.js?v=2440","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2440","./mob3d.js?v=2311":"./mob3d.js?v=2440"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

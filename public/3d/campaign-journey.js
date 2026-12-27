@@ -63,6 +63,17 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
   if(n.d<310&&n.index<goal-3){let i=Math.min(goal,n.index+3);while(root.BFLongAscent.gaps.includes(i)&&i<goal)i++;const q=points[i];return {...t,x:q[0],z:q[1],y:q[2],navLabel:'Follow the rising stair',journeyVia:true};}
  }
  if(g.zone===3&&g.area===0&&t.clueId==='ff.reflect'&&!f['ff.reflect.open']&&p.y<925){const route=[[0,-4720,740],...(g.peaks?.corniceRidge||[]).map(q=>[q.x,q.z,q.y])],n=nearestStep(g,route,route.length-1),q=route[Math.min(route.length-1,n.index+1)];return {...t,x:q[0],z:q[1],y:q[2],navLabel:'Climb the cornice ledges',journeyVia:true};}
+ // The lower lock sits above an undercroft. From the wheel, following
+ // the objective directly cuts the corner beneath the garden walk.
+ if(g.zone===6&&g.area===0&&p&&['pc.west.lower','pc.west.upper'].includes(t.key)&&g.court?.walks?.westGarden&&p.y<224&&p.x< -640){
+  const path=g.court.walks.westGarden;
+  // Keep the lower fork stable when the balcony above becomes closer in X/Z.
+  const bend=p.z> -1510?1:p.z> -1705&&p.x> -1410?2:p.z> -2090?3:0;
+  if(bend){
+   const [x,z,y]=path[bend];
+   return {...t,x,z,y,journeyVia:true,navLabel:bend===1?'Climb from the waterworks':'Follow the west garden walk'};
+  }
+ }
  // The library's upper reading hall cannot be reached through its locked
  // doorway. The original Hugh/service-passage choice stays available.
  if(g.zone===6&&g.area===1&&!f['sl.access']&&p.y<140&&p.x<-500){const o=g.storyObjects.find(o=>o.key==='sl.maintenance');if(o)return {...o,navLabel:'Service latch'};}

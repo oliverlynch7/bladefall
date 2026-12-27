@@ -37,6 +37,79 @@ function line(b,c,x,y,z,X,Y,Z,width,depth=width){
  o.position.set((x+X)/2,(y+Y)/2,(z+Z)/2);o.quaternion.setFromUnitVectors(up,dir.multiplyScalar(1/l));
  o.scale.set(width,l*.52,depth);put(b,c);
 }
+// A short, local animation tells the player which passage has opened.
+// Use the existing instanced batches. No new materials or per-site draw calls.
+function waymark(g,v,q,t){
+ const {x,y,z}=q,c=v.color,back=q===v.z;
+ if(Math.hypot(x-g.p.x,z-g.p.z)>1230)return;
+ const u=v.opened?back||still||v.openTime==null?1:clamp((g.time-v.openTime)/.72):0;
+ const drop=u*u,flint='#474452',rim='#d59b54',pale='#ffe2a4',dark='#2b2530';
+ if(v.kind==='warrior'){
+  // The braces fall toward the trail, the two wedges kick out to the sides.
+  const split=(v.cracked?4:0)+drop*25;
+  for(const s of [-1,1]){
+   const X=x+s*(19+split),h=1-drop*.75;
+   dab(stone,'#745956',X,y+32*h,z,27,43*h,24,s*(.09+drop*.92));
+   dab(stone,'#ad8a6b',X+s*5,y+45*h,z-3,19,27*h,18,s*.22);
+   dab(wood,'#593327',X,y+30*h,z+11,5,31*h,6,s*(.22+drop));
+   dab(wood,rim,X,y+45*h,z+13,7,4,7,s*(.22+drop));
+   for(let j=0;j<2;j++)dab(stone,'#a47f65',X+s*(j?12:-8),y+6,z+17-j*29,14,10,12,j);
+  }
+  if(u<1)for(let j=0;j<5;j++){
+   const k=j%2?1:-1;
+   dab(wood,dark,x+k*2,y+12+j*10,z+16,4,8,3,k*.6);
+   dab(glint,v.cracked?pale:rim,x+k*2,y+12+j*10,z+19,1.7,7,1.5,k*.6);
+  }
+  const fall=drop*PI*.48;
+  for(let i=0;i<7;i++){
+   const d=7+10*i;
+   dab(wood,i%2?'#a47140':'#896040',x,y+6+cos(fall)*d,z-13-sin(fall)*d,17,4.6,3,0,0,-fall);
+  }
+  for(const s of [-1,1])line(wood,'#54392a',x+s*13,y+5,z-17,x+s*13,y+5+cos(fall)*72,z-17-sin(fall)*72,3);
+  if(u>0&&u<1)for(let i=0;i<9;i++)dab(stone,'#988476',x+sin(17*i)*u*62,y+4+sin(PI*u)*(24+2*i),z+cos(i)*25,5,6,4,i+u*5);
+ }else if(v.kind==='ranger'){
+  // A cord under tension, bronze eye, and a bound ladder that pays out from the top.
+  dab(wood,'#714732',x-29,y+51,z,5,54,6);
+  dab(wood,'#bf9256',x-6,y+97,z,34,4,5);
+  line(wood,'#7d502c',x-28,y+66,z,x+3,y+96,z,4);
+  const off=drop*27,Y=y+65-drop*51;
+  if(u<1)line(wood,pale,x+8,y+95,z+4,x+8+off,Y+15,z+4,1.4);
+  for(let j=0;j<16;j++){
+   const a=j*PI/8;
+   dab(wood,j%2?'#c77d38':pale,x+8+off+cos(a)*15,Y+sin(a)*15,z+5,3.4,3,3,a+PI/2);
+  }
+  if(!v.opened){
+   line(wood,pale,x+8,y+50,z+5,x-26,y+18,z,1.4);
+   if(v.phase){
+    const k=v.phase,m=v.origin,dx=x+8-m.x,dz=z-m.z;
+    line(wood,'#e4b676',m.x+dx*max(0,k-.26),m.y+39+26*k,m.z+dz*max(0,k-.26),m.x+dx*k,m.y+44+26*k,m.z+dz*k,1.6);
+   }
+  }
+  for(const s of [-1,1])line(wood,'#d6c190',x+s*14,y+95,z-7,x+s*14,y+83-drop*77,z-7,2);
+  for(let j=0;j<7;j++)dab(wood,j%2?'#be9351':'#83562e',x,y+88-j*(1.8+11.2*drop),z-7,17,2.2,3);
+ }else{
+  const lift=clamp(u*3);
+  dab(round,flint,x,y+5,z,35,5,35);
+  dab(round,rim,x,y+11,z,29,2,29);
+  // Three split glyphs join one at a time as the channel completes.
+  for(let j=-1;j<=1;j++){
+   const a=j*.27,l=v.opened?1:clamp(v.phase*3-j-1),X=x+j*18,h=j?42:59;
+   dab(wood,'#34455a',X,y+12+h/2,z,8,h/2,8,-a);
+   dab(wood,dark,X+j*4,y+14+h*.55,z+9,5,16,1.6,-a);
+   for(const s of [-1,1])dab(l?glint:wood,l?c:'#c4ada0',X+j*4+s*(1-l)*2,y+14+h*.55+s*(9-l*3),z+11,2,6,2,-a);
+   if(j===0)dab(lift?glint:stone,lift?c:dark,x,y+73+lift*7,z,9,12,8,0,t);
+   if(v.opened){
+    const h=clamp(u*3-j-1);
+    dab(wood,'#344e69',x,y+2+h*(j+2)*6,z-52-j*20,22,3,9);
+    dab(glint,c,x,y+5+h*(j+2)*6,z-44-j*20,22,1,1);
+   }
+  }
+ }
+ if(v.opened){
+  for(const s of [-1,1])line(wood,pale,x+s*11,y+4,z+35,x,y+4,z+22,1.6);
+  for(let j=0;j<5;j++)dab(glint,c,x+sin(t+j*3)*18,y+14+(t*22+j*15)%70,z+cos(j*3)*16,1.8,3,1.8);
+ }
+}
 function spark(c,x,y,z,r){
  dab(glint,c,x,y,z,r*.22,r,r*.22);dab(glint,c,x,y,z,r*.71,r*.18,r*.2);
 }
@@ -595,41 +668,9 @@ function homeEffects(g,t){
   }
   const v=r.path;
   if(v){
-   const c=v.color;
-   for(const q of v.opened?[v.a,v.z]:[v.a]){
-    const {x,y,z}=q;
-    if(Math.hypot(x-g.p.x,z-g.p.z)>1230)continue;
-    for(const side of [-1,1])dab(stone,'#505363',x+side*19,y+4,z,19,9,15);
-    if(v.opened){
-     for(const s of [-1,1]){
-      dab(wood,'#6b4733',x+s*23,y+33,z,4,32,5);
-      dab(wood,'#dea456',x+s*23,y+55,z,6,4,7);
-      dab(wood,'#ac874c',x+s*13,y+67,z,17,3,4,-s*.48);
-     }
-     dab(glint,c,x,y+48+sin(t*2)*3,z,7,14,7,0,t);
-     for(let j=0;j<6;j++)dab(haze,c,x+sin(t*2+j)*18,y+18+(t*28+j*10)%58,z+cos(t*2+j)*18,4);
-    }else if(v.kind==='warrior'){
-     for(const s of [-1,1]){
-      dab(stone,'#8a6f60',x+s*16,y+31,z,25,43,29,.11*s);
-      dab(wood,'#473835',x+s*12,y+27,z,10,24,13,-s*(v.cracked?.24:.08));
-     }
-     for(let k=0;k<5;k++)dab(glint,c,x+(v.cracked?6:2)*sin(k*3),y+12+k*9,z+16,v.cracked?4:2,7,2,(k%2?1:-1)*.58);
-     dab(glint,c,x,y+72,z,7,9,6);
-    }else if(v.kind==='ranger'){
-     dab(wood,'#714732',x-27,y+47,z,5,52,6);
-     dab(wood,'#c49455',x-7,y+95,z,34,4,4,.04);
-     dab(wood,'#deb477',x+8,y+81,z,1.6,16,1.6);
-     for(let j=0;j<12;j++)dab(wood,j%2?'#cc8959':'#ecd6a1',x+8+cos(j*.524)*16,y+61+sin(j*.524)*16,z,5,3,3,j*.524+PI/2);
-     dab(glint,c,x+8,y+61,z,6,6,6);
-     if(v.phase){const m=v.origin,k=v.phase;line(wood,c,m.x+(x+8-m.x)*k,m.y+38+23*k,m.z+(z-m.z)*k,x+8,y+61,z,1.1)}
-    }else{
-     for(let s=-1;s<=1;s++){
-      dab(stone,'#33486d',x+s*18,y+22,z,12,31,14,-s*.26);
-      dab(glint,c,x+s*22,y+(s?43:63)+sin(t*2+s)*4,z,7,s?12:21,7,-s*.21,t);
-     }
-     if(v.phase)for(let k=0;k<15*v.phase;k++)dab(haze,c,x+sin(k*1.2+t*6)*23,y+13+k*6,z+cos(k*1.2+t*6)*23,7);
-    }
-   }
+   waymark(g,v,v.a,t);
+   if(v.other)waymark(g,v.other,v.other.a,t);
+   if(v.opened)waymark(g,v,v.z,t);
   }
   if(r.lift){
    const [a,b]=r.lift;

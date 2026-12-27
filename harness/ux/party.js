@@ -149,6 +149,39 @@ async function test(host, guest, url) {
   console.log('Two clients joined on local WebRTC');
   await host.evaluate(() => __BF3.enterZone(0));
   await scene(0);
+  // Staged quest flag and position in Briar. A guest Monk opens the route for a Mage host.
+  if(process.argv.includes('--fieldcraft')){
+    await both(p=>p.evaluate(isHost=>{
+      const b=__BF3,g=b.G,p=g.p,cid=isHost?'mage':'monk';
+      b.meta.classUnlocked[cid]=true;b.meta.classId=cid;p.weapon=b.classStartWeapon(cid);
+      g.storyState.flags['mara.healing']=true;
+      g.enemies.length=0;
+      Object.assign(p,{x:-484,y:0,z:-687,onGround:true,invuln:30,vx:0,vy:0,vz:0});
+      window.walkTick=()=>{for(let i=0;i<28;i++)b.update(.025);b.updateInteract();};
+      walkTick();
+      window.field=()=>[g.interact?.label,!!g._road?.path?.cracked,!!g._road?.path?.opened,Math.round(p.x),Math.round(p.z),b.mode];
+    },p===host));
+    const state=()=>both(p=>p.evaluate(()=>{__BF3.updateInteract();return field()}));
+    await sync();const [a,d]=await state();
+    console.log('Crossing before',a,d);
+    assert.match(a[0],/^Inspect/);assert.match(d[0],/^Break/);
+    for(let i=0;i<2;i++){
+      await guest.evaluate(()=>__BF3.doInteract());
+      await host.waitForTimeout(120);
+      await host.evaluate(()=>walkTick());await sync();
+      const r=await state();console.log('Strike',i+1,r);
+      assert(r.every(q=>q[i+1]));
+    }
+    await both(p=>p.evaluate(()=>__BF3.doInteract()));
+    await host.waitForTimeout(840);
+    const at=await state();console.log('Across',at);
+    assert(at.every(q=>q[3]===-1140&&q[4]===-1720));
+    await reset();await both(p=>p.evaluate(()=>{__BF3.updateInteract();__BF3.doInteract()}));
+    await host.waitForTimeout(840);
+    const returned=await state();console.log('Returned',returned);
+    assert(returned.every(q=>q[3]===-484&&q[4]===-740));
+    assert.deepEqual(errors,[]);return;
+  }
   // Two HP owners, a controlled wound and the game's actual exchange.
   if(process.argv.includes('--healer')){
    await both(p=>p.evaluate(isHost=>{
@@ -269,5 +302,5 @@ async function test(host, guest, url) {
 }
 const viewport = { width: 900, height: 540 };
 await browserSession((browser, url) =>
-  withPage(browser, viewport, (h) => withPage(browser, viewport, (g) => test(h, g, url))),
+  withPage(browser, viewport, (h) => withPage(browser, viewport, (g) => test(h, g, process.argv.includes('--live')?'https://bladefall.pages.dev/3d/?mute=1':url))),
 );

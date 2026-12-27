@@ -2958,3 +2958,7 @@ Heavy pursuit should wait for a forward step when a player moves far to the side
 ### Shield Officer pursuit
 
 Let players create a flank by circling the Shield Officer within its wave commitment range. Keep the existing recovery requirement for rear damage.
+
+## U-2479 · Dec 27 · MAP, RIFT-02, equipment and HUD
+See requirements/USER_SOURCE_2026-12-27-gear.md. Rename Springfall Abbey to Springfall, Hollow Pass to Hollow Canyon and Guild Seals to Supply Crates. Retain save keys and receipts. Improve the purple Rift Shard. Use the same weapon models for inventory portraits. Try optional current and maximum HP for boss and enemy bars. Regional classes are a discussion only. No new unlocks or balance changes.
+Check a pre-change save, first-clear supplies, Healer collection, model coverage including the rapier and shortbow, numeric and unnumbered bars, group totals, settings persistence, desktop and narrow HUD. Branch fix/desktop-voice-loot-20261104 at 5f139e48. Verification pending.\n

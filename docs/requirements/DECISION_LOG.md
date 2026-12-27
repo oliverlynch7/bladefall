@@ -2889,3 +2889,7 @@ If the King reaches a pillar or the arena edge while trying to close the gap, al
 ### U-ENEMY-FACING-20261104 | Shield Officer pursuit
 
 The Shield Officer can begin a wave at 230 units, but close circling previously counted only to 190. Use the same range for wave commitment and close circling. Match the King’s planted beat for sustained circling, and verify rear access, reacquisition, and the wave and ramp behavior.
+
+## U-2479 · Dec 27 · MAP, RIFT-02, equipment and HUD
+See requirements/USER_SOURCE_2026-12-27-gear.md. Rename Springfall Abbey to Springfall, Hollow Pass to Hollow Canyon and Guild Seals to Supply Crates. Retain save keys and receipts. Improve the purple Rift Shard. Use the same weapon models for inventory portraits. Try optional current and maximum HP for boss and enemy bars. Regional classes are a discussion only. No new unlocks or balance changes.
+Check a pre-change save, first-clear supplies, Healer collection, model coverage including the rapier and shortbow, numeric and unnumbered bars, group totals, settings persistence, desktop and narrow HUD. Branch fix/desktop-voice-loot-20261104 at 5f139e48. Verification pending.\n

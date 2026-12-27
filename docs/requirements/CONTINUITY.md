@@ -3545,3 +3545,7 @@ Muted desktop Chrome reproduced the old King's sweep starting from 848 units awa
 ## Shield Officer footwork (2.403.0)
 
 In muted Chrome, walking around the Shield Officer at 208 to 225 units reached a 121-degree flank, up from 27 degrees on 2.402.0. The officer planted for two seconds, then reacquired the stopped player and began a wave. Rear recovery damage was 61 versus 0 from the front. A Prison Shield Guard took 14 frontal and 35 rear damage. The King's sweep kept its original direction, and walking behind it avoided damage. A pillar still opened his ward. A staged guest snapshot preserved the guard's brace and heading. A prior-version test save retained level 9, 413 gold and its checkpoint. The 523 facing checks and ten adjacent suites passed. The local static host has no voice API route.
+
+## U-2479 · Dec 27 · MAP, RIFT-02, equipment and HUD
+See requirements/USER_SOURCE_2026-12-27-gear.md. Rename Springfall Abbey to Springfall, Hollow Pass to Hollow Canyon and Guild Seals to Supply Crates. Retain save keys and receipts. Improve the purple Rift Shard. Use the same weapon models for inventory portraits. Try optional current and maximum HP for boss and enemy bars. Regional classes are a discussion only. No new unlocks or balance changes.
+Check a pre-change save, first-clear supplies, Healer collection, model coverage including the rapier and shortbow, numeric and unnumbered bars, group totals, settings persistence, desktop and narrow HUD. Branch fix/desktop-voice-loot-20261104 at 5f139e48. Verification pending.\n

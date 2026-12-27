@@ -2,7 +2,7 @@
  * Walls, foundations and floors are gameplay data, not a cosmetic backdrop.
  * Never extend a floor through a named puzzle gap or a lower occupied storey. */
 (function(root){'use strict';
-const REV=2356;
+const REV=2476;
 const colors={outskirts:['#698447','#b0a277'],hollow:['#9d7453','#d7b783'],keep:['#656e70','#aaa086'],frost:['#91b1c4','#d9e9e8'],ember:['#57585b','#a98864'],abyss:['#607c85','#c8bf9a'],palace:['#c6d4d9','#e9cc82'],castle:['#777784','#c2af86']};
 function apply(G,zone){
  if(!G||G.hub||G.trial||G.side||G.delve||G.endless||G.arena||G.bonusActive||G.devBriar||G.devKeep||G.bossRush||G.voyage||!colors[zone]||G.geography?.revision===REV)return false;
@@ -69,6 +69,15 @@ function apply(G,zone){
    // The millrace is an actual channel, not a line cut through an endless abyss.
    for(const [id,x,z,w,d]of [['village-and-fields',-90,-470,5830,2880],['mill-south-bank',-70,-3150,5100,1670],['gate-hill-foot',-250,-4350,2070,780]])floor(id,x,z,0,w,d);
    wooded('farm-edge',[[-3090,1120],[2910,1120],[2910,-2290],[2540,-2290],[2540,-3990],[840,-3990],[840,-4820],[-1290,-4820],[-1290,-3990],[-3090,-3990]]);
+   // The gate can be approached directly from the fields or by the raised
+   // switchback. The west edge used to drop below the wagon, out of reach.
+   const yard=(id,x,z,y,w,d)=>{
+    floor(id,x,z,y,w,d);
+    const step=G.obstacles.at(-1);
+    step.y0=0;delete step.slab;step.geographyFoundation=true;
+   };
+   yard('yard-shoulder',-242,-3455,77,352,312);
+   for(let i=0;i<5;i++)yard('wagon-step-'+i,-222,-3650-i*80,94+i*16,364,82);
    hazard('millrace',{x:250,z:-2190,w:5200,d:330});
    // Fence the bank except the real mill crossing and existing western ford.
    line('mill-bank-west',-2910,-2070,-350,-2070,0,106,22,'barricade');
@@ -138,6 +147,10 @@ function apply(G,zone){
    floor('market-quay',1430,-1330,35,1200,1600);geo.fall='recover';
    floor('forecourt',0,60,120,1390,1350);floor('fountain-square',0,-1440,200,780,600);
    floor('west-garden-patio',-1340,-2110,180,640,650);floor('east-garden-patio',1600,-1200,160,850,1100);
+   // Return stairs across the open channel from the low market quay.
+   // Rejoin the entry walk just south of the fountain columns.
+   for(let i=0;i<6;i++)floor('quay-step-'+i,834-i*60,-1056,61+i*24,62,196);
+   floor('quay-landing',466,-1056,189,82,196);
    floor('sun-terrace',0,-3820,420,1320,680);floor('palace-threshold',0,-4590,460,1090,360);
    for(const o of G.obstacles)if(!o.courtCatch&&!o.geography)support(o,8);
    perimeter('island-retaining-wall',[[-2550,820],[2260,820],[2260,-1970],[1720,-1970],[1720,-3260],[830,-3260],[830,-4860],[-2440,-4860],[-2440,-3260],[-2550,-3260]],-320,410,'wall',90);

@@ -4648,3 +4648,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - At class rank 10, choose one skill slot to master. Preview its permanent upgrade before returning that class to rank 1. Both choices benefit when you relearn the slot. Four different slots can be mastered. Your hero level, earned looks, equipment and Seal eligibility stay with you.
 - Fixed an error on the return screen after a replay. The details view also keeps the correct first-clear Guild Seal count.
 - A local assisted Mage completed four resets and four climbs to 10 on XP from twelve Colossus fights. Separate staged tests checked 144 skill variants, cancel and reload, the four-slot limit, support and an identical Frostfell boss opening.
+
+### 2.476.0 · Two missing approaches
+
+- Continue straight up the west side of the raised yard to Briar Town’s wagon gate. The switchback and the guards still work.
+- Steps lead up from Sunspire’s low market quay to the fountain walk beside Sister Grace.
+- Checked both approaches on foot in isolated local scenes. Neither requires a class move or a jump. Added coverage for height, clearance and surface continuity.

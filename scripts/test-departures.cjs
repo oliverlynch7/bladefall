@@ -47,3 +47,39 @@ for(const stage of [2,3,4,5,6,7]){
  }
 }
 console.log('Watchtower and Tidewatch gates and five landing positions passed.');
+
+global.BFBellbridge=city;
+// Entry prompts sit in front of the prop. Exercise the real lift posts,
+// moorings, Waystone and signal tower footprint as installed in the game.
+const entry=fs.readFileSync(require.resolve('../public/3d/index.html'),'utf8');
+const begin=entry.indexOf("solid(0,30,76,76,195,'waystone')");
+const finish=entry.indexOf('for(const n of G.hubNpcs)',begin);
+assert(begin>0&&finish>begin);
+const fixtures=new vm.Script(entry.slice(begin,finish));
+let pairs=0;
+for(let stage=1;stage<=7;stage++){
+ const g={hubArt:{},hubNpcs:[{id:'drillmaster'}],walls:[],segments:[],rooms:[],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
+ city.build(g,{zoneMax:stage,bellbridge:true,zoneDone:{}});
+ g.hubArt.city.crew=[];
+ fixtures.runInNewContext({G:g,solid:(x,z,w,d,h,hubFixture)=>g.walls.push({x,z,w,d,h,hubFixture})});
+ for(let n=0;n<=stage;n++){
+  assert(R.pin(g,n));
+  for(let start=-1;start<=stage;start++){
+   if(start===-1)g.p={x:0,z:126};
+   else R.arrive(g,start);
+   const p=g.p;
+   const info=()=>JSON.stringify({stage,start,n,x:p.x,z:p.z,guide:R.target(g)});
+   for(let frame=0;frame<1350;frame++){
+    const q=R.target(g),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+    if(q.zi===n&&d<70)break;
+    assert(d>0&&frame<1349,info());
+    p.x+=dx/d*5;p.z+=dz/d*5;
+    const hit=g.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+14&&Math.abs(p.z-o.z)<o.d/2+14);
+    if(hit)assert.fail(info()+' blocked by '+hit.hubFixture);
+    if(Math.abs(p.x)>920||p.z<-650)assert(g.segments.some(o=>Math.abs(p.x-o.x)<=o.w/2&&Math.abs(p.z-o.z)<=o.d/2),info());
+   }
+   pairs++;
+  }
+ }
+}
+console.log('All '+pairs+' pinned walks from the square and each unlocked road clear the hub walls');

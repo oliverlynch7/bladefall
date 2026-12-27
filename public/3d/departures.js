@@ -43,24 +43,73 @@
   const q=g.gates.find(o=>o.zi===i&&o.open&&!o.side);if(!q)return false;
   g.departure=q;return true;
  }
- function target(g){
-  const q=g?.departure;if(!q||!g?.hubArt?.city||!g.gates.includes(q))return null;
-  const p=g.p,i=q.zi;
-  const go=(x,z,navLabel)=>({x,z,y:root.BFBellbridge.height(z)+46,navLabel});
-  if(i!==5&&i!==6&&p.x>980)return go(825,-88,'Market bridge');
-  if(![3,4,7].includes(i)&&p.z<-655)return go(0,-520,'Market stairs');
-  if(q.road){
-   if(p.x>-651)return go(-695,q.z,routes[i][0]);
-   if(Math.abs(p.z-q.z)>63)return go(-707,q.z,routes[i][0]);
-  }else if(i===5||i===6){
-   if(p.x<820)return go(858,-88,'Tidewatch bridge');
-   if(p.x<1335)return go(1380,-88,'Tidewatch bridge');
-  }else{
-   if(p.z>-610)return go(0,-642,'Watchtower stairs');
-   if(p.z>-1020)return go(0,-1080,'High landing');
-   if(p.z>-1500)return go(i===3?-225:225,-1535,'Pass the bell');
+ // The same destination can be approached from several streets. Route via
+ // crossings and corners with a clear walking line, including the return trip.
+ const signs=new WeakMap();
+ function visible(g,a,b,pad=31){
+  const dx=b.x-a.x,dz=b.z-a.z;
+  for(const w of g.walls){
+   const x=w.x-a.x,z=w.z-a.z,u=w.w*.5+pad,v=w.d*.5+pad;
+   if(Math.abs(x-dx*.5)>u+Math.abs(dx)*.5||Math.abs(z-dz*.5)>v+Math.abs(dz)*.5)continue;
+   // The segment normal is the third separating axis of a box and a line.
+   if(Math.abs(x*dz-z*dx)<=u*Math.abs(dz)+v*Math.abs(dx))return false;
   }
-  return {...q,navLabel:routes[i][0]};
+  return true;
+ }
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ function streetPlan(g,gate){
+  const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
+  const points=[{x:gate.x,z:gate.z+(gate.road?0:81),left:0}];
+  const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
+  for(const z of roads)sign(-756,z,'West road');
+  for(const z of [-451,-258,4,301,608])sign(-346,z,market);
+  sign(-668,-308,market);sign(-665,-510,market);sign(-645,576,market);
+  for(const x of [-398,-97,97,398,693])sign(x,-63,market);
+  sign(0,-95,market);sign(0,142,market);sign(0,-513,north);
+  sign(0,360,market);sign(0,-380,market);
+  if(g.hubArt.city.watch){
+   sign(0,-610,north);sign(0,-1080,north);
+   for(const side of [-1,1]){
+    sign(side*227,-1170,'High landing');
+    sign(side*227,-1560,'Pass the bell');
+   }
+  }
+  if(g.hubArt.city.port){
+   sign(817,-88,bridge);sign(1370,-88,bridge);
+   sign(1730,-414,bridge);sign(1510,-416,'Tidewatch pier');sign(1870,-88,'Tidewatch');
+   sign(1900,-440,'Sunspire berth');
+  }
+  // Build distances back from the gate only once per pin in this city.
+  const open=new Set(points);
+  const reachable=[];
+  while(open.size){
+   let best;
+   for(const a of open)if(a.left<(best?.left??Infinity))best=a;
+   if(!best)break;
+   open.delete(best);reachable.push(best);
+   for(const a of open){
+    const length=best.left+distance(a,best);
+    if(length<a.left&&visible(g,a,best))a.left=length;
+   }
+  }
+  signs.set(gate,reachable);return reachable;
+ }
+ function target(g){
+  const q=g?.departure;if(!q||!g?.hubArt?.city||!g.gates.includes(q)||!q.open)return null;
+  const p=g.p,points=signs.get(q)||streetPlan(g,q);
+  let next=null,cost=Infinity;
+  for(const padding of [21,13]){
+   for(const a of points){
+    if(a.left>=cost)break;
+    const d=distance(p,a);
+    if(a.left&&d<9)continue;
+    if(d+a.left>=cost||!visible(g,p,a,padding))continue;
+    next=a;cost=d+a.left;
+   }
+   if(next)break;
+  }
+  if(!next||!next.left&&(q.road||distance(p,q)<93))return {...q,navLabel:routes[q.zi][0]};
+  return {x:next.x,z:next.z,y:root.BFBellbridge.height(next.z)+46,navLabel:next.label||routes[q.zi][0]};
  }
  const pinXY=(x,z)=>[(x+1300)/8+14,(z+2090)/8+10];
  function map(rows,p,focus){

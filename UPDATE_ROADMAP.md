@@ -4654,3 +4654,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Continue straight up the west side of the raised yard to Briar Town’s wagon gate. The switchback and the guards still work.
 - Steps lead up from Sunspire’s low market quay to the fountain walk beside Sister Grace.
 - Checked both approaches on foot in isolated local scenes. Neither requires a class move or a jump. Added coverage for height, clearance and surface continuity.
+
+### 2.477.0 · Through the streets
+
+- Pinned destinations use sightlines down Bellbridge streets. Follow the marker around the mill, through the market and past the bell, then approach the lift, train, ships and muster from the boarding side.
+- Checked the seven story transitions with simulated walking controls in the game, plus 238 start and destination pairs across the city’s progression states. Retained existing gate unlocks and return positions.

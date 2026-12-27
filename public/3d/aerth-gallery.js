@@ -156,14 +156,21 @@ export function inspectWeapon(w,name,tint,lookup){
    const d=it!==held&&held&&Number.isFinite(baseline)?+(val-baseline).toFixed(digits):0;
    row('p',key+'  '+Number(val.toFixed(digits))+(d?'   ('+(d>0?'+':'')+d+')':''),d?(lower?d<0:d>0)?'gain':'loss':'');
   };
+  const metrics=window.__BF3?.bagMetrics?.(it,hero);
   if(armor){
+   if(metrics)row('p','Damage reduction '+metrics.reduction+'%');
    stat('Defense',it.defense,held?.defense);
+   if(it!==held)for(const lost of window.BFBagBrowser?.lostEffects(held,it)||[])row('p','Replaces '+lost,'loss');
    if(q?.etch)row('p','Archive engraving '+q.etch+' / 3','gain');
    for(const a of it.affixes||[])row('p',a.label);
    const gear={...hero?.gear,[it.slot]:it};
    if(!it.trinket)row('p',window.BFArts?.detail(it,{gear})||'');
   }else{
-   stat('Power',it.dmg,held?.dmg,1);stat('Delay (s)',it.cd,held?.cd,2,true);
+   if(metrics){
+    row('p','Reach '+metrics.reach+' · Level '+metrics.level);
+    row('p',metrics.delay+'s per attack');
+   }
+   stat('Base hit',it.dmg,held?.dmg,1);
    stat('Base DPS',it.dmg/it.cd,held?.dmg/held?.cd,1);
    if(it.el)row('p',it.el.toUpperCase());
    const note=window.BFArts?.detail(it,hero);if(note)row('p',note);

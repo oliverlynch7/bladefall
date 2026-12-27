@@ -9,13 +9,13 @@ function list(stash,view,api){
   if(view.category==='weapons'&&!weapon||view.category==='armor'&&weapon)return false;
   if(view.weaponType!=='all'&&view.category==='weapons'&&api.weaponType(r.item)!==view.weaponType)return false;
   return !view.readyOnly||api.ready(r.entry,r.item);
- }).sort((a,b)=>view.sort==='recent'?b.index-a.index:(api.tier(b.item)-api.tier(a.item))||b.index-a.index);
+ }).sort((a,b)=>Number(!!b.item.favorite)-Number(!!a.item.favorite)||(view.sort==='recent'?b.index-a.index:(api.tier(b.item)-api.tier(a.item))||b.index-a.index));
 }
 // Search the already filtered rows in place. Keep their original equip/sell
 // handlers and the character preview alive throughout typing.
 function searchKey(entry,labels=[]){
  const gear=item(entry);
- return [gear.name,gear.rarity,gear.slot,entry.weapon?'weapon':entry.armor?'armor':'jewelry',
+ return [gear.name,gear.favorite&&"pinned favorite",gear.rarity,gear.slot,entry.weapon?'weapon':entry.armor?'armor':'jewelry',
   ...(gear.affixes||[]).map(a=>a.label),...labels].filter(Boolean).join(' ').toLowerCase();
 }
 function matches(key,query){
@@ -52,5 +52,14 @@ function bindSearch(panel,view,keys){
   else choices[0]?.focus();
  };
 }
-const api={item,list,searchKey,matches,bindSearch};root.BFBagBrowser=api;if(typeof module!=='undefined')module.exports=api;
+function lostEffects(current,next){
+ const keep=[...(next?.affixes||[])];
+ return (current?.affixes||[]).filter(a=>{
+  const i=keep.findIndex(b=>b.stat===a.stat&&b.val===a.val&&b.label===a.label);
+  if(i<0)return true;
+  keep.splice(i,1);
+  return false;
+ }).map(a=>a.label).filter(Boolean);
+}
+const api={item,list,searchKey,matches,bindSearch,lostEffects};root.BFBagBrowser=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

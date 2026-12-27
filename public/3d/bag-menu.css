@@ -60,8 +60,26 @@
  #ovcard .bagmenu .bagcapacity{white-space:nowrap}
  #ovcard .bagmenu .bagcapacity b{font-size:13px}
  #ovcard .bagmenu .bagitemactions button{min-height:44px}
+ #ovcard .bagmenu .ae-look[data-ae-look=worn]{right:44px;padding-inline:6px;font-size:11px}
+ #ovcard .bagmenu .bagequiphead{right:158px}
+ #ovcard .bagmenu .bagequiphead b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #ovcard .bagmenu .bagitemactions .buybtn{order:-1}
  #ovcard .bagmenu .bagtab{white-space:normal}
  #ovcard .bagmenu .bagfoot{flex-wrap:wrap}
  #ovcard .bagmenu .bagfoot .bigbtn{flex:1 1 110px;font-size:12px;padding:5px}
  #ovcard .bagmenu .bagfoot #unequipBtn{flex-basis:100%}
 }
+
+/* The thumbnail doubles as a pin. Keep it away from the sale target. */
+#bagItems .bagpin{position:relative;padding:0;justify-self:center;align-self:center;cursor:pointer;background:none;border:1px solid #53647b;border-radius:9px}
+#bagItems .bagpin .bagav{width:42px;height:42px;object-fit:contain;border:0}
+#bagItems .bagpin span{position:absolute;right:-5px;bottom:-5px;font:16px/21px system-ui;width:21px;background:#101926;color:#ccd2dd;border:1px solid #526277;border-radius:50%}
+#bagItems .bagpin[aria-pressed=true] span,#bagItems .bagpin:hover span{color:#ffdc87;border-color:#cca25e;background:#372b1b}
+#bagItems .bagpin:focus-visible{outline:2px solid #ffda8c;outline-offset:3px}
+#bagItems .bagpin[aria-pressed=true]{border-color:#cca25e}
+#bagItems .bagSell:disabled{cursor:default;color:#e3c98d;background:transparent;border:0}
+#bagItems .bagvs,#bagItems .bagcompare,#bagItems .bagloss{font:11px/1.45 system-ui;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#bagItems .bagvs{color:#a3b4ca;margin-top:5px}
+#bagItems .bagcompare{color:#c9d7e6;margin-top:0}
+#bagItems .bagcompare b{color:#ffdea1}
+#bagItems .bagloss{color:#e9b6a1}

@@ -18,3 +18,20 @@ assert(!c.fieldEquipCompanion('b'));const world=c.G;assert(c.buyCompanionWhistle
 c.G.hub=false;c.G.pet={id:'a',hp:30,maxHp:100,atkT:.4,healT:1.5};assert(c.fieldEquipCompanion('b'));assert.equal(c.meta.petActive,'b');assert(c.fieldEquipCompanion('a'));assert.equal(c.G.pet.hp,30);assert.equal(c.G.pet.atkT,.4);assert(!c.fieldEquipCompanion('unknown'));assert.equal(c.meta.petActive,'a');assert(!c.fieldEquipCompanion('b',{}));c.G.p.dragonRide=true;assert(!c.fieldEquipCompanion('b'));c.G.p.dragonRide=false;c.G.petLost=true;assert(!c.fieldEquipCompanion('b'));c.G.petLost=false;assert(c.fieldEquipCompanion(null));assert.equal(c.meta.petActive,null);assert.equal(c.G.pet,null);assert(saved>=4);
 assert.match(source,/'companionWhistle'/);assert.match(source,/meta.companionWhistle=mv.companionWhistle===true/);assert(!source.slice(source.indexOf('function openBag('),source.indexOf("/* The Smith's forge")).includes('<details'));
 console.log('Bag filters, rarity sorting, item identity, empty slots, whistle purchase/gates, stale world, field vitals and save schema passed.');
+
+const twins=[{trinket:{slot:'ring',rarity:1,name:'Signet',favorite:true}},{trinket:{slot:'ring',rarity:1,name:'Signet'}},rows[5]];
+for(const sort of ['recent','rarity']){
+ const sorted=bag.list(twins,{...view,sort},api);
+ assert.deepEqual(sorted.map(r=>r.index),[0,2,1]);
+ assert.equal(sorted[0].entry,twins[0]);
+}
+assert(bag.matches(bag.searchKey(twins[0]),'favorite ring'));
+assert(!bag.matches(bag.searchKey(twins[1]),'pinned'));
+const speed={stat:'speed',val:.15,label:'15% speed'},hp={stat:'hp',val:10,label:'+10 HP'};
+assert.deepEqual(bag.lostEffects({affixes:[hp,speed]},{affixes:[speed]}),['+10 HP']);
+const room={meta:{stash:twins.slice(0,2)},itemGold:()=>12,BFBagBrowser:bag};
+vm.runInNewContext(source.slice(source.indexOf('function lowestBagIdx()'),source.indexOf('function bagFullPrompt(')),room);
+assert.equal(room.lowestBagIdx(),1);
+twins[1].trinket.favorite=true;
+assert.equal(room.lowestBagIdx(),-1);
+console.log('Pin sort, identical drops, effect differences and full bag sale selection passed.');

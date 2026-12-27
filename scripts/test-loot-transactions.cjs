@@ -15,8 +15,11 @@ function context(){
  ctx.SFX.achieve=()=>{};ctx.G.pickups=[];ctx.G.chests=[];Object.assign(ctx.G.p,{x:0,y:0,z:0});
  ctx.window=ctx;
  ctx.BFFieldGear=require('../public/3d/field-gear.js');
+ ctx.BFField=require('../public/3d/fieldcraft.js');
+ ctx.BFSteel=require('../public/3d/steel.js');
+ ctx.controlKey=()=> 'C';ctx.htmlSafe=String;
  ctx.isCampaignAdventure=()=>false;
- vm.createContext(ctx);for(const name of ['keepsReplacedWeapon','bagReplaced','stashItem','purchaseShopWeapon','shopCompare','fullBagNotice','equipmentNotice','bagGroundEquipment','openChest'])if(source.includes('function '+name+'('))vm.runInContext(fn(name),ctx);
+ vm.createContext(ctx);for(const name of ['keepsReplacedWeapon','bagReplaced','stashItem','purchaseShopWeapon','basicAttackReach','shopCompare','fullBagNotice','equipmentNotice','bagGroundEquipment','openChest'])if(source.includes('function '+name+'('))vm.runInContext(fn(name),ctx);
  return {ctx,nodes,events,old};
 }
 function comparePurchase(full){const t=context();if(full)t.ctx.meta.stash=Array.from({length:30},()=>({weapon:weapon('Stored Sword')}));const offer=weapon('Shop Sword');t.ctx.shopCompare(offer,100,()=>{});t.nodes.buyC.onclick();return {...t,offer};}

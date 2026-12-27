@@ -12,6 +12,7 @@ window.BFTreasures=(()=>{
  ];
  const families={
   sword:[0,'Hearthguard','The hilt bears the house marks of seven gate wardens.'],
+  rapier:[5,'High Tide','A Bellbridge captain wore this blade beneath her oilskins.'],
   great:[2,'The Unbarred Door','The edge bears the teeth of a broken portcullis.'],
   hammer:[4,'Last Ember','Its maker quenched it in the ashes of a fallen foundry.'],
   axe:[0,'Orchard King','A woodcutter carried it the night the trees burned.'],

@@ -5,7 +5,8 @@ const clamp=x=>Math.max(0,Math.min(1,Number(x)||0)),smooth=x=>{x=clamp(x);return
 function curve(q,keys){for(let i=1;i<keys.length;i++){const a=keys[i-1],b=keys[i];if(q<=b[0]){const t=smooth((q-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*t);}}return keys.at(-1).slice(1);}
 // grip XYZ, shaft direction XYZ, torso yaw, torso pitch. Deliberately separate paths.
 const rows={
- sword:{name:'Sword · diagonal cut',duration:.34,tip:.94,keys:[[0,-.45,1.28,.28,-.8,.55,.25,-.25,-.03],[.18,-.52,1.39,.27,-.70,.65,.30,-.34,-.06],[.44,-.04,1.17,.63,.75,.12,.65,.28,.12],[.70,.24,1.08,.40,.90,-.1,.45,.35,.10],[1,-.4,1.14,.28,0,.8,.5,0,0]]},
+ rapier:{name:'Rapier · point thrust',duration:.35,tip:1.72,keys:[[0,-.37,1.24,.37,-.18,.16,.97,-.1,.05],[.16,-.45,1.19,.28,.06,.22,.96,-.29,.05],[.37,-.19,1.32,.86,.07,0,1,.27,.15],[.65,-.25,1.32,.73,.12,.10,.98,.16,.11],[1,-.37,1.24,.37,-.18,.16,.97,-.1,.05]]},
+ sword:{name:'Longsword · diagonal cut',duration:.34,tip:.94,keys:[[0,-.45,1.28,.28,-.8,.55,.25,-.25,-.03],[.18,-.52,1.39,.27,-.70,.65,.30,-.34,-.06],[.44,-.04,1.17,.63,.75,.12,.65,.28,.12],[.70,.24,1.08,.40,.90,-.1,.45,.35,.10],[1,-.4,1.14,.28,0,.8,.5,0,0]]},
  saber:{name:'Saber · flowing crosscut',duration:.32,tip:1.05,keys:[[0,-.45,1.19,.35,-.75,.5,.4,-.25,0],[.15,-.48,1.25,.29,-.9,.3,.2,-.32,-.03],[.42,.04,1.34,.64,.78,.2,.6,.27,.05],[.72,.24,1.22,.48,.95,.1,.2,.35,.06],[1,-.4,1.1,.28,0,.8,.5,0,0]]},
  spellblade:{name:'Spellblade · rising enchanted cut',duration:.36,tip:1.02,keys:[[0,-.46,1.05,.34,-.6,-.5,.7,-.2,.08],[.16,-.53,.97,.30,-.8,-.25,.6,-.30,.12],[.45,.02,1.43,.65,.65,.6,.55,.24,-.06],[.70,.20,1.56,.43,.85,.5,.2,.3,-.05],[1,-.4,1.15,.28,0,.8,.5,0,0]]},
  dagger:{name:'Daggers · compact alternating thrust',duration:.23,tip:.48,keys:[[0,-.35,1.28,.30,-.3,.2,.95,-.15,0],[.16,-.42,1.30,.22,0,.12,1,-.22,-.02],[.40,-.24,1.33,.82,.05,.08,1,.17,.10],[.63,-.27,1.31,.68,.1,.2,1,.13,.05],[1,-.35,1.24,.30,0,.4,.9,0,0]]},
@@ -24,10 +25,26 @@ const rows={
 };
 rows.bash={name:'Close-range weapon bash',duration:.28,tip:.45,keys:[[0,-.32,1.28,.34,0,.4,.9,-.1,0],[.18,-.34,1.28,.25,0,.5,.86,-.18,-.02],[.42,-.23,1.31,.75,0,.3,.95,.16,.12],[.67,-.25,1.28,.61,0,.3,.95,.1,.06],[1,-.32,1.24,.34,0,.7,.7,0,0]]};
 const throws=new Set(['hurl','daggerthrow','javelin','scythethrow']);
-function key(w,charged=false){if(w?.intrinsic==='pyromancer')return 'palm';if(w?.intrinsic==='pirate'&&charged)return 'saber';return w?.arche==='saber'?'saber':w?.art==='scepter'?'wand':w?.art||'fist';}
-function valid(a){if(!a||!rows[a.key]||![a.serial,a.remaining,a.duration].every(Number.isFinite)||a.duration<.1||a.duration>.9||a.remaining<0)return null;return {key:a.key,serial:Math.max(0,Math.min(1e12,a.serial)),running:!!a.running,charged:!!a.charged,amount:clamp(a.amount),alt:a.alt===1?1:0,thrown:!!a.thrown,duration:a.duration,remaining:Math.min(a.duration,a.remaining)};}
-function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=charged?Math.max(.42,r.duration):r.duration;p.weaponAction={key:k,serial:++actionSerial,running:!charged&&p.basicActionKind==='run',charged:!!charged,amount:clamp(amount),alt:(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
-function sample(k,q,charged=false,alt=0,hold=null,running=false){const r=rows[k];if(!r)return null;q=clamp(q);let keys=r.keys;
+function key(w,charged=false){if(w?.arche==='rapier')return 'rapier';if(w?.intrinsic==='pyromancer')return 'palm';if(w?.intrinsic==='pirate'&&charged)return 'saber';return w?.arche==='saber'?'saber':w?.art==='scepter'?'wand':w?.art||'fist';}
+function valid(a){if(!a||!rows[a.key]||![a.serial,a.remaining,a.duration].every(Number.isFinite)||a.duration<.1||a.duration>.9||a.remaining<0)return null;return {key:a.key,serial:Math.max(0,Math.min(1e12,a.serial)),guarding:!!a.guarding,running:!!a.running,charged:!!a.charged,amount:clamp(a.amount),alt:a.alt===1?1:0,thrown:!!a.thrown,duration:a.duration,remaining:Math.min(a.duration,a.remaining)};}
+function start(p,charged,amount){const k=!charged&&p.basicActionKind==='bash'?'bash':key(p.weapon,charged),r=rows[k];if(!r)return null;const duration=charged?Math.max(.42,r.duration):r.duration;p.weaponAction={key:k,serial:++actionSerial,running:!charged&&p.basicActionKind==='run',charged:!!charged,amount:clamp(amount),alt:k==='sword'&&p.cutHand?Number(p.cutHand.back):(p.swingId||0)%2,thrown:charged&&throws.has(p.weapon?.chg),duration,remaining:duration};return p.weaponAction;}
+function guard(p){
+ if(!p.weaponGuard||p.charging){if(p.weaponAction?.guarding)p.weaponAction=null;return;}
+ const k=key(p.weapon);
+ if(!p.weaponAction?.guarding||p.weaponAction.key!==k){
+   p.weaponAction={key:k,guarding:true,serial:++actionSerial,remaining:.25,duration:.25};
+ }else p.weaponAction.remaining=.25;
+}
+function sample(k,q,charged=false,alt=0,hold=null,running=false,guarding=false){const r=rows[k];if(!r)return null;q=clamp(q);let keys=r.keys;
+ if(guarding){
+   const thrust=k==='rapier',heavy=k==='great';
+   return {key:k,q,turn:0,weight:1,charged:false,primary:'R',support:!!r.support,tip:r.tip,
+    torso:[.065,thrust?.27:-.1,0],head:[-.025,0,0],left:[.29,1.27,.33],
+    right:thrust?[-.24,1.25,.62]:[-.37,heavy?1.14:1.18,.5],
+    axis:thrust?[.20,.19,.961]:heavy?[.88,.42,.22]:[.70,.67,.245]};
+ }
+ if(running&&k==='great')keys=[[0,-.36,1.4,.38,-.29,.94,.15,-.22,-.14],[.17,-.34,1.66,.35,-.22,.96,.05,-.25,-.12],[.46,-.16,1.12,.67,.16,-.17,.97,.2,.23],[.69,-.12,.91,.60,.26,-.55,.81,.27,.19],r.keys.at(-1)];
+ if(running&&k==='sword')keys=[[0,-.49,1.33,.38,-.64,.72,.31,-.22,-.04],[.16,-.47,1.51,.33,-.64,.72,.23,-.3,-.06],[.40,-.13,1.24,.69,.31,.12,.93,.12,.13],[.67,.24,.93,.45,.86,-.38,.36,.47,.16],r.keys.at(-1)];
  if(charged){const wind={hammer:[-.43,1.52,.20,-.58,.60,-.55,-.24,-.18],great:[-.28,1.37,.23,-.94,.25,.21,-.48,-.1],axe:[-.43,1.52,.17,-.80,.5,.25,-.38,-.1],dagger:[-.44,1.56,.17,-.25,.7,.65,-.25,-.04],javelin:[-.43,1.56,.09,0,.04,1,-.35,-.08],scythe:[-.36,1.50,.18,-.86,.42,.25,-.4,-.08],spellblade:[-.47,1.02,.3,-.85,-.2,.48,-.36,.1],staff:[-.42,1.29,.32,-.1,.9,.42,-.22,-.05],wand:[-.4,1.48,.32,0,.8,.6,-.18,-.04],saber:[-.47,1.28,.24,-.9,.3,.2,-.38,-.05],palm:[-.47,1.29,.25,0,.7,.7,-.12,-.08]}[k]||keys[1].slice(1);
  const contact=k==='hammer'?[-.10,.86,.66,.1,-.45,.89,.17,.36]:k==='great'?[.22,1.20,.62,.95,.08,.3,.65,.12]:k==='palm'?[-.45,1.4,.73,0,0,1,.08,.13]:k==='javelin'?[-.16,1.47,.76,0,-.05,1,.28,.15]:keys[2].slice(1);
  keys=[[0,...wind],[.16,...wind],[.42,...contact],[.66,...keys[3].slice(1)],[1,...keys.at(-1).slice(1)]];
@@ -42,13 +59,14 @@ function sample(k,q,charged=false,alt=0,hold=null,running=false){const r=rows[k]
   torso[0]+=.16*drive;torso[1]+=.10*drive;
   if(!r.bow){right[2]+=.10*drive;right[1]+=.06*drive;}
  }
- if(['sword','saber','spellblade'].includes(k)&&alt&&!charged){right[0]*=-.75;axis[0]*=-1;torso[1]*=-1;}
+ if(['sword','saber','spellblade'].includes(k)&&alt&&!charged&&!running){right[0]*=-.75;axis[0]*=-1;torso[1]*=-1;}
  if((k==='fist'||k==='palm')&&alt&&!charged){right[0]*=-1;axis[0]*=-1;torso[1]*=-1;primary='L';left=[-.32,1.40,.36];}
  if(k==='palm'&&charged){left=[.45,1.40,.73];torso[1]=0;}
  if(k==='staff'){left=[.36,1.43,.64];}if(k==='wand'){left=[.35,1.22,.35];}
  const release=smooth((q-(charged?.02:.12))/(charged?.16:.18)),draw=hold==null?(charged?.19:.15)*(1-release):.05+.14*clamp(hold);
  const weight=hold==null?(charged?1:smooth(q/.07))*(1-smooth((q-.70)/.30)):smooth(clamp(hold)*9+.15);
- const turn=k==='great'&&charged&&hold==null?Math.PI*2*smooth((q-.12)/.62):0;if(turn){const c=Math.cos(turn),sn=Math.sin(turn);for(const vec of [right,left,axis]){const x=vec[0],z=vec[2];vec[0]=x*c+z*sn;vec[2]=z*c-x*sn;}}
+ const turn=0;
+ if(k==='rapier'){left=[.42,1.26,.12];if(running)torso[0]+=.075*Math.sin(q*Math.PI);}
  return {turn,key:k,q,charged,weight,right,left,axis,primary,torso,head:[-torso[0]*.28,-torso[1]*.28,0],support:!!r.support,bow:!!r.bow,draw,tip:r.tip,duration:charged?Math.max(.42,r.duration):r.duration,hold:hold==null?null:clamp(hold)};
 }
 const frames=new Map();function publish(id,data){frames.set(id,{...data,stamp:Date.now()});if(frames.size>16)frames.delete(frames.keys().next().value);}function frame(id){const f=frames.get(id);return f&&Date.now()-f.stamp<220?f:null;}
@@ -68,5 +86,5 @@ function render(event,q,d){const key=event.profile.actionKey;if(!rows[key]||key=
  else {const hist=f.history||[];if(hist.length>=2){const pts=hist.map(p=>p.map(v=>v*20)),widths=pts.map((p,i)=>.15+1.5*i/pts.length);d.trail(pts,widths.map(w=>w*1.25),d.col,d.a*.48);d.trail(pts,widths.map(w=>w*.4),d.hot,d.a*.72);if(k==='spellblade'||event.profile.slot===2)d.trail(pts.map(p=>[p[0],p[1]+1.1,p[2]]),widths.map(w=>w*.55),d.col,d.a*.48);}}
  d.popM();return true;}
 
-const api={rows,keys:Object.keys(rows),key,valid,start,sample,publish,frame,clear:id=>frames.delete(id),chargeRender,render};root.BFWeaponActions=api;if(typeof module!=='undefined')module.exports=api;
+const api={rows,keys:Object.keys(rows),key,valid,start,guard,sample,publish,frame,clear:id=>frames.delete(id),chargeRender,render};root.BFWeaponActions=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

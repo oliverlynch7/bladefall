@@ -4475,3 +4475,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Run before a fresh press to extend a melee strike or launch a faster shot. Landing, pausing, holding the attack button and pushing into a wall do not build a running start. Existing auto attacks and bindings remain available.
 - Resolve a tap or a charged release once. A successful dodge lets down a charge and changing equipment preserves recovery. Compare now shows weapon sizes together and shares handling hints with the Sparring Hall.
 - Checked a retreating dummy, wall, charge, dodge, gear swaps and a previous Mage save in isolated browser sessions. Tested Playwright mouse and keyboard, emulated touch and simulated gamepad inputs. The timing tests cover five frame rates.
+
+### 2.448.0 · Swordplay
+
+- Existing swords alternate broad longsword sweeps. The new rapier thrusts through a narrow lane. Greatswords plant before a forward cleave, and open with a shoulder-led overhead when running. Bosses resist repeat weapon staggers for eight seconds.
+- Guard with C if available, a custom binding or the touch button. The rapier has a short point guard, the longsword covers the front and the greatsword can brace as it winds up. Dodge and camera bindings are unchanged.
+- Eligible classes can select a style at the Quartermaster. Healers without a suitable weapon now start with an Abbey scepter and have matching shop stock.
+- Checked three-target rows, misses, walls, guards and a heavy stagger in staged Sparring Hall simulations. Checked guard poses in the renderer and a purchase, pin, equip and reload on a copied older save. Unit checks covered 36 facing angles and boss protection.

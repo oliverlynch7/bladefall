@@ -87,6 +87,8 @@
   #lookzone{position:absolute;right:0;top:0;width:54%;height:100%;pointer-events:auto;} /* shoulder-cam look-drag; buttons stack above it */
   #joy{position:absolute;width:104px;height:104px;border-radius:50%;background:rgba(28,30,38,.35);border:1.5px solid rgba(255,255,255,.12);display:none;pointer-events:none;}
   #joyknob{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(232,163,61,.5);border:1.5px solid #f3c272;left:29px;top:29px;pointer-events:none;}
+  #bGuard{width:55px;height:55px;right:calc(env(safe-area-inset-right) + 180px);bottom:calc(env(safe-area-inset-bottom) + 99px);font-size:11px;color:#ffe2a7;border-color:#d6ac59;background:#2a2118a8}
+  #bGuard[hidden]{display:none!important}#bGuard.pressed{background:#957238}
   #bAttack{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 26px);font-size:15px;background:rgba(232,69,61,.34);border-color:rgba(255,140,134,.4);}
   #bAttack.pressed{background:rgba(232,69,61,.62);}
   #bAttack.ranged{background:rgba(120,90,210,.34);border-color:rgba(170,150,240,.45);}
@@ -983,7 +985,7 @@
     #controls{z-index:7}
     #joyzone,#lookzone{z-index:0}
     .btn{font-family:Georgia,serif;text-shadow:0 2px 3px #000}
-    #bJump,#bDodge,#bAttack,#bInteract{display:none!important}
+    #bJump,#bDodge,#bGuard,#bAttack,#bInteract{display:none!important}
     .btn.skl{bottom:32px;width:78px;height:78px;border-radius:10px;background:radial-gradient(circle,#35223f,#111016 72%);border:1px solid #9a6c30;box-shadow:inset 0 0 0 2px #08090d,inset 0 0 0 3px #4a3420,0 8px 18px #000a;clip-path:none}
     .btn.skl .ico-event{width:60px;height:60px;filter:drop-shadow(0 0 6px #9d51d3aa)}
     .btn.skl::after{top:auto;bottom:-18px;left:50%;transform:translateX(-50%);padding:2px 9px;border:1px solid #765323;background:#0a090d;color:#e9cf9b;font:800 13px Georgia,serif;border-radius:2px}
@@ -1071,14 +1073,14 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 </style>
 <link rel="stylesheet" href="./bag-menu.css?v=2445">
 <link rel="stylesheet" href="./adventure-hud.css?v=2340">
-<script src="./treasure.js?v=2438"></script>
+<script src="./treasure.js?v=2448"></script>
 <script src="./adventure-hud.js?v=2444"></script>
 <link rel="stylesheet" href="./aerth.css?v=2416e">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
 <script src="./excursions.js?v=2436"></script>
 <script src="./teamwork.js?v=2418f"></script>
 <script src="./soundscape.js?v=2418f"></script>
-<link rel="stylesheet" href="./homecoming.css?v=2438">
+<link rel="stylesheet" href="./homecoming.css?v=2448">
 <link rel="stylesheet" href="./road-legacy.css?v=2419h">
 <script src="./race-echo.js?v=2419h"></script>
 <link rel="stylesheet" href="./tides.css?v=2420u">
@@ -1102,7 +1104,8 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
 <script src="./campaign-siege.js?v=2440"></script>
 <script src="./siege-art.js?v=2440"></script>
-<script src="./fieldcraft.js?v=2447"></script>
+<script src="./steel.js?v=2448"></script>
+<script src="./fieldcraft.js?v=2448"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
@@ -1142,6 +1145,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <div id="controls" class="hide">
   <div id="joyzone"><div id="joy"><div id="joyknob"></div></div></div>
   <div id="lookzone"></div>
+  <button class="btn" id="bGuard" hidden>GUARD</button>
   <button class="btn" id="bDodge">DODGE</button>
   <button class="btn" id="bJump"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v8h-6v-8H5z"/></svg></button>
   <button class="btn" id="bAttack">SLASH</button>
@@ -1264,7 +1268,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
 <script src="./party-navigation.js?v=2436"></script>
-<script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2447"></script>
+<script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2448"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
 <script src="./hostile-art.js?v=2415c"></script>
@@ -1302,7 +1306,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.447.0-running-strikes';
+const VERSION3D='2.448.0-swordplay';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -2231,7 +2235,8 @@ function elemMod(wEl,eEl){
 
 /* ---------------- Weapons (identical stats; range = world units) ---------------- */
 const ARCHES={
-  sword:{disp:'Sword',cls:'melee',sch:'phys',dmg:12,cd:.38,kb:260,range:84,art:'sword'},
+  rapier:{disp:'Rapier',cls:'melee',sch:'phys',dmg:14,cd:.40,kb:110,range:126,art:'sword'},
+  sword:{disp:'Longsword',cls:'melee',sch:'phys',dmg:12,cd:.38,kb:260,range:84,art:'sword'},
   saber:{disp:'Saber',cls:'melee',sch:'phys',dmg:12,cd:.33,kb:200,range:74,art:'sword'},
   dagger:{disp:'Daggers',cls:'melee',sch:'phys',dmg:8,cd:.18,kb:120,range:56,art:'dagger'},
   axe:{disp:'Battle Axe',cls:'melee',sch:'phys',dmg:18,cd:.54,kb:300,range:76,art:'axe',chg:'hurl'},       // tap = arc; hold = hurl a returning axe
@@ -2937,7 +2942,7 @@ function curClass(){ return CLASSES[meta.classId]||CLASSES.warrior; }
    bad. A hard block is more honest.
    FIRST refusal explains the whole rule; every one after is a single line, because a modal on the
    twentieth attempt is nagging, not teaching. */
-function weaponFamilyName(w){ return (w&&w.art)||'that'; }
+function weaponFamilyName(w){return BFSteel.kit(w)?weapFamily(w):(w&&w.art)||'that';}
 function refuseOffclass(w){
   const C=curClass(), fam=(C.family||[]).join(', ').replace('palmfire','palm flames');
   if(!meta.taughtOffclass){
@@ -3095,7 +3100,7 @@ function makeWeapon(aid,rid,nameOverride){
 function startWeapon(){ const w=makeWeapon('sword','common','Rusty Sword'); w.dmg=11; w.blade='#bcae8a'; return w; }
 /* Every class starts with a battered weapon of ITS OWN specialty — below-common junk
    (~62% of a rolled common) that makes the first real drop feel like a real upgrade. */
-const CLASSSTART={pyromancer:['firestaff','Splintered Cinder Staff'],warrior:['sword','Rusty Sword'],ranger:['bow','Cracked Shortbow'],mage:['firestaff','Splintered Staff'],reaper:['scythe','Notched Scythe'],paladin:['sword','Squire’s Sword'],necromancer:['firestaff','Cracked Bonestaff'],ninja:['sword','Rusty Tanto'],berserker:['axe','Notched Axe'],pirate:['flintlock','Old Flintlock'],chronomancer:['firestaff','Cracked Hourglass'],monk:['fist','Bare Fists'],stormcaller:['firestaff','Cracked Rod'],warlock:['firestaff','Cracked Hexstaff'],skylancer:['javelin','Bent Sky Spear'],bladedancer:['sword','Dull Dancing Blade'],beastmaster:['bow','Weathered Hunting Bow']};
+const CLASSSTART={healer:['holyscepter','Cracked Abbey Scepter'],pyromancer:['firestaff','Splintered Cinder Staff'],warrior:['sword','Rusty Sword'],ranger:['bow','Cracked Shortbow'],mage:['firestaff','Splintered Staff'],reaper:['scythe','Notched Scythe'],paladin:['sword','Squire’s Sword'],necromancer:['firestaff','Cracked Bonestaff'],ninja:['sword','Rusty Tanto'],berserker:['axe','Notched Axe'],pirate:['flintlock','Old Flintlock'],chronomancer:['firestaff','Cracked Hourglass'],monk:['fist','Bare Fists'],stormcaller:['firestaff','Cracked Rod'],warlock:['firestaff','Cracked Hexstaff'],skylancer:['javelin','Bent Sky Spear'],bladedancer:['sword','Dull Dancing Blade'],beastmaster:['bow','Weathered Hunting Bow']};
 function isIntrinsicLoot(w){ return !!(w&&(w.intrinsic||['scythe','fist','flintlock'].includes(w.art)||['scythe','voidscythe','fist','flintlock'].includes(w.arche))); }
 function intrinsicWeapon(cid){
   const spec={pyromancer:['firestaff','Palm Flames'],monk:['fist','Bare Fists'],reaper:['scythe',"Reaper’s Scythe"],pirate:['flintlock','Flintlock & Saber']}[cid];
@@ -3131,10 +3136,10 @@ function classStartWeapon(cid){
 }
 /* Hub shop stock: one plain weapon per class family at every rarity except legendary.
    Deliberately below-par for its rarity — bad-luck insurance, never the best option. */
-const SHOPWEAP={warrior:'sword',ranger:'bow',mage:'firestaff',pirate:'bow',ninja:'knives',paladin:'sword',berserker:'axe',necromancer:'firestaff',chronomancer:'firestaff',stormcaller:'firestaff',warlock:'firestaff',skylancer:'javelin',bladedancer:'sword',beastmaster:'bow'};   // archetype ids, not arts
+const SHOPWEAP={healer:'holyscepter',warrior:'sword',ranger:'bow',mage:'firestaff',pirate:'bow',ninja:'knives',paladin:'sword',berserker:'axe',necromancer:'firestaff',chronomancer:'firestaff',stormcaller:'firestaff',warlock:'firestaff',skylancer:'javelin',bladedancer:'sword',beastmaster:'bow'};   // archetype ids, not arts
 const SHOPPLAIN={common:'Plain',uncommon:'Serviceable',rare:'Standard',epic:'Reliable'};
-function shopWeapon(cid,rid){
-  const aid=ARCHES[SHOPWEAP[cid]]?SHOPWEAP[cid]:'sword', a=ARCHES[aid];
+function shopWeapon(cid,rid,choice){
+  const aid=choice&&DROP_ARCHES.includes(choice)&&CLASSES[cid]?.family.includes(ARCHES[choice].art)?choice:ARCHES[SHOPWEAP[cid]]?SHOPWEAP[cid]:'sword', a=ARCHES[aid];
   const w=makeWeapon(aid,rid,SHOPPLAIN[rid]+' '+a.disp);
   // The first paid weapon must beat the 88% starter. Loot remains stronger;
   // higher-rarity shop stock keeps its existing 18% discount in power.
@@ -5701,7 +5706,7 @@ function bagMetrics(item,actor=bagEquipmentActor()){
   }
   p.weapon=normWeapon(checkpointClone(item));
   recomputeArmor(p);
-  return {handling:BFField.handling(p.weapon,classFamilyOk(p.weapon),meta.autoAttack),reach:basicAttackReach(p.weapon),delay:+(p.weapon.cd/effAtkSpeed(p)).toFixed(3),level:rarityReq(item.rarity)};
+  return {handling:BFField.handling(p.weapon,classFamilyOk(p.weapon),meta.autoAttack,controlKey('guard')),reach:basicAttackReach(p.weapon),delay:+(p.weapon.cd/effAtkSpeed(p)).toFixed(3),level:rarityReq(item.rarity)};
 }
 function bagComparison(entry,current,actor){
   if(!actor)return '';
@@ -5827,7 +5832,7 @@ function openBag(back,keepOpen=false){
 function weapCat(w){ return w.sch==='mag'?'magic':(w.cls==='melee'?'melee':'ranged'); }
 // finalized weapon FAMILY (by art) + owning class, for tooltips
 const ART_FAMILY={sword:'Sword',great:'Greatsword',axe:'Battle Axe',hammer:'Warhammer',scythe:'Scythe',spellblade:'Spellblade',bow:'Longbow',cross:'Crossbow',dagger:'Daggers',javelin:'Javelins',flintlock:'Flintlock',staff:'Staff',wand:'Wand'};
-function weapFamily(w){ return (w&&ART_FAMILY[w.art])||'Weapon'; }
+function weapFamily(w){return w?.arche==='rapier'?'Rapier':w?.arche==='sword'?'Longsword':(w&&ART_FAMILY[w.art])||'Weapon';}
 function weapClassName(w){ if(!w) return ''; for(const c of CLASSIDS){ if(CLASSES[c].family.includes(w.art)) return CLASSES[c].disp; } return ''; }
 function damageTypeId(w){ return w&&w.sch==='mag'?'magic':(w&&w.cls==='ranged'?'ranged':'physical'); }
 function dmgTypeName(w){ return {physical:'Physical',ranged:'Ranged',magic:'Magic'}[damageTypeId(w)]; }
@@ -10827,7 +10832,7 @@ function spawnEnemy(type,x,z,isBoss){
 }
 
 /* ---------------- Input (joystick + keys; identical bindings) ---------------- */
-const input={left:false,right:false,up:false,down:false,jump:false,attack:false,dodge:false,jumpEdge:false,dodgeEdge:false,jx:0,jz:0};
+const input={left:false,right:false,up:false,down:false,jump:false,attack:false,guard:false,dodge:false,jumpEdge:false,dodgeEdge:false,jx:0,jz:0};
 function moveX(){const digital=(input.right?1:0)-(input.left?1:0);return input.right||input.left?digital:Math.max(-1,Math.min(1,Number(input.jx)||0));}
 function moveZ(){const digital=(input.down?1:0)-(input.up?1:0);return input.down||input.up?digital:Math.max(-1,Math.min(1,Number(input.jz)||0));}
 function bindBtn(id,key){
@@ -10841,7 +10846,7 @@ function bindBtn(id,key){
   el.addEventListener('pointerup',rel); el.addEventListener('pointercancel',rel); el.addEventListener('lostpointercapture',rel);
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
-bindBtn('bJump','jump'); bindBtn('bAttack','attack'); bindBtn('bDodge','dodge');
+bindBtn('bJump','jump'); bindBtn('bAttack','attack'); bindBtn('bDodge','dodge'); bindBtn('bGuard','guard');
 bindBtn('bLMB','attack'); bindBtn('bSpace','dodge');   // desktop rail: LMB basic-attack + SPACE dodge slots
 for(let i=0;i<4;i++){ const b=document.getElementById('bSk'+i); if(b) b.addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); useSkill(i); }); }
 { const bi=document.getElementById('bInteract'); if(bi) bi.addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); initAudio(); doInteract(); }); }
@@ -10888,6 +10893,7 @@ const KEYACTIONS=[
   {id:'right',   label:'Move Right',        def:['KeyD','ArrowRight']},
   {id:'jump',    label:'Jump',              def:['Space']},
   {id:'attack',  label:'Attack',            def:['Mouse0','KeyJ']},
+  {id:'guard',   label:'Weapon Guard',      def:['KeyC']},
   {id:'dodge',   label:'Dodge / Dash',      def:['ShiftLeft','Mouse2']},
   {id:'skill1',  label:'Skill 1',           def:['Digit1']},
   {id:'skill2',  label:'Skill 2',           def:['Digit2']},
@@ -10911,7 +10917,7 @@ const KEYACTIONS=[
   {id:'mount',label:'Mount / Land Dragon',def:['KeyH']},
   {id:'fullscreen',label:'Toggle Fullscreen',def:['Digit0','Numpad0']},
 ];
-const MOVE_ACTS={up:1,down:1,left:1,right:1,jump:1,attack:1,dodge:1};   // held actions routed to the input object (vs discrete taps)
+const MOVE_ACTS={up:1,down:1,left:1,right:1,jump:1,attack:1,guard:1,dodge:1};   // held actions routed to the input object (vs discrete taps)
 function defaultKeybinds(){ const o={}; for(const a of KEYACTIONS) o[a.id]=a.def.slice(); return o; }
 function ensureKeybinds(){
  if(!meta.keybinds||typeof meta.keybinds!=='object')meta.keybinds=defaultKeybinds();
@@ -13057,12 +13063,13 @@ function basicAttackReach(w){
   let reach;
   if(['knives','javelin'].includes(w.arche)){reach=w.arche==='knives'?54:82;}
   else if(w.cls==='ranged'){ reach=((w.proj&&w.proj.range)||760); }
-  else { const M=MELEE[w.art]||MELEE.sword; reach=(M.shape==='slam')?((M.offset||40)+M.radius):M.reach; }
+  else { const M=BFSteel.kit(w)||MELEE[w.art]||MELEE.sword; reach=(M.shape==='slam')?((M.offset||40)+M.radius):M.reach; }
   return reach;
 }
 function autoAtkTarget(p,w){
   const t=aimTarget(p,w,basicAttackReach(w)+34,shootsOnTap(w));                              // +34 ~ enemy radius margin
   if(!t) return null;
+  if(w.cls==='melee'&&BFSteel.kit(w)&&!BFSteel.touches(BFSteel.kit(w),t.x-p.x,t.z-p.z,playerAimYaw(p),t.r))return null;
   if(w.cls==='melee' && (!vOverlap(t,p) || losBlocked(p.x,p.z,t.x,t.z))) return null;     // melee: reachable height + no wall between
   return t;
 }
@@ -13078,7 +13085,10 @@ function playerAttack(cdMul,running=false){
   // Sight selects the target. Only contact attacks turn the body to meet it.
   const t=w.intrinsic==='pyromancer'?aimedSkillTarget(p,w.range):
     w.cls==='ranged'?aimedSkillTarget(p,w.proj.range*1.1,shootsOnTap(w)):aimTarget(p,w,(w.range+40)*1.6);
-  if(!running&&t&&!shootsOnTap(w)&&w.intrinsic!=='pyromancer')p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
+  if(BFSteel.kit(w)){
+    p.yaw=BFSteel.aim(p,w,t,playerAimYaw(p),running);
+    BFSteel.point(p,w,p.yaw,G.time,running);
+  }else if(!running&&t&&!shootsOnTap(w)&&w.intrinsic!=='pyromancer')p.yaw=Math.atan2(t.x-p.x,t.z-p.z);
   if(w.intrinsic==='pyromancer'){palmFlame(p,w,0);return;}
   /* BLESSED BLADE (paladin r9 b): "Your oath can be sworn at any range — mark without closing."
      The oath is normally sworn inside the basic-attack hook (CLASS_BASIC.paladin, 11224), which
@@ -13254,10 +13264,36 @@ function spellSweep(p,w,amt){ const R=(w.range||60)+58+amt*52, els=w.el, ec=elem
   skillRing(p.x,p.z,ec,tint(ec,'#fff',0.3),R+18);
   for(const e of combatTargets()){ if(e.dead) continue; if(dXZ(e.x,e.z,p.x,p.z)<R+e.r && vOverlap(e,p) && !losBlocked(p.x,p.z,e.x,e.z,p.y,e.y)){ hitEnemy(e,dmg,p,w.kb,ls,els); if(els) applyStatus(e,els,fieldStatusHit(p,dmg),p.weapon); } }   // the extra applyStatus = double affinity buildup
   for(let i=0;i<18;i++){ const a=i/18*6.283; G.particles.push({x:p.x+Math.cos(a)*26,y:p.y+22,z:p.z+Math.sin(a)*26,vx:Math.cos(a)*150,vy:60,vz:Math.sin(a)*150,life:0.45,color:ec,sz:2.8}); } }
-function spinCleave(p,w,amt){ const R=(w.range||84)+42+amt*44, dmg=w.dmg*effPower(p)*(1.6+amt*2.0)*offclassMul(p)*classStyleMul(p), ls=Math.max(w.lifesteal||0,effLifesteal(p));
-  p.spinT=0.4; p.atkTimer=0.36; if(!p._chargeSound)SFX.slash(); G.shake=Math.min(G.shake+6+amt*5,15);
-  for(const e of combatTargets()){ if(e.dead) continue; if(dXZ(e.x,e.z,p.x,p.z)<R+e.r && vOverlap(e,p) && !losBlocked(p.x,p.z,e.x,e.z,p.y,e.y)) hitEnemy(e,dmg,p,w.kb,ls,w.el); }
-  burst(p.x,p.y+22,p.z,'#ffd24a',18); }
+function spinCleave(p,w,amt){
+  // Keep the legacy charge ID on gear. Commit the arc at release, test at contact.
+  p.heavyCut={w,amt,yaw:p.bracedYaw??p.yaw,delay:.115,warp:p.warpSerial};
+  p.atkTimer=.37;p.castPlantT=.285;p.vx=p.vz=0;
+  p.atkCd=Math.max(p.atkCd,.63+amt*.16);
+  if(!p._chargeSound)SFX.slash();
+}
+function finishCleave(p,dt){
+  const c=p.heavyCut;
+  if(p.weapon!==c.w||p.dead||p.downed||p.dodgeTimer>0||p.warpSerial!==c.warp||
+     p.combatPose?.skill&&p.combatPose.remaining>0){p.heavyCut=null;return;}
+  p.yaw=c.yaw;c.delay-=dt;if(c.delay>0)return;
+  p.heavyCut=null;
+  const {w,amt}=c,m={shape:'arc',reach:96+amt*24,arc:2.25+amt*.42};
+  const dmg=w.dmg*effPower(p)*(1.65+amt*2.2)*offclassMul(p)*classStyleMul(p);
+  const prior=G._desig;G._desig=true;
+  try{
+    for(const e of combatTargets()){
+      if(e.dead||!BFSteel.touches(m,e.x-p.x,e.z-p.z,c.yaw,e.r)||!vOverlap(e,p)||losBlocked(p.x,p.z,e.x,e.z,p.y,e.y))continue;
+      const hp=e.hp,heavy=amt>=.64&&!(e.boss&&G.area<0&&isCampaignAdventure()&&BFBossTactics.rule(G,e,p).factor<=0);
+      if(heavy&&MP.guest()&&e.mid!=null)e._guestStun=.72;
+      hitEnemy(e,dmg,p,heavy?510:w.kb,Math.max(w.lifesteal||0,effLifesteal(p)),w.el);
+      if(heavy&&hp>e.hp&&!e.dead&&!e.dummy&&!BFEnemyFacing.guardPlanted(e)&&BFSteel.stagger(e,G.time,.72)){
+        addText(e.x,e.y+e.h+14,e.z,'STAGGER','#ffd24a');
+      }
+    }
+  }finally{G._desig=prior;}
+  G.shake=Math.min(G.shake+4+amt*4,13);
+  burst(p.x+Math.sin(c.yaw)*70,p.y+22,p.z+Math.cos(c.yaw)*70,'#ffd24a',12);
+}
 function throwJavelin(p,w,amt){ const pr=w.proj||{}, t=projectileAimTarget(p,900); const releaseYaw=shotBearing(p,t);
   const sp=(pr.speed||600)+amt*140, oy=p.y+30; let vx=Math.sin(releaseYaw)*sp, vz=Math.cos(releaseYaw)*sp, vy=90;
   if(t){ const d=dXZ(p.x,p.z,t.x,t.z), tt=Math.max(0.12,d/sp); vx=(t.x-p.x)/tt; vz=(t.z-p.z)/tt; vy=((t.y+t.h*0.5)-oy)/tt + (pr.gravity||300)*0.5*tt; }
@@ -14370,8 +14406,8 @@ function resolveSwing(){
   if(p.atkTimer<0.26*0.4) return;                       // active-hit window
   const swing=BFField.activeSwing(p);
   if(swing==='cancelled')return;
-  const shape=MELEE[w.art]||MELEE.sword, fx=Math.sin(p.yaw), fz=Math.cos(p.yaw);
-  const M=swing==='run'?{...shape,reach:shape.reach+24,offset:(shape.offset||40)+22,arc:Math.min(shape.arc||0,1.7)}:shape;
+  const M=BFSteel.shape(w,MELEE[w.art]||MELEE.sword,swing==='run');
+  const yaw=p.cutId===p.swingId?p.cutYaw:p.yaw,fx=Math.sin(yaw),fz=Math.cos(yaw);
   if(w.reaper && classFamilyOk(w) && p._pullId!==p.swingId){ p._pullId=p.swingId;   // Void Scythe: gravity-yank the nearby dead inward to cluster them, then reap
     for(const e of combatTargets()){ if(e.dead||e.boss||e.practice||e.dummy||e.immobile) continue; const d=dXZ(e.x,e.z,p.x,p.z); if(d>62 && d<240){ const k=Math.min(130,240-d);   // training dummies are bolted down — never yanked
       e.x+=(p.x-e.x)/d*k*0.5; e.z+=(p.z-e.z)/d*k*0.5; G.particles.push({x:e.x,y:e.y+e.h*0.5,z:e.z,vx:(p.x-e.x)*0.6,vy:20,vz:(p.z-e.z)*0.6,life:0.25,color:'#b06bff',sz:2.4}); } } }
@@ -14391,7 +14427,12 @@ function resolveSwing(){
   const crit=Math.random()<0.18+effCrit(p);
   const dmg=w.dmg*effPower(p)*(1+(crit?0.5:0))*offclassMul(p)*classStyleMul(p), ls=Math.max(w.lifesteal||0,effLifesteal(p));
   const hit=e=>{ if(losBlocked(p.x,p.z,e.x,e.z,p.y,e.y)) return; e.lastHit=p.swingId; G._crit=crit; hitEnemy(e,dmg,p,w.kb,ls,w.el); G._crit=false; }; // no reaching through walls
-  if(M.shape==='slam'){                                  // radial AoE around a point in front (hammer)
+  if(BFSteel.kit(w)){
+    for(const e of G.enemies){
+      if(e.dead||e.lastHit===p.swingId||!vOverlap(e,p))continue;
+      if(BFSteel.touches(M,e.x-p.x,e.z-p.z,yaw,e.r))hit(e);
+    }
+  }else if(M.shape==='slam'){                                  // radial AoE around a point in front (hammer)
     const cx=p.x+fx*(M.offset||40), cz=p.z+fz*(M.offset||40);
     for(const e of G.enemies){ if(e.dead||e.lastHit===p.swingId) continue;
       if(dXZ(e.x,e.z,cx,cz)<(M.radius+e.r) && vOverlap(e,p)) hit(e); }
@@ -15241,8 +15282,9 @@ const CLASS_BASIC = {
       // A protected boss cannot be pinned forever by rapid swings while
       // waiting for its phase change or the next counter opportunity.
       if(G.area<0&&(e.boss||e.hydraChain)&&isCampaignAdventure()&&BFBossTactics.rule(G,e,p).factor<=0)return;
-      e.stunT = Math.max(e.stunT || 0, 0.8);
-      if(MP.guest()&&e.mid!=null)e._guestStun=.8;
+      const stun=BFSteel.stagger(e,G.time,.8);
+      if(!stun)return;
+      if(MP.guest()&&e.mid!=null)e._guestStun=stun;
       addText(e.x, e.y + e.h + 18, e.z, 'STAGGER', '#ffd24a');
       try { burst(e.x, e.y + e.h * 0.5, e.z, '#ffd24a', 8); } catch(err){}
     }
@@ -15594,6 +15636,11 @@ function hurtPlayer(dmg,sx,sz,by){
     if(c2Passive('bd_fast'))p.atkCd=0; if(c2Passive('bd_flow'))p.counterGuardT=3;
     const counter=p.bdPerfectDmg||p.bdMirrorDmg||0;if(counter>0){const R=p.bdPerfectDmg?260:190;for(const e of combatTargets())if(!e.dead&&e.active&&dXZ(e.x,e.z,p.x,p.z)<R+e.r)hitEnemy(e,counter,p,420,0,null,window.BFCombatDetailSfx?.timer(p,'bdParryT'));G.shake=Math.min(18,G.shake+10);}
     p.bdPerfectDmg=0;p.bdMirrorDmg=0;if(classState('bladedancer').rank>=10){if(p.skillCd)p.skillCd[1]=0;p.bdCapT=1;}hudUpdate();SFX.dodge();return;
+  }
+  if(BFSteel.intercept(p,sx,sz,by)){
+    const x=p.x+Math.sin(p.yaw)*22,z=p.z+Math.cos(p.yaw)*22;
+    burst(x,p.y+30,z,'#ffe0a1',8);addText(x,p.y+p.h+12,z,'BLOCK','#ffe0a1',true);
+    SFX.slash();p.invuln=Math.max(p.invuln,.085);return;
   }
   if(typeof sx==='number' && meta.classId==='ninja'){ const ev=effEvade(p); if(ev>0 && Math.random()<ev){ ninjaEvade(p,sx,sz); return; } }   // NINJA: dodge the hit entirely
   if(meta.classId==='warrior'&&c2def('warrior')){if(classState('warrior').rank>=10)dmg*=.85;if(c2Passive('w_unyield')&&p.hp<effMaxHp(p)*.5)dmg*=.82;if(c2Passive('w_tactical')&&(p.tacticalT||0)>0)dmg*=.80;if(c2Passive('w_juggernaut')&&Math.hypot(p.vx||0,p.vz||0)>20)dmg*=.92;}
@@ -16665,7 +16712,7 @@ const MP={
         e.hp=0;killEnemy(e);executed=true;addText(e.x,e.y+40,e.z,'EXECUTED','#ff2a1a',true);
       }else hitEnemy(e,d.d,src,d.kb||0,0,d.el||null);
       bonusHeal=src._guestHeal||0;
-      if(before>e.hp){if(owner.stun&&!e.dead)e.stunT=Math.max(e.stunT||0,owner.stun);if(!e.dead)for(const s of owner.extraStatus)applyStatus(e,s.el,s.dmg,owner.weapon,owner);}}
+      if(before>e.hp){if(owner.stun&&!e.dead)BFSteel.stagger(e,G.time,owner.stun);if(!e.dead)for(const s of owner.extraStatus)applyStatus(e,s.el,s.dmg,owner.weapon,owner);}}
     if(c&&d.token){const packet={t:'hitResult',token:d.token,dealt:e?Math.max(0,before-Math.max(0,e.hp)):0,bonusHeal,executed};c._hitReceipts.set(d.token,{at:performance.now(),packet});try{c.send(packet);}catch{}}
   },
   hostApplyStatus(d,c){
@@ -16834,15 +16881,17 @@ const MP={
   },
   // ================= PHASE 3 PvP (melee duel — friendly fire, first to 5) =================
   pvpMelee(p,w,dmg){ if(!this.pvp||!G||!p) return;
+    const blade=BFSteel.kit(w)&&BFSteel.shape(w,null,BFField.activeSwing(p)==='run');
     const reach=((typeof MELEE!=='undefined'&&MELEE[w.art]&&MELEE[w.art].reach)||90)+22, fx=Math.sin(p.yaw), fz=Math.cos(p.yaw);
     for(const id in this.peers){ const q=this.peers[id]; if(q.zone!==this.zone) continue;
       if(this.teams && this.teamOf(id)===this.teamOf(this.myId)) continue;   // no friendly fire
       const dx=(q.x||0)-p.x, dz=(q.z||0)-p.z, d=Math.hypot(dx,dz);
-      if(d<=reach+16&&(d<=16||(dx*fx+dz*fz)/d>=0.35)&&q._pvpSwing!==p.swingId){
+      if((blade?BFSteel.touches(blade,dx,dz,p.cutYaw??p.yaw,16):d<=reach+16&&(d<=16||(dx*fx+dz*fz)/d>=0.35))&&q._pvpSwing!==p.swingId&&!losBlocked(p.x,p.z,q.x,q.z,p.y,q.y)){
         q._pvpSwing=p.swingId;q._peer=true;q._peerId=q.id;hitEnemy(q,dmg,p,w.kb||0,Math.max(w.lifesteal||0,effLifesteal(p)),w.el);try{addText(q.x,(q.y||0)+52,q.z,'HIT','#ffd24a');}catch(e){}}
       const pet=q.pet;if(!pet||pet.dead||pet.hp<=0)continue;
-      const px=pet.x-p.x,pz=pet.z-p.z,pd=Math.hypot(px,pz);if(pd>reach+14)continue;
-      if(pd>14&&(px*fx+pz*fz)/pd<0.35)continue;
+      const px=pet.x-p.x,pz=pet.z-p.z,pd=Math.hypot(px,pz);
+      if(blade?!BFSteel.touches(blade,px,pz,p.cutYaw??p.yaw,14):pd>reach+14||pd>14&&(px*fx+pz*fz)/pd<0.35)continue;
+      if(losBlocked(p.x,p.z,pet.x,pet.z,p.y,pet.y))continue;
       if(pet._pvpSwing===p.swingId)continue;pet._pvpSwing=p.swingId;
       this.sendPetPvp(q.id,Math.round(dmg),p.x,p.z);try{addText(pet.x,(pet.y||0)+40,pet.z,'HIT','#ffb47a');}catch(e){} } },
   sendPvp(id,dmg,sx,sz,effects={}){
@@ -17649,6 +17698,7 @@ function updateWorld(dt){
   if(p.dodgeTimer>0) p.dodgeTimer-=dt; if(p.dodgeCdT>0) p.dodgeCdT-=dt; if(p._slipT>0) p._slipT-=dt;   // _slipT: Slippery's shove — see CLASS_BASIC.pirate
   let moveSpd=220*effSpeed(p); let mx=moveX(), mz=moveZ();if(G.voyage&&BFShipCrossing.current(G.voyage).kind==='steer'&&G.voyage.helm===briarId()){mx=0;mz=0;}   // `let`: the Thornwild hazard scales it below
   p.castPlantT=Math.max(0,(p.castPlantT||0)-dt);
+  if(input.guard&&BFSteel.kit(p.weapon))moveSpd*=.48;
   if(p.castPlantT>0&&p.dodgeTimer<=0){mx=0;mz=0;p.vx=0;p.vz=0;}
   if(p.downed){ mx=0; mz=0; input.jumpEdge=false; input.dodgeEdge=false; input.attack=false; p.charging=false; p.attackHeld=false;   // co-op: a downed player is locked out until revived
     // The rescue card and fallen pose describe this state without per-frame floating text.
@@ -17834,7 +17884,14 @@ function updateWorld(dt){
   document.getElementById('bDodge').classList.toggle('cooling',p.dodgeCdT>0||_noDodge);
   const _w=p.weapon;
   const hiddenWeapon=thrownWeaponHidden(p,_w);
-  const locked=hiddenWeapon||p.downed||p.dead||partyChannel||!!backgroundMenuMode;
+  const stance=BFSteel.kit(_w);
+  const guardKey=document.getElementById('bGuard');
+  guardKey.hidden=!stance;guardKey.classList.toggle('cooling',p.guardRecovery>0);
+  const guardLabel=stance?.guard.split(' ')[0].toUpperCase();
+  if(stance&&guardKey.textContent!==guardLabel)guardKey.textContent=guardLabel;
+  const disabled=hiddenWeapon||p.downed||p.dead||partyChannel||!!backgroundMenuMode;
+  const locked=BFSteel.guard(p,input,dt,disabled)||disabled;
+  BFWeaponActions.guard(p);
   const action=BFField.intent(G,p,input,dt,mx,mz,BFField.pattern(_w,classFamilyOk(_w),meta.autoAttack),locked);
   if(action?.charge){
     chargeRelease(p,_w,action.charge);
@@ -17842,6 +17899,7 @@ function updateWorld(dt){
   }else if(action)playerAttack(1,action.running);
   else if(!locked&&p.atkCd<=0&&p.dodgeTimer<=0&&meta.autoAttack && !(p.combatPose?.skill&&p.combatPose.remaining>0) && autoAtkTarget(p,_w))playerAttack(1.176);
   if(p.atkTimer>0) resolveSwing();
+  if(p.heavyCut)finishCleave(p,dt);
   }else {BFField.resetControls(G);input.attackEdge=false;} // mounted travel owns jump, descent and combat input
   updateMovers(dt);
   if(p.dragonRide){if(backgroundMenuMode&&pauseState().protected)BFDragonRiding.sync(G);else BFDragonRiding.step(G,dt,input,mx,mz,dragonTravelWorld());stopFx('footstep');}
@@ -18242,7 +18300,7 @@ function updateWorld(dt){
       else if(p.dodgeTimer>.065&&dXZ(p.x,p.z,pr.x,pr.z)<p.r+pr.size&&Math.abs(pr.y-(p.y+p.h/2))<p.h/2+pr.size){
         if(window.BFAerth?.evade(G))addText(p.x,p.y+79,p.z,'PERFECT DODGE','#86fff2',true);
       }
-      else if(p.invuln<=0 && p.dodgeTimer<=0 && dXZ(p.x,p.z,pr.x,pr.z)<(p.r+pr.size) && Math.abs(pr.y-(p.y+p.h/2))<(p.h/2+pr.size)){ hurtPlayer(pr.dmg,pr.x-pr.vx*0.01,pr.z-pr.vz*0.01, {name:pr.srcName||'a ranged foe', attack:'a ranged attack', src:pr.src}); window.BF_HOSTILE_ART?.impact(G,pr); pr.life=0; }
+      else if(p.invuln<=0 && p.dodgeTimer<=0 && dXZ(p.x,p.z,pr.x,pr.z)<(p.r+pr.size) && Math.abs(pr.y-(p.y+p.h/2))<(p.h/2+pr.size)){ hurtPlayer(pr.dmg,pr.x-pr.vx*0.01,pr.z-pr.vz*0.01, {name:pr.srcName||'a ranged foe', attack:'a ranged attack', projectile:true, src:pr.src}); window.BF_HOSTILE_ART?.impact(G,pr); pr.life=0; }
     }
     if(pr.y<-4 && !pr.axe) pr.life=0;
     // columns, platforms, walls & closed doors block shots — use them as cover (the hurled axe flies over/through and returns)
@@ -20729,7 +20787,7 @@ function updateSparringHud(){
   if(s?.active&&!G.enemies.some(e=>e.practice&&!e.dead)){s.active=false;s.end=G.time;s.result='Bout won · no rewards';G.p.hp=effMaxHp(G.p);G.p.mana=G.p.maxMana||100;hudUpdate();}
   else if(s?.active&&s.result==='Enter the ring'&&G.p.x>=G.pit.minX&&G.p.x<=G.pit.maxX&&G.p.z>=G.pit.minZ&&G.p.z<=G.pit.maxZ)s.result='Fight!';
   G._sparHudState=s?.result;
-  el.innerHTML=`<b>⚔ ${htmlSafe(s?.name||'Training hall')}</b><span>${htmlSafe(s?.result||'Choose a bout')}</span>${s&&s.name!=='No bout'?`<br>${Math.max(0,Math.floor((s.end??G.time)-s.start))}s · ${s.defeats} defeated · ${s.hits} hits<br><span>${Math.round(s.dealt)} dealt · ${Math.round(s.taken)} taken</span>`:''}<small>${htmlSafe(BFField.handling(G.p.weapon,classFamilyOk(G.p.weapon),meta.autoAttack))}</small>`;
+  el.innerHTML=`<b>⚔ ${htmlSafe(s?.name||'Training hall')}</b><span>${htmlSafe(s?.result||'Choose a bout')}</span>${s&&s.name!=='No bout'?`<br>${Math.max(0,Math.floor((s.end??G.time)-s.start))}s · ${s.defeats} defeated · ${s.hits} hits<br><span>${Math.round(s.dealt)} dealt · ${Math.round(s.taken)} taken</span>`:''}<small>${htmlSafe(BFField.handling(G.p.weapon,classFamilyOk(G.p.weapon),meta.autoAttack,controlKey('guard')))}</small>`;
 }
 function openTrainingArena(back){
   if(!G?.sparringRoom)return;
@@ -21672,7 +21730,7 @@ function openChestShop(back){
  document.getElementById('chestShopBag').onclick=()=>openBag(()=>openChestShop(back));
  document.getElementById('backBtn').onclick=back;
 }
-function openShop(back){
+function openShop(back,selected){
   mode='menu'; playFx('shopopen');
   menuTip('tip_shop','the <b>Quartermaster</b>. Spend gold on class weapons and <b>Perks</b> — permanent stat upgrades for this save. Use the tabs for equipment, travel tools, stat upgrades and hub decorations.');
   const rows=PERKIDS.map(id=>{ const P=PERKS[id], lv=perkLevel(id), maxed=lv>=P.max, cost=perkCost(id), afford=meta.gold>=cost;
@@ -21681,10 +21739,13 @@ function openShop(back){
       <div style="flex:1;min-width:0"><div class="gn">${P.name} <span style="color:${maxed?'#ffd24a':'var(--muted)'}">Lv ${Math.min(lv,P.max)}/${P.max}${maxed?' · MAX':''}</span></div>
         <div class="gd">Current: <b style="color:var(--good)">${P.unit(cur)}</b>${maxed?'':` · Next: ${P.unit(next)}`}<br><span style="color:#ffd24a">Rank 10 capstone: ${cap}</span></div></div>
       <button class="bigbtn buybtn" data-id="${id}" style="width:auto;margin:0;padding:9px 14px;font-size:13px;${maxed?'opacity:.35':(afford?'':'opacity:.5')}" ${maxed||!afford?'disabled':''}>${maxed?'Maxed':'Buy · '+cost+'g'}</button></div>`; }).join('');  const cid=meta.classId, CC=CLASSES[cid]||CLASSES.warrior;
-  const wrows=(['monk','reaper','pyromancer'].includes(cid)?[]:['common','uncommon','rare','epic']).map(rid=>{ const w=shopWeapon(cid,rid), cost=shopWeapCost(rid), afford=meta.gold>=cost;
+  const choices=[...new Set([SHOPWEAP[cid],'sword','rapier','great'])].filter(a=>DROP_ARCHES.includes(a)&&CC.family.includes(ARCHES[a].art));
+  const stock=choices.includes(selected)?selected:choices[0];
+  const selector=choices.length>1?`<label class="menu-section-copy">Weapon <select id="shopStyle" style="background:#142335;color:#ffe2ab;border:1px solid #856539;border-radius:6px;padding:5px 13px;font:inherit">${choices.map(a=>`<option value="${a}" ${a===stock?'selected':''}>${ARCHES[a].disp}</option>`).join('')}</select></label>`:'';
+  const wrows=(['monk','reaper','pyromancer'].includes(cid)?[]:['common','uncommon','rare','epic']).map(rid=>{ const w=shopWeapon(cid,rid,stock), cost=shopWeapCost(rid), afford=meta.gold>=cost;
     const cur=meta.hero&&meta.hero.weapon?meta.hero.weapon.dmg:0;
     const lock=!canWieldRid(rid);
-    return `<div class="gearrow" style="--spine:${RARITY[rid].color}${lock?';opacity:.55':''}"><img class="bagav" src="${itemAv(w)}" alt="">
+    return `<div class="gearrow" style="--spine:${RARITY[rid].color}${lock?';opacity:.55':''}"><img class="bagav" data-stock="${rid}" src="${itemAv(w)}" alt="">
       <div class="cmpinfo" data-cmp="${rid}" style="flex:1;min-width:0;cursor:pointer"><div class="gn" style="color:${RARITY[rid].color}">${w.name}${fieldLabel(w)}${rpip(rid)}${lock?` <span style="color:#ff8a82;font-size:11px">🔒 Lv ${rarityReq(rid)}</span>`:` <span style="opacity:.75;font-size:11px">${actionIcon('compare')}compare ›</span>`}</div>
         <div class="gd">${w.dmg} damage${cur?` · ${w.dmg===cur?'Same damage':(w.dmg>cur?'+':'')+Number((w.dmg-cur).toFixed(1))+' vs equipped'}`:''}</div></div>
       <button class="bigbtn wbuy" data-r="${rid}" ${!afford||lock?'disabled':''} style="width:auto;margin:0;padding:8px 12px;font-size:13px;${afford&&!lock?'':'opacity:.5'}">${actionIcon('buy')}Buy · ${cost}g</button></div>`; }).join('');
@@ -21735,12 +21796,15 @@ function openShop(back){
   const shopTabs=[['equipment','Equipment'],['tools','Travel & bags'],['perks','Stat upgrades'],['hub','Hub upgrades']];
   showOverlayHTML(`<div class="card menu-catalog" data-menu-wallet="campaign"><p class="ovkicker">The Quartermaster</p><h2 class="ovh">Shop</h2><p class="ovsub">Purchases stay with this character.</p>
     <nav class="menu-tabs" aria-label="Shop sections">${shopTabs.map(([id,label])=>`<button data-menu-tab="${id}">${label}</button>`).join('')}</nav>
-    <section class="menu-tab-panel" data-menu-panel="equipment"><p class="menu-section-copy">Select a weapon to compare it with your equipped gear.</p><button class="bigbtn" id="shopChests">${eventIcon('treasure-chest')}Browse equipment chests</button><div class="achlist">${wrows||'<p class="hint">Your class uses its own built-in weapon.</p>'}${forgeRow}${ibRow}${gambleRow}</div></section>
+    <section class="menu-tab-panel" data-menu-panel="equipment">${selector||'<p class="menu-section-copy">Select a weapon to compare it with your equipped gear.</p>'}<button class="bigbtn" id="shopChests">${eventIcon('treasure-chest')}Browse equipment chests</button><div class="achlist">${wrows||'<p class="hint">Your class uses its own built-in weapon.</p>'}${forgeRow}${ibRow}${gambleRow}</div></section>
     <section class="menu-tab-panel" data-menu-panel="tools" hidden><p class="menu-section-copy">Jump farther, carry more gear or find Rift Shards.</p>${northStar}<div class="achlist">${socksRow}${heartRow}${packRow}</div></section>
     <section class="menu-tab-panel" data-menu-panel="perks" hidden><p class="menu-section-copy">Permanent stat upgrades. Each row shows your current bonus, the next bonus and its price.</p><div class="achlist">${rows}</div>${perkRefundTotal()>0?`<button class="bigbtn ghost" id="refundPerks">Refund all stat upgrades · ${perkRefundTotal()}g</button>`:''}</section>
     <section class="menu-tab-panel" data-menu-panel="hub" hidden><p class="menu-section-copy">Decorations and activities for your Waystation.</p><div class="achlist">${hubRows}${arcadeRow}</div></section>
     <button class="bigbtn ghost" id="shopBag">${actionIcon('bag-stash')}Manage bag · ${meta.stash.length}/${STASH_CAP}${meta.stash.length>=STASH_CAP?' · Full':''}</button><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
   BFMenuExperience.tabs(ovcard,openShop.tab,id=>openShop.tab=id);
+  for(const img of ovcard.querySelectorAll('img[data-stock]'))window.__bfTreasureIcon?.(shopWeapon(cid,img.dataset.stock,stock),img);
+  const style=document.getElementById('shopStyle');
+  if(style)style.onchange=()=>{openShop(back,style.value);document.getElementById('shopStyle')?.focus();};
   document.querySelectorAll('.buybtn').forEach(b=>b.onclick=()=>{ const id=b.dataset.id, cost=perkCost(id);
     if(perkLevel(id)>=PERKS[id].max) return;
     if(meta.gold<cost){ toast('Not enough gold'); return; }
@@ -21748,7 +21812,7 @@ function openShop(back){
   { const rb=document.getElementById('refundPerks'); if(rb) rb.onclick=()=>{
       if(rb.dataset.armed!=='1'){ rb.dataset.armed='1'; rb.innerHTML='↩ Tap again to confirm — refund <b>'+perkRefundTotal()+'g</b> &amp; reset all perks'; rb.style.borderColor='#c0392b'; rb.style.color='#ff9a82'; return; }
       const back2=perkRefundTotal(); const got=refundAllPerks(); SFX.pickup(); toast('Refunded '+got+'g — all perks reset.'); openShop(back); }; }
-  document.querySelectorAll('.wbuy').forEach(b=>b.onclick=()=>{ const rid=b.dataset.r,isIan=rid==='iansblade';purchaseShopWeapon(isIan?makeWeapon('iansblade','legendary'):shopWeapon(meta.classId,rid),isIan?ibCost:shopWeapCost(rid),back); });
+  document.querySelectorAll('.wbuy').forEach(b=>b.onclick=()=>{ const rid=b.dataset.r,isIan=rid==='iansblade';purchaseShopWeapon(isIan?makeWeapon('iansblade','legendary'):shopWeapon(meta.classId,rid,stock),isIan?ibCost:shopWeapCost(rid),back); });
   { const fg=document.querySelector('.iansforge'); if(fg) fg.onclick=()=>{
       if(!iansHasAllShards()){ toast('Recover all '+IANS_SHARDS.length+' Blade Shards first'); return; }
       if(((meta.hero&&meta.hero.level)||1)<IANS_FORGE_LEVEL){ toast('🔒 Reach Level '+IANS_FORGE_LEVEL+' to reforge it'); return; }
@@ -21760,7 +21824,7 @@ function openShop(back){
       showOverlayHTML(`<div class="card"><p class="ovkicker">The Last One's Blade</p><h2 class="ovh">🗡 Fragments Recovered</h2><p class="ovsub">${iansShardCount()}/${IANS_SHARDS.length} — merge them at the forge</p><div style="text-align:left;font-size:15px;line-height:1.7;margin:14px 2px">${lines}</div><button class="bigbtn ghost" id="fragBack">Back</button></div>`);
       document.getElementById('fragBack').onclick=()=>openShop(back); }; }
   document.querySelectorAll('[data-cmp]').forEach(el=>el.onclick=()=>{ const rid=el.dataset.cmp, isIan=rid==='iansblade';
-    const w=isIan?makeWeapon('iansblade','legendary'):shopWeapon(meta.classId,rid), cost=isIan?ibCost:shopWeapCost(rid); shopCompare(w,cost,back); });
+    const w=isIan?makeWeapon('iansblade','legendary'):shopWeapon(meta.classId,rid,stock), cost=isIan?ibCost:shopWeapCost(rid); shopCompare(w,cost,back); });
   const sb=document.querySelector('.socksbuy'); if(sb) sb.onclick=()=>{ if(meta.socks) return; if(meta.gold<socksCost){ toast('Not enough gold'); return; }
     meta.gold-=socksCost; meta.socks=true; if(G&&G.p) G.p.maxJumps=Math.max(G.p.maxJumps,2); if(meta.hero) meta.hero.maxJumps=Math.max(meta.hero.maxJumps||1,2);
     SFX.levelup(); persist(); toast('🧦 Magic Socks — double jump unlocked!'); openShop(back); };
@@ -21794,7 +21858,7 @@ function purchaseShopWeapon(w,cost,back){
  if(relic){SFX.god();playFx('bigreveal');persist();claimIansBlade(back);return true;}
  if(!meta.hero)meta.hero=snapOf(freshPlayer());
  if(!Array.isArray(meta.stash))meta.stash=[];
- meta.stash.push({weapon:w});persist();SFX.levelup();playFx('buy');hudUpdate();toast(w.name+' added to your bag.');openShop(back);return true;
+ meta.stash.push({weapon:w});persist();SFX.levelup();playFx('buy');hudUpdate();toast(w.name+' added to your bag.');openShop(back,w.arche);return true;
 }
 // Compare against the current weapon; ordinary purchases still go to the bag.
 function shopCompare(w,cost,back){
@@ -21802,11 +21866,11 @@ function shopCompare(w,cost,back){
   const row=(label,a,b,better)=>{ if(a==null) return `<div class="vsrow"><span>${label}</span><b>${f(b)}</b></div>`;
     const same=(a===b), up=better==='low'?b<a:b>a, cls=same?'':(up?'up':'down'), arr=same?'':(up?' ▲':' ▼');
     return `<div class="vsrow"><span>${label}</span><span><b>${f(a)}</b> → <b class="${cls}">${f(b)}${arr}</b></span></div>`; };
-  const rA=cur?(cur.cls==='ranged'?((cur.proj&&cur.proj.range)||0):(cur.range||0)):null, rB=w.cls==='ranged'?(w.proj.range||0):(w.range||0);
+  const rA=cur?basicAttackReach(cur):null,rB=basicAttackReach(w);
   showOverlayHTML(`<div class="card" data-menu-wallet="campaign"><p class="ovsub" style="color:${RARITY[w.rarity].color};letter-spacing:.16em">${RARITY[w.rarity].name.toUpperCase()} · ${damageTypeHTML(w)}</p>
     <h2 class="ovh" style="color:${RARITY[w.rarity].color}">${w.name}</h2>
     <img class="itemav" src="${itemAv(w)}" alt="">
-    <p class="hint" style="margin:-6px 0 8px">vs your <b>${cur?cur.name:'—'}</b></p>
+    <p class="hint" style="margin:-6px 0 8px">vs your <b>${htmlSafe(cur?.name||'—')}</b><br>${htmlSafe(BFField.handling(w,classFamilyOk(w),meta.autoAttack,controlKey('guard')))}</p>
     <div class="statgrid">
       ${row('Base damage',cur?cur.dmg:null,w.dmg)}
       ${row('Campaign tier',cur?BFFieldGear.offense(meta.hero):null,BFFieldGear.grade(w))}
@@ -21820,9 +21884,10 @@ function shopCompare(w,cost,back){
     <button class="bigbtn" id="buyC" style="${meta.gold>=cost?'':'opacity:.5'}">${actionIcon('buy')}${w.arche==='iansblade'?'Buy relic':'Buy to bag'} · ${cost}g</button>
     <button class="bigbtn ghost" id="compareBag">${actionIcon('bag-stash')}Manage bag</button>
     <button class="bigbtn ghost" id="backC">Back to shop</button></div>`);
+  if(!w.ians)window.__bfTreasureIcon?.(w,ovcard.querySelector('.itemav'));
   let purchased=false;document.getElementById('buyC').onclick=()=>{if(!purchased)purchased=purchaseShopWeapon(w,cost,back);};
   document.getElementById('compareBag').onclick=()=>openBag(()=>shopCompare(w,cost,back));
-  document.getElementById('backC').onclick=()=>openShop(back);
+  document.getElementById('backC').onclick=()=>openShop(back,w.arche);
 }
 const GOD_SEQ=['void','void','void','frost','shadow']; let cheatSeq=[];
 function registerCheatTap(id){
@@ -21892,7 +21957,7 @@ function openGear(back){
   const wStats=[
     line(`Damage <b>${fmt(w.dmg)}</b>`, `<b>${aps}</b>/s`),
     line(damageTypeHTML(w), w.el?(w.el==='void'?'Void <span class="gpip">(ignores resist)</span>':(affIcon(w.el)+' '+affName(w.el)+(affStatus(w.el)?(' '+statusIcon(w.el)+' '+affStatus(w.el)):''))):'Neutral'),
-    line(`Reach <b>${(MELEE[w.art]&&MELEE[w.art].reach)||w.range||'—'}</b>`, w.kb?`Knockback <b>${w.kb}</b>`:'', weapFamily(w)),
+    line(`Reach <b>${(BFSteel.kit(w)||MELEE[w.art])?.reach||w.range||'—'}</b>`, w.kb?`Knockback <b>${w.kb}</b>`:'', weapFamily(w)),
     wLs>0?`Lifesteal <b>${Math.round(wLs*100)}%</b>`:''
   ].filter(Boolean).join('<br>');
   const weaponCard=`<div class="gslot" style="--rc:${w.color}"><img class="gslot-ic" src="${itemAv(w)}" alt="">
@@ -23122,7 +23187,7 @@ function drawHero3(p,t,preview){
   const w=p.weapon;
   const _casterLong=['staff','rod','scepter'].includes(w.art), _casterWand=w.art==='wand'||w.art==='orb';
   let _armPitch=0;
-  if(w.cls==='melee'){ const M=MELEE[w.art]||MELEE.sword, prog=p.atkTimer>0?(1-(p.atkTimer/0.26)):-1;
+  if(w.cls==='melee'){ const M=BFSteel.kit(w)||MELEE[w.art]||MELEE.sword, prog=p.atkTimer>0?(1-(p.atkTimer/0.26)):-1;
     if(prog<0){ if(w.art==='scythe') rotX(-0.05+Math.sin(t*2)*0.04);   // idle: the scythe rests UPRIGHT (points up)...
       else if(w.art==='axe'){ rotX(-0.92+Math.sin(t*2)*0.05); rotZ(0.22); }   // axe rests HELD HIGH (~45° up), head up + edge canted down, ready to chop
       else rotX(-0.16+Math.sin(t*2)*0.05); }                            // ...physical blades rest arm-forward so the blade points AHEAD, never into the ground
@@ -23154,7 +23219,7 @@ function drawHero3(p,t,preview){
   else if(_upright){ rotX(-0.08); if(_tallHaft && p.atkTimer<=0) mv(0,-16,0); }   // point up; grip the middle of the shaft at rest
   else if(p.atkTimer<=0) rotX(1.5);                                           // idle sword/dagger/axe/maul projects forward, tip up-and-out
   else rotX(Math.PI);                                                        // swing keeps the blade-down base the swing poses expect
-  if(w.cls==='melee' && p.atkTimer>0 && (MELEE[w.art]||{}).shape==='thrust') mv(0,-Math.sin((1-(p.atkTimer/0.26))*Math.PI)*(w.art==='javelin'?17:10),0);
+  if(w.cls==='melee' && p.atkTimer>0 && (BFSteel.kit(w)||MELEE[w.art]||{}).shape==='thrust') mv(0,-Math.sin((1-(p.atkTimer/0.26))*Math.PI)*(w.art==='javelin'?17:10),0);
   if(preview||!thrownWeaponHidden(p,w)) weaponMesh(w); popM();
   popM();
   // head
@@ -23264,14 +23329,14 @@ function drawFPWeapon(p,t){
 function drawSwing3(p,t){
   if(p.charging && p.weapon&&!(window.BFWeaponActions&&three3DLive())){ const w=p.weapon, col=elementColor(w.el)||'#c9a6ff', s=6+p.chargeAmt*13;
     // Phase 10: the charge orb sits on the weapon's BUSINESS END (blade/tip/head), not the hand
-    const reach=(w.cls==='melee')?((MELEE[w.art]&&MELEE[w.art].reach)||46):40;
+    const reach=(w.cls==='melee')?((BFSteel.kit(w)||MELEE[w.art])?.reach||46):40;
     const fwd=reach*0.6+16, up=(w.art==='hammer'||w.art==='great'||w.art==='axe')?50:(w.sch==='mag'||w.art==='staff'||w.art==='wand'||w.art==='scepter'||w.art==='scythe')?46:36;
     const hx=p.x+Math.sin(p.yaw)*fwd, hz=p.z+Math.cos(p.yaw)*fwd;
     bx(hx,p.y+up,hz, s,s,s, col, col, 0.55+0.3*Math.sin(t*20)); }   // growing charge orb
   const w=p.weapon; if(!w||w.cls!=='melee'||p.atkTimer<=0) return;
   if(window.BFWeaponActions&&three3DLive()&&p.weaponAction?.remaining>0)return;
   if(w.art==='scythe'&&window.BFReaperCombo&&p.swingCombo>=0)return;
-  const M=MELEE[w.art]||MELEE.sword, prog=1-(p.atkTimer/0.26), fx=Math.sin(p.yaw), fz=Math.cos(p.yaw);
+  const M=BFSteel.kit(w)||MELEE[w.art]||MELEE.sword, prog=1-(p.atkTimer/0.26), fx=Math.sin(p.yaw), fz=Math.cos(p.yaw);
   const col=w.blade||'#dfe5ec', y=p.y+22, a=Math.max(0,0.5*(1-prog*0.8));
   if(M.shape==='slam'){
     const cx=p.x+fx*(M.offset||40), cz=p.z+fz*(M.offset||40), r=M.radius*(0.55+0.5*prog);
@@ -26465,7 +26530,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2447"></script>
+<script type="module" src="./hero3d.js?v=2448"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

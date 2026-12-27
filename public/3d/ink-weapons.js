@@ -25,7 +25,19 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  add(new T.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:true,bevelSegments:1,bevelSize:.006,bevelThickness:.005}),m,0,0,z-thick/2)
  }
  const sides=[-1,1];
- if(id==='warrior'||art==='great'||art==='dagger'||art==='spellblade'){
+ if(w.arche==='rapier'){
+  // A slender diamond blade and a bowed knuckle guard. Keep the palm at zero.
+  shaft(-.148,.17,.026);shard(gold,0,-.155,.045,.054);
+  blade([[-.045,.16],[-.027,1.21],[0,1.72],[.027,1.21],[.045,.16]],edge,0,.018);
+  for(const s of sides){
+   shard(iron,0,.74,.014,.58,0,s*.017);
+   shard(gold,s*.102,.179,.029,.15,-s*1.18);
+   const bow=new T.CatmullRomCurve3([new T.Vector3(0,-.13,0),new T.Vector3(.126,-.045,s*.064),new T.Vector3(.14,.082,s*.083),new T.Vector3(-.085,.16,s*.04),new T.Vector3(-.139,.21,0)]);
+   add(new T.TubeGeometry(bow,19,.014,6,false),gold,0,0);
+   shard(gem,0,.18,.043,.072,0,s*.04);
+  }
+  profile.length=1.72;
+ }else if(id==='warrior'||art==='great'||art==='dagger'||art==='spellblade'){
  // The second glove belongs below the guard. Give a greatsword room
  // for both hands without extending the pommel into the primary wrist.
  const great=art==='great',butt=great?-.126:-.154,rise=great?.27:0;

@@ -1,6 +1,6 @@
 import {displayPattern} from './finery.js?v=2418f';
 import * as T from './three.module.js';
-import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2438';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2448';
 import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
 import {treasureStage} from './treasure-stage.js?v=2438';
 import {WEAPON_GRIPS} from './weapon-grips.js?v=2435';

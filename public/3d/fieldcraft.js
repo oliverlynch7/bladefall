@@ -18,7 +18,7 @@ const styles={
 };
 // Transient input timing belongs to the current attempt, never to a save.
 const controls=new WeakMap();
-function resetControls(g){if(g){controls.delete(g);if(g.p)cancelDraw(g.p)}}
+function resetControls(g){if(g){controls.delete(g);if(g.p){cancelDraw(g.p);root.BFSteel?.relax(g.p)}}}
 function readControls(g,p,input,dt,locked){
  if(locked||p.dead||p.downed||p.dragonRide||p.sitting||p.recoverT>0){
    resetControls(g);return false;
@@ -60,16 +60,21 @@ function attackTap(g,p,input,dt,locked,edge=false){
 // tap and its release both arrived between two simulation frames.
 const signatures={
  bolt:'heavy bolt',flamefan:'flame fan',hurl:'returning axe',quake:'shockwave',
- spin:'spin cleave',daggerthrow:'knife throw',sabersweep:'saber sweep',
+ spin:'planted cleave',daggerthrow:'knife throw',sabersweep:'saber sweep',
  javelin:'spear throw',scythethrow:'returning scythe',powershot:'piercing arrow',spellsweep:'arcane sweep'
 };
 function pattern(w,trained=true,auto=false){
  if(auto)return 'repeat';
  if(trained&&w.chg)return 'charge';
+ if(w.arche==='rapier')return 'repeat';
  if(w.art==='sword'||w.art==='fist')return 'chain';
  return 'repeat';
 }
-function handling(w,trained=true,auto=false){
+function handling(w,trained=true,auto=false,bind='C'){
+ const key=bind==='—'?'Assign Guard':bind;
+ if(w.arche==='sword'&&trained)return 'Tap twice or hold to sweep · Run for a diagonal cut · '+key+' to guard';
+ if(w.arche==='rapier'&&trained)return 'Hold to thrust · Run to lunge · '+key+' for a brief point guard';
+ if(w.arche==='great'&&trained)return (auto?'Turn off auto for charge':'Hold to plant, release to cleave')+' · Run for an overhead · '+key+' to brace';
  const mode=pattern(w,trained,auto);
  const contact=w.cls==='melee'||w.intrinsic==='pyromancer'||trained&&['javelin','knives'].includes(w.arche);
  const lead=contact?'Run for reach':'Run for a faster shot';

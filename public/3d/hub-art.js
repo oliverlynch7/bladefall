@@ -1,4 +1,4 @@
-import {buildCity} from './bellbridge-art.js?v=2438';
+import {buildCity} from './bellbridge-art.js?v=2454';
 import {buildRiverTown} from './bellbridge-river.js?v=2438';
 import {claimBox} from './surface-regions.js?v=2426';
 import {updateLocalLights} from './scene-lights.js?v=2239';
@@ -72,7 +72,8 @@ export function buildHubArt(scene,w){
       ctx.save();ctx.translate(px,48);ctx.rotate(Math.PI/4);ctx.fillStyle='#f0c46a';ctx.fillRect(-6,-6,12,12);ctx.restore();
     }
     ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 34px Georgia';
-    ctx.fillText(text.toUpperCase(),256,49,430);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;owned.push(t);panel(t,x,y,z,width,width*96/512).material.side=THREE.FrontSide;
+    ctx.fillText(text.toUpperCase(),256,49,430);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;owned.push(t);const sign=panel(t,x,y,z,width,width*96/512);
+    sign.material.side=THREE.FrontSide;return sign;
   }
   function wall(x,z,width,height,ry=0){at(x,z,ry,()=>{
     const rows=Math.ceil(height/24),rh=height/rows;
@@ -92,6 +93,7 @@ export function buildHubArt(scene,w){
   const palette=['#b99d60','#7997a2','#87927a','#9eb8bf','#be8357','#9f83b0','#c6ad75','#907daa'];
   const icons=['outskirts','hollow','keep','frost','ember','abyss','palace','castle'];
   for(const g of w.gates||[]){
+    if(g.road)continue;
     if(g.side){at(g.x,g.z,0,()=>{add('arch',0,1,-12,10);panel(texture('./icons/destinations/'+(w.hubArt.sideIcons[g.zi]||'thornwood')+'.png'),0,31,0,28,34,.9)});continue;}
     const col=palette[g.zi%8];
     at(g.x,g.z,0,()=>{
@@ -232,13 +234,13 @@ export function buildHubArt(scene,w){
     block(x,6,-325,132,12,95,'#9d977e');block(x,13,-325,117,3,80,'#4b674d');
     for(const edge of [-1,1]){block(x+edge*63,17,-325,7,9,94,'#cfbea0');block(x,17,-325+edge*44,131,9,7,'#cfbea0');}
   }
-  for(const s of [-1,1])for(const z of [-310,590]){
+  for(const s of [1])for(const z of [-310,590]){
     block(s*800,8,z,126,16,118,'#777e67');block(s*800,17,z,113,2,104,'#4f6b48');
     for(const edge of [-1,1]){block(s*800+edge*59,21,z,8,11,118,'#b9ab8b');block(s*800,21,z+edge*55,126,11,8,'#b9ab8b');}
   }
   const grove=buildBriarTrees(planted);
   if(grove)root.add(grove);
-  if(HU.sunspireGarden)for(const side of [-1,1])for(let i=0;i<12;i++){const x=side*800+(i%4-1.5)*23,z=590+(Math.floor(i/4)-1)*25;block(x,35,z,5,34,5,'#729267');block(x,53,z,17,8,17,i%3?'#f0ddae':'#b5bfd9');}
+  if(HU.sunspireGarden)for(const bed of [-310,590])for(let i=0;i<12;i++){const x=800+(i%4-1.5)*23,z=bed+(Math.floor(i/4)-1)*25;block(x,35,z,5,34,5,'#729267');block(x,53,z,17,8,17,i%3?'#f0ddae':'#b5bfd9');}
   for(const p of w.hubArt.lamps)lamp(p.x,p.z);
   add('chest',-806,1,670,24);
 

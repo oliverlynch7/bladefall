@@ -215,7 +215,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    for(let j=-2;j<=2;j++)for(const s of [-1,1])cluster(o.x+j*23,39,o.z+s*24,.8);
    if(o.z<100)tree(o.x,39,o.z,153);else for(const s of [-1,1])lamp(o.x+s*47,62,o.z)
   }
-  for(const gate of g.gates||[])if(!gate.side){
+  for(const gate of g.gates||[])if(!gate.side&&!gate.road){
    const x=gate.x,z=gate.z;
    pennant(x-76,1+(gate.y||0),z-12,flags[gate.zi]||cloth,152);
    for(const s of [-1,1])cluster(x+s*69,2+(gate.y||0),z-16,.85)
@@ -229,6 +229,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    }
   }else{
    for(const s of [-1,1])for(const z of [-315,525]){
+    if(g.hubArt?.city&&s<0)continue;
     const inset=z>0?403:300,A=artPath(s*inset,153,z),B=artPath(s*765,191,z);
     for(const x of [s*inset,s*765])put('tile',dark,x,(Math.abs(x)===inset?77:96),z,8,Math.abs(x)===inset?154:192,8);
     const point=t=>{const q=A.clone().lerp(B,t);q.y-=32*Math.sin(t*Math.PI);return q};
@@ -237,7 +238,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
      const q=point((k+.5)/15);put('spire',[cloth,'#dea13b','#d55148','#fff0bf'][k%4],q.x,q.y-16,z,26,33,3,[0,0,Math.PI])
     }
    }
-   for(const s of [-1,1])for(const z of [-310,590])tree(s*800,26,z,247)
+   if(!g.hubArt?.city)for(const s of [-1,1])for(const z of [-310,590])tree(s*800,26,z,247)
   }
  }
  const anchors=(g.escape?.plan?.rooms||g.rooms||[]).filter(r=>Number.isFinite(r.x+r.z+r.w+r.d));

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2442"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
+<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2454"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
 <script src="./combat-detail-sfx.js?v=2281"></script>
@@ -1296,12 +1296,14 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./guided-tutorial.css?v=2437">
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
-<script src="./bellbridge.js?v=2438"></script>
+<link rel="stylesheet" href="./departures.css?v=2454">
+<script src="./departures.js?v=2454"></script>
+<script src="./bellbridge.js?v=2454"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
 <script src="./frontier.js?v=2443"></script>
 <script src="./homecoming.js?v=2438"></script>
-<script src="./guided-tutorial.js?v=2443"></script>
+<script src="./guided-tutorial.js?v=2454"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1322,7 +1324,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.453.0-bellglass';
+const VERSION3D='2.454.0-westgate';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6141,11 +6143,12 @@ function bindFieldOffer(n){
   button.closest('section').outerHTML=fieldOffer(n,true);
  };
 }
-function openCampaignEntry(zi,back=wsResume){
+function openCampaignEntry(zi,back=wsResume,gate=null){
+ const passage=gate?.road?BFDepartures.routes[zi][0]:undefined;
  const Z=ZONES[zi];if(!Z||zi>(meta.zoneMax||0))return;
  window.__bfWarmRegion?.(Z.id);
  if(!meta.zoneDone?.[Z.id]){
-  const travel=()=>portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id]});
+  const travel=()=>portalTraverse(()=>enterZone(zi),{name:Z.name,color:ZONE_ACCENT[Z.id],passage});
   const offer=fieldOffer(zi+1);
   if(!offer){travel();return;}
   const origin=G;releaseKeyboard();mode='menu';showGameUI(false);
@@ -6158,6 +6161,7 @@ function openCampaignEntry(zi,back=wsResume){
  const entries=[...Z.areas.map((a,area)=>({area,title:a.name,detail:'Part '+(area+1)+' · Explore and complete quests'})),{area:-1,title:Z.boss.name,detail:'Boss fight · Start at the boss arena'}];
  showOverlayHTML(`<div class="card narrow" data-dialogue-menu><p class="ovkicker">Completed campaign level</p><h2 class="ovh">${Z.name}</h2><p class="ovsub">Where would you like to start?</p><div class="replay-destinations">${entries.map(e=>`<button class="bigbtn ghost" data-replay-area="${e.area}" style="text-align:left;margin:10px 0"><strong>${e.area<0?'⚔':'◇'} ${e.title}</strong><small style="display:block;font-size:13px;margin-top:6px;color:#d8dfdb">${e.detail}</small></button>`).join('')}</div><p class="dialogue-key-hint">W / S or ↑ / ↓ · ${controlHint('interact')} choose</p><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
  const card=document.querySelector('[data-dialogue-menu]');
+ if(passage)card.dataset.passage=passage;
  for(const button of card.querySelectorAll('[data-replay-area]'))button.onclick=()=>{if(used||G!==world||mode!=='menu'||!button.isConnected||!meta.zoneDone?.[Z.id])return;used=true;enterZone(zi,Number(button.dataset.replayArea));};
  document.getElementById('backBtn').onclick=()=>{if(used||G!==world||!card.isConnected)return;used=true;back();};
  BFHubDialogue.selectFirst(card);
@@ -17726,6 +17730,10 @@ function updateWorld(dt){
   if(G?.rescue)BFHomeRescue.tick(G,dt,questUpdate,captureCampaignCheckpoint);
   if(!backgroundMenuMode)BFHomecoming.step(G,dt,meta,tone,noise);
   if(G?.bellbridgeVisit||G?.hubArt?.city)BFBellbridge.tick(G,dt,toast);
+  if(G?.hubArt?.city&&!backgroundMenuMode&&!BFPortalTravel.blocking&&!BF_LOADING.active){
+   const out=BFDepartures.crossing(G);
+   if(out){G.p.vx=G.p.vz=0;openGateEntry(out);return;}
+  }
   if(G?.frontier){
    frontierRules(G).step(G,dt,frontierKit);
    if(G.boss?.active&&!G.boss.dead)updateBossBar(G.boss);
@@ -19771,18 +19779,30 @@ function openLevelEntry(o){
         :`<button class="bigbtn" id="leGo"><img class="lebtnicon" src="icons/portal.png?v=${VERSION3D}" alt="">Enter Level</button>`}
     </div></div>`);
   document.getElementById('leBack').onclick=wsResume;
-  const go=document.getElementById('leGo'); if(go) go.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; o.onEnter(); };
+  const go=document.getElementById('leGo'); if(go&&o.passage)go.dataset.passage=o.passage;
+  if(go) go.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; o.onEnter(); };
+}
+function showRoadBoard(back=wsResume){
+ const town=G;if(!town?.hubArt?.city)return;
+ releaseKeyboard();mode='menu';showGameUI(false);
+ showOverlayHTML(BFDepartures.html(town,ZONES));
+ const card=document.querySelector('.pass-card');
+ BFDepartures.show(card,town,ZONES,name=>{
+  if(G!==town||!card.isConnected)return;
+  wsResume();toast(name+' marked'+(meta.objectiveArrows===false?' · Objective arrows are off in settings':'.'));
+ });
+ document.getElementById('backBtn').onclick=back;
 }
 function openGateEntry(g){ const Z=ZONES[g.zi], sd=g.side?Z.side:null, artId=(sd?sd.id:Z.id);
-  if(!g.side&&g.open&&meta.zoneDone?.[Z.id]){openCampaignEntry(g.zi);return;}
+  if(!g.side&&g.open&&meta.zoneDone?.[Z.id]){openCampaignEntry(g.zi,wsResume,g);return;}
   openLevelEntry({
     icon:`<img class="lecrestimg" src="${destinationArt(artId)}" alt="">`,   // the same stylized destination art the Waystone travel menu uses
-    name:(sd?sd.name:Z.name),
-    kicker:(sd?'Hidden Trial Chamber':('Campaign Gate · Tier '+Z.tier)),
+    name:(sd?sd.name:Z.name),passage:g.road?BFDepartures.routes[g.zi][0]:undefined,
+    kicker:(sd?'Hidden Trial Chamber':((G?.hubArt?.city?BFDepartures.routes[g.zi][0]:'Campaign Gate')+' · Tier '+Z.tier)),
     desc:(sd?sd.blurb:Z.blurb),
     col:(g.side?'#c47bff':(ZONE_ACCENT[Z.id]||'#e8a33d')),
-    locked:!g.open, lockMsg:'Clear '+((ZONES[g.zi-1]&&ZONES[g.zi-1].name)||'the road')+' first',
-    onEnter:()=>{ if(g.side) enterSide(g.zi); else openCampaignEntry(g.zi); } });
+    locked:!g.open, lockMsg:G?.hubArt?.city?BFDepartures.routes[g.zi][2]:'Clear '+((ZONES[g.zi-1]&&ZONES[g.zi-1].name)||'the road')+' first',
+    onEnter:()=>{ if(g.side) enterSide(g.zi); else openCampaignEntry(g.zi,wsResume,g); } });
 }
 function enterEndlessFromTitle(){
   initAudio(); if(!meta.diff) meta.diff='normal'; loadMode(diffMode(meta.diff));
@@ -20110,7 +20130,9 @@ function openHub(){
   }
   if(!meta.introSeen){meta.introSeen=true;persistGlobal();}
   ensureClassWeapon(meta.hero);persist();
+  const westReturn=isCampaignAdventure()&&G.zone<3&&mode!=='title'?G.zone:null;
   enterWaystation();
+  if(westReturn!==null)BFDepartures.arrive(G,westReturn);
   window.__bfWarmRegion?.(ZONES[meta.zoneMax||0]?.id);
 }
 /* Phase 20: the hub gets its OWN look — a warm golden-hour home, NOT the grey/grassy
@@ -20240,7 +20262,9 @@ function rebuildWaystationSanctum(){
   G.walls.push({x:890,z:BFFrontier.dock.z,w:28,d:77,h:68,invisible:true,hubFixture:'chain-drum'});
   const solid=(x,z,w,d,h,id)=>G.walls.push({x,z,w,d,h,invisible:true,hubFixture:id});
   solid(0,30,76,76,195,'waystone');
-  for(const g of G.gates){const scale=g.side?10:34,z=g.z-(g.side?12:34);
+  for(const g of G.gates){
+    if(g.road)continue;
+    const scale=g.side?10:34,z=g.z-(g.side?12:34);
     for(const s of [-1,1])solid(g.x+s*1.5*scale,z,.7*scale,.8*scale,(g.y||0)+5*scale,'gate-'+g.zi);
     solid(g.x,z-5,2.5*scale,14,260,'threshold-'+g.zi);
   }
@@ -20265,13 +20289,13 @@ function rebuildWaystationSanctum(){
   for(const s of [-1,1])for(const z of [-315,525])G.hubArt.lamps.push({x:s*(z>0?403:300),z});
   for(const x of [-765,765])for(const z of [-440,140,480])G.hubArt.lamps.push({x,z});
   for(const p of G.hubArt.lamps)solid(p.x,p.z,12,12,100,'lamp');
-  for(const side of [-1,1])for(const z of [-310,590])solid(side*800,z,126,118,27,'garden');
+  for(const z of [-310,590])solid(800,z,126,118,27,'garden');
   for(const x of [-445,445])solid(x,-325,132,95,23,'forecourt-garden');
   solid(-806,670,40,24,32,'tinkerer');
   syncHubUpgradeFixtures();
   // Captured before any renderer runs: these are testable approach points inside E's radius.
   G.hubArt.approaches=[{id:'waystone',x:0,z:100,tx:0,tz:30},
-    ...G.gates.map(g=>({id:(g.side?'side-':'gate-')+g.zi,x:g.x,z:g.z+64,tx:g.x,tz:g.z})),
+    ...G.gates.map(g=>({id:(g.side?'side-':'gate-')+g.zi,x:g.x+(g.road?60:0),z:g.z+(g.road?0:64),tx:g.x,tz:g.z})),
     ...G.hubNpcs.map(n=>({id:n.id,x:n.x+(n.district==='undercroft'?0:n.x<0?70:-70),z:n.z+(n.district==='undercroft'?-70:0),tx:n.x,tz:n.z})),
     {id:'tinkerer',x:-806,z:706,tx:-806,tz:644}];
 }
@@ -21185,7 +21209,11 @@ function updateInteract(){
       if(eff<best){ best=eff; it=make(); } };
     for(const n of G.hubNpcs) if(!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas')))consider(n.x,n.z,110,()=>({anchorNpc:n,x:n.x,z:n.z,y:(n.y||0)+(n.direct?155:142),service:n.role||'',label:(hubGateLocked(n)?(n.name+' — clear a zone first'):(n.verb||('Talk to '+n.name))),act:hubGateLocked(n)?(()=>toast('The '+n.name+' is an optional trial, and harder than the road. Clear a zone first.')):n.direct?n.open:()=>openNpcTalk(n)}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(0,30,100,()=>({x:0,z:30,y:92,label:'Use the Waystone · Heal & travel',act:activateHubWaystone}));
-    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96+(g.y||0),label:(g.open?('Enter '+nm):('🔒 '+nm)),act:()=>openGateEntry(g)}; });
+    if(G.hubArt?.city){
+     const {x,z}=BFDepartures.board;
+     consider(x,z,92,()=>({x,z,y:125,label:'Read the route board',button:'ROADS',service:'Quartermaster · Mark a departure',act:()=>showRoadBoard()}));
+    }
+    if(G.gates) for(const g of G.gates) consider(g.x,g.z,96,()=>{ const Z=ZONES[g.zi], nm=g.side?(Z.side?Z.side.name:Z.name):Z.name; return {x:g.x,z:g.z,y:96+(g.y||0),label:(g.open?((g.road?'Travel to ':'Enter ')+nm):('🔒 '+nm)),service:G.hubArt?.city?(g.open?BFDepartures.routes[g.zi][0]:BFDepartures.routes[g.zi][2]):'',button:G.hubArt?.city?(g.open?'TRAVEL':'INFO'):null,act:()=>openGateEntry(g)}; });
     if(inReturnHub())consider(610,710,112,()=>({x:610,z:710,y:155,label:MP.active?'Crownfall · Solo only':BFExpedition.cleared(meta)?'Crownfall · Play as the bosses':'Crownfall · Clear the campaign first',act:()=>MP.active?toast('Enter Crownfall in solo play.'):BFExpedition.cleared(meta)?visitTides('crown'):toast('Defeat the Abyss King to unlock Crownfall.')}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(-806,644,70,()=>({x:-806,z:644,y:60,label:'???',act:()=>openCheatMenu(wsResume)}));   // the Tinkerer's cardboard-box pile in the SW glade corner
   }
@@ -22001,6 +22029,7 @@ function openShop(back,selected){
     <section class="menu-tab-panel" data-menu-panel="tools" hidden><p class="menu-section-copy">Jump farther, carry more gear or find Rift Shards.</p>${northStar}<div class="achlist">${socksRow}${heartRow}${packRow}</div></section>
     <section class="menu-tab-panel" data-menu-panel="perks" hidden><p class="menu-section-copy">Permanent stat upgrades. Each row shows your current bonus, the next bonus and its price.</p><div class="achlist">${rows}</div>${perkRefundTotal()>0?`<button class="bigbtn ghost" id="refundPerks">Refund all stat upgrades · ${perkRefundTotal()}g</button>`:''}</section>
     <section class="menu-tab-panel" data-menu-panel="hub" hidden><p class="menu-section-copy">Decorations and activities for your Waystation.</p><div class="achlist">${hubRows}${arcadeRow}</div></section>
+    ${G?.hubArt?.city?'<button class="bigbtn ghost" id="shopRoutes">Quartermaster’s route board</button>':''}
     <button class="bigbtn ghost" id="shopBag">${actionIcon('bag-stash')}Manage bag · ${meta.stash.length}/${STASH_CAP}${meta.stash.length>=STASH_CAP?' · Full':''}</button><button class="bigbtn ghost" id="backBtn">Back</button></div>`);
   BFMenuExperience.tabs(ovcard,openShop.tab,id=>openShop.tab=id);
   for(const img of ovcard.querySelectorAll('img[data-stock]'))window.__bfTreasureIcon?.(shopWeapon(cid,img.dataset.stock,stock),img);
@@ -22045,6 +22074,7 @@ function openShop(back,selected){
     if(meta.hubUpgrades&&meta.hubUpgrades[id]) return; if(meta.gold<u.cost){ toast('Not enough gold'); return; }
     meta.gold-=u.cost; if(!meta.hubUpgrades) meta.hubUpgrades={}; meta.hubUpgrades[id]=true; syncHubUpgradeFixtures(); SFX.god(); persist(); toast('🏰 '+u.name+' — the Waystation is reborn'); openShop(back); });
   document.getElementById('shopChests').onclick=()=>openChestShop(()=>openShop(back));
+  if(document.getElementById('shopRoutes'))document.getElementById('shopRoutes').onclick=()=>showRoadBoard(()=>openShop(back));
   document.getElementById('shopBag').onclick=()=>openBag(()=>openShop(back));
   document.getElementById('backBtn').onclick=back;
 }
@@ -23703,7 +23733,7 @@ function drawLanternCourtEntities(t){
     }
   }
   for(const g of G.gates){
-    if(g.open){const y=(g.y||0)+(g.side?24:52);bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
+    if(g.open&&!g.road){const y=(g.y||0)+(g.side?24:52);bx(g.x,y,g.z-9,3,g.side?28:54,2,g.done?'#a0c995':'#dbbe7f',g.done?'#a0c995':'#e2b96b',.55+.15*Math.sin(t*2+g.zi));}
   }
   for(let i=0;i<7;i++){const a=t*.18+i*.898;bx(Math.cos(a)*43,50+Math.sin(t+i)*12,30+Math.sin(a)*43,1.4,1.4,1.4,'#f4d59c','#eac17c',.6);}
 }
@@ -24909,7 +24939,7 @@ function partyHud(){
 function drawNavigation(c){
  if(G?.iceRun?.active||window.BFAerth?.shot)return;
  if(!G||mode!=='play')return;
- let main=meta.objectiveArrows!==false?(G.bonusActive?sprintGuideTarget():BFExpedition.guide(G,BFPartyNavigation.target(G))):null;
+ let main=meta.objectiveArrows!==false?(G.bonusActive?sprintGuideTarget():BFDepartures.target(G)||BFExpedition.guide(G,BFPartyNavigation.target(G))):null;
  // The nearby action dock replaces the direction marker once you reach this target.
  if(main&&G.interact&&Math.hypot(main.x-G.interact.x,main.z-G.interact.z)<45&&Math.hypot(main.x-G.p.x,main.z-G.p.z)<140)main=null;
  const friends=meta.friendArrows!==false?partyPeers():[];
@@ -26745,7 +26775,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2453"></script>
+<script type="module" src="./hero3d.js?v=2454"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

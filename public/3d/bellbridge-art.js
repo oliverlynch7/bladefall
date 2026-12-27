@@ -1,5 +1,5 @@
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2437';
-import {plantCity} from './bellbridge-gardens.js?v=2437';
+import {plantCity} from './bellbridge-gardens.js?v=2454';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -241,6 +241,157 @@ export function installCityRoad(root,g){
  root.userData.dispose=()=>{dispose?.();for(const o of owned)o.dispose()};
 }
 
+// The three bridges carry on across the river beyond the playable approaches.
+// Open pairs of turrets leave the centreline clear in the overhead view.
+function westernRoads(kit,city,gates,label,at,planted,house){
+ const {box,part,post,lamp,tower,pennant}=kit;
+ const tin='#7a888e',leaf='#64833c',corn='#ebaf43';
+ const signs=[];
+ const arches=['#bd4b30','#248592','#6b3b52'];
+ // The market's survey board shares the Quartermaster's brass and oxblood.
+ const b=window.BFDepartures.board;
+ for(const s of [-1,1]){
+  box(b.x,52,b.z+s*31,10,104,9,wood);
+  box(b.x+1,94,b.z+s*31,12,6,12,gold);
+ }
+ box(b.x,69,b.z,8,57,62,char);box(b.x+5,69,b.z,3,46,54,'#e3ba76');
+ for(let i=0;i<6;i++)box(b.x+7,53+i*6,b.z,1.6,1.5,21+i%3*6,wood);
+ box(b.x,104,b.z,27,8,86,slate,0,0,-.15);
+ at(b.x+10,b.z,Math.PI/2,()=>label('Roads',0,120,0,79));
+ // A tall twin headframe marks the mountain lift even before the work crew returns.
+ for(const s of [-1,1]){
+  const x=-465+s*74;
+  box(x,257,-1935,23,500,29,wood);
+  for(let j=0;j<7;j++)box(x,97+j*64,-1935,31,8,33,gold);
+  part('tip',x,531,-1935,65,81,65,slate,0,Math.PI/4);
+  for(let j=0;j<3;j++)box(-465,156+j*112,-1936,174,11,12,wood,0,0,s*.64);
+  for(const v of [1,.82])part('ring',x,485,-1919,90*v,90*v,10,gold);
+  for(let i=0;i<5;i++)box(x,485,-1918,76,3,4,wood,0,0,i*Math.PI/5);
+  box(x,581,-2121,4,4,459,char,.43);
+ }
+ box(-465,449,-1935,218,22,36,wood);
+ // Paired red lanterns and lateen sails identify the harbor mouth.
+ for(const s of [-1,1]){
+  post(1790+s*200,195,-862,13,561,13,wood);
+  part('cloth',1790+s*200,366,-860,121,161,19,s===1?cream:'#b14126',0,s*.24,-.18);
+  box(1790+s*200,433,-855,185,8,9,gold,0,0,-.18);
+  box(1790+s*200,472,-862,44,20,4,'#c03326');
+ }
+ for(const g of gates.filter(v=>v.road)){
+  const i=g.zi,z=g.z,color=arches[i];
+  const base=['#ad7948','#b29d76','#79848f'][i];
+  const roof=['#bb4334','#29707f','#55394b'][i];
+  const zz=z+(i===2?-1:1)*72;
+  // From the road and from across Market Street.
+  at(-871,z,Math.PI/2,()=>signs.push(label(g.name,0,132,0,143,g.open?'#ffdb8b':'#bdbbad')));
+  at(-804,zz+18,0,()=>label(['Harvest Road','Windward Road','Shield Causeway'][i],0,92,0,136));
+  box(-805,43,zz+12,7,87,7,wood);
+  box(-805,92,zz+12,133,23,9,char);
+  for(const s of [-1,1])box(-875,132,z+s*79,7,12,21,char);
+  for(let n=0;n<3;n++)for(const d of [-1,1])box(-820+n*34,2.2,z+d*8,21,1.5,6,g.open?gold:tin,0,-d*.79);
+  for(const d of [-1,1]){
+   const q=z+d*79;
+   tower(-917,0,q,27,i===1?204:164,roof);
+   box(-882,98,q,13,113,19,color);
+   box(-875,79,q,4,18,18,gold,.785);
+   box(-872,79,q,3,10,10,color,.785);
+   lamp(-875,141,q,1.36);
+   box(-888,133,q,40,7,8,char);
+  }
+  if(!g.open){
+   for(let j=-4;j<=4;j++)box(-924,57,z+j*13,12,114,10,char);
+   for(const h of [18,93])box(-918,h,z,7,13,131,wood);
+   box(-913,58,z,8,11,138,gold,.5);box(-911,58,z,9,11,138,wood,-.5);
+  }
+  // Crossbeams die into the piers. Road beds and parapets continue off the map.
+  box(-1540,-20,z,1240,33,147,char);
+  for(let j=0;j<31;j++){
+   const x=-940-j*40;
+   box(x,-2,z,39.8,7,137,j%5===1?i===2?'#78828a':'#ceac77':base);
+   if(i===0)for(const s of [-1,1])box(x,2.1,z+s*33,39.8,.8,6,'#845635');
+   if(j%3===0){
+    for(const s of [-1,1]){
+     const pz=z+s*66;
+     post(x,-48,pz,24,155,24,i===2?stone:wood);
+     post(x,31,pz,25,8,25,cream);
+     if(j<12&&!(j%6))lamp(x,35,pz,.78);
+     if(i===1){
+      post(x,79,pz,6,89,6,wood);
+      part('cloth',x-25,107,pz,62,30,9,j%2?cream:color,0,.48,.12);
+     }
+     if(i===2&&j%6===0){
+      tower(x,-33,pz+s*39,34,220,roof);
+      pennant(x+24,161,pz+s*42,77,color);
+     }
+    }
+   }
+  }
+  for(const s of [-1,1]){
+   const q=z+s*67;
+   for(const h of [12,26])box(-1530,h,q,1210,i===2?19:7,9,i===2?tin:wood);
+   if(i===0){
+    box(-1687,-57,z+s*114,930,98,81,'#81823b');
+    for(let j=0;j<27;j++){
+     const x=-1250-32*j;
+     part('leaf',x,22,z+s*112,50,71,78,j%3?corn:'#edc068');
+     if(j%4===0)post(x,13,z+s*97,6,70,7,wood);
+     if(j%6===1){
+      const pz=z+s*132;
+      post(x,20,pz,9,78,9,wood);
+      for(let t=0;t<4;t++)part('leaf',x+Math.cos(t*2)*18,65+(t%3)*21,pz+Math.sin(t*2)*16,58,61,60,t%2?'#819c2b':'#5a891d');
+     }
+     for(let k=0;k<4;k++){
+      const px=x+7*k-11,pz=z+s*(82+5*(k%2)),h=42+rand(j,k)*24;
+      post(px,h*.5,pz,2,h,2,'#b08826');
+      part('bough',px,h,pz,6,16,6,k%2?corn:'#ffe397',0,0,.15);
+     }
+    }
+   }
+   if(i===1)for(let j=0;j<12;j++){
+    const x=-1100-96*j,pz=z+s*84;
+    part('stone',x,-24,pz,46,188,37,tin,0,j*.5,s*.1);
+    box(x,43,pz,24,5,25,cream);
+    box(x,21,pz,25,9,27,'#377887');
+   }
+  }
+ }
+ // A mill marks the first field, visible from the road before the crossing.
+ post(-1493,84,-678,98,206,98,cream);
+ part('tip',-1493,231,-678,137,98,137,'#b74a31');
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2+.4;
+  box(-1428,143+63*Math.cos(a),-678+63*Math.sin(a),9,127,7,wood,a);
+  box(-1428,143+88*Math.cos(a),-678+88*Math.sin(a),5,85,31,'#fff2ca',a);
+ }
+ part('stone',-1424,143,-678,26,26,26,gold);
+ box(-1466,143,-678,90,12,12,wood);
+ for(const [x,z,r,h] of [[-1610,-810,550,155],[-2120,-664,684,290],[-2320,-113,554,190],[-2050,515,405,196]]){
+  part('leaf',x,-76,z,r,h,r,'#83a742');part('stone',x,-185,z,r*1.03,220,r*1.03,'#806d59');
+ }
+ house(-1680,-58,-792,214,255,194,'#b74a31',cream);
+ house(-1590,-59,206,266,239,281,slate);
+ // The roads disappear into foothills. Leave the sea open toward Tidewatch.
+ for(let j=0;j<11;j++){
+  const z=-1160+j*213,x=-2340-rand(j,5)*247,h=282+rand(j,135)*260;
+  part('leaf',x,-47,z,871,h,584,j%2?'#6a935c':'#829e56');
+  part('stone',x-248,112,z,741,h+220,609,'#819999');
+ }
+ for(let j=0;j<9;j++){
+  const x=-1420-j*105,z=j%2?-76:399,h=158+53*(j%3);
+  post(x,h*.24,z,14,h*.76,14,wood);
+  for(let i=0;i<3;i++)part('tip',x,h*(.33+i*.19),z,129-i*18,h*.52,123-i*18,i%2?'#3c7353':'#285942');
+ }
+ box(-1800,-52,-344,934,92,440,'#718a4c');
+ box(-1880,-58,563,874,101,487,'#677d45');
+ for(const s of [-1,1])tower(-1930,-45,570+s*130,75,355,'#58334a');
+ // Once a traveller walks beneath the sign it can be between the chase camera
+ // and the player. Fade the nearest plate before the lens crosses its plane.
+ return p=>{for(const sign of signs){
+  const d=Math.max(p.x+911,Math.abs(p.z-sign.position.z)-134);
+  sign.material.opacity=Math.min(1,Math.max(0,d/56));sign.visible=d>0;
+ }};
+}
+
 // Extend the existing GLB stalls, portals, trees, lights and upgrade kit.
 // Collision and silhouettes consume the same measured plots.
 export function buildCity(root,owned,city,label,at,planted,gates){
@@ -405,12 +556,10 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   house(x,0,z,190,200+rand(i,8)*244,180,i%2?slate:'#a54434');
   planted.push({x:x+110,z:z+14,y:0,h:240,variant:i%2});
  }
- for(let j=0;j<8;j++){
-  house(-1310-rand(35,j)*147,-72,-975+j*275,214,285+rand(3,j)*188,243,j%2?'#934530':slate);
-  planted.push({x:-1170,z:-937+j*261,y:-54,h:287,variant:j%2});
- }
+ const roadSigns=westernRoads({box,part,post,lamp,tower,pennant},city,gates,label,at,planted,house);
  // Gatehouses shelter each route. Their aprons use the material and colours of the road ahead.
  for(const g of gates){
+  if(g.road)continue;
   const {x,z,y,zi}=g;
   const roof=['#b4492e','#d78442','#754534','#578ab6','#933729','#147790','#d2923d','#573864'][zi];
   for(const s of [-1,1]){
@@ -486,7 +635,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  }
  finish();
  return (t,p)=>{
-  focus.set(p.x,(p.y||0)+41,p.z);
+  focus.set(p.x,(p.y||0)+41,p.z);roadSigns(p);
   if(!window.__BF3.meta.reduceMotion)wheel.rotation.x=-t*.48;
  };
 }

@@ -74,7 +74,7 @@ function installButtons(){for(const type of ['pointerdown','mousedown'])window.a
  if(state&&!committing&&!e.target.closest?.('#loadRetry')){e.preventDefault();e.stopImmediatePropagation();return;}
  const b=e.target.closest?.('#leGo,#descBtn,#brNormal,#brBrutal,#prresume,#hallTrial,#riftHallTravel,#hubBtn,#qmenu,#brHub,#sprintHub,#prisonHome,[data-replay-area],[data-tr]');if(!b||b.disabled||b.dataset.portalCommit==='1'||!cfg.world?.()?.p)return;
  e.preventDefault();e.stopImmediatePropagation();if(state)return;
- cfg.release?.();run(cfg.world(),()=>{b.dataset.portalCommit='1';try{b.click();}finally{delete b.dataset.portalCommit;}},{valid:()=>b.isConnected,name:b.closest('.card')?.querySelector('.ovh')?.textContent?.trim()});
+ cfg.release?.();run(cfg.world(),()=>{b.dataset.portalCommit='1';try{b.click();}finally{delete b.dataset.portalCommit;}},{valid:()=>b.isConnected,passage:b.closest('[data-passage]')?.dataset?.passage,name:b.closest('.card')?.querySelector('.ovh')?.textContent?.trim()});
  },true);
  window.addEventListener('keydown',e=>{if(!state||['F11','F5'].includes(e.code)||e.ctrlKey||e.metaKey)return;if(state.phase==='out'&&['Escape','KeyQ'].includes(e.code))cancel();e.preventDefault();e.stopImmediatePropagation();},true);
  window.addEventListener('blur',()=>{if(state?.phase==='out')cancel();});

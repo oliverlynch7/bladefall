@@ -7,7 +7,7 @@ const captions={
  dash:'Hold jump, then dodge toward the landing at the top of your jump.',
  move:'Move around the chamber',jump:'Hold jump for height',attack:'Attack a keeper',dodge:'Dodge as they swing',
  charge:'Hold, then release to charge an attack',skill:'Try your first skill',exit:'Follow the gold marker to the exit',
- key:'Gold lock on the map · optional treasure',way:'Choose Briar Town at the Waystone'
+ key:'Gold lock on the map · optional treasure',way:'Check the Quartermaster’s route board'
 };
 function suspend(){
  if(!guide||!panel||panel.hidden)return;
@@ -93,7 +93,7 @@ function draw(u,hint){
   panel.querySelector('.hintClose').onclick=stop;
  }
  const home=u.g.rescue,way=u.g.hubArt?.city&&id==='way';
- const custom=home?(id==='move'?'Move toward Thomas':'Attack the raiders'):way?'The Waystone opens your travel map':null;
+ const custom=home?(id==='move'?'Move toward Thomas':'Attack the raiders'):way?'Find the route board by the Quartermaster or travel at the Waystone':null;
  const cue=home?(id==='move'?'rescue':'defend'):id;
  const line=way?null:window.BFNarration?.resolve('steps.'+cue);
  panel.hidden=false;
@@ -180,9 +180,9 @@ function map(g,mode){
  const marker=(o,color,r,edge=false)=>{if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.z))return;let [x,y]=xy(o);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>138){if(!edge)return;x*=138/d;y*=138/d;}c.fillStyle=color;c.strokeStyle='#101923';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();};
  if(g.hub&&!g.hubArt?.riftHall){
    const landmark=(o,color,glyph)=>{if(!o)return;let [x,y]=xy(o);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>136){x*=136/d;y*=136/d;}c.fillStyle='#111c24';c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fill();c.fillStyle=color;c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();c.fillStyle='#182126';c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(glyph,x,y+.5);};
-   const route=g.gates?.find(q=>q.open&&!q.done&&!q.side);
+   const route=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
    if(route)landmark(route,'#ffda76',String(route.zi+1));
-   landmark({x:-610,z:145},'#e7af76','$');
+   landmark({x:-610,z:-110},'#e7af76','$');
    landmark({x:610,z:145},'#91c5da','★');
    landmark({x:0,z:710},'#ba9bcf','C');
    landmark({x:-610,z:710},'#d3a8f2','R');

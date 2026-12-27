@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const R=require('../public/3d/departures.js');
+const root={BFDepartures:R};
+vm.runInNewContext(fs.readFileSync(require.resolve('../public/3d/bellbridge.js'),'utf8'),{window:root});
+const city=root.BFBellbridge;
+const zones=R.routes.map(([name])=>({name}));
+for(const legacy of [false,true])for(let stage=1;stage<=8;stage++){
+ const g={hubArt:{},hubNpcs:[{id:'drillmaster'}],walls:[],segments:[],rooms:[],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
+ const m={zoneMax:stage,bellbridge:!legacy,zoneDone:{}};
+ city.build(g,m);
+ const rows=R.list(g,zones);
+ assert.equal(rows.length,8);
+ assert.equal(rows.find(q=>q.next)?.i,stage<8?stage:undefined);
+ for(const r of rows){
+  assert.equal(r.open,r.i<=stage);
+  assert.equal(R.pin(g,r.i),r.open);
+  if(!r.open)assert(r.lock.length>20);
+ }
+ for(let i=0;i<3;i++){
+  const r=rows[i];R.arrive(g,i);
+  assert(g.p.x===-753&&g.p.z===r.z&&g.p.yaw===Math.PI/2);
+  g.westCrossed=false;
+  for(let x=-753;x>=-1148;x-=4){
+   g.p.x=x;
+   const blocked=g.walls.some(o=>Math.abs(x-o.x)<o.w/2+14&&Math.abs(r.z-o.z)<o.d/2+14);
+   if(!r.open&&x<-880)break;
+   assert(!blocked,'blocked gate '+i+' at '+x);
+   if(x<-920)assert(g.segments.some(o=>Math.abs(x-o.x)<=o.w/2&&Math.abs(r.z-o.z)<=o.d/2));
+  }
+  g.p.x=-1148;
+  assert.equal(!!R.crossing(g),r.open);assert(!R.crossing(g));
+  g.p.x=-980;assert(!R.crossing(g));
+  g.p.x=-1148;assert.equal(!!R.crossing(g),r.open);
+ }
+}
+console.log('All 8 clearance states and old heroes matched. Three physical road approaches, return headings and repeat crossing latches passed.');

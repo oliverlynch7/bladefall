@@ -76,7 +76,7 @@ export function plantCity(kit,city){
  }
  for(const s of [-1,1]){
   border(s*445,14,-325,112,74,35);
-  for(const z of [-310,590]){tree(s*800,20,z,1.18,lime,true);border(s*800,19,z,109,86,31)}
+  if(s>0)for(const z of [-310,590]){tree(s*800,20,z,1.18,lime,true);border(s*800,19,z,109,86,31)}
   // Garden trees are against the wings of the watchtower, away from the stairs.
   tree(s*364,90,-1370,1.24,maple,false);border(s*364,90,-1370,119,86,34,false);
   // Ramparts and trailing vines below the signal towers.
@@ -102,7 +102,7 @@ export function plantCity(kit,city){
   ivy(x+w*.4,y+h*.65,z+d*.5+14,w*.24,h*.39);
   ivy(x+s*(w*.5+12),y+h*.6,z+d*.41,d*.18,h*.45,1);
  }
- for(let i=0;i<6;i++)tree(-1090,-21,-909+i*304,1.66,lime,true);
+ for(const z of [-917,-89,156,311,839])tree(-1200,-31,z,1.32,lime,true);
  for(const {x,z,w,d} of city.rails){
   const count=Math.floor(Math.max(w,d)/185);
   for(let j=0;j<count;j++){

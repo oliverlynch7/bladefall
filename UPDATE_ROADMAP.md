@@ -4512,3 +4512,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - The unlocked north exit of the Deep Ice Caves now has an optional second way down. Look for the teal and orange pennants to the right of the gate.
 - Steer with your movement keys or stick. Lean forward for speed and pull back to brake. The left snow shelf is forgiving. The right arch cracks if you linger.
 - Carry speed into the officer fight. A missed turn returns you to a bend, and retrying the fight starts in the cavern. In a party, start together and choose your own lines.
+
+### 2.454.0 · Bellbridge's western roads
+
+- Find the route board beside the Quartermaster or in the shop. Mark a departure, see which crews or supplies are missing, and follow your chosen marker on foot.
+- Walk out past the paired towers on Harvest Road, Windward Road and Shield Causeway. The routes to Briar Town, Hollow Pass and Ruined Keep have their own approaches and return points.
+- The Waystone, equipment stops and chapter replay choices remain available. Look for the lift frame above the Watchtower and sails above Tidewatch as the city reopens.

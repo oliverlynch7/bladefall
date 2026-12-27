@@ -2893,3 +2893,8 @@ The Shield Officer can begin a wave at 230 units, but close circling previously 
 ## U-2479 · Dec 27 · MAP, RIFT-02, equipment and HUD
 See requirements/USER_SOURCE_2026-12-27-gear.md. Rename Springfall Abbey to Springfall, Hollow Pass to Hollow Canyon and Guild Seals to Supply Crates. Retain save keys and receipts. Improve the purple Rift Shard. Use the same weapon models for inventory portraits. Try optional current and maximum HP for boss and enemy bars. Regional classes are a discussion only. No new unlocks or balance changes.
 Check a pre-change save, first-clear supplies, Healer collection, model coverage including the rapier and shortbow, numeric and unnumbered bars, group totals, settings persistence, desktop and narrow HUD. Branch fix/desktop-voice-loot-20261104 at 5f139e48. Verification pending.\n
+
+U-2479 verified on main 00d1d97a. 31 focused suites passed. All 510 changed public files matched 2.479.0. Staged local and live checks passed with the previous 521-gold Mage, fire to ice swap, menu and saved HP settings, Supply Crates and garden, Springfall pickup, Brute, Officers and Hydra. First live boot timed out on the title. Entering the title normally and waiting for it to load resolved the test. This was a focused check, with no full playthrough. Additional regional classes remain proposals.
+
+## U-2479B · Standalone Rift Shards
+Oliver asked for no platform. Remove the shared decorative slab and five floor markers in drawRiftShardDiscovery. Retain the crystal, glow, pickup and level terrain. Check Springfall and a campaign pickup before and after collection. Source in USER_SOURCE_2026-12-27-gear.md. Branch fix/desktop-voice-loot-20261104.\n

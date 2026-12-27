@@ -10,7 +10,7 @@ const dock=point(852,105),pier=point(0,866,96),drum=point(494,-386,96),
 const name='The Drowned Kingdom';
 function restore(data){
  const d=data?.drowned;
- return {...(root.BFSpringfall?{abbey:root.BFSpringfall.restore(data?.abbey)}:{}),drowned:{drained:d?.drained===true||d?.won===true,ringer:d?.ringer===true,won:d?.won===true}};
+ return {...(root.BFMarsh?{marsh:root.BFMarsh.restore(data?.marsh)}:{}),...(root.BFSpringfall?{abbey:root.BFSpringfall.restore(data?.abbey)}:{}),drowned:{drained:d?.drained===true||d?.won===true,ringer:d?.ringer===true,won:d?.won===true}};
 }
 function record(meta){
  if(!meta.frontier?.drowned)meta.frontier=restore(meta.frontier);

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <radialGradient id="pool"><stop stop-color="#aaffde"/><stop offset=".6" stop-color="#33cdaa" stop-opacity=".65"/><stop offset="1" stop-color="#104639" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ffefa4"/><stop offset="1" stop-color="#bc6735"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="32" fill="url(#pool)"/>
+<circle cx="32" cy="11" r="7" fill="none" stroke="#fbd480" stroke-width="3"/>
+<path d="M15 24h34l-5 25H20z" fill="#0b4745" stroke="#68311c" stroke-width="3"/>
+<path d="M20 25h24l-4 21H24z" fill="#6defca"/>
+<path d="M32 26q-3 7-6 10c-5 12 16 12 12 0z" fill="#ffffcf"/>
+<path d="m12 24 15-12h10l15 12H12Zm6 23h28l3 7-17 6-17-6z" fill="url(#metal)" stroke="#5c3026" stroke-width="2" stroke-linejoin="round"/>
+<path d="m9 31 1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm45-20 1 5 5 1-5 1-1 5-1-5-5-1 5-1Z" fill="#fff3be"/>
+</svg>

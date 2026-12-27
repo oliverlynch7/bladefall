@@ -1,4 +1,5 @@
 import {buildKingdom,buildFerry} from './frontier-art.js?v=2443';
+import {buildMarsh,buildMail} from './marsh-art.js?v=2460';
 import {buildAbbey,buildMiller} from './springfall-art.js?v=2443';
 import {buildTrialArt} from './trial-art3d.js?v=2427';
 import {attachGeographyArt,updateGeographyArt} from './campaign-geography-art.js?v=2187a';
@@ -2097,11 +2098,11 @@ export function syncWorld(scene){
     if(group?.userData.frontier!==current){
       clearWorld(scene);clearMobs();clearProps();
       for(const k of ['__HUB_ART_ACTIVE','__HOLLOW_ART_ACTIVE','__KEEP_ART_ACTIVE','__FROST_ART_ACTIVE','__DEEP_ART_ACTIVE','__BRIAR_BETA_ART'])window[k]=false;
-      group=current.id==='abbey'?buildAbbey(current):buildKingdom(current);group.userData.frontier=current;
+      group=current.id==='marsh'?buildMarsh(current):current.id==='abbey'?buildAbbey(current):buildKingdom(current);group.userData.frontier=current;
       scene.add(group);WORLD3D.built='frontier:'+current.id;
       WORLD3D.counts={floorTiles:current.walks.length+current.streets.length};WORLD3D.ready=true;
     }
-    group.userData.animateFrontier();
+    group.userData.animateFrontier(world);
     return true;
   }
   if(world.briarBeta){
@@ -2156,6 +2157,7 @@ export function syncWorld(scene){
     buildWorld(scene, world);
     installCityRoad(group,liveScene);
     if(group&&world.hubArt?.westMill)buildMiller(group,world.hubArt.westMill);
+    if(group&&world.hubArt?.mailBoat)buildMail(group,world.hubArt.mailBoat);
     if(group&&world.hubArt?.eastQuay)buildFerry(group,world.hubArt.eastQuay);
     clearMobs();          // a new level must not inherit the previous zone's pooled creatures
     clearProps();         // ...nor its chests

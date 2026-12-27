@@ -4545,3 +4545,10 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 - Retire outgoing scenery, costumes, quest objects, healing pads, enemy sources and faded music. Reuse the city kit on capable devices.
 - Retry a broken scenery request once. A second failure keeps the route playable with fallback scenery and allows a fresh attempt next visit.
 - Ten staged round trips covered the eight main destinations in a throttled desktop browser. Returning after the eight distinct trips left 529 renderer geometries versus 1,293 before cache cleanup. Cold loads still have long frames.
+
+### 2.460.0 · Whispering Marsh
+
+- Meet postmaster Ina on the east edge of Tidewatch after Emberdeep. Take a solo trip to the stilt villages by mail boat.
+- Read the three lantern rhythms by captions and reflected light, ride a skiff and rope ferry and cross a fallen willow.
+- Turn the False Choir’s voice against the echo chambers of the flooded chapel. Follow its throat and reeds to time a sidestep.
+- Bring home the letters, restore the mail service and equip the Marsh Lantern weapon glow in the Wardrobe.

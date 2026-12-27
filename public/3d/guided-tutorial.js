@@ -206,7 +206,12 @@ function map(g,mode){
   }
  }
  const mentor=window.BFPartyNavigation?.trialMentor?.(g);
- if(g.frontierId==='abbey'){
+ if(g.frontierId==='marsh'){
+  const f=window.BFMarsh;
+  marker(f.start,'#a3e1ff',7);
+  if(g.frontier.state.won)marker(f.home,'#a3e1ff',7);
+  else if(g.frontier.beast)for(const q of g.frontier.chambers)if(!q.broken)marker(q,'#f8bb58',6,true);
+ }else if(g.frontierId==='abbey'){
   const f=window.BFSpringfall;
   marker(f.start,'#a3e1ff',7);
   if(g.frontier.running)for(const a of g.frontier.patients)marker(a,a.rest?'#ffaf86':'#9af6c1',5,true);

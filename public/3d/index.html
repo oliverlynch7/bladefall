@@ -1302,9 +1302,10 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./bellbridge.js?v=2456"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
-<script src="./frontier.js?v=2443"></script>
+<script src="./marsh.js?v=2460"></script>
+<script src="./frontier.js?v=2460"></script>
 <script src="./homecoming.js?v=2456"></script>
-<script src="./guided-tutorial.js?v=2454"></script>
+<script src="./guided-tutorial.js?v=2460"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1325,7 +1326,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.459.0-crossing';
+const VERSION3D='2.460.0-mailboat';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3435,6 +3436,7 @@ const COSMETICS={
     {id:'void',name:'Void Trail',col:'#b06bff',hint:'Clear Storm Coast',has:()=>!!meta.zoneDone.abyss},
     {id:'flawless',name:'Ghost Trail',col:'#ffffff',hint:'Clear 15 areas without taking a hit',has:()=>(meta.flawlessStages||0)>=15}],
   glow:[
+    {id:'marshlight',name:'Marsh Lantern',col:'#70ebce',hint:'Silence the False Choir in Whispering Marsh',has:()=>!!meta.cosmetics?.['glow:marshlight']||!!meta.frontier?.marsh?.won},
     {id:'gold',name:'Gilded Edge',col:'#ffd24a',hint:'Find a legendary',has:()=>(meta.legendaryFound||0)>=1},
     {id:'blood',name:'Bloodlit Edge',col:'#e8453d',hint:'1000 kills',has:()=>(meta.totalKills||0)>=1000},
     {id:'soul',name:'Soulfire Edge',col:'#b06bff',hint:'Earn the Reaper',has:()=>!!(meta.classUnlocked&&meta.classUnlocked.reaper)},
@@ -6334,30 +6336,54 @@ function abbeyOffer(back=wsResume){
   if(G===scene&&!MP.active&&!go.disabled)portalTraverse(()=>{if(G===scene&&!MP.active)startFrontier('abbey')},{name:BFSpringfall.name,passage:'UPSTREAM · THE MILL ROAD',color:'#9ee9b4'});
  };
 }
-function frontierRules(g){return g.frontierId==='abbey'?BFSpringfall:BFFrontier}
+function mailOffer(back=wsResume){
+ if(!G?.hub||beforeBellbridge()||!BFMarsh.unlocked(meta))return;
+ const scene=G,s=BFMarsh.record(meta);
+ beginPause();mode='menu';showGameUI(false);
+ const text=s.won?'“Every letter delivered. The little ones wrote back, too. They want you to keep that lantern burning here.”':
+  s.saved===3?'“Our families are on the boat. The thing that copied their calls is still in the chapel. Turn its song against it.”':
+  s.saved?'“The families you found are safe. Follow the white flags back to the next island.”':
+  '“Our last three letters came back wet. Three families are calling from the marsh, and something in the reeds is copying them. They know the mailboat knock. Watch the lights.”';
+ showOverlayHTML(`<div class="card" style="max-width:570px;text-align:left">
+  <p class="ovkicker">Tidewatch · East mail landing</p><h2 class="ovh">Whispering Marsh</h2>
+  <p class="ovsub">${text}</p><div class="hint" style="border-left:3px solid #f2c36b;padding:8px 14px;margin:14px 0;text-align:left;line-height:1.65">
+  <b style="color:#ffdb95">Ina · Postmaster</b><br>${s.won?'Mail service restored · Lantern lit':s.saved+' of 3 families safe · Emberdeep gear advised'}<br>
+  ${isPermadeath()?'Death erases this character.':'Return by mail boat to keep your loot.'}</div>
+  ${MP.active?'<p class="hint">The mail boat carries one adventurer. Leave your party to board.</p>':'<button class="bigbtn" id="mailGo">Board the mail boat</button>'}
+  <button class="bigbtn ghost" id="backBtn">Stay in Bellbridge</button></div>`);
+ document.getElementById('backBtn').onclick=back;
+ const go=document.getElementById('mailGo');
+ if(go)go.onclick=()=>{
+  if(G!==scene||MP.active||go.disabled)return;
+  initAudio();portalTraverse(()=>{if(G===scene&&!MP.active)startFrontier('marsh')},{name:BFMarsh.name,passage:'MAIL BOAT · THE LOWLANDS',color:'#ffdc88'});
+ };
+}
+function frontierRules(g){return g.frontierId==='marsh'?BFMarsh:g.frontierId==='abbey'?BFSpringfall:BFFrontier}
 function startFrontier(id='drowned'){
- const abbey=id==='abbey';
+ const abbey=id==='abbey',marsh=id==='marsh';
+ if(marsh&&!BFMarsh.unlocked(meta))return;
  if(abbey&&!BFSpringfall.unlocked(meta))return;
  if(!G?.hub||MP.active||beforeBellbridge())return;
  queueLevelUp=0;queueSubclass=false;meta.hero=snapOf(G.p);bankNow();
  const p=freshFromSnapshot(meta.hero);recomputeArmor(p);p.hp=effMaxHp(p);
- G=newG(p,{zone:abbey?1:5,area:0,zoneTier:abbey?2:5,side:true,frontierId:id,areaSeed:abbey?7560:7452,areaName:abbey?BFSpringfall.name:BFFrontier.name});
+ G=newG(p,{zone:abbey?1:5,area:0,zoneTier:abbey?2:marsh?6:5,side:true,frontierId:id,areaSeed:abbey?7560:marsh?8573:7452,areaName:frontierRules({frontierId:id}).name});
  meta.run=null;persist();loadStage(11);resumePlay();
 }
 function frontierReturn(){
  const scene=G;if(!scene?.frontier||scene.p.dead||MP.active)return;
- const abbey=scene.frontierId==='abbey';
+ const abbey=scene.frontierId==='abbey',marsh=scene.frontierId==='marsh';
  portalTraverse(()=>{
   if(G!==scene||scene.p.dead)return;
   meta.hero=snapOf(scene.p);meta.bank=null;persist();openHub();
   if(G?.hubArt?.city){
-   const spawn=abbey?{x:-357,z:138,y:0}:{x:BFFrontier.dock.x-119,z:BFFrontier.dock.z-65,y:0};
-   Object.assign(G.p,spawn,{yaw:Math.PI});G.lastSafe={...spawn};Object.assign(G.cam,spawn);
+   const spawn=marsh?{x:BFMarsh.dock.x-133,y:0,z:BFMarsh.dock.z+69}:abbey?{x:-357,z:138,y:0}:{x:BFFrontier.dock.x-119,z:BFFrontier.dock.z-65,y:0};
+   Object.assign(G.p,spawn,{yaw:marsh?2.05:Math.PI});G.lastSafe={...spawn};Object.assign(G.cam,spawn);
+   if(marsh){G.camYaw=G.p.yaw;if(scene.frontier.state.won)G._arrivalLine='Ina has delivered the letters. Three families are waiting at the mail landing.';}
   }
- },{name:abbey?'Bellbridge · West mill':'Bellbridge · East quay',passage:abbey?'MILL ROAD · BELLBRIDGE':'UPRIVER · BELLBRIDGE',color:'#80e3cf'});
+ },{name:marsh?'Bellbridge · Tidewatch':abbey?'Bellbridge · West mill':'Bellbridge · East quay',passage:marsh?'THE MAIL RUN · BELLBRIDGE':abbey?'MILL ROAD · BELLBRIDGE':'UPRIVER · BELLBRIDGE',color:'#80e3cf'});
 }
 const frontierKit={
- abbey:()=>abbeyOffer(),board:()=>frontierOffer(),leave:frontierReturn,move:moveGroundEnemy,clear:enemyMeleeClear,
+ mail:()=>mailOffer(),abbey:()=>abbeyOffer(),board:()=>frontierOffer(),leave:frontierReturn,move:moveGroundEnemy,clear:enemyMeleeClear,
  hurt:hurtPlayer,burst,sound:playFx,
  tend(a,n,e){const k=healerKit();n=BFHealer.absorb(G,k,a,n,e);BFHealer.harm(G,a,n,e);return n},
  bell(){tone({f0:660,dur:.65,vol:.12});tone({f0:1743,dur:.33,vol:.04});},
@@ -6368,6 +6394,14 @@ const frontierKit={
  },
  tell(line,who){if(window.BFAerth?.award)BFAerth.award(G,G.areaName,who,line,'#8ce2df',.1);else toast(line);},
  save(){persist();questUpdate();},
+ knock(length){tone({f0:197,f1:71,dur:length===1?.115:.43,type:'triangle',vol:.12});},
+ growl(){SFX.growl(.72)},
+ winMarsh(){
+  const bonus=awardGold(310);meta.hero=snapOf(G.p);bankNow();checkCosmetics();
+  document.getElementById('bosshpwrap').classList.remove('on');
+  SFX.win();frontierKit.tell('We found the letters! Take the boat behind the chapel. Your Marsh Lantern glow is in the Wardrobe.','Postmaster Ina · +'+bonus+'g');
+  questUpdate();hudUpdate();
+ },
  winAbbey(){
   const bonus=awardGold(185);
   meta.hero=snapOf(G.p);bankNow();
@@ -14915,6 +14949,7 @@ function hitEnemy(e,dmg,src,kb,lifesteal,el){
   /* The Abyss King's ward: while any of his court still stands he takes a fifth of the damage, so
      the fight is "clear the court" before it is ever "hit the king". */
   if(e.courtWard) dmg=dmg*0.2;
+  if(e.choir)dmg*=e.choir.broken===3?1.38:.32;
   if(G.frontier&&e.hook?.phase==='pin')dmg*=1.32;
   if(G.frontierId==='abbey'&&e.gear&&src===G.p)dmg*=BFSpringfall.hit(e,src,dmg,frontierKit);
   const linked=MP.active&&MP.isHost&&!MP.pvp&&!blockedByShield&&isCampaignAdventure()&&(src===G.p||guestOwner?.id)?
@@ -15053,6 +15088,11 @@ function hitEnemy(e,dmg,src,kb,lifesteal,el){
 function awardGold(n){ n=Math.max(0,Math.round(n*effGoldFind(G.p)*((G&&G.endGoldMul)||1))); if(n&&G.pet?.id==='coinsprite')G.pet._gathered=true;meta.gold=(meta.gold||0)+n; return n; }
 function sellItem(it){ if(G?.escape){const g=BFPrisonRun.overflow(it);playFx('sell');return g;} const g=itemGold(it); meta.gold=(meta.gold||0)+g; playFx('sell'); return g; } // flat (no gold-find on sales)
 function killEnemy(e,weaponKill){
+ if(e?.choir?.broken<3&&G.frontierId==='marsh'){
+  e.hp=1;
+  if(!(e.hintAt>G.time)){e.hintAt=G.time+2.5;addText(e.x,e.y+e.h+16,e.z,'Break the bronze echoes','#ffdf8e');}
+  return;
+ }
  if(e?.finalKing){if(!MP.guest()){BFFinalKing.lethal(e);if(e.akStage==='collapse')window.BFAerth?.wreck(G,e,'#dfb9ff');G.projectiles=[];for(const q of G.enemies)if(q.kingAdd)q.dead=true;}else e.hp=Math.max(1,e.hp);return;}
  if(e?.hydraChain){if(e.dead)return;window.BFAerth?.kill(G,e,'Chained Sea Hydra');e.dead=true;e.hp=0;G.hydraArena.broken=[...new Set([...(G.hydraArena.broken||[]),e.hydraIndex])];playFx('wallbreak');addText(e.x,e.y+110,e.z,'CHAIN BROKEN','#dceec9');return;}
   /* The Warlock's bargain settles on a KILL: every sliver of health its basic attacks spent comes
@@ -17812,7 +17852,7 @@ function updateWorld(dt){
    if(out){G.p.vx=G.p.vz=0;openGateEntry(out);return;}
   }
   if(G?.frontier){
-   frontierRules(G).step(G,dt,frontierKit);
+   if(frontierRules(G).step(G,dt,frontierKit)===true){updateInteractPrompt();return;}
    if(G.boss?.active&&!G.boss.dead)updateBossBar(G.boss);
    if(mode!=='play')return;
   }
@@ -18347,6 +18387,10 @@ function updateWorld(dt){
       if(e.stunT<=0&&!(G._freezeT>0))BFSpringfall.defend(G,e,dt,eff,frontierKit);
       continue;
     }
+    if(G.frontierId==='marsh'&&e.choir){
+      if(e.stunT<=0&&!(G._freezeT>0))BFMarsh.defend(G,e,dt,eff,frontierKit);
+      continue;
+    }
     if(G.frontier&&e.hook){
       if(e.stunT<=0&&!(G._freezeT>0))BFFrontier.hookAI(G,e,dt,eff,frontierKit);
       continue;
@@ -18698,7 +18742,7 @@ function updateBossBar(e){
  if(e.frostOfficer)e=BFBossTactics.focus(G,e,playerAimYaw(G.p));
  if(G?.escape?.layoutVersion>=12)document.getElementById('bossnametx').textContent=BFPrisonDungeon.boss(G.floor)?.name||e.label;
  updateBossTactic(e);
- const cueNode=document.getElementById('bosscue'),cue=e.gear&&G.frontierId==='abbey'?BFSpringfall.cue(e):e.hook?BFFrontier.cue(e):isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
+ const cueNode=document.getElementById('bosscue'),cue=e.choir?BFMarsh.cue(e):e.gear&&G.frontierId==='abbey'?BFSpringfall.cue(e):e.hook?BFFrontier.cue(e):isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
  if(cueNode){cueNode.hidden=!cue||cue.safe&&document.getElementById('bossOpening')?.dataset.state==='open'||cue.text===document.getElementById('bossTactic')?.textContent;if(cue){if(cueNode.textContent!==cue.text)cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}}
  if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Hollowed Officers · '+live.length+' / 3';document.querySelector('#bosshp > i').style.width=(team.reduce((n,q)=>n+(q.dead?0:q.hp),0)/team.reduce((n,q)=>n+q.maxHp,0)*100)+'%';return;}document.querySelector('#bosshp > i').style.width=Math.max(0,e.hp/e.maxHp*100)+'%'; }
 function dangerRing(x,y,z,r,color,alpha=1,arc=Math.PI,dx=0,dz=1){
@@ -20346,6 +20390,7 @@ function rebuildWaystationSanctum(){
   BFBellbridge.build(G,meta);
   G.hubArt.city.crew=BFTransit.muster(G,meta);
   if(BFSpringfall.unlocked(meta))G.hubArt.westMill={...BFSpringfall.mill,flow:BFSpringfall.record(meta).water};
+  if(BFMarsh.unlocked(meta)&&G.hubArt.city?.port)G.hubArt.mailBoat={...BFMarsh.dock,won:BFMarsh.record(meta).won};
   G.hubArt.eastQuay={...BFFrontier.dock,lit:BFFrontier.record(meta).won};
   G.walls.push({x:890,z:BFFrontier.dock.z,w:28,d:77,h:68,invisible:true,hubFixture:'chain-drum'});
   const solid=(x,z,w,d,h,id)=>G.walls.push({x,z,w,d,h,invisible:true,hubFixture:id});
@@ -21352,7 +21397,7 @@ function updateInteract(){
    if(!book.traces.includes(t.key)){book.traces.push(t.key);persist();}
    if(MP.active)toast(t.text);else openJournal('road-'+t.key);
   });
-  if(!it&&(G.frontier||G.hubArt?.city))it=frontierRules(G).interact(G,frontierKit)||(!G.frontier&&BFSpringfall.interact(G,frontierKit));
+  if(!it&&(G.frontier||G.hubArt?.city))it=frontierRules(G).interact(G,frontierKit)||(!G.frontier&&(BFSpringfall.interact(G,frontierKit)||BFMarsh.interact(G,frontierKit)));
   G.interact=it; updateInteractPrompt();
 }
 function portalTraverse(fn,options={}){if(!window.BFPortalTravel)return fn();releaseKeyboard();return BFPortalTravel.run(G,fn,options);}
@@ -21545,13 +21590,15 @@ function openHubMenu(){
     <p class="hint" style="margin:0 0 8px">${isPermadeath()?'<b style="color:var(--danger)">⚠ '+curDiff().name+': death erases this save entirely.</b>':'Your progress is safe here. XP, class upgrades, gold and completed hub requests stay saved. Clear the part to secure new gear and Rift Shards.'}</p>
     ${G?.homecoming&&G.homecoming.zone<7?'<button class="bigbtn ghost" id="clearDetails">Victory rewards &amp; equipment</button>':''}
     <div class="sect">Main Levels</div><div class="destgrid">${mainRows}</div>
-    <div class="sect">Optional journeys</div><div class="destgrid">${navCard('',destinationArt(ZONES[5].id),BFFrontier.name,'Bellbridge · East quay<br>'+(BFFrontier.record(meta).won?'Lantern ferry restored':'Fixed danger · Emberdeep gear advised'),'destcard side','id="ferryListing"')}${BFSpringfall.unlocked(meta)?navCard('',destinationArt(ZONES[0].id),BFSpringfall.name,'Bellbridge · West mill<br>'+(BFSpringfall.record(meta).won?'Hospice restored':'Assist the wounded'),'destcard side','id="abbeyListing"'):''}</div>
+    <div class="sect">Optional journeys</div><div class="destgrid">${navCard('',destinationArt(ZONES[5].id),BFFrontier.name,'Bellbridge · East quay<br>'+(BFFrontier.record(meta).won?'Lantern ferry restored':'Fixed danger · Emberdeep gear advised'),'destcard side','id="ferryListing"')}${BFSpringfall.unlocked(meta)?navCard('',destinationArt(ZONES[0].id),BFSpringfall.name,'Bellbridge · West mill<br>'+(BFSpringfall.record(meta).won?'Hospice restored':'Assist the wounded'),'destcard side','id="abbeyListing"'):''}${BFMarsh.unlocked(meta)?navCard('',destinationArt(ZONES[1].id),BFMarsh.name,'Tidewatch · East mail landing<br>'+(BFMarsh.record(meta).won?'Mail service restored':'Match the lantern calls'),'destcard side','id="mailListing"'):''}</div>
     <div class="sect">Trial Chambers</div><div class="destgrid trialgrid">${chamberRows||'<p class="hint">Discover Trial Chambers while exploring the Main Levels.</p>'}</div>
     <p class="hint" style="margin:8px 0 2px;opacity:.7">Walk up to a keeper in the Waystation to shop, forge, train, and more.</p>
     <button class="bigbtn" id="riseBtn">Exit</button>
     <button class="bigbtn ghost" id="credBtn2">Credits</button>
     <button class="bigbtn ghost" id="titleBtn">Title Screen</button></div>`);
   document.getElementById('riseBtn').onclick=wsResume;
+  const mailCard=document.getElementById('mailListing');
+  if(mailCard)mailCard.onclick=()=>mailOffer(openHubMenu);
   const abbeyCard=document.getElementById('abbeyListing');
   if(abbeyCard)abbeyCard.onclick=()=>abbeyOffer(openHubMenu);
   document.getElementById('ferryListing').onclick=()=>frontierOffer(openHubMenu);
@@ -21861,7 +21908,7 @@ function openStylistMakeover(back=()=>openWardrobe(wsResume)){
 function cosmeticIcon(slot,id){
  if(slot==='cape'&&id==='winter')return 'icons/cosmetics/cape-wanderer.png';
  if(slot==='glow'&&id==='gauntlet')return 'icons/cosmetics/glow-blood.png';
- return 'icons/cosmetics/'+slot+'-'+id+(['sail','checkmate','sunmote'].includes(id)?'.svg':'.png');
+ return 'icons/cosmetics/'+slot+'-'+id+(['sail','checkmate','sunmote','marshlight'].includes(id)?'.svg':'.png');
 }
 function openWardrobe(back){
   mode='menu'; checkCosmetics();
@@ -24253,7 +24300,7 @@ function drawEnemyRole3(e,t){
   if(e.role==='shielder'&&e.shieldYaw!=null){const rel=e.shieldYaw-e.yaw;bx(Math.sin(rel)*(W*0.5+5),H*0.5,Math.cos(rel)*(W*0.5+5),3,H*0.66,11,rc,rc,0.85);}
   popM();
 }
-function drawEnemy3(e,t){if(e.hydraChain)return;
+function drawEnemy3(e,t){if(e.hydraChain||e.choir&&G.frontier?.hasChoirArt&&three3DLive()&&window.__world3d?.().ready)return;
   if(e.prisonFoe){BFPrisonCombat.draw(e,t,{push:pushM,pop:popM,mv,rx:rotX,ry:rotY,rz:rotZ,bx,scale:(x,y,z)=>{CURM=mMul(CURM,mS(x,y,z));}});return;}
   const col=e.hitFlash>0?'#ffffff':(e.slowT>0?tint(e.color,'#9fe0ff',0.35):e.color);
   const en=e.lunge>0||e.phase>=2;
@@ -25162,7 +25209,7 @@ function render(t){
   const keepArtSky=window.__KEEP_ART_ACTIVE&&three3DLive()&&window.__world3d?.().on;
   const frostArtSky=window.__FROST_ART_ACTIVE&&three3DLive()&&window.__world3d?.().on;
   const deepArtSky=window.__DEEP_ART_ACTIVE&&three3DLive()&&window.__world3d?.().on;
-  const sky=G?.frontierId==='abbey'?[.62,.79,.85]:G?.frontier?[.48,.67,.69]:G?.sparringRoom?[.075,.105,.12]:G?.devBriar?(G.devBriar.part?[.16,.25,.23]:[.38,.53,.62]):deepArtSky?window.__DEEP_ART_LOOK.sky:frostArtSky?(inSnowbound()?[.51,.70,.86]:[.145,.28,.36]):keepArtSky?(G.area===1||G.side?[.188,.239,.243]:[.42,.55,.63]):hollowArtSky?[.46,.65,.73]:hubArtSky?[.31,.42,.48]:artSky?(G.area===1||G.side?[.247,.396,.376]:[.48,.67,.80]):s.sky;
+  const sky=G?.frontierId==='marsh'?[.21,.41,.45]:G?.frontierId==='abbey'?[.62,.79,.85]:G?.frontier?[.48,.67,.69]:G?.sparringRoom?[.075,.105,.12]:G?.devBriar?(G.devBriar.part?[.16,.25,.23]:[.38,.53,.62]):deepArtSky?window.__DEEP_ART_LOOK.sky:frostArtSky?(inSnowbound()?[.51,.70,.86]:[.145,.28,.36]):keepArtSky?(G.area===1||G.side?[.188,.239,.243]:[.42,.55,.63]):hollowArtSky?[.46,.65,.73]:hubArtSky?[.31,.42,.48]:artSky?(G.area===1||G.side?[.247,.396,.376]:[.48,.67,.80]):s.sky;
   // Shared Three/raw-WebGL state must never leave old pixels behind.
   gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.depthMask(true);
   gl.clearColor(sky[0],sky[1],sky[2],1);
@@ -26876,7 +26923,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2446","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2459","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2459","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2459","./mob3d.js?v=2216":"./mob3d.js?v=2459","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2459","./mob3d.js?v=2311":"./mob3d.js?v=2459","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
+<script type="importmap">{"imports":{"./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2446","./district-art.js?v=2426":"./district-art.js?v=2436","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2418f":"./mob3d.js?v=2460","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2412a":"./npc3d.js?v=2418f","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2412a","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2459","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2460","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2460","./mob3d.js?v=2216":"./mob3d.js?v=2460","./companion3d.js?v=2073":"./companion3d.js?v=2259","./companion3d.js?v=2226e":"./companion3d.js?v=2259","./mob3d.js?v=2233a":"./mob3d.js?v=2460","./mob3d.js?v=2311":"./mob3d.js?v=2460","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2459","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2459"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -26892,7 +26939,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2459"></script>
+<script type="module" src="./hero3d.js?v=2460"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

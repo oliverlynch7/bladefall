@@ -15,7 +15,7 @@ import {weaponOnly} from './first-person-appearance3d.js?v=2449';
 import { pauseAppearance } from './pause-appearance3d.js?v=2212';
 import {syncCampaignObjects} from './campaign-object3d.js?v=2319';
 import {syncCampaignRest} from './campaign-rest3d.js?v=2459';
-import {syncWeaponGlow} from './weapon-glow.js?v=2245';
+import {syncWeaponGlow} from './weapon-glow.js?v=2460';
 import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2444';
 const FACE_DETAIL_PREVIEW = new URLSearchParams(location.search).get('faceDetail')!=='0';
 import {weaponTint} from './weapon-style.js?v=2030';
@@ -51,7 +51,7 @@ import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { syncSpillway } from './spillway3d.js?v=2453';
-import { WORLD3D, syncWorld } from './world3d.js?v=2459';
+import { WORLD3D, syncWorld } from './world3d.js?v=2460';
 import { MOB3D, syncMobs, mobDrawn } from './mob3d.js?v=2339';
 import { PROP3D, syncProps } from './prop3d.js?v=2184';
 

@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
 
-export const GLOW_COLORS={gold:'#ffd24a',blood:'#e8453d',soul:'#b06bff',perfect:'#ffffff',gauntlet:'#ff5a6a'};
+export const GLOW_COLORS={marshlight:'#70ebce',gold:'#ffd24a',blood:'#e8453d',soul:'#b06bff',perfect:'#ffffff',gauntlet:'#ff5a6a'};
 const applied=new WeakMap();
 // The aura owns only its material. Geometry and all weapon paints stay untouched.
 function auraFor(mesh,color){

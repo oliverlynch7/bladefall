@@ -204,6 +204,7 @@ function syncMobsInner(scene,dt,camera){
   if(apparitions)foes.push(...apparitions);
   for(const e of foes){
     if(!e||e.bot)continue;
+    if(e.choir&&w.frontier?.hasChoirArt){_drawn.add(e);continue;}
     const type=appearance(e,w),cast=MOB_CAST[type];if(!cast)continue;
     if(!e.dead)requestModel(cast.file);
     let rec=_actors.get(e);

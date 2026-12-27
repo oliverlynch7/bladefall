@@ -115,13 +115,13 @@ function court(root,owned,limestone,w,watch){
 }
 const cream='#ffe6b1';
 
-function backdrop(root,owned,map,night){
+function backdrop(root,owned,map,night,sea){
  map.wrapS=T.MirroredRepeatWrapping;
  const sky=new T.Mesh(new T.SphereGeometry(1,40,24),new T.ShaderMaterial({
-  uniforms:{pan:{value:map},night},side:T.BackSide,depthWrite:false,
+  uniforms:{pan:{value:map},night,sea},side:T.BackSide,depthWrite:false,
   vertexShader:`varying vec3 dir;
     void main(){dir=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}`,
-  fragmentShader:`varying vec3 dir;uniform sampler2D pan;uniform float night;
+  fragmentShader:`varying vec3 dir;uniform sampler2D pan;uniform float night;uniform vec4 sea;
    void main(){
     vec3 n=normalize(dir);
     float u=atan(n.x,-n.z)/3.141593+.48;
@@ -129,6 +129,17 @@ function backdrop(root,owned,map,night){
     vec3 c=texture2D(pan,vec2(u,v)).rgb;
     c=mix(c,vec3(.46,.72,.87),.38*(1.-smoothstep(.3,.65,v)));
     c=mix(c,vec3(.016,.23,.73),smoothstep(.84,1.02,v));
+    if(sea.w!=0.){
+     bool east=sea.w>0.;
+     float a=smoothstep(-.06,.58,n.y);
+     vec3 haze=east?vec3(1.,.75,.43):vec3(.39,.57,.71);
+     vec3 high=east?vec3(.06,.44,.7):vec3(.058,.102,.196);
+     vec3 air=mix(haze,high,a);
+     float veil=sin(53.*n.y+7.*n.x+5.*sin(n.z*7.)+2.*cos(n.y*31.));
+     air+=vec3(.2)*smoothstep(-.38,.99,veil)*smoothstep(.03,.23,n.y);
+     if(east)air+=vec3(1.,.75,.32)*smoothstep(.948,1.,dot(n,normalize(vec3(.73,.31,-.51))));
+     c=mix(c,air,abs(sea.w));
+    }
     vec2 cell=vec2(u*225.,v*135.);
     float seed=fract(sin(dot(floor(cell),vec2(82.78,14.9)))*4537.32);
     float stars=step(.958,seed)*smoothstep(.48,.68,v)*(1.-smoothstep(.01,.155,length(fract(cell)-.5)));
@@ -141,13 +152,13 @@ function backdrop(root,owned,map,night){
  }));
  sky.frustumCulled=false;sky.renderOrder=-100;root.add(sky);owned.push(sky.geometry,sky.material);
 }
-function river(root,owned,night){
+function river(root,owned,night,sea){
  const time={value:0};
- const mat=new T.ShaderMaterial({uniforms:{time,night},vertexShader:`
+ const mat=new T.ShaderMaterial({uniforms:{time,night,sea},vertexShader:`
  varying vec3 p;
  void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`
- varying vec3 p;uniform float time,night;
+ varying vec3 p;uniform float time,night;uniform vec4 sea;
  float quay(vec2 at,vec2 halfSize){vec2 d=abs(p.xz-at)-halfSize;return length(max(d,0.));}
  void main(){
   vec2 q=p.xz*.03;
@@ -158,23 +169,38 @@ function river(root,owned,night){
   c*=.57+.43*smoothstep(5.,116.,bank);
   c+=vec3(.27,.42,.48)*smoothstep(1.72,1.99,b)*smoothstep(.28,1.56,a);
   c=mix(c,vec3(.78,.97,.94),.85*(1.-smoothstep(0.,8.,abs(bank-7.-a*4.))));
-  c=mix(c,vec3(.11,.67,.82),smoothstep(880.,2200.,length(cameraPosition-p)));
+  float farSea=smoothstep(880.,2200.,length(cameraPosition-p));
+  c=mix(c,vec3(.11,.67,.82),farSea);
+  if(abs(sea.w)>.0001){
+   vec2 delta=p.xz-sea.xy;
+   float side=abs(dot(delta,vec2(cos(sea.z),-sin(sea.z))));
+   float wake=dot(delta,vec2(-sin(sea.z),-cos(sea.z)));
+   float edge=(sea.w>0.?104.:79.)+max(0.,wake)*.35;
+   float wave=(1.-smoothstep(7.,51.,abs(side-edge+9.*a)))*smoothstep(-235.,-53.,wake)*(1.-smoothstep(95.,710.,wake));
+   bool east=sea.w>0.;
+   vec3 deep=east?vec3(.008,.29,.48):vec3(.024,.111,.205);
+   vec3 horizon=east?vec3(.84,.72,.55):vec3(.39,.57,.71);
+   vec3 ocean=mix(deep*(1.+a*.19+b*.08),horizon,farSea);
+   ocean+=vec3(.38,.51,.55)*smoothstep(1.87,1.99,b)*smoothstep(.19,1.55,a)*(1.-farSea);
+   c=mix(c,ocean,abs(sea.w));
+   c=mix(c,vec3(.88,1.,1.),wave*min(1.,abs(sea.w)*6.)*(.72+.14*b));
+  }
   c=mix(c,c*vec3(.052,.105,.245),night);
    gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`});
- const water=new T.Mesh(new T.PlaneGeometry(13000,13000),mat);
+ const water=new T.Mesh(new T.PlaneGeometry(27000,27000),mat);
  water.rotation.x=-Math.PI/2;water.position.y=-86;root.add(water);owned.push(mat,water.geometry);
  return time;
 }
 export function buildRiverTown(root,owned,w,texture){
  const tile=texture('./assets/bellbridge/limestone.webp');
  court(root,owned,tile,w,false);court(root,owned,tile,w,true);
- const night={value:0};
- backdrop(root,owned,texture('./assets/bellbridge/valley.webp'),night);
+ const night={value:0},sea={value:new T.Vector4(0,0,0,0)};
+ backdrop(root,owned,texture('./assets/bellbridge/valley.webp'),night,sea);
  quay(root,owned,false);
  const bridge=w.hubArt.city.port?quay(root,owned,true):null;
- const tide=river(root,owned,night);tide.night=night;tide.bridge=bridge;return tide;
+ const tide=river(root,owned,night,sea);tide.sea=sea;tide.night=night;tide.bridge=bridge;return tide;
 }
 
 // A planked quay in long staggered courses. The compass and road marks are cut

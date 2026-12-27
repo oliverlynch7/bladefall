@@ -33,7 +33,7 @@ export function rigHarbor({box,post,part,lamp}){
    part('ring',x+26,4,z-27,v,v,58,rope,Math.PI/2);
   }
  }
- for(const [x,z] of [[2620,-277],[1714,-1014]]){
+ for(const [x,z] of [[2620,-277]]){
   for(const s of [-1,1])for(let i=0;i<9;i++){
    const zz=z-250+i*62;
    box(x+s*116,23,zz,8,30,6,gold);

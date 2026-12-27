@@ -4528,3 +4528,8 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - Meet Foreman Bram beyond the Watchtower bell after Frostfell. Travel past the farms, into the long tunnel and through the glow of the Iron Halls. The downhill train brings you back to the siding in solo play.
 - Regroup at an open station when your party leader calls for a departure. The group still enters together. Journeys use the original unlocks, inventory and checkpoint rules.
+
+### 2.457.0 · The two ships of Tidewatch
+
+- After Emberdeep, board the blue-flagged Grey Petrel past the lighthouse to Shipwreck Shore. Clear Storm Coast to take the Gilded Kite east to the palace steps. The playable crossing and its crew challenge remain on the coast.
+- Watch the wakes, haze and shore change with your course. On a return visit you can skip the voyage. Returning to Bellbridge brings you back to your own pier.

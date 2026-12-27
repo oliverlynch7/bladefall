@@ -35,3 +35,15 @@ for(const legacy of [false,true])for(let stage=1;stage<=8;stage++){
  }
 }
 console.log('All 8 clearance states and old heroes matched. Three physical road approaches, return headings and repeat crossing latches passed.');
+
+for(const stage of [2,3,4,5,6,7]){
+ const g={hubArt:{},hubNpcs:[{id:'drillmaster'}],walls:[],segments:[],rooms:[],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
+ city.build(g,{zoneMax:stage,bellbridge:true,zoneDone:{}});
+ for(const i of [3,4,5,6]){
+  const [x]=R.sites[i];g.p={};R.arrive(g,i);
+  if(stage<i){assert.deepEqual(g.p,{});continue;}
+  assert.deepEqual([g.p.x,g.p.y,g.p.z,g.p.yaw],[x,i<5?72:0,i<5?-1600:-487,0]);
+  assert(!g.walls.some(w=>Math.abs(w.x-x)<w.w/2+16&&Math.abs(w.z-g.p.z)<w.d/2+16));
+ }
+}
+console.log('Watchtower and Tidewatch gates and four landing positions passed.');

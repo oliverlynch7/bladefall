@@ -1297,8 +1297,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./tutorial-callout.js?v=2232"></script>
 <script src="./home-rescue.js?v=2436"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
-<script src="./departures.js?v=2456"></script>
-<script src="./transit.js?v=2456"></script>
+<script src="./departures.js?v=2457"></script>
+<script src="./transit.js?v=2457"></script>
 <script src="./bellbridge.js?v=2456"></script>
 <script src="./healer.js?v=2444"></script>
 <script src="./springfall.js?v=2444"></script>
@@ -1325,7 +1325,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.456.0-emberdeep-line';
+const VERSION3D='2.457.0-tidewatch';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3365,7 +3365,7 @@ const ZONES=[
            {stage:9,name:'The Great Furnace',seed:2,quests:[{id:'ed3',k:'fetch',item:'Ember Shard',n:5,d:'Gather 5 Ember Shards'}]}],
     side:{id:'magmacore',name:'The Magma Core',icon:'🔥',stage:9,seed:315,trial:'paladin',blurb:'Straight down, into the heat that makes the mountain.'},
     boss:{stage:10,name:'Ember Colossus',mus:'boss_colossus'}},
-  {id:'abyss',name:'Storm Coast',icon:'🌊',tier:6,haz:'phase',mus:'abyss',blurb:'Reach the distant palace across the stormy sea.',
+  {id:'abyss',name:'Storm Coast',icon:'🌊',tier:6,haz:'phase',mus:'abyss',blurb:'Land at Shipwreck Shore, rally the survivors and break the blockade at Thunder Cliffs.',
     areas:[{stage:11,name:'Shipwreck Shore',quests:[{id:'ab1',k:'kill',mob:'blinkstalker',n:10,d:'Cull 10 Blink-Stalkers'},{id:'ab4',k:'hunt',mob:'voidtether',n:1,d:'Slay the Tethered One'}]},
            {stage:11,name:'Thunder Cliffs',seed:2,quests:[{id:'ab2',k:'fetch',item:'Void Splinter',n:5,d:'Gather 5 Void Splinters'},{id:'ab3',k:'find',d:'Find the Rift Anchor'}]}],
     side:{id:'reapersgate',name:'The Reaper’s Gate',icon:'💀',stage:11,seed:316,trial:'reaper',blurb:'A scythe waits here for whoever can survive its keepers.'},
@@ -20330,6 +20330,10 @@ function rebuildWaystationSanctum(){
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){
     if(g.road)continue;
+    if((g.zi===5||g.zi===6)&&!g.side){
+      for(const d of [-1,1])solid(g.x+d*102,-682,23,154,149,'mooring');
+      solid(g.x,-715,191,22,151,'gangplank');continue;
+    }
     if(g.zi===4&&!g.side){
       if(g.open){
        G.hubArt.city.foreman={id:'railbram',name:'Foreman Bram',x:66,y:72,z:-1707,task:'build'};
@@ -26858,7 +26862,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2456"></script>
+<script type="module" src="./hero3d.js?v=2457"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

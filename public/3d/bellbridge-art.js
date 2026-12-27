@@ -1,4 +1,4 @@
-import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2437';
+import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2457';
 import {plantCity} from './bellbridge-gardens.js?v=2456';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
@@ -260,10 +260,10 @@ function westernRoads(kit,city,gates,label,at,planted,house){
  at(b.x+10,b.z,Math.PI/2,()=>label('Roads',0,120,0,79));
  // Paired red lanterns and lateen sails identify the harbor mouth.
  for(const s of [-1,1]){
-  post(1790+s*200,195,-862,13,561,13,wood);
-  part('cloth',1790+s*200,366,-860,121,161,19,s===1?cream:'#b14126',0,s*.24,-.18);
-  box(1790+s*200,433,-855,185,8,9,gold,0,0,-.18);
-  box(1790+s*200,472,-862,44,20,4,'#c03326');
+  post(1785+s*103,195,-862,13,561,13,wood);
+  part('cloth',1785+s*103,366,-860,121,161,19,s===1?cream:'#b14126',0,s*.24,-.18);
+  box(1785+s*103,433,-855,185,8,9,gold,0,0,-.18);
+  box(1785+s*103,472,-862,44,20,4,'#c03326');
  }
  for(const g of gates.filter(v=>v.road)){
   const i=g.zi,z=g.z,color=arches[i];
@@ -452,6 +452,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   for(let j=0;j<n;j++){
    const a=(j-(n-1)/2)*len,xx=x+(vert?0:a),zz=z+(vert?a:0),y=window.BFBellbridge.height(zz),quay=xx>921;
    if(zz===-1894&&Math.abs(xx)<98)continue;
+   if(zz===-764&&(Math.abs(xx-1510)<109||Math.abs(xx-2110)<120))continue;
    box(xx,y+14,zz,vert?14:len-.5,29,vert?len-.5:14,quay?wood:stone);
    box(xx,y+30,zz,vert?18:len-.2,6,vert?len-.2:18,quay?'#cc9350':'#e0cb9f');
    if(j%2===0){
@@ -527,7 +528,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   for(let j=0;j<13;j++)part('ring',912+j*10,105-j*7,z,17,14,19,char,0,j%2?.55:-.55);
  }
  if(!city.port)at(885,-88,-Math.PI/2,()=>label('Tidewatch  ·  Winch broken',0,111,2,182));
- ship(2604,-277,1);ship(1710,-1019,.8);
+ ship(2604,-277,1);
  for(const [x,z] of [[-610,205],[-610,375]]){
   if(z===205?city.smith:city.watch)continue;
   box(x-22,57,z,48,114,119,char);
@@ -542,7 +543,10 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  // Rows of half-timbered homes climb the far bank. Leave sightlines to the river and docks.
  for(let i=0;i<13;i++){
   const x=-1700+i*233,z=-2132-rand(i,6)*250;
-  if(Math.abs(x+463)<310||Math.abs(x)<212)continue;
+  if(Math.abs(x+463)<310||Math.abs(x)<212||x>857)continue;
+  box(x,-60,z,255,118,223,'#645152');
+  box(x,-1,z,264,7,231,'#caa772');
+  for(const s of [-1,1])part('stone',x+s*73,-62,z-103,196,115,144,'#685953');
   house(x,0,z,190,200+rand(i,8)*244,180,i%2?slate:'#a54434');
   planted.push({x:x+110,z:z+14,y:0,h:240,variant:i%2});
  }

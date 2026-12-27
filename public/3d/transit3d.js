@@ -1,3 +1,4 @@
+import {berth,vessel,sailing,seaLight} from './tidewatch3d.js?v=2457';
 import {siding,wagon,hauler,railway,trainLight} from './railway3d.js?v=2456';
 import * as T from './three.module.js';
 // Built into the same render pass as the town. A car and station remain on
@@ -168,28 +169,35 @@ export function installTransit(root,owned,city,gates,at,label,workshop){
  if(vehicles.has(4)){
   vehicles.get(4).add(engine);const k=workshop(engine,owned);hauler(k);k.finish();
  }
+ add(5,'Grey Petrel',berth(5),vessel(5));
+ add(6,'Gilded Kite',berth(6),vessel(6));
  platform.finish();
  let last,trip,move,parts=[];
  function release(){
   if(!trip)return;
   const cart=vehicles.get(last.id),p=window.BFTransit.point(last.id,0);
-  cart.position.set(p.x,p.y,p.z);ridge.visible=engine.visible=true;
+  cart.position.set(p.x,p.y,p.z);cart.rotation.y=0;ridge.visible=engine.visible=true;
   root.remove(trip);for(const o of parts)o.dispose?.();parts=[];last=trip=move=null;
  }
  function tick(active){
   const r=window.__BF3?.G?.transit;
+  active.tide.sea.value.w=0;
   if(last!==(r||null)){
    release();
    if(r&&vehicles.has(r.id)){
     ridge.visible=r.id===3;engine.visible=!r.inbound;
     last=r;trip=new T.Group();trip.name='Beyond Bellbridge';root.add(trip);
     const k=workshop(trip,parts);
-    move=(r.id===3?highCountry:railway)(trip,k,r,parts);k.finish();
+    move=({3:highCountry,4:railway,5:sailing,6:sailing})[r.id](trip,k,r,parts,workshop);k.finish();
    }
   }
   if(!last)return;
   const p=r.pos;vehicles.get(r.id).position.set(p.x,p.y,p.z);
   if(r.id===4)trainLight(active,r);
+  if(r.id===5||r.id===6){
+   vehicles.get(r.id).rotation.y=p.yaw-Math.PI;
+   seaLight(active,r);
+  }
   move?.(r);
  }
  return {tick,release};

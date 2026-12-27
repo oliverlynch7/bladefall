@@ -4,13 +4,24 @@
  'use strict';
  const routes={
   3:{title:'The high lift',action:'Board lift',time:6.2,steps:['Bellbridge · North tower','Above the cloud line','Frostfell · Snowbound Peaks']},
-  4:{title:'The Emberdeep line',action:'Board freight train',time:7.8,steps:['Bellbridge · Freight siding','Under the mountain','Emberdeep · Iron Halls'],home:{title:'The return train',time:2.8,steps:['The wheat valley','North viaduct','Bellbridge · Freight siding']}}
+  4:{title:'The Emberdeep line',action:'Board freight train',time:7.8,steps:['Bellbridge · Freight siding','Under the mountain','Emberdeep · Iron Halls'],home:{title:'The return train',time:2.8,steps:['The wheat valley','North viaduct','Bellbridge · Freight siding']}},
+  5:{title:'The Grey Petrel',action:'Board the Grey Petrel',time:7,steps:['Tidewatch · Breakwater','Beyond the lighthouse','Storm Coast · Shipwreck Shore']},
+  6:{title:'The Gilded Kite',action:'Board the Gilded Kite',time:7.4,steps:['Tidewatch · East berth','The sapphire strait','Sunspire · Palace harbor']}
  };
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
  function point(id,t,inbound=false){
   // Ramp out of the lower station before climbing above the far bank.
   const u=t-Math.sin(2*Math.PI*t)/(2*Math.PI)*.68;
+  if(id===5||id===6){
+   // The heading is tangent to the course, including the turn out of port.
+   const east=id===6;
+   const x=east?2110+3190*u*u*(1.65-.65*u):1510+940*u*u+450*Math.sin(Math.PI*u)**2;
+   const dx=east?3190*u*(3.3-1.95*u):1880*u+450*Math.PI*Math.sin(2*Math.PI*u);
+   const z=east?-982-2880*u+640*u*u:-948-4040*u;
+   const dz=east?-2880+1280*u:-4040;
+   return {x,y:5,z,yaw:Math.atan2(dx,dz),u};
+  }
   if(id===3)return {x:-463,z:-1808-1740*u,y:76+1500*u,yaw:Math.PI};
   if(id===4)return {x:0,z:-1828-(inbound?1340*(1-u):5640*u),y:116,yaw:inbound?0:Math.PI};
  }
@@ -18,6 +29,15 @@
   if(!r)return;
   const {x,y,z}=r.pos;
   const portrait=innerHeight>innerWidth;
+  if(r.id===5||r.id===6){
+   const east=r.id===6,u=r.pos.u;
+   const pan=r.reduce?0:smooth((u-.035)/.21)*(1-smooth((u-.455)/.3));
+   const a=r.pos.yaw-Math.PI,c=Math.cos(a),s=Math.sin(a);
+   const dock=r.reduce?0:smooth((u-.52)/.37);
+   const side=(east?-1:1)*pan*(portrait?330:397)-dock*(east?159:135),back=(east?281:235)-pan*139;
+   const h=portrait?146:132;
+   return {from:[x+c*side+s*back,y+h+pan*73+dock*44,z-s*side+c*back],look:[x-s*68-c*dock*48,y+72+pan*19,z-c*68+s*dock*48],fov:portrait?66:54};
+  }
   if(r.id===4){
    const d=r.inbound?-1:1,lean=r.reduce||r.inbound?0:smooth((r.t-.19)/.08)*(1-smooth((r.t-.31)/.075));
    return {from:[x+lean*169,y+127+lean*32,z+d*(193-lean*82)],look:[x-lean*60,y+58,z-d*42],fov:portrait?60:53};

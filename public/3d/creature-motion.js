@@ -1,3 +1,4 @@
+import {companionClips,companionPose} from './companion-motion.js?v=2485';
 import * as T from './three.module.js';
 import {attackVariants} from './enemy-attack-performance.js?v=2339';
 
@@ -242,14 +243,16 @@ function archery(meta,name,u,p){
 }
 export function sculptClips(meta){
  const clips=[],id=meta.id;
+ const pet=id.startsWith('pet_');
  const list={Idle:id==='flyer'?.784:id==='sparkling'?.672:2.352,Move:gait[id]||.684,Hit:.32,Death:.78,Windup:1,Attack:.5,Recover:.384};
+ if(pet)Object.assign(list,companionClips(id));
  for(const key of new Set([...(special[id]||[]),...(attackVariants[id]||[])])){
   list['Windup_'+key]=1;list['Attack_'+key]=.5;list['Recover_'+key]=.418
  }
  if(id==='brute')Object.assign(list,{BruteBrace:1,BruteRush:.518,BruteStagger:1.338});
  if(id==='warden')Object.assign(list,{FallenFeint:.69,FallenStagger:1.132});
  for(const [name,d] of Object.entries(list)){
-  const t=Array.from({length:17},(_,i)=>i*d/16),poses=t.map((_,i)=>motion(meta,name,i/16));
+  const t=Array.from({length:17},(_,i)=>i*d/16),poses=t.map((_,i)=>(pet?companionPose:motion)(meta,name,i/16));
   const tracks=[new T.VectorKeyframeTrack('root.position',t,poses.flatMap(p=>p.shift)),new T.VectorKeyframeTrack('root.scale',t,poses.flatMap(p=>p.scale))];
   if(id==='archer'){
    poses.forEach((p,i)=>archery(meta,name,i/16,p));

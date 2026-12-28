@@ -1,3 +1,4 @@
+import {familiars} from './familiars.js';
 import {shade} from './occlusion.js';
 import {faces,proportion} from './regalia.js';
 import {fauna} from './fauna.js';
@@ -45,6 +46,18 @@ function flatten(model,id){
      rgb.addScalar(.064*highlight)
     }
    }
+   // Bind-space split stays attached to his face, jewels and clothing through
+   // weapon swings. Keep the seams lit even in static inventory captures.
+   if(id==='king'||id==='tyrant'){
+    const {x,y,z}=P,full=id==='tyrant',seam=x+.03*Math.sin(11*y+z*3)+.017*Math.sin(21*y);
+    if((full||seam<0)&&(a.color||!(o.material.emissiveIntensity>.21))){
+     const val=.37*rgb.r+.5*rgb.g+.13*rgb.b;
+     const phase=11*y+5*z+3*Math.sin(4*x+8*z)+1.2*Math.sin(y*10-9*x);
+     const glow=Math.pow(.5+.5*Math.cos(phase),34)*(full?.48:.269);
+     rgb.setRGB(.021+val*.293+glow,.008+val*.102+glow*.342,.058+val*.604+glow*1.72)
+    }
+    if(!full&&Math.abs(seam)<.021)rgb.setRGB(.741,.289,1)
+   }
    const key=rigid?[P.x,P.y,P.z].map(x=>Math.round(1e5*x)).join(',')+':'+bone+':'+rgb.getHex():null;
    if(key&&seen.has(key)){start[i]=seen.get(key);continue}
    const idx=start[i]=pos.length/3;if(key)seen.set(key,idx);
@@ -59,7 +72,7 @@ function flatten(model,id){
   }
   for(let i=0;i<(index?.count??start.length);i++)indices.push(start[index?index.getX(i):i])
  });
- if(!id.startsWith('pet_')&&id!=='brute'&&id!=='thornboar')shade(pos,normal,indices,colors,attributes,lit);
+ if(id!=='brute'&&id!=='thornboar')shade(pos,normal,indices,colors,attributes,lit);
  // Anchor the marble guardian's wrist and soles in the climb encounter's existing joint space.
  let unit=id==='marblecolossus'?1/3.17:1/(hi-lo),sx=id==='marblecolossus'?1.205:1;
  for(let i=0;i<pos.length;i++)pos[i]*=unit*(i%3===0?sx:1);
@@ -93,11 +106,11 @@ function pack(m,count){
 export async function bake(cache,out,only){
  await simplify.ready;
  const data={};
- for(const name of [...new Set(Object.values(faces).map(f=>f[0])),...fauna,...'soldier veil skull titan imp wolf lion spirit gel'.split(' ')])data[name]=JSON.parse(readFileSync(join(cache,name+'.json')));
+ for(const name of [...new Set(Object.values(faces).map(f=>f[0])),...fauna,...familiars,...'soldier veil skull titan imp wolf lion spirit gel'.split(' ')])data[name]=JSON.parse(readFileSync(join(cache,name+'.json')));
  for(const id of roster){
   if(only.length&&!only.includes(id))continue;
   const m=flatten(await sculpt(id,data),id);
-  const heavy=bosses.has(id),levels=heavy?[18300,6750,2850]:[9300,3250,1320];
+  const heavy=bosses.has(id)||id==='pet_sunwing',levels=heavy?[18300,6750,2850]:[9300,3250,1320];
   const parts=levels.map(n=>pack(m,n));
   const head=Buffer.from(JSON.stringify(m.header)+'\n');
   const bytes=gzipSync(Buffer.concat([head,...parts]),{level:9});

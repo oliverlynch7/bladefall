@@ -1,3 +1,4 @@
+import {kingGesture,lightKing} from './king-infusion.js?v=2485';
 import {loadCreature,creatureFile,selectDetail,specialState,bodyHeight} from './creature-cast.js?v=2480';
 window.__creatureHeight=bodyHeight;
 import {act,bindPerformance,resetPerformance,performanceState,fracture} from './enemy-performance.js?v=2469';
@@ -88,7 +89,7 @@ for(const [type,cast] of Object.entries(MOB_CAST)){
  cast.file=creatureFile(type);sculptFiles.set(cast.file,{type,fallback});
 }
 export const companionFiles=new Map();
-for(const id of ['emberpup','cinder','shepherd','spiritwolf','stonewhelp','coinsprite','wisp','mender','gravewraith']){
+for(const id of ['emberpup','cinder','shepherd','spiritwolf','stonewhelp','coinsprite','wisp','mender','gravewraith','sunwing']){
  const type='pet_'+id,file=creatureFile(type);
  sculptFiles.set(file,{type,fallback:'enemy-assets/companions/'+(id==='cinder'?'emberpup':id)});
  companionFiles.set(id,file);
@@ -181,7 +182,7 @@ export async function loadKitModel(file){
     }catch(err){
       console.warn('[mob3d] Using fallback for '+type,err.message);
       if(!MOB3D.missing.includes(file))MOB3D.missing.push(file);
-      const m=type==='pet_shepherd'?(await import('./shepherd3d.js?v=1999')).shepherdAsset:await loadKitModel(fallback);_mobModels.set(file,m);return m;
+      const m=type==='pet_sunwing'?(await import('./sunwing3d.js?v=2226e')).sunwingAsset:type==='pet_shepherd'?(await import('./shepherd3d.js?v=1999')).shepherdAsset:await loadKitModel(fallback);_mobModels.set(file,m);return m;
     }
   }
   if(file==='enemy-assets/mimic-lanky'){const model=makeMimic();_mobModels.set(file,model);return model;}
@@ -228,7 +229,7 @@ export function kitModel(file){ return _mobModels.get(file); }
 // Actor identity survives list reordering; skinned clones share immutable geometry/materials.
 function appearance(e, w){
  // The encounter keeps a single gameplay actor across the recognition scene.
- if(e.finalKing)return e.phase===2?'tyrant':'king';
+ if(e.finalKing)return e.phase===2||e.akStage==='plunge'&&e.akClock<=2.5?'tyrant':'king';
  if(e.captain)return "sable";if(e.choir)return "choir";if(e.hook)return e.hook.admiral?"voss":"chain";if(e.gear?.phase)return "engineer";if(e.prisonFoe)return e.prisonFoe;if(w.briarBeta&&e.betaAppearance)return e.betaAppearance;const elite={forge:'siegeknight',shore:'archer',tower:'royalarcanist'}[e.ceKind];if(elite)return elite;if(e.frostOfficer&&e.frostOfficer!=='caster')return 'officer-'+e.frostOfficer;return e.type==='colossus' && w.theme==='marble' ? 'marblecolossus' : e.type;}
 function requestModel(file){
   if(!_mobModels.has(file) && !_pending.has(file)){
@@ -312,16 +313,15 @@ function syncMobsInner(scene,dt,camera){
     if(!e.dead)requestModel(cast.file);
     if(e.finalKing&&e.phase!==2&&!e.dead)requestModel(MOB_CAST.tyrant.file);
     let rec=_actors.get(e);
-    if(e.finalKing&&window.__BF3?.G?.storyNpcs?.some(n=>n.id==='abyss_king'&&!n.hidden&&!n.dead)){
-      if(rec)rec.root.visible=false;
-      _drawn.add(e);continue;
-    }
+    const talking=e.finalKing&&(e.akStage==='intro'||e.akStage==='recognition');
+    const plunge=e.finalKing&&e.akStage==='plunge';
+    const royalScene=talking||plunge;
     if(rec&&rec.type!==type){release(rec);rec=null;}
     // Protect close combat and leave a large margin for weapons, leaps and bosses.
     // Camera matrices also cover overhead, first-person and inspection views.
     const radius=Math.max(160,(e.h||38)*2.5);
     actorSphere.center.set(e.x,(e.y||0)+(e.h||38)*.5,e.z);actorSphere.radius=radius;
-    const offscreen=!e.dead&&camera&&Math.hypot(e.x-w.p.x,e.z-w.p.z)>250&&!actorFrustum.intersectsSphere(actorSphere);
+    const offscreen=!royalScene&&!e.dead&&camera&&Math.hypot(e.x-w.p.x,e.z-w.p.z)>250&&!actorFrustum.intersectsSphere(actorSphere);
     if(offscreen){
       if(!rec&&window.BF_LOADING?.active)rec=acquireMob(type,e);
       _drawn.add(e);culled++; // handled: do not draw the old voxel fallback
@@ -331,7 +331,7 @@ function syncMobsInner(scene,dt,camera){
     if(!rec&&!e.dead)rec=acquireMob(type,e);
     if(!rec)continue;
     if(rec.plant)unplant(rec);resetPerformance(rec);
-    const visibility=eye?window.BFRenderMotion.eyeVisibility(eye,e):1;
+    const visibility=royalScene?1:eye?window.BFRenderMotion.eyeVisibility(eye,e):1;
     if(e.dead){
       if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}
       rec.death-=dt;if(rec.death<=0||corpses>=12){release(rec);continue;}
@@ -362,6 +362,11 @@ function syncMobsInner(scene,dt,camera){
     rec.root.scale.set(s*(e.briarRole==='guard'?1.12:e.briarRole==='runner'?.92:1),s,s*(e.briarRole==='guard'?1.12:1));
     rec.root.position.set(e.x,(e.y||0)-rec.src._baseY*s-(e.dropT||0)*(e.h||38)*.22,e.z);
     rec.root.rotation.y=e.yaw||0;rec.root.visible=true;
+    if(royalScene&&rec.mesh){
+      const level=low?1:0;
+      rec.mesh.geometry=rec.src.levels[level]||rec.src.decode(level);rec.tier=level;
+      if(plunge&&e.z<-1490)rec.root.visible=false
+    }
     // Cosmetic only: never displace the collider or interrupt a committed attack tell.
     const hit=Math.max(0,Math.min(1,(e.hitFlash||0)/.12));
     const recoil=window.__BF3?.meta?.reduceMotion?0:Math.sin((1-hit)*Math.PI)*hit*(e.boss?.025:.065);
@@ -372,16 +377,13 @@ function syncMobsInner(scene,dt,camera){
     const acting=performanceState(rec,e,state,dt,window.__BF3?.G);
     const hue=e.boss?(window.BFAerth?.theme(e).color||'#ffd37a'):e.shot?.color||'#ffb35f';
     for(const m of rec.materials){
-      // A crack covers only 11% of a wave. Blend toward its mean when
-      // that bright part falls below a pixel, including on sloping armour.
-      if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat phase=vKingLocal.y*35.0+vKingLocal.z*18.0+3.5*sin(16.0*vKingLocal.x+11.0*vKingLocal.z)+1.7*sin(19.0*vKingLocal.y-28.0*vKingLocal.x);float span=fwidth(phase);if(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float aa=clamp(span*0.5,0.002,0.35);float edge=acos(clamp(sin(phase),-1.0,1.0));float crack=mix(1.0-smoothstep(0.348-aa,0.348+aa,edge),0.111,smoothstep(0.16,0.84,span));vec3 tinted=diffuseColor.rgb*vec3(0.79,0.69,0.97)+vec3(0.022,0.007,0.053);diffuseColor.rgb=mix(tinted,vec3(0.70,0.35,1.0),crack*0.39);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v3';m.needsUpdate=true;}
-      if(m.userData.kingPhase)m.userData.kingPhase.value=e.finalKing?e.phase:0;
+      if(e.finalKing)lightKing(m,type==='tyrant',performance.now(),game?.meta?.reduceMotion);
       if(e.boss||m.userData.fracture){
        const data=m.userData.fracture||fracture(m,hue);
        data.wear.value=e.boss?Math.max(e.bruteStaggers||e.mcFractures?.76:acting.down?.66:0,1-e.hp/Math.max(1,e.maxHp)):0;
        data.hue.value.set(hue);
       }
-      m.opacity=e.untargetable&&!e.finalKing ? .28 : 1;m.depthWrite=!e.untargetable;
+      m.opacity=e.untargetable&&!e.finalKing ? .28 : 1;m.depthWrite=!!e.finalKing||!e.untargetable;
       m.color.copy(m.userData.baseColor).multiply(e.slowT>0?MOB_TINTS.slow:(MOB_TINTS[e.briarRole]||MOB_TINTS.normal));
       m.emissive.copy(m.userData.baseEmissive).lerp(MOB_TINTS.normal,hit*hit);
       m.emissiveIntensity=m.userData.baseEmissiveIntensity+hit*hit*.48;
@@ -411,7 +413,8 @@ function syncMobsInner(scene,dt,camera){
     const actionKey=state.move||state.key||rec.lastAttackKey;
     const orchard=e.bruteOrchard?{wind:'BruteBrace',charge:'BruteRush',stagger:'BruteStagger'}[e.bruteState]:null;
     const fallen=e.fallenDuel?{feint:'FallenFeint',stagger:'FallenStagger'}[e.fallState]:null;
-    if(fallen)play(rec,fallen,e.fallClock);
+    if(royalScene)play(rec,'Idle');
+    else if(fallen)play(rec,fallen,e.fallClock);
     else if(orchard)play(rec,orchard,orchard==='BruteBrace'?wind:undefined);
     else if(wind>0)play(rec,rec.actions['Windup_'+actionKey]?'Windup_'+actionKey:'Windup',wind);
     else if(rec.attack>0||state.phase==='Attack')play(rec,rec.actions['Attack_'+actionKey]?'Attack_'+actionKey:'Attack',state.phase==='Attack'?state.remaining:rec.attack);
@@ -423,7 +426,8 @@ function syncMobsInner(scene,dt,camera){
     rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;
     rec.mixer.update(animDt);
     // The bull and archer have fitted weapon tracks. Old additive arm poses would break the grip.
-    if(!rec.mesh||!['brute','archer'].includes(type))act(rec,e,game?.meta?.reduceMotion);
+    if(royalScene&&rec.mesh)kingGesture(rec,e,talking,game?.meta?.reduceMotion);
+    else if(!rec.mesh||!['brute','archer'].includes(type))act(rec,e,game?.meta?.reduceMotion);
     // A shattered cart gives the bull an orchard branch, rendered at the weapon pivot by BFField.
     if(rec.mesh&&type==='brute')rec.acting.bones.weapon.scale.setScalar(e.bruteClub&&e.active&&window.BFField?.joints ? .001:1);
     if(e.captain)rec.root.rotation.z-=(e.captain.foot||0)*1.55;
@@ -460,7 +464,7 @@ export function trimMobSources(world){
  trimRegalia(new Set(cast));
  const keep=new Set(cast.map(type=>MOB_CAST[type]?.file));
  for(const [file,model] of _mobModels){
-   if(keep.has(file)||!/^enemy-assets\/(sculpt|upgraded|articulated|officers)\//.test(file))continue;
+   if(keep.has(file)||file.startsWith('enemy-assets/sculpt/pet_')||!/^enemy-assets\/(sculpt|upgraded|articulated|officers)\//.test(file))continue;
    if(model?.sculpt)for(const g of model.levels)if(g&&g!==model.scene.children[0].geometry)g.dispose();
    model?.scene.traverse(o=>{
      o.geometry?.dispose();
@@ -471,5 +475,6 @@ export function trimMobSources(world){
  }
 }
 export function mobDrawn(e){return MOB3D.on&&!!e&&typeof e==='object'&&_drawn.has(e);}
+export const kingPerformer=e=>!!(e?.finalKing&&_actors.get(e)?.mesh&&_actors.get(e).root.visible);
 window.__mob3dDrawn=mobDrawn;
 window.__mob3d=()=>({on:MOB3D.on,live:MOB3D.live,culled:MOB3D.culled||0,corpses:MOB3D.corpses||0,pooled:MOB3D.pooled,models:[..._mobModels.keys()],pending:[..._pending.keys()],missing:MOB3D.missing,err:MOB3D.err,actors:_mobPool.filter(r=>r.enemy).map(r=>({type:r.type,sculpt:!!r.mesh,tier:r.tier,remastered:!!r.root.userData.remastered,clip:r.cur,time:r.actions[r.cur]?.time,weights:Object.fromEntries(Object.entries(r.actions).filter(([,a])=>a.getEffectiveWeight()>.01&&a.enabled&&a.isScheduled()).map(([k,a])=>[k,a.getEffectiveWeight()])),phase:r.phase,phaseKey:r.phaseKey,timeScale:r.actions[r.cur]?.getEffectiveTimeScale(),dead:r.wasDead,opacity:r.materials[0]?.opacity,flash:r.materials[0]?.emissiveIntensity}))});

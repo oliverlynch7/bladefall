@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {sculptClips} from './creature-motion.js?v=2484';
+import {sculptClips} from './creature-motion.js?v=2485';
 
 // Files contain a JSON line of absolute bind pivots followed by three packed meshes.
 // Each vertex uses 20 bytes, each index two. Decode the cheapest level first.
@@ -29,7 +29,7 @@ export async function loadCreature(id){
  try{return await p}finally{shared.delete(id)}
 }
 async function read(id){
- const r=await fetch('./'+creatureFile(id)+'?v=2484');
+ const r=await fetch('./'+creatureFile(id)+'?v=2485');
  if(!r.ok)throw Error('Creature '+id+' HTTP '+r.status);
  const buffer=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const bytes=new Uint8Array(buffer),start=bytes.indexOf(10)+1;

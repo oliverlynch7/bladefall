@@ -1,3 +1,4 @@
+import {kingPerformer} from './mob3d.js?v=2471';
 import {npcEntries,npcSceneKey,waystationScene} from './npc-roster.js?v=2309';
 import * as T from './three.module.js';
 import {makeCharacter} from './npc-character.js?v=2458';
@@ -48,6 +49,12 @@ export function syncNpcs(scene,dt){
   const chess=waystationScene(g)?window.BFSocial?.npcPose(n.id):null;
   window.__restoreChessNpc?.(r.chessAnim);
   let x=n.x+(['shade','sunspire_orb','abyss_king','arenamaster'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),h=heightOf(g,r.profile);
+  // Keep the speech controller and its camera/label anchors. The loaded combat
+  // rig performs these lines in person, including the split across his face.
+  if(n.id==='abyss_king'){
+   r.root.visible=!kingPerformer(g.boss);
+   if(!r.root.visible)h=g.boss.h*1.54
+  }
   const tour=window.BFHubTour?.focusId===n.id?window.BFHubTour.camera():null;
   const focus=active&&canonical(active.n.id)===canonical(n.id);
   const scenePartner=focus&&window.BFAerth?.partner;

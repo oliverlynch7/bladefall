@@ -7,10 +7,10 @@ const tuft=(p,c,a,b,k,r,f=.76)=>horn(p,c,[[...a,r],[...b,.714*r],[...k,.002]],f,
 const line=(p,c,fn,r,n=18)=>tube(p,c,Array.from({length:n+1},(_,i)=>fn(i/n)),r);
 export const faces={
  archer:['ranger','#c7835e','#40232a'],sable:['corsair','#ad6c4f','#231c2a'],
- 'officer-spear':['lancer','#99acc9','#dddedf'],king:['regent','#b29ba3','#282131'],
+ 'officer-spear':['lancer','#99acc9','#dddedf'],king:['regent','#d3976f','#282131'],
  sorcerer:['frost','#a5c6d9','#d2e9e4'],voss:['mariner','#4e977f','#22404a'],
  engineer:['smith','#cc8260','#8c3724'],marblecolossus:['stone','#fff7df','#bdbaa7'],
- tyrant:['stag','#d4bd99','#573046'],'officer-shield':['pelt','#c9d9dd','#454859'],
+ tyrant:['regent','#d3976f','#282131'],'officer-shield':['pelt','#c9d9dd','#454859'],
  marblestatue:['stone','#d9d4c6','#988977'],royalarcanist:['regent','#ac818b','#2d2335'],
  frostlobber:['smith','#81acc4','#d4e3e9'],grunt:['smith','#a38873','#352729'],
  caster:['frost','#887296','#514257']
@@ -28,7 +28,7 @@ export function fit(body,id){
  }
  body.geometry.computeVertexNormals()
 }
-async function face(h,id,data,l){
+async function face(h,id,data,l,jaw){
  const [type,skin,hair]=faces[id],rock=type==='stone',animal=type==='pelt'||type==='stag';
  const {body}=await anatomy(data[type],[['pivot',null,[0,0,0]]],()=>({pivot:1}));
  const g=body.geometry,col=g.attributes.color,c=new T.Color(skin);
@@ -55,16 +55,20 @@ async function face(h,id,data,l){
    const len=({regent:.383,frost:.761,mariner:.607,smith:.251,stone:.363})[type];
    for(let j=0;j<6;j++){
     const x=.034+.049*j,r=len*(1-.104*j),z=.349-.0059*j*j;
-    horn(h,j%3?hair:rock?'#d9d4bf':type==='frost'?'#f2feff':type==='regent'?'#423346':hair,
+    horn(jaw||h,j%3?hair:rock?'#d9d4bf':type==='frost'?'#f2feff':type==='regent'?'#423346':hair,
     [[s*x,2.501+.031*j,z,.061],[s*x*1.177,2.419+.023*j,z+.023,.078],[s*x*.87,2.437-r*.73,z+.152,.048],[s*x*.672,2.411-r,z+.182,.004]],.92,.059,9,12);
    }
    tuft(h,hair,[s*.026,2.603,.39],[s*.111,2.576,.407],[s*.205,2.437,.387],.051)
   }
  }
+ if(jaw){
+  egg(h,ink,0,2.538,.386,.143,.052,.034);
+  egg(jaw,'#a55a55',0,2.527,.419,.117,.028,.037)
+ }
  if(animal)return;
  egg(h,hair,0,3.036,-.108,.366,.29,.328);
  for(let i=0;i<14;i++){
-  const ang=i*tau/14,x=Math.sin(ang),z=Math.cos(ang),long=id==='sable'||id==='king'||id==='sorcerer';
+  const ang=i*tau/14,x=Math.sin(ang),z=Math.cos(ang),long=id==='sable'||id==='king'||id==='tyrant'||id==='sorcerer';
   const len=(rock?.245:long?.761:.46)*(1-Math.max(0,z)*.96);
   if(rock){
    for(let j=0;j<2;j++)egg(h,j?'#e2dac3':hair,.339*x,3.102+j*.113-len,.32*z,.107,.13,.106,.42*x)
@@ -76,7 +80,7 @@ async function face(h,id,data,l){
 // Each headpiece has its own opening, profile and attachment points.
 export async function portrait(o,id,data,c,d,l,bell){
  const h=o.head,b=o.body;
- if(faces[id])await face(h,id,data,l);
+ if(faces[id])await face(h,id,data,l,o.jaw);
  if(id==='archer'||id==='caster'){
   const red=id==='archer',cloth=red?'#953429':c;
   const hood=(u,v)=>{
@@ -135,7 +139,7 @@ export async function portrait(o,id,data,c,d,l,bell){
    const a=(i+.45)*.298,x=s*.382*Math.sin(a),z=.383*Math.cos(a);
    tuft(h,wing?(i%2?'#cff9ff':iron):d,[x,3.061-.059*Math.cos(a),z],[x*1.261,3.189,z-.096],[x*(wing?1.76:1.303),3.231+(wing?.459:.111)*i/7,z-.193],.063,.469)
   }
- }else if(id==='king'||id==='royalarcanist'){
+ }else if(id==='king'||id==='tyrant'||id==='royalarcanist'){
   if(id==='royalarcanist'){
    for(let j=0;j<4;j++)egg(h,j%2?c:'#503582',0,3.021+j*.073,-.064,.468,.163,.436,.099*(j%2?1:-1));
    ring(h,gold,0,3.161,.397,.119,.026);egg(h,l,0,3.161,.399,.086,.089,.051)
@@ -144,19 +148,15 @@ export async function portrait(o,id,data,c,d,l,bell){
    for(let j=0;j<11;j++){
     const a=j*tau/11,x=Math.sin(a),z=Math.cos(a),r=j===0?.698:j%2?.48:.29;
     horn(h,d,[[.41*x,3.088,.409*z,.103],[.433*x,3.227,.432*z,.074],[.49*x,3.146+r,.49*z,.003]],.506,.006,6,6);
-    egg(h,'#821d44',x*.421,3.081,z*.424,.047,.071,.053)
+    const dark=id==='tyrant'||x<-.01;
+    egg(h,dark?'+#fbaaff':'#821d44',x*.421,3.081,z*.424,.047,.071,.053);
+    if(dark){
+     const k=id==='tyrant'?1.49:1.08;
+     tuft(h,'+#af5afe',[.418*x,3.117,.418*z],[.47*x,3.231+.26*r,.47*z],[.611*x,3.168+r*k,.589*z],.044);
+     if(id==='tyrant'&&j%2===1)tuft(h,'+#edabff',[.509*x,3.39,.497*z],[.625*x,3.679,.623*z],[.696*x,3.758+r,.661*z],.071)
+    }
    }
   }
- }else if(id==='tyrant'){
-  for(let s of sides){
-   const branch=(x,y,z)=>[s*x,y,z];
-   horn(h,'#704540',[[s*.199,3.115,-.038,.154],[s*.5,3.363,-.138,.117],[s*.92,3.627,.041,.083],[s*1.168,4.007,.194,.043],[s*1.036,4.391,.244,0]],.847,.091);
-   for(let j=0;j<3;j++){
-    const x=.441+j*.236,y=3.33+j*.149;
-    tuft(h,j===1?gold:'#91594a',branch(x,y,-.106+.064*j),branch(x-.056,y+.291,.022),branch(x+.044,y+.646,.159),.079)
-   }
-  }
-  ring(h,gold,0,3.121,.379,.175,.03);egg(h,'+'+l,0,3.101,.384,.078,.128,.093)
  }else if(id==='officer-shield'){
   for(let s of sides)for(let j=0;j<7;j++)tuft(h,j%2?'#8babc3':'#d6dfdf',[s*.28,2.964-.064*j,0],[s*.544,2.716-.056*j,.113],[s*.613,2.364-.057*j,.191],.122);
  }else if(id==='colossus'){
@@ -198,7 +198,7 @@ export async function portrait(o,id,data,c,d,l,bell){
 // Applied to all vertices and joint origins in the bind pose, before normalization.
 const builds={
  colossus:[1.21,1.26,.76,.77,.29],marblecolossus:[.964,1,1,1,0],
- king:[.91,.94,1.27,.94,.02],tyrant:[1.13,.89,1.18,.94,.17],
+ king:[.91,.94,1.27,.94,.02],tyrant:[1.15,.97,1.27,1.01,.074],
  warden:[.89,.89,1.34,.91,.134],archer:[.906,.881,1.21,.951,.04],
  'officer-shield':[1.129,1.16,.862,1,.093],'officer-spear':[.856,.856,1.29,.946,0],
  sorcerer:[.936,1.06,1.142,1,.124],voss:[1.103,1.157,.91,1.031,.081],
@@ -229,7 +229,7 @@ export function proportion(id,p,joint){
 }
 export function regalia(o,id,c,d,l,kit){
  const b=o.body,h=o.head;
- const marble=id==='marblecolossus'||id==='marblestatue',king=id==='king',demon=id==='tyrant',forge=id==='colossus',fallen=id==='warden';
+ const marble=id==='marblecolossus'||id==='marblestatue',king=id==='king'||id==='tyrant',awakened=id==='tyrant',forge=id==='colossus',fallen=id==='warden';
  const fur=king||id==='officer-shield'||id==='frostlobber'||id==='sorcerer';
  if(forge){
   egg(b,'#32232a',0,2.109,-.328,.827,.724,.64);
@@ -286,7 +286,7 @@ export function regalia(o,id,c,d,l,kit){
  }
  for(let s of sides){
   const arm=o['arm'+side(s)],f=o['forearm'+side(s)],foot=o['shin'+side(s)];
-  if(fur){
+  if(fur&&(!king||s>0&&!awakened)){
    const colors=king?['#e4d3bc','#978079']:['#f5f0d9','#a2b5c1'];
    for(let j=0;j<12;j++){
     const t=j/11,x=s*(.131+.822*t),z=.439-.149*t*t,y=2.394-.096*t+.048*Math.sin(j*3);
@@ -305,20 +305,45 @@ export function regalia(o,id,c,d,l,kit){
     }
    }else for(let i=0;i<5;i++)tuft(arm,blood,[.612,2.308,.06],[.838,2.191,.271-.103*i],[1.093,1.815+.094*i,.228-.111*i],.106)
   }
-  if(demon){
-   // Torn pinions and open ribs around the ember in the King's chest.
-   const at=(u,v)=>{
-    const y=Math.sin(u*2.38),a=Math.abs(Math.sin(4*Math.PI*u));
-    return [s*(.244+1.613*u+.162*v),2.193+1.619*y-(1.73-.921*u-.231*a)*v,-.376-.406*u-.093*v]
-   };
-   patch(o.cloak,'#592047',at,44,8);
-   for(let j=0;j<5;j++)tuft(o.cloak,ink,at(.09,.174),at(j*.146+.083,.174),at(j*.25,1),.097);
-   line(o.cloak,bronze,u=>at(u,0),.068);
-   for(let j=0;j<5;j++){
-    const y=2.259-.134*j;
-    tuft(b,j%2?'#c29768':ivory,[s*(.573-.036*j),y,.141],[s*.346,y-.07,.427],[s*(.172-.023*j),y-.134,.51],.062)
+  if(king&&(s<0||awakened)){
+   // The left half has already passed through the Gate. A second pass grows
+   // a matching set of splintered pauldrons and a fan of suspended blades.
+   const edge='+#cf7cff',core='+#fee3ff',glass='#301057';
+   egg(h,core,s*.146,2.794,.387,.111,.029,.025,s*.267,0,s*.421);
+   tuft(h,edge,[s*.184,2.785,.376],[s*.281,2.812,.318],[s*.405,2.902,.226],.026);
+   for(let j=0;j<3;j++){
+    const path=(u,t)=>{
+     const a=(u-.5)*4.533;
+     return [s*(.704+.14*j+(.313+.137*t)*Math.cos(a)),2.548-.167*j-.216*t-.108*(1-Math.cos(a)),(.397+.076*t)*Math.sin(a)]
+    };
+    patch(arm,glass,path,23,7);line(arm,edge,u=>path(u,.937),.023);
+    tuft(arm,glass,[s*(.548+j*.201),2.24,.026],[s*(.759+j*.246),2.445-.11*j,.014],[s*(.896+.436*j),3.014-.208*j,-.152],.213);
+    tuft(arm,edge,[s*(.628+j*.212),2.343,.161],[s*(.835+j*.256),2.549-.131*j,.099],[s*(.925+.436*j),3.064-.208*j,-.152],.061);
    }
-   if(s===1)egg(b,'+'+l,0,1.974,.441,.154,.259,.137)
+   for(let j=0;j<4;j++){
+    const y=2.163-j*.154;
+    tuft(b,glass,[s*.536,y+.167,.218],[s*.34,y,.471],[s*.067,y-.219,.582],.109);
+    tuft(b,edge,[s*.532,y+.179,.274],[s*.329,y-.016,.543],[s*.061,y-.246,.593],.026);
+    if(s<0){
+     const x=s*(.742+j*.113);
+     horn(f,glass,[[x,1.306,.377,.091],[x-.024,1.096,.489,.093],[x,.918,.512,.064],[x+.033,.794,.427,.001]]);
+     egg(f,edge,x,1.184,.526,.061,.089,.048)
+    }
+   }
+   if(awakened){
+    for(let j=0;j<6;j++){
+     const x=.953+.495*j-.039*j*j,y=4.292-.223*j-.067*j*j;
+     const base=[s*(.342+.113*j),2.207-.151*j,-.411],mid=[s*(.511+.252*j),2.855-.258*j,-.667];
+     const end=[s*x,y,-.923-.073*j];
+     horn(o.cloak,glass,[[...base,.133],[...mid,.239],[...end,.002]],.447,0,6,8);
+     tuft(o.cloak,j%2?edge:'+#7924ef',[base[0],base[1],-.305],[mid[0]+s*.09,mid[1],-.493],end,.067);
+     tuft(o.cloak,core,[s*x,y+.083,-.929],[s*(x+.03),y+.167,-.978],[s*(x+.127),y+.369,-1.064],.052);
+    }
+   }
+   if(s<0){
+    egg(b,'+#8925f1',0,1.977,.553,awakened?.279:.125,awakened?.381:.162,.114);
+    egg(b,core,0,1.977,.653,awakened?.126:.057,awakened?.233:.104,.078)
+   }
   }
   if(id==='prison_unbound'){
    for(let j of [-1,1]){
@@ -374,7 +399,7 @@ export function regalia(o,id,c,d,l,kit){
 export function finish(o,id,c,d,l,kit){
  const b=o.body,h=o.head;
  const warrior=['prison_guard','prison_pike','siegeknight','sentinel','warden','officer-shield','officer-spear','grunt','chain'].includes(id);
- const casters=['sorcerer','king','royalarcanist','sunpriest','caster'].includes(id);
+ const casters=['sorcerer','king','tyrant','royalarcanist','sunpriest','caster'].includes(id);
  const stone=id==='marblecolossus'||id==='marblestatue';
  if(casters){
   const robe=(u,t)=>{
@@ -433,8 +458,6 @@ export function finish(o,id,c,d,l,kit){
    patch(leg,cloth,at,8,7);line(leg,d,u=>at(u,.88),.019);
    if(id==='grunt'||id==='prison_pike')for(let j=0;j<4;j++)rod(arm,iron,[s*(.639+j*.063),2.21,.206],[s*(.641+j*.064),1.874,.219],.056,.042)
   }
-  if(id==='tyrant'){
-   for(let j=0;j<3;j++)tuft(arm,ivory,[s*(.631+j*.124),2.164,.193],[s*(.859+j*.157),2.514-.103*j,.076],[s*(.966+j*.217),2.86-.22*j,-.153],.123)
-  }
+
  }
 }

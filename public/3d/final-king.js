@@ -19,6 +19,36 @@ const e=spawn('tyrant',0,-450,false);Object.assign(e,{finalKing:true,boss:true,k
 function startFight(e,phase){
  Object.assign(e,{akCounters:0,akPursuit:0,akEnvSeq:0,akEnvPhase:0,akSummoned:false,akBlades:[],akBladeId:0,akLastStand:false,akGuardCount:0,akPillar:-1,akSeq:e.akSeq||0,_bladeHit:0});
  e.phase=phase;e.akStage=phase===1?'fight1':'fight2';e.label=phase===1?'The Abyss King':'The Abyss King, Awakened';e.maxHp=Math.round(e.akBaseHP*(phase===2?1.15:1));e.hp=e.maxHp;e.akState='approach';e.akClock=3;e.akBeat=0;e.akSeq++;e.untargetable=false;e.x=0;e.z=-450;e.y=0;e.slamW=e.meleeActive=0;}
+// Both clients use the host's five-second clock. Reuse the replicated aim
+// fields for the takeoff point and heading while combat is suspended.
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function ease(t){t=clamp01(t);return t*t*(3-2*t)}
+function beginPlunge(e){
+ if(e.akStage!=='recognition'||e.phase!==1)return;
+ Object.assign(e,{akStage:'plunge',akClock:5,akX:e.x,akY:e.y||0,akZ:e.z,akDX:e.yaw||0,akState:'recover'});
+}
+function plungePose(e){
+ const t=5-e.akClock,enter=clamp01((t-.46)/1.57),exit=clamp01((t-2.83)/1.633);
+ const gateZ=-1350,behind=gateZ-229,turn=Math.atan2(-e.akX,gateZ-e.akZ)-e.akDX;
+ const yaw=e.akDX+Math.atan2(Math.sin(turn),Math.cos(turn))*ease(t/.459);
+ // The whole model clears the plane before its mesh changes. Hold inside
+ // the opening while the light concentrates, then land at the combat start.
+ if(t<2.5){
+  e.x=e.akX*(1-enter);e.z=e.akZ+(behind-e.akZ)*enter;
+  e.y=e.akY*(1-enter)+318*enter+175*4*enter*(1-enter);e.yaw=yaw;
+ }else{
+  e.x=0;e.y=274*(1-exit)+198*4*exit*(1-exit);e.z=behind+(-450-behind)*exit;e.yaw=0;
+ }
+}
+function gateCamera(e,aspect,still){
+ if(e?.akStage!=='plunge')return null;
+ const t=5-e.akClock,u=ease((t-.25)/1.61),v=ease((t-3.11)/1.37);
+ const lookX=e.akX*(1-u),lookZ=e.akZ*(1-u)-1300*u+841*v;
+ const z=still?Math.max(183,e.akZ+702):Math.min(1044,lookZ+853+167*(1-u)-255*v);
+ const x=still?0:lookX*.68+(lookX>0?-1:1)*254*(1-u)+167*v;
+ const y=still?400:337+117*u-211*v;
+ return {from:[x,y,z],look:still?[0,321,(-1350+e.akZ)*.5]:[lookX,164+253*u-246*v,lookZ],fov:Math.min(84,53+Math.max(0,1.14-aspect)*39)};
+}
 function lethal(e){e.akBlades=[];e.hp=1;e.dead=false;if(!combat(e))return;e.akStage=e.phase===1?'recognition':'collapse';e.akClock=e.phase===1?0:5;e.untargetable=true;e.slamW=e.meleeActive=0;e.akSeq++;}
 // Physical decisions use current range and the previous commitment. Windups retain
 // their original heading even when the target crosses behind the King.
@@ -234,5 +264,5 @@ function draw({G,bx,ring},t){
   }
  }
 }
-const api={pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,pulse,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
+const api={beginPlunge,plungePose,gateCamera,pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,pulse,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

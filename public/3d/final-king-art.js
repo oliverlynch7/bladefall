@@ -8,7 +8,7 @@ export function buildFinalKing(scene,w){
  result.group.traverse(o=>{if((voidScene&&o.isMesh)||(o.isInstancedMesh&&['castle ring','castle rune'].includes(o.name)))o.visible=false;});
  const geos=[],materials=[new T.MeshStandardMaterial({color:'#494350',roughness:.9}),new T.MeshStandardMaterial({color:'#b29666',metalness:.65,roughness:.45}),new T.MeshBasicMaterial({color:'#020106',side:T.DoubleSide}),new T.MeshBasicMaterial({color:restored?'#ffe0a2':'#a695d7',transparent:true,opacity:.7,depthWrite:false}),new T.MeshStandardMaterial({color:'#1e2029',metalness:.8,roughness:.4}),new T.MeshBasicMaterial({color:'#ffd183'})];
  const part=(geo,mat,x,y,z,parent=result.group)=>{geos.push(geo);const mesh=new T.Mesh(geo,materials[mat]);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
- let gate=null,sword=null,souls=null,heads=null,tear=null;const restoredBodies=[];
+ let veil=null,gate=null,sword=null,souls=null,heads=null,tear=null;const restoredBodies=[];
  if(!voidScene){
   // Tall back and side walls; the camera-facing wall is cut away, with broken roof beams.
   for(const x of [-1280,1280]){part(new T.BoxGeometry(110,780,2300),0,x,350,-100);for(let z=-1050;z<1000;z+=330){part(new T.BoxGeometry(170,960,100),0,x,430,z);part(new T.BoxGeometry(190,32,130),1,x,810,z);}}
@@ -20,6 +20,28 @@ export function buildFinalKing(scene,w){
   gate=new T.Group();gate.position.set(0,420,-1350);result.group.add(gate);
   const frame=part(new T.TorusGeometry(330,28,6,48),0,0,0,0,gate);frame.scale.y=1.2;
   for(let i=0;i<6;i++){const disc=part(new T.CircleGeometry(310-i*7,48),2,0,0,-i*35,gate);disc.scale.y=1.2;}
+  // One disc, in the Gate itself. The threads spiral inward as the King is
+  // absorbed and spill out when he erupts back into the hall.
+  const surface=new T.ShaderMaterial({
+   uniforms:{clock:{value:0},charge:{value:0},surge:{value:0}},
+   vertexShader:`varying vec2 coord;
+   void main(){coord=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float clock,charge,surge;varying vec2 coord;
+   void main(){
+    float r=length(coord),a=atan(coord.y,coord.x+.00001),t=clock;
+    float curl=a*5.+11.*r+t+1.2*sin(3.*a-7.*r-.7*t);
+    float strands=pow(.5+.5*cos(curl),5.)+.6*pow(.5+.5*sin(curl*2.+a+3.*r),9.);
+    float edge=smoothstep(.68,1.,r),vortex=charge*.73+.27*edge;
+    float wave=1.-smoothstep(.005,.115,abs(r-surge));
+    vec3 light=vec3(.34,.025,.96)*(.13+strands)*vortex*(.15+.85*r);
+    light+=vec3(.58,.19,1.)*(pow(edge,7.)+.84*wave*charge);
+    light+=vec3(.93,.67,1.)*charge*charge*(1.-smoothstep(.0,.66,r));
+    gl_FragColor=vec4(vec3(.003,.001,.012)+light,1.);
+    #include <colorspace_fragment>
+   }`
+  });
+  materials.push(surface);
+  veil=part(new T.CircleGeometry(309,64),materials.length-1,0,0,3,gate);veil.scale.y=1.2;
   for(let i=0;i<10;i++){const a=i*Math.PI/5;part(new T.BoxGeometry(18,48,15),1,Math.sin(a)*333,Math.cos(a)*390,12,gate).rotation.z=-a;}
  }else{
   part(new T.CylinderGeometry(850,740,42,12),4,0,-24,0);
@@ -42,7 +64,7 @@ export function buildFinalKing(scene,w){
   }
  }
  const previous=result.group.userData.dispose;result.group.userData.dispose=()=>{previous?.();for(const actor of restoredBodies)actor.dispose();geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());if(active?.root===result.group)active=null;};
- active={root:result.group,gate,sword,souls,heads,tear,restored,restoredBodies};result.counts.name=voidScene?(restored?'Aerth restored':'Abyssal Void'):'The King’s Hall';return result;
+ active={root:result.group,gate,veil,sword,souls,heads,tear,restored,restoredBodies};result.counts.name=voidScene?(restored?'Aerth restored':'Abyssal Void'):'The King’s Hall';return result;
 }
 export function updateFinalKing(w){if(!active||!w.finalStage)return;const e=window.__BF3?.G?.boss,t=performance.now()/1000;if(!e)return;const a=active;
  if(a.restored){
@@ -50,6 +72,13 @@ export function updateFinalKing(w){if(!active||!w.finalStage)return;const e=wind
   for(const actor of a.restoredBodies)actor.tick(dt,{reduce:!!window.__BF3?.meta?.reduceMotion});
  }
  if(a.gate){const s=e.akStage==='collapse'?1+(5-e.akClock)*.14:1;a.gate.scale.setScalar(s);}
+ if(a.veil){
+  const u=a.veil.material.uniforms,d=5-e.akClock,plunge=e.akStage==='plunge';
+  const still=!!window.__BF3?.meta?.reduceMotion;
+  u.clock.value=still?0:plunge?d*2.4:t*.36;
+  u.charge.value=plunge?Math.max(0,1-Math.abs(d-2.91)/1.82)*(still?.55:1):e.phase===2?.21:.014;
+  u.surge.value=plunge&&!still?Math.abs(d-2.63)*.94:1.5
+ }
  if(a.sword){a.sword.visible=['charge','cut'].includes(e.akStage);a.sword.rotation.z=e.akStage==='cut'?-Math.min(1,(8-e.akClock)/2)*2.5:Math.sin(t)*.025;a.sword.position.y=75+(e.akCharge?.presses||0)*.6;}
  if(a.tear){a.tear.visible=e.akStage==='cut'||a.restored;a.tear.scale.x=e.akStage==='cut'?Math.max(1,(8-e.akClock)*9):70;}
  if(a.souls){const d=new T.Object3D();for(let i=0;i<120;i++){const angle=i*2.4,r=300+(i%17)*65;d.position.set(Math.sin(angle)*r,50+(i%11)*40+Math.sin(t*.7+i)*12+(a.restored?t%8*40:0),-250+Math.cos(angle)*r);d.scale.setScalar(a.restored?1.15:1);d.updateMatrix();a.souls.setMatrixAt(i,d.matrix);d.position.y+=29*d.scale.x;d.updateMatrix();a.heads.setMatrixAt(i,d.matrix);}a.souls.instanceMatrix.needsUpdate=true;a.heads.instanceMatrix.needsUpdate=true;}

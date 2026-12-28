@@ -17,31 +17,71 @@ export function companionActors(g,mp,preview){
 }
 export function syncCompanions(scene,dt,preview){drawn=new WeakSet();const g=window.__BF3?.G;if(!g)return;if(!group){group=new T.Group();group.name='Companion art';}if(group.parent!==scene)scene.add(group);const allies=companionActors(g,window.__BF3.MP,preview),present=new Set(allies);
 for(const [a,r]of actors)if(!present.has(a)){dispose(r);actors.delete(a);}
-for(const a of allies){const file=fileFor(a);let r=actors.get(a);if(r&&r.file!==file){dispose(r);actors.delete(a);r=null;}const src=a.id==='sunwing'?sunwingAsset:kitModel(file);if(!src){if(src===undefined&&!pending.has(file)){pending.add(file);loadKitModel(file).finally(()=>pending.delete(file));}continue;}
+for(const a of allies){const file=fileFor(a);let r=actors.get(a);if(r&&r.file!==file){dispose(r);actors.delete(a);r=null;}const src=kitModel(file);if(!src){if(src===undefined&&!pending.has(file)){pending.add(file);loadKitModel(file).finally(()=>pending.delete(file));}continue;}
 if(!r){const root=SkeletonUtils.clone(src.scene),materials=[];root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;
 if(src.sculpt){
- const lod=window.__BF3?.meta?.quality==='low'||a.displayOnly?2:1;
+ const lod=window.__BF3?.meta?.quality==='low'?2:1;
  o.geometry=src.levels[lod]||src.decode(lod)
 }
-o.material=o.material.clone();o.material.transparent=true;materials.push(o.material);if(!src.sculpt&&a.id==='cinder'){o.material.color.set(0xf4b465);o.material.emissive.set(0x5b2307);o.material.emissiveIntensity=.22;}if(a.sourceType){o.material.color.set(0x93b9a2);o.material.emissive.set(0x244b39);o.material.emissiveIntensity=.3;}}});const mixer=new T.AnimationMixer(root),actions={};for(const clip of src.animations){const ac=mixer.clipAction(clip);if(clip.name==='Attack'){ac.setLoop(T.LoopOnce,1);ac.clampWhenFinished=true;}actions[clip.name]=ac;}const ring=new T.Mesh(ringGeometry,ringMaterial);ring.rotation.x=Math.PI/2;ring.scale.setScalar(src._nativeH*.25);ring.position.y=src._baseY+.025;root.add(ring);group.add(root);r={root,materials,mixer,actions,file,src,ring,x:a.x,z:a.z,atk:a.atkT||0,cur:null,attack:0};actors.set(a,r);}
-const distance=Math.hypot(a.x-r.x,a.z-r.z),moved=distance>Math.max(.03,dt*2);
-if(src.sculpt&&r.actions.Move)r.actions.Move.timeScale=Math.min(1.9,Math.max(.75,distance/Math.max(.001,dt)/135));
-r.x=a.x;r.z=a.z;if((a.atkT||0)>r.atk+.15){r.attack=.35;r.cur=null;}r.atk=a.atkT||0;r.attack=Math.max(0,r.attack-dt);const name=a.sitting?(r.actions.Sit?'Sit':'Idle'):r.attack>0?'Attack':moved?'Move':'Idle';if(r.cur!==name){r.actions[r.cur]?.fadeOut(.1);const ac=r.actions[name]||r.actions.Idle;ac?.reset().fadeIn(.1).play();r.cur=name;}restoreCompanionRest(r.root);r.mixer.update(Math.min(.1,dt));poseCompanionRest(r.root,a.sitting);if(a.id==='sunwing'){if(a.displayOnly)a.t=(a.t||0)+dt;animateSunwing(r.root,a.t||0,moved,(a.breathT||0)>0,a.trapped,a.flying,a.mounted,a.sitting);}if(r.src===shepherdAsset){if(a.displayOnly)a.t=(a.t||0)+dt;animateShepherd(r.root,a.t||0,moved,r.attack>0);}const h=a.sourceType?Math.max(22,Math.min(58,(a.sourceH||38)*.85)):a.id==='sunwing'?(a.mounted?90:a.displayOnly?78:50):a.summon?34:({shepherd:33,spiritwolf:34,stonewhelp:30,cinder:28,emberpup:24,wisp:23,gravewraith:33}[a.id]||26),scale=h/r.src._nativeH;r.root.scale.setScalar(scale);r.root.position.set(a.x,(a.y||0)-(a.summon||['sunwing','cinder','emberpup','spiritwolf','stonewhelp','shepherd'].includes(a.id)?0:12)-r.src._baseY*scale,a.z);r.root.rotation.y=a.yaw||0;for(const m of r.materials){m.opacity=a.life!=null?Math.min(1,a.life/.5):1;m.depthWrite=m.opacity>.95;}
+o.material=o.material.clone();o.material.transparent=true;materials.push(o.material);if(!src.sculpt&&a.id==='cinder'){o.material.color.set(0xf4b465);o.material.emissive.set(0x5b2307);o.material.emissiveIntensity=.22;}if(a.sourceType){o.material.color.set(0x93b9a2);o.material.emissive.set(0x244b39);o.material.emissiveIntensity=.3;}}});const mixer=new T.AnimationMixer(root),actions={};for(const clip of src.animations){const ac=mixer.clipAction(clip);if(clip.name==='Attack'){ac.setLoop(T.LoopOnce,1);ac.clampWhenFinished=true;}actions[clip.name]=ac;}const ring=new T.Mesh(ringGeometry,ringMaterial);ring.rotation.x=Math.PI/2;ring.scale.setScalar(src._nativeH*.25);ring.position.y=src._baseY+.025;root.add(ring);group.add(root);r={root,materials,mixer,actions,file,src,ring,mesh:src.sculpt&&root.children[0],x:a.x,z:a.z,atk:a.atkT||0,cast:a.castSeq||0,cur:null,attack:0,moving:0};actors.set(a,r);}
+const distance=Math.hypot(a.x-r.x,a.z-r.z),speed=distance/Math.max(dt,.001);
+const pet=src.sculpt?.id.startsWith('pet_'),dragon=a.id==='sunwing';
+if(a.displayOnly&&!pet)a.t=(a.t||0)+dt;
+r.moving=speed>3&&distance<120?.095:Math.max(0,r.moving-dt);
+const moved=r.moving>0;
+if(pet&&r.actions.Move){
+ const low=window.__BF3.meta.quality==='low';
+ const tier=low?(a.mounted?1:2):(a.mounted||a===g.pet||a.displayOnly?0:1);
+ if(r.mesh.geometry!==src.levels[tier])r.mesh.geometry=src.levels[tier]||src.decode(tier);
+ const stride=src.sculpt.shape==='aerial'?1:Math.min(1.86,Math.max(.69,speed/(a.mounted?221:137)));
+ r.actions.Move.timeScale+=(stride-r.actions.Move.timeScale)*(1-Math.exp(-16*dt))
+}
+r.x=a.x;r.z=a.z;
+r.attack=Math.max(0,r.attack-dt);
+// An idle attacker retries its target scan every .25 s. Only a committed attack
+// resets the long cooldown. Heals and coin pulls signal their own successes.
+const attackStarted=(a.atkT||0)>r.atk+.15&&(!pet||a.atkT>.31);
+if(attackStarted||(a.castSeq||0)!==r.cast){
+ r.attack=r.actions.Attack?.getClip().duration||.35;
+ if(r.cur==='Attack')r.actions.Attack?.reset()
+}
+r.cast=a.castSeq||0;r.atk=a.atkT||0;
+const name=a.sitting||a.trapped?(r.actions.Sit?'Sit':'Idle'):
+ a.flying&&r.actions.Fly?'Fly':a.breathT>0&&r.actions.Breath?'Breath':
+ r.attack>0?'Attack':moved?'Move':'Idle';
+if(r.cur!==name){
+ const fade=name==='Attack'?.055:.129;
+ r.actions[r.cur]?.fadeOut(fade);
+ const ac=r.actions[name]||r.actions.Idle;
+ ac?.reset().fadeIn(fade).play();r.cur=name
+}
+if(!pet)restoreCompanionRest(r.root);
+r.mixer.update(Math.min(.1,dt));
+if(!pet)poseCompanionRest(r.root,a.sitting);
+if(src===sunwingAsset)animateSunwing(r.root,a.t||0,moved,(a.breathT||0)>0,a.trapped,a.flying,a.mounted,a.sitting);
+if(src===shepherdAsset)animateShepherd(r.root,a.t||0,moved,r.attack>0);
+const h=a.sourceType?Math.max(22,Math.min(58,(a.sourceH||38)*.85)):dragon?(a.mounted?90:a.displayOnly?78:50):
+ a.summon?34:({shepherd:33,spiritwolf:37,stonewhelp:27,cinder:30,emberpup:24,wisp:23,gravewraith:32,mender:23}[a.id]||26);
+const scale=h/r.src._nativeH;
+r.root.scale.setScalar(scale);
+r.root.position.set(a.x,(a.y||0)-(a.summon||['sunwing','cinder','emberpup','spiritwolf','stonewhelp','shepherd'].includes(a.id)?0:12)-r.src._baseY*scale,a.z);
+r.root.rotation.y=a.yaw||0;
+for(const m of r.materials){m.opacity=a.life!=null?Math.min(1,a.life/.5):1;m.depthWrite=m.opacity>.95;}
 r.ring.visible=!a.flying;drawn.add(a);}
 window.__companionStats={actors:actors.size,pending:pending.size,types:[...actors.values()].map(r=>r.file)};}
 window.__companion3dDrawn=a=>drawn.has(a);
 // Independent inventory companion; never touches the live companion registry or scene.
 export async function companionPortrait(id){
- const a={id},file=fileFor(a);if(id!=='sunwing'&&!kitModel(file))await loadKitModel(file);
- const src=id==='sunwing'?sunwingAsset:kitModel(file);if(!src)return null;
+ const a={id},file=fileFor(a);if(!kitModel(file))await loadKitModel(file);
+ const src=kitModel(file);if(!src)return null;
  const root=SkeletonUtils.clone(src.scene),materials=[];
  root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;
 if(src.sculpt){
- const lod=window.__BF3?.meta?.quality==='low'||a.displayOnly?2:1;
+ const lod=0;
  o.geometry=src.levels[lod]||src.decode(lod)
 }
 o.material=o.material.clone();materials.push(o.material);if(!src.sculpt&&id==='cinder'){o.material.color.set(0xf4b465);o.material.emissive.set(0x5b2307);}}if(o.isSkinnedMesh)o.skeleton.pose();});
- const mixer=new T.AnimationMixer(root),idle=src.animations.find(c=>c.name==='Idle');if(idle){mixer.clipAction(idle).play();mixer.update(.01);}if(src===shepherdAsset)animateShepherd(root,0,false,false);if(id==='sunwing')animateSunwing(root,0,false,false,false);
+ const mixer=new T.AnimationMixer(root),idle=src.animations.find(c=>c.name==='Idle');if(idle){mixer.clipAction(idle).play();mixer.update(.01);}if(src===shepherdAsset)animateShepherd(root,0,false,false);if(src===sunwingAsset)animateSunwing(root,0,false,false,false);
  root.userData.portraitDispose=()=>{mixer.stopAllAction();mixer.uncacheRoot(root);materials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});};return root;
 }
 

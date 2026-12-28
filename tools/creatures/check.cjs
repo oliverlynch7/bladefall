@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict');
 const dir=path.join(__dirname,'../../public/3d/enemy-assets/sculpt');
 const models=fs.readdirSync(dir).filter(f=>f.endsWith('-1.bin'));
-assert.equal(models.filter(f=>f.startsWith('pet_')).length,9);
+assert.equal(models.filter(f=>f.startsWith('pet_')).length,10);
 assert.equal(models.filter(f=>!f.startsWith('pet_')).length,54,'Combat roster changed. Include new models in the review.');
 let total=0;
 for(const file of models){
@@ -20,6 +20,15 @@ for(const file of models){
  }
  assert.ok(keys.has('root')&&keys.has('body'),file);
  if(shape==='bull'||shape==='knight')assert.ok(keys.has('weapon'),file);
+ if(id.startsWith('pet_')){
+  const icon=fs.readFileSync(path.resolve(dir,'../../icons/pets',id+'.webp'));
+  assert.ok(icon.includes('ALPH'),id+' transparent background');
+  assert.equal(icon.toString('ascii',8,12),'WEBP',id+' inventory art');
+  assert.ok(keys.has('head')&&keys.has('tail'),id);
+  if(shape==='aerial'||id==='pet_sunwing')assert.ok(keys.has('wingL')&&keys.has('wingR'),id);
+  if(shape==='animal')assert.ok(keys.has('pawarmL')&&keys.has('pawrearR'),id)
+ }
+ if(id==='king')assert.ok(keys.has('jaw'),'dialogue rig');
  if(id==='archer')assert.ok(keys.has('nock')&&keys.has('arrow'));
  let last=18300*3;
  for(const [n,count] of lods){

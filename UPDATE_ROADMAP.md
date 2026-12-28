@@ -4715,3 +4715,9 @@ Campaign squads and side guards now change their approach by position and role. 
 - Rebuilt enemy silhouettes around distinct anatomy, from a mushroom snail to a knuckle-walking Iron Maw. Updated flight, attack poses and body movement for the new forms.
 - Bosses have individual faces, equipment and proportions. The Abyss King now visibly transforms, and the Hydra's three heads have different crests. The journal shows portraits rendered from the combat models.
 - Kept shared mesh budgets and distance-based detail. Large bosses retain more detail at close range.
+
+## 2026-12-27 · 2.485.0-bond
+
+- All ten companions have new models and their own movement. The Mending Sprite and Coin Sprite respond to successful heals and treasure pulls. Updated their inventory and HUD portraits from the game models.
+- The Abyss King begins half corrupted. He jumps through the Hollow Gate between his two fights and returns larger and fully infused. His face, crown, sword and mantle carry through the transformation.
+- Fixed companion art unloading between rooms and attack poses firing on empty target checks. Added tests for the King’s path and co-op companion cues.

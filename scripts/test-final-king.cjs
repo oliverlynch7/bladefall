@@ -33,3 +33,27 @@ assert.equal(coveredKing.akState,'strike');
 assert(!K.inAttack(coveredKing,coveredPlayer));
 assert(K.environmentalCounter(coveredKing,[coveredPlayer]),'the pillar counter also works on the alternate beam');
 console.log('Final King: sweep reach, locked telegraphs, safe regions/height/cover, two lethal gates, finite summons, validated charge/retry/fifth-failure skip and complete voice/story graph passed.');
+
+// Half-corrupted from the first line. The Gate absorbs the whole model
+// between the two fights, even when he starts across the hall or on stairs.
+for(const [x,y,z] of [[-812,130,210],[0,0,-450],[521,0,-1081]]){
+ const k={finalKing:true,akBaseHP:1000,yaw:1};
+ K.startFight(k,1);Object.assign(k,{x,y,z});K.lethal(k);K.beginPlunge(k);
+ assert.equal(k.akStage,'plunge');
+ for(let i=0;i<=150;i++){
+  k.akClock=5-i/30;
+  K.plungePose(k);
+  if(!i)assert.deepEqual([k.x,k.y,k.z],[x,y,z]);
+  if(i===75){assert(k.z<-1500);assert(k.y>250);assert.equal(k.x,0)}
+  assert.equal(k.phase,1);assert(!K.combat(k));assert(k.untargetable);
+  const copy=K.snapshot(k);K.plungePose(copy);
+  assert.deepEqual([copy.x,copy.y,copy.z,copy.yaw],[k.x,k.y,k.z,k.yaw]);
+  for(const still of [false,true]){
+   const cam=K.gateCamera(copy,.64,still);
+   assert([...cam.look,...cam.from,cam.fov].every(Number.isFinite))
+  }
+ }
+ assert.deepEqual([k.x,k.y,k.z],[0,0,-450]);
+ K.startFight(k,2);assert.equal(k.akStage,'fight2');assert(k.maxHp>1000);assert(!K.gateCamera(k,1));
+ K.lethal(k);K.beginPlunge(k);assert.equal(k.akStage,'collapse')
+}

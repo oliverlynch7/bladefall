@@ -1,7 +1,7 @@
 // Run with page.evaluate(renderPortraits, keys) on a blank page under /3d/.
 // Produces WebP portraits from the same detail mesh and idle animation as the game.
 export async function renderPortraits(keys) {
- const T=await import('./three.module.js'),{loadCreature}=await import('./creature-cast.js?v=2484');
+ const T=await import('./three.module.js'),{loadCreature}=await import('./creature-cast.js?v=2485');
  await import('./hydra.js');
  const {createHydra}=await import('./hydra-art.js?v=2484');
  const gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -29,7 +29,7 @@ export async function renderPortraits(keys) {
    const mixer=new T.AnimationMixer(hero.scene);mixer.clipAction(hero.animations.find(a=>a.name==='Idle')).play();
    mixer.update(.53);stage.updateMatrixWorld(true);mesh.skeleton.update()
   }
-  const yaw=sea?.08:hero.sculpt.shape==='animal'?(id==='choir'||id==='prison_maw'?.46:.846):.344;
+  const yaw=sea?.08:id==='pet_sunwing'?.573:hero.sculpt.shape==='animal'?(id==='choir'||id==='prison_maw'?.46:.846):.344;
   const tilt=sea?.16:['galewisp','sparkling','magmaskit','frostshell'].includes(id)?.481:.141;
   stage.rotation.set(tilt,-yaw,0);stage.updateMatrixWorld(true);
   if(!sea)hero.scene.children[0].skeleton.update();
@@ -40,7 +40,8 @@ export async function renderPortraits(keys) {
   if(sea)center.set(0,.376,.248);
   cam.left=cam.bottom=-span/2;cam.right=cam.top=span/2;
   cam.position.copy(center);cam.position.z+=9;cam.lookAt(center);cam.updateProjectionMatrix();gl.render(scene,cam);
-  ctx.fillStyle=bg;ctx.fillRect(0,0,300,300);
+  if(id.startsWith('pet_'))ctx.clearRect(0,0,300,300);
+  else{ctx.fillStyle=bg;ctx.fillRect(0,0,300,300)}
   ctx.drawImage(gl.domElement,0,0,300,300);
   portraits[id]=canvas.toDataURL('image/webp',.925).split(',')[1];
   if(sea)hydra.dispose();

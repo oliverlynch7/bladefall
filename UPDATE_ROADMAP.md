@@ -4727,3 +4727,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Open Test Mode from the title to jump directly to a campaign area, boss arena, side adventure, class trial, Bellbridge or a bonus mode. Search all 70 destinations, including the fully corrupted King and individual Prison Break sections.
 - Press F6 or choose Test Mode from Pause to change class, rank, level, gear and companion. Apply here keeps your position. Travel starts a fresh room with the selected build and the same weapon bonuses.
 - Test heroes are temporary and solo. Exit test returns to the title without saving test progress to any character.
+
+## 2026-12-27 · 2.486.1-test
+
+- Moved the Test Mode shortcut clear of Pause on portrait screens. Checked a fresh Healer at the Brute and in Rift Hall at 390 by 730.

@@ -65,7 +65,7 @@
  #testMode .tm-row{grid-template-columns:75px minmax(0,1fr) 107px;gap:4px}
 }
 @media(max-width:800px){
- #testChip{top:calc(9px + env(safe-area-inset-top));right:126px;padding:7px}
+ #testChip{padding:7px}
  #testChip kbd{display:none}
  #testMode{height:97dvh}
  #testMode .tm-body{display:flex}
@@ -85,6 +85,10 @@
  #testMode #tm-tabs{margin:6px 0}
  #testMode .tm-row{grid-template-columns:72px minmax(0,1fr) 97px}
  #testMode .tm-row select{font-size:13px;padding-inline:3px}
+}
+/* The portrait HUD fills the top row. Place the shortcut above the touch controls. */
+@media(max-width:520px) and (min-height:560px){
+ #testChip{top:47dvh;right:max(12px,env(safe-area-inset-right))}
 }
 @media(max-height:585px){
  #testMode{height:99dvh}

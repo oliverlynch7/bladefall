@@ -102,7 +102,7 @@ export function plantCity(kit,city){
   ivy(x+w*.4,y+h*.65,z+d*.5+14,w*.24,h*.39);
   ivy(x+s*(w*.5+12),y+h*.6,z+d*.41,d*.18,h*.45,1);
  }
- for(const z of [-917,-89,156,311,839])tree(-1200,-31,z,1.32,lime,true);
+ for(const z of [-917,-216,839])tree(-1200,-31,z,1.32,lime,true);
  for(const {x,z,w,d} of city.rails){
   const count=Math.floor(Math.max(w,d)/185);
   for(let j=0;j<count;j++){

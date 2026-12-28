@@ -1098,11 +1098,12 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./road-legacy.css?v=2419h">
 <script src="./race-echo.js?v=2419h"></script>
 <link rel="stylesheet" href="./tides.css?v=2420u">
-<script src="./rooms.js?v=2483"></script>
+<script src="./rooms.js?v=2487"></script>
 <script src="./road-stories.js?v=2465"></script>
 <script src="./campaign-action.js?v=2423"></script>
 <script src="./hidden-legends.js?v=2423"></script>
-<script src="./expeditions.js?v=2469"></script>
+<script src="./living-events.js?v=2487"></script>
+<script src="./expeditions.js?v=2487"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1111,14 +1112,14 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./legend-menu.css?v=2423">
 <script src="./legendary-gear.js?v=2423"></script>
 <script src="./legend-menu.js?v=2423b"></script>
-<script src="./deeds.js?v=2465"></script>
+<script src="./deeds.js?v=2487"></script>
 <script src="./field-maneuvers.js?v=2483"></script>
 <script src="./company-tactics.js?v=2423f"></script>
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
 <script src="./campaign-siege.js?v=2479"></script>
-<script src="./siege-art.js?v=2440"></script>
+<script src="./siege-art.js?v=2487"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
 <script src="./traversal.js?v=2461"></script>
@@ -1215,7 +1216,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./npc-performance.js?v=2421h"></script>
 <script src="./hub-dialogue.js?v=2428"></script>
 <link rel="stylesheet" href="./hub-tour.css?v=2434">
-<script src="./hub-tour.js?v=2481"></script>
+<script src="./hub-tour.js?v=2487"></script>
 <script src="./controller.js?v=2323"></script>
 <script src="./ui-icons.js?v=2479"></script>
 <script src="./face-options.js?v=2411d"></script>
@@ -1317,9 +1318,10 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./home-rescue.js?v=2465"></script>
 <script src="./bakers-row.js?v=2465"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
-<script src="./departures.js?v=2479"></script>
+<script src="lost-bell.js?v=2487"></script>
+<script src="./departures.js?v=2487"></script>
 <script src="./transit.js?v=2458"></script>
-<script src="./bellbridge.js?v=2481"></script>
+<script src="./bellbridge.js?v=2487"></script>
 <script src="./healer.js?v=2475"></script>
 <script src="./class-training.js?v=2474"></script>
 <script src="./prestige.js?v=2475"></script>
@@ -1328,7 +1330,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
 <script src="./frontier.js?v=2461"></script>
-<script src="./homecoming.js?v=2479"></script>
+<script src="./homecoming.js?v=2487"></script>
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2464"></script>
@@ -1357,7 +1359,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.486.1-test';
+const VERSION3D='2.487.0-coast';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -9378,6 +9380,7 @@ function updatePrisonFoe(e,dt,p,eff){
 }
 function updateCampaignElite(e,dt,p,eff){
  if(e.legendGuardian)BFHidden.phase(e);
+ if(e.tideWarden)BFLostBell.phase(e);
  const kit=BFCampaignElites.kits[e.ceKind];if(!kit)return;
  if(!MP.guest()){
   const target=enemyPartyTarget(e,p),living=target&&target.hp>0&&!target.downed&&!target.dead;
@@ -15473,7 +15476,7 @@ function killEnemy(e,weaponKill){
     burst(e.x,e.y+10,e.z,'#ff8a3a',18);
   }
   if(G._starterPractice&&Number.isSafeInteger(e.mid)&&!(G.starterDefeated||[]).includes(e.mid))(G.starterDefeated||(G.starterDefeated=[])).push(e.mid);
-  e.dead=true;e.defeatedAt=G.time;if(G.legendState||meta.fieldBook?.legends?.active)legendEvent("kill",e);if(e.legendGuardian&&isCampaignAdventure()&&!MP.active)claimHidden(e.legendGuardian); if(isCampaignAdventure()&&BFCampaignPatrols.killed(G,adventureStoryState(),e,{host:!MP.guest(),party:campaignParty(),notice:(title,text)=>presentStoryNotice({id:(G.patrolWork?.id||'combat')+':'+adventureStoryState().revision+':'+title,title,text,kind:'Task complete'})})){briarSync();questUpdate();} G.kills++; meta.totalKills=(meta.totalKills||0)+1;
+  e.dead=true;e.defeatedAt=G.time;if(G.legendState||meta.fieldBook?.legends?.active)legendEvent("kill",e);if(e.tideWarden&&isCampaignAdventure()&&!MP.active){bellClaim(8,3);toast("Bell recovered · Return to the west vault")}if(e.legendGuardian&&isCampaignAdventure()&&!MP.active)claimHidden(e.legendGuardian); if(isCampaignAdventure()&&BFCampaignPatrols.killed(G,adventureStoryState(),e,{host:!MP.guest(),party:campaignParty(),notice:(title,text)=>presentStoryNotice({id:(G.patrolWork?.id||'combat')+':'+adventureStoryState().revision+':'+title,title,text,kind:'Task complete'})})){briarSync();questUpdate();} G.kills++; meta.totalKills=(meta.totalKills||0)+1;
   if(meta.classId==='necromancer'&&!e.boss){ (G.corpses=G.corpses||[]).push({x:e.x,z:e.z,y:e.y,t:3.5,sourceType:e.type==='colossus'&&__BF_WORLD().theme==='marble'?'marblecolossus':e.type,sourceH:e.h,ranged:['archer','caster','frostlobber','sunpriest','royalarcanist','cragspitter','voidtether'].includes(e.type)}); G.lastSlainEnemy=G.corpses[G.corpses.length-1]; if(G.corpses.length>24) G.corpses.shift(); }   // fresh corpse for Raise the Dead
   if(e===G.sideGuardian){ G.sideTaskDone=true; SFX.achieve(); toast('The Thornheart falls — the old gate opens',null,'event-secret-rift'); openWay(); questUpdate(); }
   // Baseline kills give no mana; class-specific kill sustain remains in c2OnKill.
@@ -18260,7 +18263,7 @@ function updateWorld(dt){
   if(MP.active&&isCampaignAdventure()&&G.area===0)BFRoad.partyTick(G,meta,roadKit());
   if(!MP.active&&isCampaignAdventure()&&G.area>=0){
    BFRoad.tick(G,meta,roadKit());
-   if(G.expedition){BFExpedition.tick(G,dt,expeditionKit());BFHidden.tick(G,expeditionKit());BFAction.tick(G,expeditionKit())}
+   if(G.expedition){BFExpedition.tick(G,dt,expeditionKit());BFHidden.tick(G,expeditionKit());BFAction.tick(G,expeditionKit());BFMarch.tick(G,dt,expeditionKit())}
   }
   if(G._siege&&!MP.guest()&&isCampaignAdventure()&&G.area>=0)window.BFSiege?.step(G,dt,{
    clear:enemyMeleeClear,floor:floorAt,fx:playFx,burst,tag:addText,
@@ -18618,7 +18621,13 @@ function updateWorld(dt){
       G._footing={x:p.x,y:p.y,z:p.z,scene:G.enemies};
   }
   // fell into the hazard
-  if(p.y<-34||(G.bonusActive&&p.y<(G.lastSafe?.y||0)-180)){ lavaHit(); }
+  // On the spiral an uncontrolled fall used to land on the identical stair
+  // one revolution below. Keep the existing fall cost and avoid losing a floor.
+  const lostFlight=G.zone===7&&G.area===1&&G.ascent&&!G.ascent.ride&&!G.bonusActive&&
+    !MP.active&&!isPermadeath()&&!isHitless()&&!p.onGround&&p.vy<0&&
+    p.y<(G.lastSafe?.y||0)-365&&inLongAscent();
+  if(p.y<-34||lostFlight||(G.bonusActive&&p.y<(G.lastSafe?.y||0)-180)){lavaHit();}
+
   updateCrumbles(dt); updateGeysers(dt); updateBonusPhasers();
   if(G.shockwaves){ for(const sw of G.shockwaves){ if(sw.delay>0){ sw.delay=Math.max(0,sw.delay-dt); continue; }   // staggered quake rings hold, then march
       sw.life+=dt; sw.r+=(sw.spd||270)*dt;   // expanding boss slam ring (radial, or arc for a directional cleave)
@@ -20277,6 +20286,45 @@ function openLevelEntry(o){
   if(go&&o.ride){go.dataset.ride='1';go.textContent=o.ride;}
   if(go) go.onclick=()=>{ if(Date.now()-_offerT<ARM_MS) return; o.onEnter(); };
 }
+function discovery(key,bit,amount){
+ const b=meta.fieldBook||(meta.fieldBook=BFDeeds.read());
+ if((b[key]||0)&bit)return false;
+ b[key]=(b[key]||0)|bit;BFLegends.book(meta).scrap+=amount;
+ const cp=campaignCheckpoint();
+ if(cp&&cp===G._earningsCheckpoint){
+  const save=cp.state.fieldBook??=BFDeeds.read();save[key]=b[key];
+  const legend=save.legends??=BFLegends.read();
+  legend.scrap=BFLegends.book(meta).scrap;
+ }
+ persist();SFX.achieve();return true;
+}
+function bellClaim(bit,n){return discovery('tide',bit,n)}
+function bellVault(){
+ const found=BFLostBell.mask(meta),done=found&16,home=found&8;
+ releaseKeyboard();mode='menu';showGameUI(false);
+ showOverlayHTML('<div class="card" style="max-width:535px"><p class="ovkicker">West vault · Smuggler’s counter</p><h2 class="ovh">The ninth bell</h2><p style="font:18px/1.6 Georgia;color:#ebdaba;margin:20px">'+BFLostBell.hint(meta)+'</p><div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Leave</button><button class="bigbtn" id="bellBuy">'+(done?'1 salvage · 90 gold':home?'Return bell · Earn 5 salvage':'See city roads')+'</button></div></div>');
+ document.getElementById('backBtn').onclick=wsResume;
+ const buy=document.getElementById('bellBuy');buy.disabled=!!done&&meta.gold<90;
+ buy.onclick=()=>{
+  if(!done&&!home)return showRoadBoard(bellVault);
+  if(done&&meta.gold>=90){meta.gold-=90;BFLegends.book(meta).scrap++;persist();wsResume();toast('Bought 1 salvage');return}
+  if(home&&bellClaim(16,5)){wsResume();toast('The ninth bell rings again · +5 salvage')}
+ };
+}
+function copperKettle(){
+ const stage=G.hubArt.city.chapter;
+ const story=['The north stairs came down in the siege. Your father is safe. Blue flags on the west road will take you to the missing families.',
+ 'The first wagon in from Hollow Canyon brought the Smith home. Take the road by the red shields for the Keep.',
+ 'Hear the bell? The masons made it home. Take the left fork behind the tower to catch the mountain lift.',
+ 'Bram put the freight line back to work. His train runs from behind the bell to the foundry.',
+ 'The dockhands have new iron for the winch. Cross the east bridge and look for the first ship.',
+ 'Those fish on the quay are the first fresh catch in months. The second ship sails for the palace.',
+ 'The guard is gathering behind the tower. Did you see the red standards? That’s where the last march begins.',
+ 'Even the children know your story now. If you want to see how the city has changed, climb up to the bell.'][stage-1];
+ releaseKeyboard();mode='menu';showGameUI(false);
+ showOverlayHTML('<div class="card" style="max-width:590px"><p class="ovkicker">The Copper Kettle</p><h2 class="ovh">Emlyn, the innkeeper</h2><p style="font:19px/1.55 Georgia;color:#ffedce;margin:16px auto 24px">'+story+'</p>'+(MP.active?'':'<p style="font:16px/1.5 Georgia;color:#a5dfd8;margin:0 auto 20px"><b>Rumor · The ninth bell</b><br>'+BFLostBell.hint(meta)+'</p>')+'<div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Leave</button><button class="bigbtn" id="kettleRoads">Map of city roads</button></div></div>');
+ document.getElementById('kettleRoads').onclick=()=>showRoadBoard(copperKettle);document.getElementById('backBtn').onclick=wsResume;
+}
 function showRoadBoard(back=wsResume){
  const town=G;if(!town?.hubArt?.city)return;
  releaseKeyboard();mode='menu';showGameUI(false);
@@ -20951,7 +20999,7 @@ function rebuildWaystationSanctum(){
   syncHubUpgradeFixtures();
   // Captured before any renderer runs: these are testable approach points inside E's radius.
   G.hubArt.approaches=[{id:'crownfall',x:610,z:1448,tx:610,tz:1518},{id:'waystone',x:0,z:100,tx:0,tz:30},
-    ...G.gates.map(g=>({id:(g.side?'side-':'gate-')+g.zi,x:g.x+(g.road?60:0),z:g.z+(g.road?0:64),tx:g.x,tz:g.z})),
+    ...G.gates.map(g=>({id:(g.side?'side-':'gate-')+g.zi,x:g.x+(g.road&&g.zi!==0?60:0),z:g.z+(g.road?g.zi===0?-60:0:64),tx:g.x,tz:g.z})),
     ...G.hubNpcs.map(n=>({id:n.id,x:n.x+(n.district==='undercroft'?0:n.x<0?70:-70),z:n.z+(n.district==='undercroft'?-70:0),tx:n.x,tz:n.z})),
     {id:'tinkerer',x:-806,z:706,tx:-806,tz:644}];
 }
@@ -21753,6 +21801,14 @@ function visitTides(type){
 }
 function expeditionKit(){
  return {
+  near:(p,o)=>BFCampaignInteraction.reachable(G,p,o),
+  win:n=>discovery('march',1<<n,2),
+  wave:(a,r)=>{
+   for(const e of G.enemies)if(e.active&&!e.dead&&!e.boss&&e.hp>0&&Math.abs(e.y-a.y)<86&&Math.hypot(e.x-a.x,e.z-a.z)<r){
+    e.stunT=Math.max(1.7,e.stunT||0);
+    burst(e.x,e.y+30,e.z,'#a9dbfb',6);
+   }
+  },
   notice:(title,body)=>{
     // The rescue and the quest card already explain the first objective.
     if(G.rescue&&title===G.expedition?.story?.[0])return;
@@ -21882,6 +21938,11 @@ function updateInteract(){
     for(const n of G.hubNpcs) if(!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas')))consider(n.x,n.z,110,()=>({anchorNpc:n,x:n.x,z:n.z,y:(n.y||0)+(n.direct?155:142),service:n.role||'',label:(hubGateLocked(n)?(n.name+' — clear a zone first'):(n.verb||('Talk to '+n.name))),act:hubGateLocked(n)?(()=>toast('The '+n.name+' is an optional trial, and harder than the road. Clear a zone first.')):n.direct?n.open:()=>openNpcTalk(n)}));
     if(G.hub&&!G.riftHall&&!G.sparringRoom)consider(0,30,100,()=>({x:0,z:30,y:92,label:'Use the Waystone · Heal & travel',act:activateHubWaystone}));
     if(G.hubArt?.city){
+     if(!MP.active){
+      if(G.p.y>=151)consider(-2290,669,88,()=>({x:-2290,y:263,z:669,label:'Read the bellmaker’s mark',act:()=>{bellClaim(1,1);toast(BFLostBell.hint(meta))}}));
+      consider(-2950,1080,99,()=>({x:-2950,y:151,z:1080,label:'Visit the smugglers’ vault',act:bellVault}));
+     }
+     consider(-1095,135,108,()=>({x:-1095,z:135,y:128,label:'Talk to Emlyn',button:'INN',service:'Copper Kettle · News and roads',act:()=>copperKettle()}));
      BFGuild.options(G,consider,()=>guildBoard(),j=>guildService(j));
      const rail=G.hubArt.city.foreman;
      if(rail)consider(rail.x,rail.z,82,()=>({x:rail.x,y:157,z:rail.z,label:'Foreman Bram · Emberdeep',service:'Freight train to the Iron Halls',button:'TRAIN',act:()=>openGateEntry(G.gates.find(q=>q.zi===4&&!q.side))}));
@@ -21905,7 +21966,9 @@ function updateInteract(){
   const storyInteraction=briarInteract();if(storyInteraction)it=storyInteraction;
   const windbreak=canyonWindInteract();if(windbreak)it=windbreak;
   const shardInteraction=riftShardInteract();if(shardInteraction)it=shardInteraction;
+  if(!it&&!MP.active&&G.expedition&&isCampaignAdventure()&&G.area>=0)it=BFLostBell.prompt(G,meta,{...expeditionKit(),spawn:spawnEnemy,claim:bellClaim,near:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
   if(!it&&!MP.active&&G.expedition&&isCampaignAdventure()&&G.area>=0)it=BFHidden.interact(G,meta,{...expeditionKit(),spawn:spawnEnemy,shop:meetLantern,near:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
+  if(!it&&!MP.active&&G.expedition&&isCampaignAdventure())it=BFMarch.interact(G,expeditionKit());
   if(!it&&!MP.active&&G.expedition)it=BFExpedition.interact(G,expeditionKit());
   if(!it&&BFDragonRiding.allowed(G)&&meta.petActive==='sunwing'&&G.pet?.id==='sunwing'&&G.p.onGround&&!G.pet.dead&&Math.hypot(G.pet.x-p.x,G.pet.z-p.z)<180)it={x:G.pet.x,y:G.pet.y+80,z:G.pet.z,label:'Mount Sunspire Dragon',act:toggleDragonRide};
   if(!it&&!MP.active&&(inReturnHub()||isCampaignAdventure()))it=window.BFRefuge?.interact(G,meta,visitRefuge);
@@ -25969,6 +26032,7 @@ function render(t){
   if(mode==='inspection'&&document.getElementById('deepRoom')?.open)return;
   window.BFFieldFocus?.present(G,mode==='play'&&!backgroundMenuMode);
   window.BFSiege?.present(G,mode,backgroundMenuMode);
+  BFMarch.show(G,mode==="play"&&!backgroundMenuMode&&!G?.storyState?.conversation);
   window.BFAerth?.frame(G,!G?.iceRun?.active&&mode==='play'&&!backgroundMenuMode,MP.active,meta,G&&curZone()?.id);
   if(mode!=='play')window.BFNpcNames?.clear();
   document.body.classList.toggle('sprint-racing',!!G?.bonusActive&&mode==='play');
@@ -27735,7 +27799,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2483","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2481","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2483","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2478","./district-art.js?v=2455":"./district-art.js?v=2478","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2485","./npc3d.js?v=2412a":"./npc3d.js?v=2485","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2481","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2481"}}</script>
+<script type="importmap">{"imports":{"./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2483","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2487","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2483","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2478","./district-art.js?v=2455":"./district-art.js?v=2478","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2487","./npc3d.js?v=2412a":"./npc3d.js?v=2487","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2481","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2459","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2343","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2459","./hub-art.js?v=2458":"./hub-art.js?v=2487"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

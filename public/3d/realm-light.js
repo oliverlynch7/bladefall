@@ -1,3 +1,4 @@
+import {country,weather} from './far-country.js?v=2487';
 import * as T from './three.module.js';
 // Zenith, horizon, distant ridge, near ridge, light, air, drifting motes.
 const sets={
@@ -106,18 +107,18 @@ function paint(key,p,seed){
 }
 function addSky(key,p,seed){
  const map=paint(key,p,seed);
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{pan:{value:map},time:{value:0}},
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{tint:{value:new T.Color(1,1,1)},pan:{value:map},time:{value:0}},
  vertexShader:'varying vec3 dir;void main(){dir=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}',
- fragmentShader:`varying vec3 dir;uniform sampler2D pan;uniform float time;
+ fragmentShader:`varying vec3 dir;uniform vec3 tint;uniform sampler2D pan;uniform float time;
  void main(){vec3 n=normalize(dir);vec2 uv=vec2(.5+atan(-n.x,-n.z)/6.283185,.5+asin(n.y)/3.141593);
  #ifdef CURTAIN
  float k=smoothstep(.53,.60,uv.y);uv.x+=k*.014*sin(time*.19+uv.x*45.);
  #endif
- gl_FragColor=texture2D(pan,uv);
+ gl_FragColor=texture2D(pan,uv)*vec4(tint,1.);
  #include <colorspace_fragment>
  }`,defines:['ice','void'].includes(key)?{CURTAIN:1}:{}});
  const mesh=new T.Mesh(new T.SphereGeometry(1,48,24),m);mesh.frustumCulled=false;mesh.renderOrder=-100;
- return {mesh,tick(t){m.uniforms.time.value=t},dispose(){map.dispose();mesh.geometry.dispose();m.dispose()}}
+ return {mesh,tint:m.uniforms.tint.value,tick(t){m.uniforms.time.value=t},dispose(){map.dispose();mesh.geometry.dispose();m.dispose()}}
 }
 // Patch only scenery materials. Shared materials are restored when the map is released.
 function surfaces(root,key,p){
@@ -183,7 +184,14 @@ function drift(key,p){
 import {buildDistrict} from './district-art.js?v=2455';
 export function dress(scene,root,w){
  const g=window.__BF3?.G;
- if(!g||g.briarDistrict&&!w.bonus&&!g.voyage||g.devBriar||g.devKeep)return;
+ if(!g||g.devBriar||g.devKeep)return;
+ if(g.briarDistrict&&!w.bonus&&!g.voyage){
+  const p=sets.meadow.split(' ').map(v=>'#'+v),skyline=country(root,'meadow',p,817);
+  const climate=weather(scene,root,'meadow',p,817,null,skyline,false);
+  const before=root.userData.dispose,state={key:'meadow',horizon:skyline.triangles};window.__BFRealms=state;
+  root.userData.dispose=()=>{climate.dispose();skyline.dispose();before?.()};
+  return world=>{if(world.p)climate.tick(g.time||0,world.p,g,null,state)};
+ }
  const key=biome(w,g),p=sets[key].split(' ').map(s=>'#'+s);
  const route=w.bonus||g.voyage||g.sparringRoom?null:g.crossroads;
  const id=route?.id||w.escape||g.trial||g.areaName||key;
@@ -203,18 +211,20 @@ export function dress(scene,root,w){
   if(o.isDirectionalLight){o.color.lerp(new T.Color(p[4]),.22);o.intensity*=1.11}
  });
  if(sky)root.add(sky.mesh);
+ const hills=sky&&!['crypt','void'].includes(key)?country(root,key,p,seed):null;
  root.add(air.mesh);
  const extras=ornament(root,w,key,p),district=buildDistrict(root,g,w,route,key,p,seed),before=root.userData.dispose;
- const state={key,id,route,rooms:district.rooms,instances:district.instances,links:route?.steps.length||0};
+ const state={key,id,route,horizon:hills?.triangles||0,rooms:district.rooms,instances:district.instances,links:route?.steps.length||0};
+ const climate=weather(scene,root,key,p,seed,sky,hills,riverTown);
  window.__BFRealms=state;
  root.userData.dispose=()=>{
-  restore();scene.fog=oldFog;sky?.dispose();air.dispose();extras.dispose();district.dispose();
+  climate.dispose();hills?.dispose();restore();scene.fog=oldFog;sky?.dispose();air.dispose();extras.dispose();district.dispose();
   if(window.__BFRealms===state)window.__BFRealms=null;
   before?.()
  };
  return world=>{
   const t=window.__BF_META?.().reduceMotion?0:(g.time||0);
-  extras.tick(t);sky?.tick(t);if(world.p){air.tick(t,world.p);district.tick(t,world.p)}
+  extras.tick(t);sky?.tick(t);if(world.p){climate.tick(t,world.p,g,air,state);if(air.mesh.visible)air.tick(t,world.p);district.tick(t,world.p)}
  }
 }
 // Details follow existing props, leaving the floor and collision map alone.

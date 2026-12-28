@@ -8,7 +8,7 @@ function stops(g,stone){
  const a=[{id:'bellbridge',name:'Welcome to Bellbridge',text:'Bellbridge is our Waystation. The market is safe. As people return, they repair the roads beyond the square.',x:0,z:100,overview:true},
  {id:'waystone',name:'The Waystone · fast travel',text:'This crystal is your travel menu. Use it to jump straight to places you can already visit. New places become available as you complete the story.',...stone,facing:0}];
  const gates=(g.gates||[]).filter(n=>!n.side),next=gates.find(n=>n.open&&!n.done)||gates[0];
- if(next)a.push({id:'road',name:next.name,text:'Follow the gold marker to the next open road, or choose a destination at the Waystone.',x:next.x,y:next.y||0,z:next.z,facing:0});
+ if(next)a.push({id:'road',name:next.name,text:(window.BFDepartures.routes[next.zi]?.[1]||'')+' Follow the gold arrows or use the Waystone.',x:next.x,y:next.y||0,z:next.z,facing:next.zi===0?Math.PI:next.road?Math.PI/2:0});
  if(g.hubArt?.city){
   const c=g.hubArt.city;
   a.push({id:'supplyDesk',name:'Rebuild Bellbridge',text:'Bring Supply Crates here. Each main region earns two crates and each side adventure earns one. Pick a project to see its cost and what it adds to the city.',x:-206,z:40,y:0,facing:0});

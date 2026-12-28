@@ -23,6 +23,10 @@ function floor(room,sideRoom){
  }
  assert.equal(linked.size,parts.length,where+' disconnected floor');
 }
+const controls=outline(plans[9][8]);
+for(const x of [-427,535])for(let z=-4700;z>=-5180;z-=12){
+ assert(controls.some(([X,Z,w,d])=>Math.abs(x-X)<=w/2&&Math.abs(z-Z)<=d/2),'unsafe cooling controls walkway '+[x,z]);
+}
 for(const plan of plans)for(const room of plan){floor(room,false);regular++}
 for(const s of Object.values(sides))for(const [name,x,z,y,w,d,shape]of s.rooms){
  floor({name,x,z,w,d,shape},true);side++

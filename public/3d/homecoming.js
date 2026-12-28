@@ -85,5 +85,5 @@ window.BFHomecoming=(()=>{
  }
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
  window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});
- return {arrive,step,camera,hide,thanks,hammer,get night(){return night}};
+ return {arrive,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
 })();

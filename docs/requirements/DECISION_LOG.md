@@ -2928,3 +2928,24 @@ U-2485 verification · 2.485.0-bond · Ten individually sculpted companions with
 U-2486 · 2026-12-27 · Oliver asked “Also please add a test mode where I can jump into any level immediately from the title screen and change my character level and equipment and class and rank at will. And I should be able to jump into any level and any sub-level as well, and also the hub, or into any bonus level just from a menu, so I can, like, quick travel to test out new updates to levels and stuff.” Plan to add Test Mode beside the title actions, a return shortcut from play, a searchable menu drawn from ZONES, TRIALS, the hub and bonus routes, and an editable temporary character. Use real entry functions and equipment rules. Keep the session offline with saves isolated and test old-save integrity in a real browser.
 
 U-2486 verification · 2.486.0-test · Test Mode launches from the title with a temporary solo hero. Search 70 destinations, change class, rank, level, equipment and companion, and use F6 or Pause to travel again. Tested the title, quick travel, in-place changes, exit and resume with an isolated earlier Mage save and a fresh browser context. Local assisted browser checks reached all 70 selections, tried 183 class and weapon pairings and found no changes to saved data. Fixed weapon rerolls, mouse capture while using the menu and blocked input during fast travel. Passed 86 regression scripts. These are entry and loadout checks, not full level completions or physical mobile testing.
+
+U-2487 + U-2488 · 2026-12-28 · Source in USER_SOURCE_2026-12-28-living-world.md. Approved Living World sequence supersedes the compact island hub. Keep existing service, unlock, transit and save contracts. Plan and acceptance checks in order
+1. Build a coastal city with inland exits and mountain backdrop. Measure playable area and check physical entrances.
+2. Automatically guide the next road from arrival. Check all eight departures at the appropriate unlock.
+3. Add moving residents and work scenes. Check paths, visibility and cost.
+4. Show eight stages of restoration and respect purchased improvements.
+5. Give each region distant terrain and measure low detail.
+6. Add local weather and time with readable combat and motion controls.
+7. Provide optional routes, secrets and rewards with repeat protection.
+8. Stage a distinct playable event in each main chapter. Check progress, reload and completion.
+P · Menu proposals for review. Compare direct services and visible quests, few clicks and full-screen fit with the existing pause structure. Verify a fresh campaign, old saves, push to main and check live.
+
+U-2487 work log · 2.487.0-coast · Local implementation
+1–2 · Built Bellbridge’s coast, neighborhoods, mountain range, far roads and wayfinding. Tested 238 geometry walks, 64 fully open and four early arrival pairs in assisted browser checks.
+3–4 · Added residents, the Copper Kettle and eight stages of recovery. Purchased civic works still use the Supply Crate ledger.
+5–6 · Added parallax ridges and local weather tied to city time. On Low, the sampled city camera changed from 478 calls and 703,212 triangles to 332 calls and 431,952. Spot checked all eight region entrances and reduced motion. Counts measure renderer workload only.
+7–8 · Added the ninth bell mystery and eight optional chapter events. First fresh Mage run revealed that the descent competed with the forward route through Frostfell. Moved its entrance onto the side route and added explicit boarding for both rides. Restarted with optional activities separated from campaign progression.
+
+U-2487 verification · 2.487.0-coast · Local browser, isolated prior Mage and fresh characters. Assisted runs from creation through all eight chapters, with simulated input, accelerated time and checkpoint retries. The first two clears finished at levels 19 and 21. Another run with a melee Frostbrand stalled at the King while the automated player waited out of range for a counter. Recovered deep falls on the Long Ascent and closed a gap by the Cooling Controls. Walked both edges after repair. Checked local WebRTC rejoin and boss state. Staged separate tests of all eight optional solo events and the bell clues with a forced side boss defeat. These do not measure unaided navigation, hardware performance or public matchmaking.
+
+U-2488 review · The interactive preview at /3d/menu-preview.html uses sample data. Companion shop, My pets and Quests are peers. Settings shows one category at a time. Tested 13 states at six viewport sizes. Existing game menus stay in place for review. The current Beastkeeper, Trainer, Waystone and key bindings are priorities for conversion.

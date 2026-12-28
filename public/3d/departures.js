@@ -2,12 +2,13 @@
 // Departures reference the existing gate objects. No new progression flags.
 (function(root){
  'use strict';
- const board={x:-592,z:-225},roads=[-529,-304,570];
- const sites=roads.map(z=>[-1110,z]).concat([[-463,-1760],[0,-1760],[1510,-640],[2110,-640],[463,-1760]]);
+ const board={x:-592,z:-225};
+ const sites=[[1160,2370],[-3360,-304],[-2720,2020],[-463,-1760],[0,-1760],[1510,-640],[2110,-640],[463,-1760]];
+ const roads=sites.slice(0,3).map(p=>p[1]);
  const routes=[
-  ['Harvest Road','Beyond the mill, follow the wheat sheaves home.','Open the city gate.'],
-  ['Windward Road','Follow the blue cloth past the milestones.','Break the Brute’s blockade at the city gate.'],
-  ['Shield Causeway','Head south past the forge to the red shields.','Free the prisoners in Hollow Canyon to reopen the causeway.'],
+  ['Harvest Road','Cross Bell Bridge south of the market. Follow the sheaves home.','Open the city gate.'],
+  ['Windward Road','Take the avenue west past the mill. Follow blue swallowtails to Windward Gate.','Break the Brute’s blockade at the city gate.'],
+  ['Shield Causeway','Head west to the red shields. Cross the stone bridge and turn right.','Free the prisoners in Hollow Canyon to reopen the causeway.'],
   ['High lift','Take the stairs north. Turn left at the bell.','Free the masons in Ruined Keep to rebuild the high road.'],
   ['Freight siding','Climb the north stairs. Foreman Bram waits on the far side of the bell.','The mountain patrol must clear Frostfell for the freight crew.'],
   ['Tidewatch pier','Take the eastern bridge and turn north. The Grey Petrel flies blue flags at the first pier.','Bring iron from Emberdeep to mend the harbor winch.'],
@@ -24,20 +25,18 @@
   return rows;
  }
  function arrive(g,i){
-  if(!g?.hubArt?.city||i<0||i>7||i>=3&&!g.gates.some(q=>q.zi===i&&q.open&&!q.side))return;
-  const west=i<roads.length;
-  const harbor=i===5||i===6;
-  const p=west?{x:-753,y:0,z:roads[i]}:{x:sites[i][0],y:harbor?0:72,z:harbor?-487:-1600};
-  Object.assign(g.p,p,{yaw:west?Math.PI/2:0,vx:0,vz:0,vy:0,onGround:true});
+  if(!g?.hubArt?.city||i<0||i>7||!g.gates.some(q=>q.zi===i&&q.open&&!q.side))return;
+  const [x,z]=sites[i],harbor=i===5||i===6;
+  const p=i===0?{x,z:z-244,y:0}:i<3?{x:x+238,z,y:0}:{x,y:harbor?0:72,z:harbor?-487:-1600};
+  Object.assign(g.p,p,{yaw:i===0?Math.PI:i<3?Math.PI/2:0,vx:0,vz:0,vy:0,onGround:true});
   g.cam={...p};g.camYaw=g.p.yaw;g.camPitch=.16;g.lastSafe={...p};
  }
  function crossing(g){
   if(!g?.hubArt?.city)return;
-  if(g.p.x>-1050)g.westCrossed=false;
-  if(g.p.x>-1144||g.westCrossed||g.p.dead||g.p.downed)return;
-  const gate=g.gates.find(q=>q.road&&q.open&&Math.abs(q.z-g.p.z)<73);
-  if(!gate)return;
-  g.westCrossed=true;return gate;
+  const gate=g.gates.find(q=>q.road&&q.open&&(q.zi===0?g.p.z>q.z-3&&Math.abs(g.p.x-q.x)<106:g.p.x<q.x+3&&Math.abs(g.p.z-q.z)<106));
+  if(!gate){if(g.roadCrossed&&distance(g.p,g.roadCrossed)>120)g.roadCrossed=null;return;}
+  if(g.roadCrossed||g.p.dead||g.p.downed)return;
+  g.roadCrossed=gate;return gate;
  }
  function pin(g,i){
   const q=g.gates.find(o=>o.zi===i&&o.open&&!o.side);if(!q)return false;
@@ -61,7 +60,9 @@
   const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
   const points=[{x:gate.x,z:gate.z+(gate.road?0:81),left:0}];
   const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
-  for(const z of roads)sign(-756,z,'West road');
+  for(const [x,z] of [[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
+   sign(x,z,z>900&&x>770?'Bell Bridge':x<-1750&&z>250?'Shield Causeway':x<-950?'Windward Road':market);
+  sign(-756,-304,'Windward Road');
   for(const z of [-451,-258,4,301,608])sign(-346,z,market);
   sign(-668,-308,market);sign(-665,-510,market);sign(-645,576,market);
   for(const x of [-398,-97,97,398,693])sign(x,-63,market);
@@ -89,7 +90,7 @@
    open.delete(best);reachable.push(best);
    for(const a of open){
     const length=best.left+distance(a,best);
-    if(length<a.left&&visible(g,a,best))a.left=length;
+    if(length<a.left&&visible(g,a,best)){a.left=length;a.next=best}
    }
   }
   signs.set(gate,reachable);return reachable;
@@ -97,6 +98,8 @@
  function target(g){
   const q=g?.departure;if(!q||!g?.hubArt?.city||!g.gates.includes(q)||!q.open)return null;
   const p=g.p,points=signs.get(q)||streetPlan(g,q);
+  const cached=g.cityGuide;
+  if(cached&&cached.q===q&&distance(p,cached)<7)return cached.answer;
   let next=null,cost=Infinity;
   for(const padding of [21,13]){
    for(const a of points){
@@ -108,11 +111,15 @@
    }
    if(next)break;
   }
-  if(!next||!next.left&&(q.road||distance(p,q)<93))return {...q,navLabel:routes[q.zi][0]};
-  return {x:next.x,z:next.z,y:root.BFBellbridge.height(next.z)+46,navLabel:next.label||routes[q.zi][0]};
+  const name=q.name||routes[q.zi][0];
+  const answer=!next||!next.left&&(q.road||distance(p,q)<93)?{...q,navLabel:name}:
+   {x:next.x,z:next.z,y:root.BFBellbridge.height(next.z)+46,navLabel:name};
+  g.cityGuide={x:p.x,z:p.z,q,answer,next};
+  return answer;
  }
- const pinXY=(x,z)=>[(x+1300)/8+14,(z+2090)/8+10];
- function map(rows,p,focus){
+ const pinXY=(x,z)=>[(x+3490)/13+21,(z+1900)/12.5+21];
+ function map(rows,g,focus){
+  const p=g.p;
   const dot=(x,z,r,c)=>'<circle cx="'+x+'" cy="'+z+'" r="'+r+'" fill="'+c+'"/>';
   const tag=(x,y,str,col,size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+col+'">'+str+'</text>';
   const seal='#f9ca72',blue='#91dbd0',paper='#efe6c8';
@@ -121,22 +128,30 @@
    const [x,y]=pinXY(q.x,q.z),hot=q.i===focus;
    return '<g>'+dot(x,y,hot?14:11,hot?seal:q.open?blue:'#798990')+dot(x,y,hot?11:9,'#0d2431')+tag(x,y+4,q.i+1,hot?seal:paper,12)+'</g>';
   }).join('');
-  const land=(x,z,w,d,c)=>{const [a,b]=pinXY(x,z);return '<rect x="'+a+'" y="'+b+'" width="'+w/8+'" height="'+d/8+'" rx="5" fill="'+c+'" stroke="#b19361" stroke-width="1.5"/>'};
+  const parcels=g.hubArt.city.parcels.map(r=>{
+   const [x,y]=pinXY(r.x-r.w/2,r.z-r.d/2);
+   const c=!r.open?'#213036':r.kind==='bridge'||r.kind==='gangway'?'#ac875c':r.z<-649?'#364654':r.x>1250?'#324c4c':r.z>890?'#41493a':'#514839';
+   return '<rect x="'+x+'" y="'+y+'" width="'+(r.w/13+.6)+'" height="'+(r.d/12.5+.6)+'" fill="'+c+'"/>';
+  }).join('');
+  const choose=rows[focus],line=[];
+  if(choose?.open){
+   const view={...g,departure:choose.gate};target(view);line.push([px,py]);
+   for(let a=view.cityGuide?.next;a;a=a.next)line.push(pinXY(a.x,a.z));
+   line.push(pinXY(choose.x,choose.z));
+  }
   return `<svg viewBox="0 0 496 410" role="img" aria-label="Bellbridge street plan. North is up. The gold diamond marks your position.">
    <defs><pattern id="current" width="38" height="19" patternUnits="userSpaceOnUse"><path d="M0 9q9-6 19 0t19 0" fill="none" stroke="#3f8192" stroke-opacity=".33"/></pattern></defs>
    <rect width="496" height="410" rx="10" fill="#0a293a"/><rect width="496" height="410" fill="url(#current)"/>
-   ${land(-920,-650,1840,1540,'#3d3e37')}${land(-760,-1900,1520,890,'#273947')}${land(1280,-770,1130,1380,'#274346')}
-   <path d="M176 147v46M287 260h63" stroke="#a7824f" stroke-width="24"/>
-   <path d="M176 148v46M287 260h63" stroke="#382e23" stroke-width="17"/>
-   <g stroke="#947e58" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M119 51v55h115V51M176 51V76M176 106v118M176 232v119M88 224H266M88 205v137M86 260h265l15-18v-51M350 260h90V191"/>
-    ${roads.map(z=>'<path d="M38 '+pinXY(0,z)[1]+'H93"/>').join('')}
-   </g>
-   ${dot(176,100,19,'#132835')}${dot(176,100,9,seal)}${dot(176,275,12,'#81cbd0')}${dot(176,275,7,'#0b293b')}
-   ${tag(176,141,'WATCHTOWER',paper)}${tag(188,239,'MARKET',paper)}
-   ${tag(406,297,'TIDEWATCH',paper)}${tag(170,345,'South court',paper)}
-   ${tag(90,279,'Supplies',seal,11)}${tag(403,82,'N',paper,15)}
-   <path d="M403 90l-9 35 9-7 9 7z" fill="#eac487"/>
+   <path d="M0 0H392L407 21 392 61 403 103 390 133 406 175 384 209 390 242 401 265 412 303 410 326 440 380 460 410H0Z" fill="#243835" stroke="#48645b" stroke-width="2"/>
+   <path d="M8 72 53 21 68 40 92 7 133 68 150 43 164 58 194 17 220 54M300 38 320 10 338 37 349 24 368 50" fill="#314645" stroke="#67817d" stroke-width="2"/>
+   <path d="M73 33 92 7 109 32 95 24 90 27 86 22ZM181 34 194 17 206 34 192 28Z" fill="#b1c9be"/>
+   ${parcels}
+   <path d="M32 149H290V58H254V27M290 58V27M290 58H325V27M290 149V170H451V61M406 170V61M290 170V299M290 232H378V363M136 149V335H80" stroke="#a89062" opacity=".72" fill="none" stroke-width="7" stroke-linejoin="round"/>
+   <polyline points="${line.join(' ')}" fill="none" stroke="#75e7ff" stroke-width="3" stroke-dasharray="6 3"/>
+   ${tag(278,108,'WATCHTOWER',paper)}${tag(273,211,'MARKET',paper)}
+   ${tag(427,199,'TIDEWATCH',paper)}${tag(290,278,'Challenge Court',paper)}
+   ${tag(136,127,'Windward',paper)}${tag(147,310,'Shieldfields',paper)}${tag(438,275,'N',paper,15)}
+   <path d="M438 281l-8 27 8-6 8 6z" fill="#eac487"/>
    ${marks}<path d="M0 -9L8 0 0 9 -8 0Z" transform="translate(${px} ${py})" fill="#ffca59" stroke="#251f19" stroke-width="2"/>
    ${tag(248,398,'◆   Your position',seal,13)}
   </svg>`;
@@ -146,7 +161,7 @@
   const draw=i=>{
    const q=rows[i];if(!q)return;
    const card=el;
-   card.querySelector('.pass-chart').innerHTML=map(rows,g.p,i);
+   card.querySelector('.pass-chart').innerHTML=map(rows,g,i);
    for(const b of card.querySelectorAll('[data-road]'))b.setAttribute('aria-pressed',String(+b.dataset.road===i));
    card.querySelector('.pass-title').textContent=q.title;
    card.querySelector('.pass-note').textContent=q.open?q.guide:q.lock;

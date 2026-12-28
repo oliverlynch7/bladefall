@@ -115,7 +115,7 @@ const plans=[
  1342 -3655 750 1198 gantryW flagN
  2370 -3585 756 694 spurE cageE
  2080 -4920 766 728 slipS deskN
- 26 -4898 1106 1140 millN pipeE
+ 26 -4898 1106 1140 controlsN pipeE
  -1115 -5298 550 466 hookW pipeW
  -41 -6530 975 908 bastionN archW`,
  // Coast. Spit, broken decking, hollow headland, tidal pool and burial beach.
@@ -198,6 +198,9 @@ const shapes={
  // Village streets and forest clearings. Leave generous routes around the shoulders.
  greenway:[[4,46,0,13],[6,63,13,22],[15,89,22,32],[6,100,32,64],[0,90,64,76],[10,68,76,87],[44,72,87,100]],
  garden:[[30,70,0,12],[17,83,12,23],[6,94,23,35],[0,100,35,62],[6,94,62,77],[17,83,77,89],[30,70,89,100]],
+ // The two remote switches send players along the sides of this platform.
+ // Only the ends have open machinery bays. Keep the crosswalk flush on both sides.
+ controls:[[0,21,0,22],[35,61,3,22],[78,100,0,22],[0,100,22,76],[0,37,76,99],[64,100,76,99]],
  mill:[[0,21,0,22],[35,61,3,22],[78,100,0,22],[0,100,22,41],[13,93,41,63],[0,100,63,76],[0,37,76,99],[64,100,76,99]],
  crescent:[[6,40,0,13],[0,63,13,23],[0,84,23,34],[13,94,34,48],[24,100,48,70],[11,96,70,83],[3,80,83,94],[0,45,94,100]],
  leaves:[[7,39,0,17],[65,92,3,17],[0,100,17,32],[11,94,32,49],[0,81,49,68],[17,95,68,81],[28,100,81,92],[47,77,92,100]],

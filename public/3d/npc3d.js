@@ -10,6 +10,7 @@ export function buildNpcActor(id,standard=false){return makeCharacter(id,standar
 
 function entriesFor(g){
  const entries=npcEntries(g,{campaign:!!window.__BF3?.isCampaignAdventure?.(),thomasPose:waystationScene(g)?window.BFSocial?.npcPose('thomas'):null});
+ if(g.expedition&&window.BFMarch)entries.push(...window.BFMarch.company(g));
  if(g.hubArt?.city?.crew?.length)entries.push(...window.BFTransit.column(g));
  if(g.hubArt?.city?.foreman)entries.push(g.hubArt.city.foreman);
  if(g.arena){

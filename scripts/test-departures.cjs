@@ -18,20 +18,20 @@ for(const legacy of [false,true])for(let stage=1;stage<=8;stage++){
   if(!r.open)assert(r.lock.length>20);
  }
  for(let i=0;i<3;i++){
-  const r=rows[i];R.arrive(g,i);
-  assert(g.p.x===-753&&g.p.z===r.z&&g.p.yaw===Math.PI/2);
-  g.westCrossed=false;
-  for(let x=-753;x>=-1148;x-=4){
-   g.p.x=x;
-   const blocked=g.walls.some(o=>Math.abs(x-o.x)<o.w/2+14&&Math.abs(r.z-o.z)<o.d/2+14);
-   if(!r.open&&x<-880)break;
-   assert(!blocked,'blocked gate '+i+' at '+x);
-   if(x<-920)assert(g.segments.some(o=>Math.abs(x-o.x)<=o.w/2&&Math.abs(r.z-o.z)<=o.d/2));
+  const r=rows[i];g.p={};R.arrive(g,i);
+  if(!r.open)assert.deepEqual(g.p,{});
+  else assert(g.p.yaw===(i===0?Math.PI:Math.PI/2));
+  g.roadCrossed=null;
+  const step=k=>Object.assign(g.p,{x:r.x+(i?k:0),z:r.z-(i?0:k)});
+  for(let k=236;k>0;k-=4){
+   const {x,z}=step(k);
+   const hit=g.walls.find(o=>Math.abs(x-o.x)<o.w/2+14&&Math.abs(z-o.z)<o.d/2+14);
+   if(!r.open&&hit?.hubFixture==='closed gate')break;
+   assert(!hit,'blocked gate '+i+' at '+x+' '+z+' '+hit?.hubFixture);
+   assert(g.segments.some(o=>Math.abs(x-o.x)<=o.w/2&&Math.abs(z-o.z)<=o.d/2));
   }
-  g.p.x=-1148;
-  assert.equal(!!R.crossing(g),r.open);assert(!R.crossing(g));
-  g.p.x=-980;assert(!R.crossing(g));
-  g.p.x=-1148;assert.equal(!!R.crossing(g),r.open);
+  step(0);assert.equal(!!R.crossing(g),r.open);assert(!R.crossing(g));
+  step(180);assert(!R.crossing(g));step(0);assert.equal(!!R.crossing(g),r.open);
  }
 }
 console.log('All 8 clearance states and old heroes matched. Three physical road approaches, return headings and repeat crossing latches passed.');
@@ -69,10 +69,10 @@ for(let stage=1;stage<=7;stage++){
    else R.arrive(g,start);
    const p=g.p;
    const info=()=>JSON.stringify({stage,start,n,x:p.x,z:p.z,guide:R.target(g)});
-   for(let frame=0;frame<1350;frame++){
+   for(let frame=0;frame<2300;frame++){
     const q=R.target(g),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
     if(q.zi===n&&d<70)break;
-    assert(d>0&&frame<1349,info());
+    assert(d>0&&frame<2299,info());
     p.x+=dx/d*5;p.z+=dz/d*5;
     const hit=g.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+14&&Math.abs(p.z-o.z)<o.d/2+14);
     if(hit)assert.fail(info()+' blocked by '+hit.hubFixture);

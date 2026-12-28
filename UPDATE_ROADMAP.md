@@ -4731,3 +4731,10 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-27 · 2.486.1-test
 
 - Moved the Test Mode shortcut clear of Pause on portrait screens. Checked a fresh Healer at the Brute and in Rift Hall at 390 by 730.
+
+## 2026-12-28 · 2.487.0-coast
+
+- Bellbridge extends inland from the eastern harbor. Follow the marked road, consult the route board or use the Waystone. Visit the Copper Kettle and see neighborhoods recover after campaign victories.
+- Added distant terrain, changing regional weather, the ninth bell mystery and one optional solo encounter in each main chapter. Discoveries pay once per hero.
+- Moved the Frostfell ride off the main route. Both rides require boarding confirmation. Closed a gap near the cooling controls and shortened the recovery from deep falls on the Long Ascent in normal solo play.
+- Try the standalone Beastkeeper and Settings concepts in /3d/menu-preview.html without touching a character or saved options.

@@ -11,74 +11,128 @@ window.BFBellbridge=(()=>{
   'From the watchtower the sentries have marked a way to Castle Duskmoor.'
  ];
  const gates=window.BFDepartures.sites;
- const district=i=>[3,4,7].includes(i)?'Watchtower':i===5||i===6?'Tidewatch':'Bellbridge Market';
+ const district=i=>[3,4,7].includes(i)?'Watchtower':i===5||i===6?'Tidewatch':['Briar Gate','Windward Ward','Shieldfields'][i];
  const height=z=>Math.min(72,Math.max(0,(-z-650)/5));
  function build(g,m){
   const cleared=(n,id)=>!m.bellbridge||m.zoneMax>=n||!!m.zoneDone?.[id];
   const city=g.hubArt.city={beacons:m.zoneMax||0,watch:cleared(3,'keep'),port:cleared(5,'ember'),smith:cleared(2,'hollow'),rails:[],fixtures:[],plots:[]};
-  g.hubLayout='bellbridge-'+[city.smith,city.watch,city.port].map(Number).join('');
+  city.chapter=m.zoneDone?.castle||m.ngPlus>0?8:Math.min(7,Math.max(1,m.zoneMax||0));
+  g.hubLayout='bellbridge-'+city.chapter+'-'+[city.smith,city.watch,city.port].map(Number).join('');
   g.hubNpcs=g.hubNpcs.filter(n=>(n.id!=='anvil'||city.smith)&&(n.id!=='keeper'||city.watch));
   // The drill yard faces the north road. Keep the full width of the east street clear.
   Object.assign(g.hubNpcs.find(n=>n.id==='drillmaster'),{x:609,z:-289});
-  g.gates=g.gates.filter(q=>{const [x,z]=gates[q.zi];Object.assign(q,{x:q.zi<3&&!q.open?-890:x,z,y:height(z),road:q.zi<3,district:district(q.zi)});
-   return (z>=-650||city.watch)&&(x<920||city.port)});
-  g.bounds={minX:-1180,maxX:city.port?2410:920,minZ:city.watch?-1900:-650,maxZ:1860};
-  g.walls=[];
+  // One shoreline, three inland roads, one river. Terrain and its collision
+  // share these parcels. Edges disappear wherever two walkable parcels touch.
+  g.gates=g.gates.filter(q=>!q.side).filter(q=>{
+   const [x,z]=gates[q.zi];Object.assign(q,{x,z,y:height(z),road:q.zi<3,district:district(q.zi)});
+   return q.zi<3||([5,6].includes(q.zi)?city.port:city.watch);
+  });
+  g.bounds={minX:-3490,maxX:city.port?2410:1620,minZ:city.watch?-1900:-650,maxZ:2500};
+  g.walls=[];g.segments=[];g.rooms=[];
   function solid(x,z,w,d,h,id){g.walls.push({x,z,w,d,h,invisible:true,cameraSolid:id!=='parapet',hubFixture:id})}
-  function floor(x,z,w,d){
-   g.segments.push({x,z,w,d});g.rooms.push({x,z,w,d,monsters:[],encounter:false,cleared:true,citadel:true});
+  const parcels=city.parcels=[];
+  function land(x1,z1,x2,z2,kind='lane',open=true){
+   const a={x:(x1+x2)/2,z:(z1+z2)/2,w:x2-x1,d:z2-z1,kind};
+   parcels.push({...a,open});
+   if(open){g.segments.push(a);g.rooms.push({...a,monsters:[],encounter:false,cleared:true,citadel:true});}
   }
-  // South crossing, separate from the campaign and market. Keep mode unlocks intact.
-  floor(0,1070,300,360);floor(0,1555,1560,610);
+  land(-920,-650,920,890,'market');
+  land(-3050,-650,-920,890);
+  land(-3490,-560,-3050,110,'harvest');
+  land(-3050,890,-2660,1250,'orchard');
+  land(-2200,890,-1810,1250,'bridge');
+  land(-150,890,150,1250,'courtBridge');
+  land(920,610,1510,890);
+  land(936,890,1390,1250,'bridge');
+  land(-2860,1250,-780,2250,'orchard');
+  land(-780,1250,780,1860,'court');
+  land(-780,1860,780,2250);
+  land(780,1250,1620,2250);
+  land(780,2250,1480,2500,'harvest');
+  land(-760,-1900,760,-1010,'bell',city.watch);
+  land(-181,-1010,181,-650,'steps',city.watch);
+  land(-760,-1010,-181,-650,'grade',city.watch);
+  land(181,-1010,760,-650,'grade',city.watch);
+  land(-2700,-1900,-760,-1010,'heights',city.watch);
+  land(-2700,-1010,-760,-650,'grade',city.watch);
+  land(920,-204,1280,28,'gangway',city.port);
+  land(1280,-770,2410,610,'quay',city.port);
   for(const n of g.hubNpcs)if(n.district==='undercroft'){
    if(n.id==='arcade')Object.assign(n,{x:-638,z:1370});
    else n.z=1670-Math.floor(Math.abs(n.x)/4);
   }
-  // Contiguous piers. Keep both banks visible even while their crossings are down.
-  if(city.watch){floor(0,-830,370,360);floor(0,-1455,1520,890)}
-  if(city.port){floor(1100,-88,360,232);floor(1845,-80,1130,1380)}
-  // The paired flower beds frame the arrival, leaving a wide path to the Waystone.
+  const edges=city.edges=[];
+  const bounds=a=>[a.x-a.w/2,a.z-a.d/2,a.x+a.w/2,a.z+a.d/2];
+  for(const a of g.segments)for(let axis=0;axis<2;axis++)for(const dir of [-1,1]){
+   const b=bounds(a),j=1-axis,k=axis+(dir>0?2:0),at=b[k];
+   let parts=[[b[j],b[j+2]]];
+   for(const c of g.segments){
+    const r=bounds(c);
+    if(r[(k+2)%4]!==at)continue;
+    parts=parts.flatMap(([l,h])=>[[l,Math.min(h,r[j])],[Math.max(l,r[j+2]),h]]).filter(([l,h])=>h>l);
+   }
+   for(const [l,h]of parts){
+    const mid=(l+h)/2,x=axis?mid:at,z=axis?at:mid,w=axis?h-l:12,d=axis?12:h-l;
+    edges.push({x,z,w,d});
+    solid(x,z,w,d,460,'parapet');
+    if((axis===0&&at===-3490)||(axis===1&&at===2500))continue;
+    city.rails.push({x,z,w,d});
+   }
+  }
+  for(const q of g.gates.filter(g=>g.road)){
+   const south=q.zi===0;
+   for(const sign of [-1,1])solid(q.x+(south?sign*156:0),q.z+(south?0:sign*156),98,98,336,'road-pier');
+   if(!q.open)solid(q.x,q.z,south?216:16,south?16:216,296,'closed gate');
+  }
+  // Property footprints are shared by the street builder and the house kit.
+  city.blocks=[];
+  function row(x,z,cols,rows,step=243,style='house'){
+   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const dx=x+i*step,dz=z+j*step,n=Math.abs(Math.round(dx/11+dz/7)),w=step*(.66+(n%6)*.023),d=step*.75;
+    const h=style==='barn'?154+n%63:184+n%157;
+    const y=height(dz);
+    city.blocks.push({x:dx,z:dz,y,w,d,h,style});
+    const deck=style==='barn'&&z===669;
+    const top=deck?124+i*23:h+y+14;
+    solid(dx,dz,w+8,d+8,top,'burgh');
+    if(deck){city.blocks.at(-1).deck=top;g.walls.at(-1).stand=true}
+
+   }
+  }
+  row(-2850,-530,5,1,204);row(-1390,-530,2,1,214);
+  row(-2790,-38,4,2,215);row(-1590,27,2,2,239);
+  row(-2720,669,3,1,215,'barn');row(-1520,692,2,1,212);
+  row(-2450,1460,2,2,225,'barn');row(-1500,1470,2,2,208);
+  row(-1340,2105,2,1,196,'barn');
+  row(-607,2125,4,1,193);row(565,2125,2,1,194);
+  row(981,1490,1,3,222);row(1475,1530,1,3,225);
+  row(-2510,-1670,3,2,246);row(-1490,-1690,2,1,245);
+  city.cargo=[];
+  for(const [x,z,h]of [[-2960,814,38],[-2873,802,78],[-2774,790,110]]){
+   city.cargo.push({x,z,h});solid(x,z,82,73,h,'cargo');g.walls.at(-1).stand=true;
+  }
+  solid(-1095,27,260,13,173,'inn');
+  for(const s of [-1,1]){
+   solid(-1095+128*s,165,9,283,130,'inn');
+   solid(-1095+87*s,241,55,104,51,'inn-table');
+  }
+  solid(-1095,82,180,132,76,'inn-counter');
   city.gardens=[];
   for(const s of [-1,1])for(const [dx,z,w,d] of [[168,210,79,87],[185,-207,88,74]]){
    const x=s*dx;
    city.gardens.push({x,z,w,d});solid(x,z,w,d,37,'flowerbed');
   }
-  function rail(x,z,w,d){solid(x,z,w,d,390,'parapet');city.rails.push({x,z,w,d})}
-  for(const s of [-1,1]){
-   rail(s*552.5,-646,735,12);rail(s*182,-830,12,360);
-   rail(s*472.5,-1015,575,12);rail(s*754,-1455,12,890);
-   rail(1845,-80+s*684,1130,12);rail(1100,-88+s*99,360,16);
-  }
-  rail(0,-1894,1520,12);rail(2404,-80,12,1380);
-  rail(1286,-487,12,566);rail(1286,319,12,582);
-  // The western bridges open onto existing market streets.
-  let cursor=-650;
-  for(const gate of g.gates.filter(q=>q.road)){
-   const z=gate.z;
-   rail(-914,(cursor+z-68)/2,12,z-68-cursor);cursor=z+68;
-   for(const side of [-1,1])solid(-911,z+side*74,50,30,231,'road-pier');
-   if(gate.open){
-    floor(-1050,z,260,142);
-    for(const s of [-1,1])solid(-1050,z+s*68,260,13,430,'parapet');
-    solid(-1187,z,14,158,460,'parapet');
-   }else solid(-925,z,16,134,450,'parapet');
-  }
-  rail(-914,(cursor+890)/2,12,890-cursor);for(const sign of [-1,1]){
-   rail(sign*535,884,770,12);rail(sign*144,1070,12,360);
-   rail(sign*465,1256,630,12);rail(sign*774,1555,12,610);
-  }
-  rail(0,1854,1560,12);
   solid(-592,-225,20,65,90,'route-board');
-  rail(914,-427,12,446);rail(914,459,12,862);
   if(!city.watch)solid(0,-641,372,20,450,'watch-repairs');
-  if(!city.port)solid(911,-88,20,232,440,'bridge-winch');
+  if(!city.port)solid(911,-88,20,232,450,'bridge-winch');
+
   // Matching footprints for the occupied buildings, gardens, belfry and quay.
   function fixture(kind,x,z,w,d,h=280){
    city.fixtures.push({kind,x,z,w,d,h});solid(x,z,w,d,h+height(z),kind);
   }
   fixture('bell',0,-1370,242,168,498);
   fixture('beacon',2255,385,148,148,460);
-  fixture('mill',-818,72,164,263);
+  fixture('mill',-818,72,164,263);solid(-917,71,61,193,143,'waterwheel');
   fixture('warehouse',1500,449,283,231);
   fixture('warehouse',1800,488,243,196);
   for(const side of [-1,1]){
@@ -96,7 +150,8 @@ window.BFBellbridge=(()=>{
   for(const x of [540,680])solid(x,1518,35,49,155,'crownfall');
   if(!city.smith)solid(-610,205,99,116,160,'shutter');
   if(!city.watch)solid(-610,375,99,116,160,'shutter');
-  g.goalPos=g.gates.find(q=>q.open&&!q.done)||{x:0,z:30};
+  g.departure=g.gates.find(q=>q.open&&!q.done);
+  g.goalPos=g.departure||{x:0,z:30};
  }
  function visitors(g,m){
   g.bellbridgeVisit=null;
@@ -123,7 +178,7 @@ window.BFBellbridge=(()=>{
    return;
   }
   const c=g.hubArt.city,p=g.p;
-  const region=p.z<-655?'Watchtower':p.x>935?'Tidewatch':'Bellbridge Market';
+  const region=p.z<-655?(p.x<-790?'High Ward':'Watchtower'):p.z>910?(p.x<-780?'Shieldfields':p.x>780?'Briar Gate':'Challenge Court'):p.x>935&&p.z<610?'Tidewatch':p.x<-950?'Windward Ward':'Bellbridge Market';
   if(region!==g.cityDistrict){
    g.cityDistrict=region;document.getElementById('stagetag').textContent=region.toUpperCase()+' · WAYSTATION';
   }

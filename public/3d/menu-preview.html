@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bladefall · Menu workshop</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f7edcf;--muted:#b4c5c9;--gold:#ffd899;--edge:#926742;--teal:#96e7cf;--body:clamp(15px,1.25vw,19px);--cap:clamp(11px,.91vw,14px);--title:clamp(29px,3.25vw,45px)}
+body{margin:0;height:100dvh;display:grid;place-items:center;grid-template-rows:auto 1fr auto;gap:1.65vh;padding:2.4vh 3vw 1.7vh;font:var(--body)/1.4 'Segoe UI',Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 65% 20%,#243c4f8a,#081423de 78%),url("assets/bellbridge/valley.webp") center/cover fixed #0b1823}
+button,input{font:inherit;cursor:pointer;color:inherit}
+button{background:transparent;border:1px solid transparent;transition:background .12s,border-color .12s,color .12s;border-radius:7px;padding:.52em .82em;font-weight:600}
+button:hover:not(:disabled){border-color:#ffe7a7;background-color:#31495a;color:#fff3cf}
+button:focus-visible,input:focus-visible{outline:3px solid #fff3a2;outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+h1,h2,h3,p{margin:0}h1,h2,h3,.display{font-family:Georgia,serif;font-weight:normal;text-shadow:0 2px 5px #0006;line-height:1.12}
+h1{font-size:var(--title)}h2{font-size:clamp(25px,2.35vw,37px)}h3{font-size:1.24em}
+#bar,footer,header,.row,nav,.tabs,.choices,.cta{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+#bar,main,footer{width:min(100%,1170px)}
+#bar,footer{font-size:.86em;color:#c4d5dc;text-shadow:0 2px 5px #020609}
+#bar span{font:600 14px Georgia;letter-spacing:.19em;color:var(--gold)}
+#bar button{background:#091623bc;border-color:#7f917d70;padding:.42em .92em}
+#bar button[aria-pressed=true],.choices button[aria-pressed=true]{background:#ebca90;color:#261b14;border-color:#ffe8bb}
+#bar nav{gap:5px}
+main{height:min(100%,740px);min-height:0;position:relative;border-radius:20px;border:1px solid #f7d991;background:radial-gradient(ellipse at 77% -30%,#36485288,transparent 63%),linear-gradient(133deg,#102539 0%,#0b1826 68%,#122532);box-shadow:0 15px 70px #020917af,0 0 0 4px #0b121e,inset 0 0 0 5px #101e28,inset 0 0 0 6px #82654090;padding:clamp(18px,2.15vw,32px);display:flex;flex-direction:column;gap:clamp(10px,2vh,23px)}
+main:before,main:after{content:"";position:absolute;left:50%;top:-6px;transform:rotate(45deg);background:#efd08e;border:2px solid #362b22;box-shadow:0 0 0 1px #f1c37f;width:8px;height:8px}main:after{bottom:4px;top:auto;width:5px;height:5px;left:calc(50% - 4px)}
+header .row{justify-content:flex-start;gap:.9em}
+.seal{width:clamp(48px,8.5vh,82px);aspect-ratio:1;border-radius:50%;object-fit:contain;background:#0a1625;box-shadow:0 0 0 1px #be9860,0 0 0 5px #66472848}
+.cap{font:700 var(--cap)/1.4 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+.wallet{border:1px solid #755e42;border-radius:24px;background:#081725;color:var(--gold);padding:.36em 1em .36em .48em;display:flex;align-items:center;gap:.46em;font-weight:bold}
+.wallet img{width:1.75em;height:1.75em}
+.tabs{border-bottom:1px solid #886f47;justify-content:flex-start;gap:.3em;color:#cbdbdf}
+.tabs button{border-radius:6px 6px 0 0;flex:1;min-width:0;border-bottom:3px solid transparent;padding:.67em .2em}
+.tabs button[aria-pressed=true]{background:linear-gradient(#ebc37606,#dfa95926);color:var(--gold);border-bottom-color:var(--gold)}
+.badge{margin-left:.55em;padding:.12em .54em;border-radius:6px;font-size:.77em;background:#713e28;color:#ffe1a7}
+.content{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.46fr) minmax(0,1fr);gap:clamp(15px,2vw,30px);flex:1;min-height:0}
+.pets{min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.3vh,15px)}
+.pet{padding:.55em .3em;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;min-width:0;min-height:0;border:1px solid #3b5364;background:radial-gradient(ellipse at 50% 36%,var(--a),transparent 70%),linear-gradient(160deg,#1b3143,#101e2d);position:relative;box-shadow:0 3px 6px #050e1577}
+.pet[aria-pressed=true]{border-color:#ffdc8a;box-shadow:inset 0 0 0 2px #ffc47170,0 0 13px #ffc47124}
+.pet[aria-pressed=true]:before{content:"◆";position:absolute;color:var(--gold);top:5px;right:11px;font-size:14px}
+.pet img{align-self:stretch;min-height:0;min-width:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 6px #030a1688)}
+.pet b{font:normal 1.08em Georgia}
+.pet small{color:var(--gold);font-weight:600;font-size:.82em;margin-top:.2em}
+.dim{color:var(--muted)}.mint{color:var(--teal)!important}
+.detail,.quest,.panel{min-height:0;border:1px solid #405263;border-radius:12px;padding:clamp(13px,1.6vw,25px);background:linear-gradient(132deg,#1b3043,#0f202e);display:flex;flex-direction:column;gap:clamp(6px,1vh,13px)}
+.detail{background:radial-gradient(ellipse at center top,var(--a),transparent 68%),linear-gradient(#152a3d,#0e1c29);border-color:#806a4e}
+.hero{min-height:0;flex:1;position:relative;display:grid;place-items:center}
+.hero img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #090d1966)}
+.detail p,.quest p,.panel p{color:#cbdbdf;font-size:.93em}
+.cta{gap:.62em}
+.cta button{flex:1;padding:.68em .38em}
+.primary{background:linear-gradient(180deg,#ffe0a0,#daa159);color:#241909;border:1px solid #ffdb89;box-shadow:inset 0 1px #fff1c1,0 3px 0 #66402b}
+.primary:hover:not(:disabled){color:#1e1408;background:#ffde8f}
+.outline,.choices button{background:#101e2e;border-color:#526680}
+.stack{display:flex;flex-direction:column;gap:.78em}
+.quest{justify-content:center;padding:clamp(16px,2.3vw,35px);gap:1em}
+.quest p{max-width:43ch}
+.quest h3{color:var(--gold)}
+.settings{grid-template-columns:24% auto}
+.settings nav{align-items:stretch;justify-content:start;gap:.32em;flex-direction:column}
+.settings nav button{display:flex;align-items:center;justify-content:space-between;gap:1em;flex:1;text-align:left;padding:.45em .85em;max-height:74px;background:#15293b;border:1px solid #334c60;color:#d2dce1}
+.settings nav button[aria-pressed=true]{background:linear-gradient(90deg,#765a33,#4a3f30);border:1px solid #c89c59;color:#ffe0a4}
+.settings nav button:after{content:'›';font-size:1.24em;line-height:1}
+.panel{justify-content:start;gap:0;padding:.18em 1.25em}
+.setting{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid #485964a1;gap:1.15em;min-height:0}
+.setting:last-child{border-bottom:0}
+.setting p{color:var(--muted);font-size:.84em;margin-top:.12em}
+.choices{gap:.15em;justify-content:flex-end;background:#0b1623;border:1px solid #324555;border-radius:9px;padding:4px}
+.choices button{font-size:.87em;padding:.42em .76em;border-color:transparent}
+input[type=range]{accent-color:var(--gold);width:clamp(120px,14vw,216px)}
+output{min-width:3em;text-align:right;color:var(--gold)}
+small{font-size:.9em;color:var(--muted)}
+.wrap{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.wrap p{font-size:.88em}
+#status{color:var(--teal)}
+footer button{color:#ffdc94;padding:.2em .5em}
+@media(max-height:680px),(max-width:950px){
+:root{--body:15px;--title:29px;--cap:11px}
+main{padding:17px;gap:9px}.settings nav button{padding:.28em .7em}
+body{gap:9px;padding:12px 2vw}.seal{width:44px}.detail,.panel{padding:.65em .9em}.detail{gap:5px}.tabs button{padding:.42em .16em}
+.cta button{padding:.46em}.pet{padding:.34em}.quest{gap:.54em}#bar button{padding:.35em .68em}
+}
+@media(max-width:770px){
+:root{--body:14px;--cap:10px;--title:25px}#bar span,.seal{display:none}.content{gap:8px}.setting p{display:none}.choices button{padding:.34em .44em}.badge{margin-left:.2em}.pet b{font-size:.95em}.tabs{gap:0}
+}
+@media(max-width:640px){
+body{padding:9px;gap:8px}#bar,footer{font-size:12px}#bar button{padding:.4em}main{padding:14px;gap:7px}.tabs button{font-size:13px}.content{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}.pet img{max-height:108px}.detail{display:flex;gap:6px}.detail .hero{display:none}.detail h2{font-size:21px}.quest{padding:12px}.settings{grid-template-rows:auto 1fr}.settings nav{display:grid;grid-template-columns:repeat(3,1fr)}.settings nav button{font-size:12px;justify-content:center}.settings nav button:after{display:none}.setting{gap:4px}.setting b{font-size:13px}.choices{gap:1px;padding:2px}.choices button{font-size:12px}#status{max-width:49%}footer span:first-child{max-width:52%}.wrap p{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="bar"><span>BLADEFALL</span><nav aria-label="Menu preview"><button data-action="shop">Beastkeeper</button><button data-action="settings">Settings</button></nav><button id="switch" data-action="visit">First visit</button></div>
+<main id="ui" aria-label="Bladefall preview"></main>
+<footer><span>Interactive preview · Sample data only</span><span id="status" role="status"></span><button data-action="reset">Reset</button></footer>
+<script>
+'use strict';
+const pets=[
+ ['emberpup','Ember Pup',220,'Melee','Chases down nearby enemies.','5 damage every 1.8 seconds','#dc793b'],
+ ['stonewhelp','Stone Whelp',260,'Melee','Slow, heavy strikes up close.','8 damage every 2.3 seconds','#b2a68f'],
+ ['wisp','Pale Wisp',620,'Ranged','Keeps firing from a safe distance.','5 damage every 1.5 seconds','#77bce4'],
+ ['mender','Mending Sprite',760,'Healer','Restores your health as you fight.','4 HP every 3.4 seconds','#58d0ab'],
+ ['coinsprite','Coin Sprite',940,'Utility','Collects nearby gold for you.','220 pickup range','#eac368'],
+ ['gravewraith','Grave Wraith',1500,'Ranged','Strikes from beyond the front line.','11 damage every 1.7 seconds','#a47dd9'],
+ ['shepherd','Shepherd Dog',0,'Rescue','Stays close and fights by your side.','9 damage every 1.55 seconds','#db994d'],
+ ['cinder','Cinder',0,'Rescue','Freed from a furnace cage.','12 damage every 1.45 seconds','#d87049'],
+ ['sunwing','Sunspire Dragon',0,'Rescue','Freed from the Sunspire Palace.','18 damage every 2.4 seconds','#5ac0ac']
+];
+const yes=['Off','On'];
+const groups={
+ 'Camera':[
+ ['View','How you see your hero.',['Overhead','Shoulder','First person'],1],
+ ['Look sensitivity','Higher turns the camera faster.',null,50],
+ ['Screen shake','Camera movement on impact.',yes,0],
+ ['Reduce motion','Calmer effects and transitions.',yes,0]],
+ 'Display':[
+ ['Graphics quality','Lower for smoother play.',['Low','Medium','High'],1],
+ ['Resolution','Auto adjusts to your screen.',['Auto','Native'],0],
+ ['Particles','Rain, sparks and other effects.',yes,1],
+ ['Full screen','Use the whole display.',yes,1],
+ ['Frame rate','Show frames per second.',yes,0]],
+ 'Sound':[['Master volume','All game audio.',null,80],['Music','Background score.',null,45],['Effects','Attacks, pickups and the world.',null,75],['Voices','Characters and narration.',null,90]],
+ 'HUD & text':[
+ ['Text size','Dialogue and quest text.',['100%','115%','130%'],1],
+ ['Health numbers','Show current and maximum HP.',['Off','Bosses','All foes'],1],
+ ['Damage numbers','See how hard each hit lands.',yes,1],
+ ['Objective arrows','Follow your next goal.',yes,1],
+ ['Party arrows','Find other players.',yes,1]],
+ 'Controls':[['Interact','Talk, open or activate.','E'],['Jump','Jump or leap over obstacles.','Space'],['Dodge','Avoid an incoming hit.','Shift'],['Bag','Change weapons and equipment.','B'],['Pause','Open your main menu.','Tab']],
+ 'Help':[['Tutorials','Show control hints as you play.',yes,1],['Find a companion','Talk to the Beastkeeper in Bellbridge Market.','shop'],['Travel','Use the Waystone or follow gold arrows to the next road.','guide']]
+};
+const $=q=>document.querySelector(q),ui=$('#ui');
+let view,tab,sel,owned,active,gold,first,tracked,trained,category,values,listening,page,confirmSale;
+const art=i=>'<img src="icons/pets/pet_'+pets[i][0]+'.webp" alt="">';
+const coin='<img src="icons/coin.png" alt="">';
+const button=(action,text,on=false,cls='',disable=false)=>'<button data-action="'+action+'" class="'+cls+'" '+(on!==null?'aria-pressed="'+on+'"':'')+(disable?' disabled':'')+'>'+text+'</button>';
+const fmt=n=>n.toLocaleString('en-US');
+function start(locked=false){
+ view='shop';tab=0;sel=3;first=locked;tracked=false;active=locked?-1:6;owned=locked?[]:[6,0];gold=locked?370:1960;trained={};page=0;confirmSale=false;
+}
+function reset(){
+ start();category='Camera';values={};
+ for(const [name,rows]of Object.entries(groups))values[name]=rows.map(row=>row[3]??row[2]);
+}
+function header(icon,kicker,title,end){
+ return '<header><div class="row"><img class="seal" src="icons/'+icon+'.png" alt=""><div><div class="cap">'+kicker+'</div><h1>'+title+'</h1></div></div>'+end+'</header>';
+}
+function petCard(i){
+ const p=pets[i];
+ const tag=active===i?'Equipped':owned.includes(i)?'Level '+(1+(trained[i]||0)):fmt(p[2])+' gold';
+ return button('choose-'+i,art(i)+'<b>'+p[1]+'</b><small class="'+(owned.includes(i)?'mint':'')+'">'+tag+'</small>',sel===i,'pet').replace('class="pet"','class="pet" style="--a:'+p[6]+'43"');
+}
+function keeper(){
+ let s=header('beastkeeper','Bellbridge Market','Beastkeeper','<div class="wallet">'+coin+fmt(gold)+' gold</div>');
+ s+='<nav class="tabs" aria-label="Beastkeeper">'+['Companion shop','My pets · '+owned.length,'Quests'+(first?'<span class="badge">'+(tracked?'Tracking':'1 new')+'</span>':'')].map((v,i)=>button('tab-'+i,v,tab===i)).join('')+'</nav>';
+ if(tab===2||tab===1&&!owned.length){
+  const step=first?(tracked?'In progress':'Available quest'):'Completed';
+  return s+'<div class="content"><article class="quest"><span class="cap">'+step+' &nbsp; ◆ &nbsp; Black Woods</span><h2>A Kinder Trail</h2><p>Two dogs are still trapped in the woods outside Briar Town. Find both and bring them home.</p><h3>What to do</h3><p>Follow the tracks west of the old grove. Check the tree roots and the raised cage, then return to the Beastkeeper.</p></article><article class="detail" style="--a:#bb82353d"><div class="hero">'+art(6)+'</div><div class="cap">'+(first?'Quest reward':'Reward claimed')+'</div><h2>Shepherd Dog</h2><p>Rescue both dogs to unlock the companion shop.</p>'+button(first?'track':'tab-1',first?(tracked?'Stop tracking':'Track quest'):'View my companions',null,'primary')+'</article></div><div class="wrap"><small>'+(first?'Rescued 0 of 2':'Rescued 2 of 2')+'</small>'+button('tab-0','Browse shop',null,'outline')+'</div>';
+ }
+ const ids=tab===0?[0,1,2,3,4,5]:owned.slice(page*6,page*6+6);
+ if(!ids.includes(sel))sel=ids[0];
+ const p=pets[sel],mine=owned.includes(sel),level=trained[sel]||0,cost=Math.round(180*1.7**level);
+ s+='<div class="content"><div class="pets">'+ids.map(petCard).join('')+'</div><article class="detail" style="--a:'+p[6]+'43"><div class="hero">'+art(sel)+'</div><div class="cap">'+p[3]+(mine?' &nbsp; ◆ &nbsp; Level '+(level+1)+' / 6':'')+'</div><h2>'+p[1]+'</h2><p>'+p[4]+'</p><p class="mint">'+p[5]+(level?' · +'+level*5+'% training':'')+'</p><div class="cta">';
+ if(!mine){
+  if(first)s+=button('tab-2','See quest to unlock shop',null,'primary');
+  else s+=button('buy',gold>=p[2]?'Buy for '+fmt(p[2])+' gold':'Need '+fmt(p[2]-gold)+' more gold',null,'primary',gold<p[2]);
+ }else if(confirmSale)s+=button('cancel','Cancel',null,'outline')+button('sell','Sell for '+Math.round(p[2]*.4)+' gold',null,'primary');
+ else s+=button('equip',active===sel?'Unequip':'Equip',null,active===sel?'outline':'primary')+button('train',level===5?'Max level':'Train · '+fmt(cost)+' gold',null,'outline',level>=5||gold<cost);
+ s+='</div></article></div><div class="wrap"><p class="dim">'+(first?'Finish A Kinder Trail to buy companions.':'Equipped &nbsp; <strong class="mint">'+(active<0?'None':pets[active][1])+'</strong>')+'</p>';
+ if(first)s+='<small class="mint">'+(tracked?'Quest tracked':'Black Woods')+'</small>';
+ else if(tab===1&&mine&&p[2]&&!confirmSale)s+=button('sellask','Sell '+p[1],null,'outline');
+ else if(tab===1&&owned.length>6)s+=button('page',page?'Previous':'Next',null,'outline');
+ else s+='<small>One active companion</small>';
+ return s+'</div>';
+}
+function settings(){
+ const keys=Object.keys(groups);
+ let s=header('settings','Options &nbsp; / &nbsp; '+category,'Settings',button('defaults','Reset section',null,'outline'));
+ s+='<div class="content settings"><nav aria-label="Setting groups">'+keys.map((k,i)=>button('group-'+i,k,k===category)).join('')+'</nav><section class="panel">';
+ groups[category].forEach(([name,description,opts],i)=>{
+  const v=values[category][i];
+  s+='<div class="setting"><div><b>'+name+'</b><p>'+description+'</p></div>';
+  if(opts===null)s+='<div class="row"><input aria-label="'+name+'" type="range" value="'+v+'" data-index="'+i+'"><output>'+v+'%</output></div>';
+  else if(category==='Controls')s+=button('key-'+i,listening===i?'Press key…':v,null,'outline');
+  else if(typeof opts==='string')s+=opts==='shop'?button('shop','Beastkeeper',null,'outline'):'';
+  else s+='<div class="choices" role="group" aria-label="'+name+'">'+opts.map((t,j)=>button('set-'+i+'-'+j,t,v===j)).join('')+'</div>';
+  s+='</div>';
+ });
+ return s+'</section></div><div class="wrap"><small>Changes apply to this preview only.</small><small>Tab to move &nbsp; · &nbsp; Enter to select</small></div>';
+}
+function render(msg='',focus){
+ ui.innerHTML=view==='shop'?keeper():settings();
+ $('#status').textContent=msg;
+ for(const el of document.querySelectorAll('#bar nav button'))el.setAttribute('aria-pressed',el.dataset.action===view);
+ $('#switch').textContent=view==='settings'?'Back to shop':first?'Returning hero':'First visit';
+ if(focus)ui.querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ let msg='',action=el.dataset.action;const [key,x,y]=action.split('-'),i=Number(x);
+ const keep=el.matches(':focus-visible');listening=null;
+ if(key!=='sellask')confirmSale=false;
+ if(key==='reset')reset();
+ if(key==='shop'||key==='settings')view=key;
+ if(key==='visit'){if(view==='settings')view='shop';else start(!first)}
+ if(key==='tab'){tab=i;page=0;if(i===1)sel=active}
+ if(key==='page'){page=1-page}
+ if(key==='choose')sel=i;
+ if(key==='track'){tracked=!tracked;msg=tracked?'Tracking A Kinder Trail':'Quest untracked'}
+ if(key==='buy'&&!first&&!owned.includes(sel)&&gold>=pets[sel][2]){
+  gold-=pets[sel][2];owned.push(sel);if(active===-1)active=sel;msg=pets[sel][1]+' joined you';action='equip';
+ }
+ if(key==='equip'&&owned.includes(sel)){active=active===sel?-1:sel;msg=active===sel?'Equipped':'Unequipped'}
+ if(key==='train'){
+  const lv=trained[sel]||0,price=Math.round(180*1.7**lv);
+  if(lv<5&&gold>=price){trained[sel]=lv+1;gold-=price;msg='Level '+(lv+2)+' · Training +5%'}
+ }
+ if(key==='sellask')confirmSale=true;
+ if(key==='sell'&&owned.includes(sel)&&pets[sel][2]){
+  owned=owned.filter(i=>i!==sel);if(active===sel)active=-1;gold+=Math.round(pets[sel][2]*.4);delete trained[sel];page=0;msg='Companion sold';
+ }
+ if(key==='group')category=Object.keys(groups)[i];
+ if(key==='set')values[category][i]=+y;
+ if(key==='key')listening=i;
+ if(key==='defaults'){values[category]=groups[category].map(row=>row[3]??row[2]);msg='Defaults restored'}
+ render(msg,keep?action:null);
+});
+ui.addEventListener('input',e=>{
+ if(!e.target.matches('input'))return;
+ values[category][e.target.dataset.index]=+e.target.value;
+ e.target.nextElementSibling.textContent=e.target.value+'%';
+});
+document.addEventListener('keydown',e=>{
+ if(listening!==null&&listening!==undefined){
+  e.preventDefault();const i=listening;listening=null;
+  if(e.key==='Escape')return render('Canceled','key-'+i);
+  const v=e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key;
+  if(!/^[\w ]+$/.test(v)||v.length>14||values.Controls.includes(v))return render('Choose an unused key','key-'+i);
+  values.Controls[i]=v;return render('Control changed','key-'+i);
+ }
+ if(e.key==='Escape'){view='shop';tab=0;confirmSale=false;render()}
+});
+reset();if(location.hash==='#settings')view='settings';else if(location.hash==='#first')start(true);render();
+</script></body></html>

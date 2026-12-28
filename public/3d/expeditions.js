@@ -148,6 +148,8 @@ function seat(g,floor,resolve,o){
 function settle(g,floor,resolve,completed=false,book){
  const r=g.expedition;if(!r)return;
  root.BFRoadStories?.install(g,completed,o=>seat(g,floor,resolve,o),book);
+ root.BFMarch?.install(r,o=>seat(g,floor,resolve,o),book);
+ root.BFLostBell?.install(r,o=>seat(g,floor,resolve,o));
  root.BFHidden?.install(r,o=>seat(g,floor,resolve,o),completed);
  for(const link of r.rides){
   const a=seat(g,floor,resolve,link.a),b=seat(g,floor,resolve,link.b);
@@ -236,6 +238,7 @@ function rideStep(g,dt,input,api){
  if(!valid(g))return false;
  const r=g.expedition,q=r.active,p=g.p;
  if(!q)return false;
+ if(q.march)return root.BFMarch.ride(g,q,dt,input,api);
  if(p.dead||p.downed||p.hp<=0){r.active=null;return false}
  if(q.route.kind==='convoy'&&input&&api){
   if(!q.battle){q.from=q.route.a;g.camYaw=Math.atan2(q.to.x-q.from.x,q.to.z-q.from.z)}

@@ -23,11 +23,11 @@ export function syncClassLook(node,cls,tier,metrics,t=0,animate=true,appearance=
   rec=build(node,cls,tier,'ink',uncovered,female,worn,etch);rec.key=key;records.set(node,rec)
  }
  const a=appearance||{};
- const signature=[a.skinTone,a.eyeShape,a.eyeColor,a.browStyle,a.mouthStyle,window.BFFaceOptions.signature(a.faceAdjust)].join('|');
+ const signature=[a.skinTone,a.eyeShape,a.eyeColor,a.browStyle,a.mouthStyle,!!a.catchSmile,window.BFFaceOptions.signature(a.faceAdjust)].join('|');
  if(rec.signature!==signature){
   // A saved makeover may have recreated the old fitted decals.
   node.traverse(o=>{if(o.userData._eye||o.userData._mouth)o.visible=false});
-  rec.face(window.BFFaceOptions.appearance(a));rec.signature=signature;
+  rec.face({...window.BFFaceOptions.appearance(a),catchSmile:a.catchSmile});rec.signature=signature;
  }
  for(const tick of rec.tick)tick(animate?t:0)
 }
@@ -346,7 +346,7 @@ function build(node,cls,tier,style,uncovered,female,worn,etch){
  // Facial features have their own batches so sliders never rebuild armor or reset animation.
  const features=new T.Group();features.name='InkFace';head.add(features);
  const classTone=skin.color.clone();
- r.face=({skinTone,eyeShape,eyeColor,browStyle,mouthStyle,faceAdjust:a})=>{
+ r.face=({skinTone,eyeShape,eyeColor,browStyle,mouthStyle,catchSmile,faceAdjust:a})=>{
   skin.color.copy(classTone);
   if(skinTone!=='class')skin.color.set(skinTone);
   lip.color.set(['#482b24','#603526','#884b35'].includes(skinTone)?'#d87561':'#712f24');
@@ -395,7 +395,11 @@ function build(node,cls,tier,style,uncovered,female,worn,etch){
   }
   region='mouth';
   const start=part.children.length;
-  if(mouthStyle==='o'||mouthStyle==='open'){
+  if(catchSmile){
+   path(lip,[[-3.21,77.47,13.03],[0,76.29,13.51],[3.21,77.47,13.03]],.49);
+   oval(lip,0,76.47,13.36,2.72,1.47,.39);
+   path(cream,[[-2.4,77.13,13.49],[0,76.81,13.61],[2.4,77.13,13.49]],.38);
+  }else if(mouthStyle==='o'||mouthStyle==='open'){
    oval(lip,0,76.6,13.18,mouthStyle==='o'?1.08:2.36,1.27,.51);
    if(mouthStyle==='open')oval(cream,0,77.13,13.55,1.82,.44,.19);
   }else{

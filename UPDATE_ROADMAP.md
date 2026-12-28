@@ -4756,3 +4756,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Hits, shields, elemental finishes, embedded arrows, scorches and breakable stalls have distinct motion. Player-broken barrels have a 26% chance of a few coins, capped at one successful drop per main campaign room in solo play.
 - After Storm Coast, look for the standard northeast of the Waystone. Hold Tidewatch, escort families over the bridge and defeat Marshal Veyr. First victory awards 180 gold. Recruits and city projects help with the defense.
 - Skippable city shots, updated boss entrances, five-scene performance checks and a Frostfell pursuit fix. Fresh assisted Mage clear with two checkpoint retries. See the requirements log for test scope.
+
+## 2026-12-28 · 2.492.0-angler
+- Bellbridge fishing now lives on the south market quay. Look for the fish sign and minimap symbol. Press E to sit, hold on a bite and release when the fish pulls.
+- Each of 23 species has a personal weight record. Five rarities affect price and celebration. Each catch grants immediate gold and independent fishing XP. Rod upgrades at 5, 12, 20 and 30 raise sale prices and improve odds.

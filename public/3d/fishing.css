@@ -1,0 +1,46 @@
+#fishing{--fish:#f7cd85;--foam:#9af5e3;--ink:#091c29;--gold:#ffe1a0;position:fixed;inset:0;z-index:1090;color:#fff6df;font:500 clamp(14px,1.15vw,21px)/1.35 system-ui,sans-serif;pointer-events:auto;touch-action:none;user-select:none;background:linear-gradient(180deg,#03132287,transparent 29%,transparent 65%,#03162282)}
+#fishing [hidden]{display:none!important}
+#fishing *{box-sizing:border-box}
+#fishing .fiTop{display:flex;align-items:flex-start;justify-content:space-between;padding:3vh 3vw}
+#fishing .fiTop>div,#fishing .fiCard,#fishing .fiBar{background:linear-gradient(140deg,#102f3bf5,#061822f7 85%);border:1px solid #b89862;box-shadow:0 6px 22px #02131e4d,inset 0 0 0 4px #0b1b26,inset 0 0 0 5px #c8a56c40;border-radius:13px;padding:1em 1.35em}
+#fishing strong{display:block;font:700 1.34em Georgia,serif;margin:.18em 0 .26em}
+#fishing small{display:block;font-weight:750;font-size:.77em;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+#fishing span{color:#cbdee4;font-size:.95em}
+#fishing .fiWallet,#fishing .fiReward{display:flex;align-items:center;gap:.38em;color:var(--gold);font-weight:bold;font-variant-numeric:tabular-nums}
+#fishing .fiWallet i,#fishing .fiReward i{display:inline-block;width:1em;height:1.06em;background:linear-gradient(145deg,#fff29b,#f6a328);border:2px solid #ffe495;border-radius:50%;box-shadow:inset 0 0 0 2px #d88929,0 2px 0 #81462a,0 0 15px #f9a63855}
+#fishing .fiTrack{height:.58em;margin:.48em 0;border-radius:.35em;overflow:hidden;background:#020e16;box-shadow:0 1px #ffffff25}
+#fishing .fiTrack i{display:block;transform-origin:left;height:100%;background:linear-gradient(90deg,#3389b2,#87f4ef)}
+#fishing #fiStress{background:linear-gradient(90deg,#e8bc57,#ef6551)}
+#fishing .fiBar{position:absolute;left:50%;bottom:3.1vh;transform:translateX(-50%);width:min(94vw,62em);display:flex;align-items:center;gap:1.4em;padding:1em 1.4em}
+#fishing .fiLabels{flex:1}
+#fishing .fiLabels strong{font-size:1.67em}
+#fishing #fiLine{width:19%}
+#fishing .fiControls{display:flex;gap:.65em}
+#fishing button{font:700 1.02em system-ui;letter-spacing:.01em;cursor:pointer;padding:.84em 1.22em;border-radius:9px;border:1px solid #ffedbb;color:#2e1c0a;background:linear-gradient(#ffe5a2,#e6aa57);box-shadow:0 3px 0 #835723;min-width:7em}
+#fishing button:active:enabled{transform:translateY(2px);box-shadow:none}
+#fishing button:disabled{opacity:.55;cursor:default}
+#fishing #fiLeave{background:#183443;color:#f0e3c8;border:1px solid #728888;box-shadow:none}
+#fishing kbd{font:600 .83em system-ui;color:#b4c8d3;margin-left:.4em}
+#fishing[data-state=bite] .fiBar,#fishing[data-state=wind] .fiBar{border-color:var(--foam)}
+#fishing[data-state=bite] strong#fiAction,#fishing[data-state=wind] #fiAction{color:var(--foam)}
+#fishing[data-state=bite] #fiButton{background:var(--foam);animation:fiNibble .45s alternate infinite}
+#fishing[data-state=ease] #fiAction{color:#ffae76}
+#fishing[data-state=ease] .fiBar{border-color:#ff8c59}
+#fishing .fiCard{position:absolute;right:5vw;width:min(36vw,26em);top:45%;transform:translateY(-50%);border-color:var(--fish);padding:1.65em;animation:fiUp .42s ease-out}
+#fishing .fiCard small{color:var(--fish)}
+#fishing h2{font:700 clamp(26px,2.65vw,52px)/1 Georgia,serif;color:#fff1d3;margin:.28em 0}
+#fishing p{margin:0 0 1em;color:#d5e7e9}
+#fishing .fiReward{font:700 1.88em Georgia;margin-bottom:.23em}
+#fishing footer{margin-top:1.16em;padding-top:.92em;border-top:1px solid #96d1d133;color:var(--foam);font-weight:650}
+#fishing[data-state=prize] .fiWallet{animation:fiGlow .9s ease-out}
+@keyframes fiGlow{35%{box-shadow:0 0 30px #fcbd4e;border-color:#ffe577}}
+@keyframes fiNibble{to{box-shadow:0 0 22px #6bffd4b0}}
+@keyframes fiUp{from{opacity:0;transform:translate(12%,-50%) scale(.95)}}
+@media (max-width:810px),(max-height:530px){#fishing{font-size:12px}#fishing .fiBar{gap:.7em}#fishing .fiCard{right:2vw;top:43%;padding:1em}#fishing button{padding:.7em}#fishing .fiTop{padding:2vh 2vw}}
+@media(max-width:590px){#fishing .fiBar{flex-wrap:wrap;bottom:1vh}#fishing .fiControls{width:100%;justify-content:center}#fishing .fiCard{width:48%;top:53%}#fishing h2{font-size:20px}#fishing .fiTop>div{padding:.7em}}
+@media(prefers-reduced-motion:reduce){#fishing *{animation:none!important}}
+.ae-still #fishing *{animation:none!important}
+
+#fishing .fiWallet{position:relative}
+#fishing #fiGain{position:absolute;right:.35em;top:115%;white-space:nowrap;font:700 1.5em Georgia;color:#ffe38e;text-shadow:0 2px 5px #153142,0 0 12px #523921;animation:fiPaid .34s ease-out}
+@keyframes fiPaid{from{transform:translateY(.7em) scale(.7);opacity:0}}

@@ -28,7 +28,7 @@ import { pauseAppearance } from './pause-appearance3d.js?v=2212';
 import {syncCampaignObjects} from './campaign-object3d.js?v=2319';
 import {syncCampaignRest} from './campaign-rest3d.js?v=2459';
 import {syncWeaponGlow} from './weapon-glow.js?v=2460';
-import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2444';
+import {syncClassLook,clearClassLook,classLookStats,registerUncoveredHair,remember} from './ink-player.js?v=2492';
 const FACE_DETAIL_PREVIEW = new URLSearchParams(location.search).get('faceDetail')!=='0';
 import {weaponTint} from './weapon-style.js?v=2030';
 import {makeCrossbow,paintCrossbow} from './crossbow3d.js?v=2435';
@@ -59,6 +59,7 @@ import {syncCompanions,companionPortrait,hideRiddenDragon} from './companion3d.j
    around every draw — without it the game's own rendering corrupts.
    ───────────────────────────────────────────────────────────────────────────── */
 import * as THREE from './three.module.js';
+import {fishPose,syncAngling} from './fishing-art.js?v=2492';
 import { syncCombatArt } from './combat-art-three.js?v=2330f';
 import * as SkeletonUtils from './jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
@@ -1361,7 +1362,8 @@ function applyEmotePose(p,wrap,A){
  // Model-space hand targets keep elbows outside the torso on every shared skeleton.
  const arm=(side,target,hint)=>{for(const name of ['UpperArm','LowerArm','Fist','Fist1','Fist2']){const b=wrap.getObjectByName(name+side);if(b)if(!A.emoteBones.some(v=>v[0]===b))A.emoteBones.push([b,b.quaternion.clone()]);}armTo(wrap,side,wrap.localToWorld(new THREE.Vector3(...target)),wrap.localToWorld(new THREE.Vector3(...hint)),null,blend);};
  if(e.id==='ride'){for(const side of ['R','L']){turn('UpperLeg'+side,-1.05,0,side==='R'?.8:-.8);turn('LowerLeg'+side,1.25);arm(side,[side==='R'?-.29:.29,1.15,.56],[side==='R'?-.62:.62,1.30,.22]);}turn('Torso',.12);}
- if(e.id==='sit'){for(const side of ['R','L']){turn('UpperLeg'+side,-1.45);turn('LowerLeg'+side,1.45);arm(side,[side==='R'?-.36:.36,1.05,.45],[side==='R'?-.62:.62,1.35,.12]);}const body=wrap.getObjectByName('Body');if(body){A.sitRoot=[body,body.position.clone()];body.position.y-=.4*blend;}}
+ if(p.fishing)fishPose(p.fishing,turn,arm);
+ else if(e.id==='sit'){for(const side of ['R','L']){turn('UpperLeg'+side,-1.45);turn('LowerLeg'+side,1.45);arm(side,[side==='R'?-.36:.36,1.05,.45],[side==='R'?-.62:.62,1.35,.12]);}const body=wrap.getObjectByName('Body');if(body){A.sitRoot=[body,body.position.clone()];body.position.y-=.4*blend;}}
  const chess=p.sitting&&window.BFSocial?.poseFor(p);
  if(chess){const target=new THREE.Vector3(chess.target.x,chess.target.y,chess.target.z);
   // The seated pose stays planted. Only the reaching arm moves; rotating Body
@@ -2236,6 +2238,8 @@ export function drawHero3D(p, t, firstPass=true){
     const wrap = rec ? rec.wrap : HERO3D._wrap;
     const anim = rec ? rec.anim : _localAnim;
 
+    const angling=_isLocal&&!p._portrait&&window.BFReel?.current;
+    if(angling)p={...p,sitting:true,seatBlend:Math.min(1,angling.elapsed/.72),fishing:angling};
     const journey=_isLocal&&window.__BF3?.G?.transit;
     if(journey)p={...p,...journey.pos,vx:0,vy:0,vz:journey.id===7?-150:0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
     const S = HERO3D.scale;
@@ -2272,7 +2276,9 @@ export function drawHero3D(p, t, firstPass=true){
     if(anim.mixer) anim.mixer.update(dt);
     movingCombatLegs(p,anim,dt);
     const cosmeticLocal=_isLocal||(!rec&&window.__BF3?.mode==='mirror'),cosmeticMeta=window.__BF_META?.(),cosmeticClass=cosmeticLocal?cosmeticMeta?.classId:p.cid;
-    const lookRoot=rec?rec.node:actor,lookTier=cosmeticLocal?(window.BFClassLooks?.tier(cosmeticMeta,cosmeticClass)||0):(p.lookTier||0);if(cosmeticLocal?castleDisguise():p.disguise)clearClassLook(lookRoot);else syncClassLook(lookRoot,cosmeticClass,lookTier,headMetrics({root:lookRoot,model:rec?rec.model:HERO3D.model}),performance.now()/1000,!cosmeticMeta?.reduceMotion,cosmeticLocal?cosmeticMeta:p);
+    const delighted=angling&&(angling.phase==='prize'||(angling.phase==='lift'&&angling.t>.8));
+    const face=delighted?{...cosmeticMeta,catchSmile:true,mouthStyle:'smile',browStyle:'natural',cosmetics:{fittings:window.BFAttire?.current(cosmeticMeta,p),etch:window.BFAttire?.polish(cosmeticMeta)}}:cosmeticLocal?cosmeticMeta:p;
+    const lookRoot=rec?rec.node:actor,lookTier=cosmeticLocal?(window.BFClassLooks?.tier(cosmeticMeta,cosmeticClass)||0):(p.lookTier||0);if(cosmeticLocal?castleDisguise():p.disguise)clearClassLook(lookRoot);else syncClassLook(lookRoot,cosmeticClass,lookTier,headMetrics({root:lookRoot,model:rec?rec.model:HERO3D.model}),performance.now()/1000,!cosmeticMeta?.reduceMotion,face,!!angling);
     if(!aboard&&!storyWalk)restPose(anim,wrap,p,t,dt,cosmeticClass);
     captureGripPose(wrap,anim);
     if(p.saberSwingT>0&&p.weapon?.intrinsic==='pirate'){
@@ -2293,9 +2299,10 @@ export function drawHero3D(p, t, firstPass=true){
     applyEmotePose(p,wrap,anim);
     downedPose(p,wrap,anim,dt);
     if(!p._portrait&&(p.climb||p.skating||Number.isFinite(p.balance)))poseTraversal(p,wrap,anim,window.__BF3?.meta.reduceMotion);
-    else if(!p._portrait&&window.__BF3?.meta.camMode!=='fps')
+    else if(!angling&&!p._portrait&&window.__BF3?.meta.camMode!=='fps')
       window.BFField?.pose(wrap,p,_isLocal?window.__BF3?.meta.classId:p.classId,dt,window.__BF3?.G,window.__BF3?.meta.reduceMotion);
-    if(p.sitting&&window.BFSocial?.seatHeight){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){wrap.position.y+=window.BFSocial.seatHeight-hip.getWorldPosition(new THREE.Vector3()).y;wrap.updateMatrixWorld(true);}}
+    if(p.sitting&&window.BFSocial?.seatHeight){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){wrap.position.y+=(window.BFSocial.seatHeight-hip.getWorldPosition(new THREE.Vector3()).y)*(p.seatBlend??1);wrap.updateMatrixWorld(true);}}
+    if(_isLocal&&!p._portrait)syncAngling(scene,wrap,angling);
     if(p.dragonRide){wrap.updateMatrixWorld(true);const hip=wrap.getObjectByName('UpperLegL');if(hip){const at=hip.getWorldPosition(new THREE.Vector3());wrap.position.y+=(p.y||0)+46-at.y;wrap.updateMatrixWorld(true);}}
     if(_isLocal||(!rec&&window.__BF3?.mode==='mirror'))colorWeapon(localWeaponHolder(),p.weapon);
     else if(rec)colorWeapon(rec.holder,p.weapon);

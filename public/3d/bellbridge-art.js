@@ -312,6 +312,51 @@ function streetBoard(kit,label,at){
 
 // Extend the existing GLB stalls, portals, trees, lights and upgrade kit.
 // Collision and silhouettes consume the same measured plots.
+// The slot in the parapet retains the waterfront's invisible fall barrier.
+function anglerQuay({box,part,post,lamp},x,z){
+ const oak='#70432b',cedar='#aa693a',pine='#db9951',sea='#186471',iron='#354554',gold='#ffcc63',linen='#ffefbb';
+ for(let i=0;i<9;i++){
+  const xx=x-38+i*9.5;
+  box(xx,-.75,z+21,9.21,3.5,56,[cedar,pine,'#bc7944'][i%3]);
+  for(const d of [0,44])post(xx,1.09,z+d,1.2,.3,1.2,iron);
+ }
+ for(const k of [-1,1]){
+  const xx=x+k*36;
+  post(xx,-44,z+41,9,116,9,oak);
+  for(const yy of [9,6,3,-26,-28])post(xx,yy,z+41,9.8,1.8,9.8,yy<0?iron:linen);
+  post(xx,14,z+41,8.5,.65,8.5,pine);
+  box(xx,-12,z+27,6,8,40,oak,-.57);
+  // Slatted oak chair with a painted back and brass fasteners.
+  for(const side of [-1,1])box(x+k*9,8,z+side*7,3,16,3,oak,side*-.14,0,k*.1);
+  box(x+k*9,22,z-9,3,24,3,oak,-.16);
+  box(x+k*9,12,z,3,3,20,cedar);
+  for(const h of [21,28]){
+   part('orb',x+k*9,h,z-9-(h-22)*.16-2.7,1.4,1.4,1.5,gold);
+  }
+ }
+ for(let i=-2;i<=2;i++)box(x,14,z+4*i,24,2.6,3.7,i%2?cedar:pine);
+ for(const h of [21,28])box(x,h,z-9-(h-22)*.16-1.56,25,6,2.25,h===28?sea:cedar,-.16);
+ box(x,32,z-12,27,2,3,pine,-.16);
+ // Tackle chest and a hand-painted hanging sign.
+ box(x+24,5,z+4,16,8,12,sea);
+ box(x+24,9.5,z+4,17,2,13,cedar);
+ for(const dx of [-5,5])box(x+24+dx,6,z+4,1.5,9.5,13.5,iron);
+ box(x+24,8,z-2.6,3,3,1,gold);
+ const a=x-53,b=z-17;
+ post(a,37,b,5,74,5,oak);
+ for(const h of [4,10,44,68])post(a,h,b,5.7,3,5.7,h===44?gold:iron);
+ lamp(a,75,b,1.2);
+ box(a+15,68,b,39,3,4,cedar);
+ for(const dx of [10,28])post(a+dx,62,b,1,12,1,iron);
+ box(a+19,49,b,30,19,3,gold);
+ box(a+19,49,b,28.6,17.6,3.3,sea);
+ for(const sign of [-1,1]){
+  part('orb',a+16,49,b+sign*1.85,16,9,1.5,linen);
+  part('tip',a+26,49,b+sign*2,11,8,1.7,gold,0,0,Math.PI/2);
+  part('orb',a+12,50,b+sign*2.63,1.8,1.8,.8,iron);
+  part('orb',a+20,53,b+sign*1.96,5,3,1,gold,0,0,.5);
+ }
+}
 export function buildCity(root,owned,city,label,at,planted,gates){
  const focus=new T.Vector3(0,40,500);
  const {box,post,part,pennant,tower,lamp,bell,finish}=workshop(root,owned,focus);
@@ -393,10 +438,12 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   }
  }
  box(0,1.42,1450,6,1.5,322,gold);
+ anglerQuay({box,part,post,lamp},706,866);
  for(const {x,z,w,d} of city.rails){
   const vert=w<d,n=Math.ceil(Math.max(w,d)/87),len=Math.max(w,d)/n;
   for(let j=0;j<n;j++){
    const a=(j-(n-1)/2)*len,xx=x+(vert?0:a),zz=z+(vert?a:0),y=window.BFBellbridge.height(zz),quay=xx>921;
+   if(zz===890&&Math.abs(xx-706)<38)continue;
    if(zz===-650&&!city.watch&&Math.abs(xx)<178||xx===920&&!city.port&&Math.abs(zz+88)<117)continue;
    if(zz===-1900&&(Math.abs(xx)<98||Math.abs(xx-463)<155))continue;
    if(zz===-770&&(Math.abs(xx-1510)<109||Math.abs(xx-2110)<120))continue;

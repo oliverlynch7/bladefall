@@ -223,6 +223,18 @@ function map(g,mode){
    landmark({x:610,z:145},'#91c5da','★');
    landmark({x:0,z:g.hubArt?.city?1490:710},'#ba9bcf','C');
    landmark({x:-610,z:710},'#d3a8f2','R');
+   if(g.hubArt?.city&&window.BFReel&&!g._visit&&!g._bellWar){
+    // Keep the fish upright at every camera heading. Let the player arrow win up close.
+    const [x,y]=xy(BFReel.chair),d=Math.hypot(x,y);
+    if(d>17&&d<235){
+     const k=Math.min(1,135/d);
+     c.save();c.translate(x*k,y*k);c.rotate(-turn);
+     c.fillStyle='#092432';c.beginPath();c.arc(0,0,13,0,Math.PI*2);c.fill();
+     c.strokeStyle='#7adccf';c.lineWidth=1.75;c.stroke();
+     c.fillStyle='#ffdc88';c.beginPath();c.ellipse(-2,0,7,4.6,0,0,Math.PI*2);c.moveTo(3,0);c.lineTo(9,-5);c.lineTo(9,5);c.fill();
+     c.fillStyle='#152433';c.beginPath();c.arc(-5,-1,1.4,0,Math.PI*2);c.fill();c.restore();
+    }
+   }
    landmark({x:0,z:30},'#a4e8e8','◆');
    if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay)landmark(g.hubArt.eastQuay,'#81dfef','⚓');

@@ -70,13 +70,13 @@ function pose(p){
  return null;
 }
 function cancel(){const out=state?.phase==='out';clear();if(out){cancelUntil=now()+400;cfg.cancelOut?.();}}
-function installButtons(){for(const type of ['pointerdown','mousedown'])window.addEventListener(type,e=>{if(state&&!e.target.closest?.('#loadRetry')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('click',e=>{
- if(state&&!committing&&!e.target.closest?.('#loadRetry')){e.preventDefault();e.stopImmediatePropagation();return;}
+function installButtons(){for(const type of ['pointerdown','mousedown'])window.addEventListener(type,e=>{if(state&&!e.target.closest?.('#loadRetry,#testMode,#testChip')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('click',e=>{
+ if(state&&!committing&&!e.target.closest?.('#loadRetry,#testMode,#testChip')){e.preventDefault();e.stopImmediatePropagation();return;}
  const b=e.target.closest?.('#leGo,#descBtn,#brNormal,#brBrutal,#prresume,#hallTrial,#riftHallTravel,#hubBtn,#qmenu,#brHub,#sprintHub,#prisonHome,[data-replay-area],[data-tr]');if(!b||b.disabled||b.closest('[data-ride]')||b.dataset.portalCommit==='1'||!cfg.world?.()?.p)return;
  e.preventDefault();e.stopImmediatePropagation();if(state)return;
  cfg.release?.();run(cfg.world(),()=>{b.dataset.portalCommit='1';try{b.click();}finally{delete b.dataset.portalCommit;}},{valid:()=>b.isConnected,passage:b.closest('[data-passage]')?.dataset?.passage,name:b.closest('.card')?.querySelector('.ovh')?.textContent?.trim()});
  },true);
- window.addEventListener('keydown',e=>{if(!state||['F11','F5'].includes(e.code)||e.ctrlKey||e.metaKey)return;if(state.phase==='out'&&['Escape','KeyQ'].includes(e.code))cancel();e.preventDefault();e.stopImmediatePropagation();},true);
+ window.addEventListener('keydown',e=>{if(!state||root.BFTestMode?.opened||(e.code==='F6'&&root.BFTestMode?.active)||['F11','F5'].includes(e.code)||e.ctrlKey||e.metaKey)return;if(state.phase==='out'&&['Escape','KeyQ'].includes(e.code))cancel();e.preventDefault();e.stopImmediatePropagation();},true);
  window.addEventListener('blur',()=>{if(state?.phase==='out')cancel();});
 }
 const api={configure:c=>{cfg=c||{};},profile,destination,stamp,depart,run,cover,reveal,pose,cancel,reset:clear,get cooling(){return now()<cancelUntil;},get blocking(){return !!state;},get phase(){return state?.phase||null;},get state(){return state;}};

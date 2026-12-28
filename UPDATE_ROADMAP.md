@@ -4721,3 +4721,9 @@ Campaign squads and side guards now change their approach by position and role. 
 - All ten companions have new models and their own movement. The Mending Sprite and Coin Sprite respond to successful heals and treasure pulls. Updated their inventory and HUD portraits from the game models.
 - The Abyss King begins half corrupted. He jumps through the Hollow Gate between his two fights and returns larger and fully infused. His face, crown, sword and mantle carry through the transformation.
 - Fixed companion art unloading between rooms and attack poses firing on empty target checks. Added tests for the King’s path and co-op companion cues.
+
+## 2026-12-27 · 2.486.0-test
+
+- Open Test Mode from the title to jump directly to a campaign area, boss arena, side adventure, class trial, Bellbridge or a bonus mode. Search all 70 destinations, including the fully corrupted King and individual Prison Break sections.
+- Press F6 or choose Test Mode from Pause to change class, rank, level, gear and companion. Apply here keeps your position. Travel starts a fresh room with the selected build and the same weapon bonuses.
+- Test heroes are temporary and solo. Exit test returns to the title without saving test progress to any character.

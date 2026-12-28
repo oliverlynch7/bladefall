@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2479"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
+<head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2486"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
 <script src="./combat-detail-sfx.js?v=2281"></script>
@@ -1342,6 +1342,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./inspection-lab.js?v=2261"></script>
 <script src="./priority-sfx.js?v=2210"></script>
 <link rel="stylesheet" href="./menu-atlas.css?v=2437">
+<link rel="stylesheet" href="./test-mode.css?v=2486">
+<script src="./test-mode.js?v=2486"></script>
 <script src="./menu-atlas.js?v=2411d"></script><script src="./prologue.js?v=2437"></script>
 <link rel="stylesheet" href="./progression-celebration.css?v=2284">
 <script src="encounter-rewards.js?v=2423"></script><script src="./progression-celebration.js?v=2440"></script>
@@ -1355,7 +1357,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.485.0-bond';
+const VERSION3D='2.486.0-test';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1364,6 +1366,7 @@ let hudInputDevice='keyboard';
    hardcore death wipes only its save, and roguelite progress is untouched. ---------- */
 // Three independent character slots. Slot 0 keeps the original (unprefixed) keys so
 // existing saves carry over untouched; slots 1-2 get their own namespace.
+let testActive=false;
 let SLOT=0; try{ SLOT=Math.max(0,Math.min(2,parseInt(localStorage.getItem('bf3_slot'))||0)); }catch(e){}
 const SLOTPFX=SLOT===0?'':('s'+SLOT+'_');
 const GKEY='bladefall3d_'+SLOTPFX+'global', SAVE_KEY_OLD='bladefall3d_v1', SAVE_KEY_2D='bladefall_v1';
@@ -1381,13 +1384,15 @@ function slotSummary(sl){ const pfx=sl===0?'':('s'+sl+'_');
   return has?{empty:false,cls,lvl:best&&best.hero?best.hero.level:1,name:(best&&best.heroName)||'Unnamed Warden',gold:best?best.gold||0:0,zone:best?(best.zoneMax||0)+1:1,beatN:g.beatNormal,
     hero:(best&&best.hero)||null,skin:(best&&best.hero&&best.hero.skin)||g.selectedSkin||'knight',rank:(best&&best.classes&&cls&&best.classes[cls]&&best.classes[cls].rank)||1}:{empty:true};
 }
-function selectSlot(sl){ try{ localStorage.setItem('bf3_slot',sl); }catch(e){} location.reload(); }
+function selectSlot(sl){ if(testActive)return; try{ localStorage.setItem('bf3_slot',sl); }catch(e){} location.reload(); }
 function continueSlot(sl){
+  if(testActive)return;
   if(sl===SLOT){ modeSelect(); return; }
   try{ sessionStorage.setItem('bf3_continue_after_slot','1'); localStorage.setItem('bf3_slot',sl); }catch(e){}
   location.reload();
 }
 function createCharacterSlot(sl,forceReload=false){
+  if(testActive)return;
   if(!Number.isInteger(sl)||sl<0||sl>2)return;
   if(!slotSummary(sl).empty){openSlots();return;}
   if(sl===SLOT&&!forceReload){beginCharacterCreation();return;}
@@ -1400,6 +1405,7 @@ function beginCharacterCreation(){
   openCharCreate(); // Introduce Briar after the player has chosen a name and class.
 }
 function deleteSlot(sl){
+  if(testActive)return;
   if(!Number.isInteger(sl)||sl<0||sl>2)return false;
   const pfx=sl===0?'':('s'+sl+'_'),key='bladefall3d_'+pfx;
   try{
@@ -1413,7 +1419,7 @@ function deleteSlot(sl){
   }catch(e){toast('Could not fully delete this save. Please check browser storage and retry.');return false;}
 }
 let MODE=null; // 'rl' | 'hc' — chosen at Mode Select
-function loadJSON(k){ try{return BFSaveSafety.parse(localStorage.getItem(k));}catch(e){return null;} }
+function loadJSON(k){ if(testActive)return; try{return BFSaveSafety.parse(localStorage.getItem(k));}catch(e){return null;} }
 const GLOBAL_FIELDS=['nativeResolution','showFps','readingSize','objectiveArrows','friendArrows','legacyHubDialogue','dialogueVol','dialogueVoice','dialogueTTS','narrationOn','narrationVol','unlockedSkins','selectedSkin','achievements','soundOn','showArmor','autoAttack','autoKeep','autoBag','autoSellEquipment','camMode','camV2','lookSens','fpsFov','shoulderZoom','overheadZoom','renderDist','silhouette','quality','particles','tutDone','hubTutDone','tutSeen','tut','tutOff',
   'totalKills','bossKills','kingKills','tyrantKills','magicBossKills','rangedBossKills','legendaryFound','flawlessStages','maxLevel',
   'beatNormal','beatHardcore','beatHitless','jetpack','diff','cosmetics','cosEquipped','zonesCleared','elitesKilled','secretsFound','musicOn','musicVol','sfxVol','progressPlayerSound','progressClassSound','combatDetailAudio','actionDetailAudio',
@@ -1458,9 +1464,9 @@ if(!meta.unlockedSkins.includes('knight')) meta.unlockedSkins.unshift('knight');
   const h=(location.hostname||''), muted=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h) || /[?&]mute=1\b/.test(location.search);
   if(muted){ meta.soundOn=false; meta.musicOn=false; }
 }catch(e){} })();
-function persistGlobal(){ if(!saveGenerationCurrent())return; const g={}; GLOBAL_FIELDS.forEach(f=>g[f]=meta[f]); try{localStorage.setItem(GKEY,JSON.stringify(g));}catch(e){} }
+function persistGlobal(){ if(testActive)return; if(!saveGenerationCurrent())return; const g={}; GLOBAL_FIELDS.forEach(f=>g[f]=meta[f]); try{localStorage.setItem(GKEY,JSON.stringify(g));}catch(e){} }
 persistGlobal(); // commit the (possibly just-migrated) global store immediately so skins/achievements are durable
-function persist(){ if(!saveGenerationCurrent()||IN_ARENA) return;   // the Arena is fully save-protected — never write its temporary state to disk
+function persist(){ if(testActive)return; if(!saveGenerationCurrent()||IN_ARENA) return;   // the Arena is fully save-protected — never write its temporary state to disk
   captureStarterPractice();persistGlobal(); if(MODE){ const mv={}; MODE_FIELDS.forEach(f=>mv[f]=meta[f]); const cp=campaignCheckpoint(); if(cp){retainCampaignEarnings();Object.assign(mv,checkpointClone(cp.state));}for(const f of ['prisonSaves','prisonProfile'])if(meta[f]!==undefined)mv[f]=meta[f]; try{localStorage.setItem(MKEY(MODE),JSON.stringify(mv)); window.__saveStatus={ok:true,at:Date.now(),mode:MODE};}catch(e){ window.__saveStatus={ok:false,error:e.name,at:Date.now(),mode:MODE}; console.error('[save] Progress could not be stored',e); } } }
 // Campaign keeps the route checkpoint while committing earned growth, gold and hub requests.
 // Secondary modes retain their own save contracts.
@@ -6563,9 +6569,9 @@ function packetOffer(back=wsResume){
 function frontierRules(g){return g.frontierId==='isles'?BFIsles:g.frontierId==='marsh'?BFMarsh:g.frontierId==='abbey'?BFSpringfall:BFFrontier}
 function startFrontier(id='drowned'){
  const abbey=id==='abbey',marsh=id==='marsh',isles=id==='isles';
- if(isles&&!BFIsles.unlocked(meta))return;
- if(marsh&&!BFMarsh.unlocked(meta))return;
- if(abbey&&!BFSpringfall.unlocked(meta))return;
+ if(!testActive&&isles&&!BFIsles.unlocked(meta))return;
+ if(!testActive&&marsh&&!BFMarsh.unlocked(meta))return;
+ if(!testActive&&abbey&&!BFSpringfall.unlocked(meta))return;
  if(!G?.hub||MP.active||beforeBellbridge())return;
  queueLevelUp=0;queueSubclass=false;meta.hero=snapOf(G.p);bankNow();
  const p=freshFromSnapshot(meta.hero);recomputeArmor(p);p.hp=effMaxHp(p);
@@ -11049,7 +11055,7 @@ function loadBonus(returnIdx,forcedSeed){
   G.bonusTime=Math.round(15+G.bonusPath.length*2.35+G.movers.length*2.5+G.bonusPhasers.length*1.25);
   G.bonusCourse={seed,families:chosen,sections:G.bonusSections.map(s=>s.name),finale,peak:Math.round(peak),budget:G.bonusTime,bands:new Set(G.bonusPath.map(p=>Math.floor(p.y/100))).size};
   G.sprintRace=BFSprintRace.create(seed,G.bonusTime);G.sprintFinish=null;G.sprintCheckpoint=0;G.pet=null;
-  if(typeof BFEcho!=='undefined'&&!MP.active)BFEcho.start(G,'sprint:'+BFSprintRace.key(seed),meta.sprintBests?.[BFSprintRace.key(seed)],SLOT);
+  if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive)BFEcho.start(G,'sprint:'+BFSprintRace.key(seed),meta.sprintBests?.[BFSprintRace.key(seed)],SLOT);
   BF_LOADING.reset();window.__world3dRebuild?.();sprintHud();
   document.getElementById('stagetag').textContent='TREASURE SPRINT';
   toast('Treasure Sprint · follow the gold path. The clock starts when you move.');SFX.achieve();questUpdate();hudUpdate();
@@ -11097,7 +11103,7 @@ function startHubSprint(opts){
 function finishHubSprint(){
  if(!G?.bonusActive||G.sprintFinish)return;
  const result=BFSprintRace.result(G.sprintRace),record=BFSprintRace.record(meta.sprintBests,result.seed,result.time);meta.sprintBests=record.records;
- if(typeof BFEcho!=='undefined'&&!MP.active)BFEcho.finish(G,result.time,record.best);
+ if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive)BFEcho.finish(G,result.time,record.best);
  if(!meta.sprintBest||result.time<meta.sprintBest)meta.sprintBest=+result.time.toFixed(1);persistGlobal();
  G.sprintFinish={...result,best:record.best};G.sprintRace.finished=true;SFX.achieve();endBonus();
 }
@@ -11483,6 +11489,7 @@ window.addEventListener('keyup',e=>{const code=BFPartyNavigation.keyCode(e),act=
 //    LB/RB/LT/RT = skills 1-4, Start = pause, right stick = camera (shoulder/first-person). Auto-detected. ──
 let _padOwned=false;
 function pollGamepad(dt){
+ if(window.BFTestMode?.opened)return;
  BFController.setup(meta,persistGlobal);
  const release=()=>{if(!_padOwned)return;input.jx=input.jz=0;for(const a of ['attack','jump','dodge'])input[a]=[...heldKeyboard.values()].includes(a);partyHeld=false;_padOwned=false;};
  const p=BFController.read(mode+':'+BFController.active);
@@ -11565,7 +11572,7 @@ function cameraControlTarget(target){
   return target?.closest?.('button,a,input,select,textarea,summary,[role="button"],[contenteditable="true"],#visual-qa-panel,#journalNotice,#questbox,#guidedLesson,#inventoryDock,#equipmentFeed,#hud');
 }
 function mouseCameraActive(){
-  return mode==='play'&&(meta.camMode==='shoulder'||meta.camMode==='fps')&&!_edOpen();
+  return mode==='play'&&(meta.camMode==='shoulder'||meta.camMode==='fps')&&!_edOpen()&&!globalThis.BFTestMode?.opened;
 }
 let freeMouseLook=null,cameraPointer='';
 window.addEventListener('pointerdown',acquireCameraLock,true);
@@ -17546,6 +17553,7 @@ function partySaveChoices(){
  return out;
 }
 function choosePartySave(kind,code='',pvp=false,back=titleScreen){
+  if(testActive)return;
  if(MP.active){toast('Leave your current room before switching characters.');return;}
  autosaveRun();const rows=partySaveChoices();
  if(back===openPauseV2&&MODE&&G){
@@ -17561,6 +17569,7 @@ function choosePartySave(kind,code='',pvp=false,back=titleScreen){
  });
 }
 function startPartySave(intent,back=titleScreen){
+  if(testActive)return;
  if(!intent||intent.slot!==SLOT||!['rl','hc','hl'].includes(intent.m)||!['host','join'].includes(intent.kind)||Date.now()-intent.at>300000)return false;
  if(!partySaveChoices().some(r=>r.slot===intent.slot&&r.m===intent.m)){toast('That character save is no longer available. Choose another save.');return false;}
  // Load the selected save BEFORE any room handshake can create or advertise a character.
@@ -17572,7 +17581,7 @@ function startPartySave(intent,back=titleScreen){
  return true;
 }
 
-function openMPLobby(back=titleScreen){
+function openMPLobby(back=titleScreen){ if(testActive)return;
   if(typeof back!=='function')back=titleScreen;
   mode='menu'; showGameUI(false);
   if(MP.active){
@@ -18096,6 +18105,7 @@ function validActivity(v){return ['Paused','In menus','Talking','Inspecting','Pl
 function playerActivity(){if(pauseState().protected)return 'Paused';const m=backgroundMenuMode||mode;return m==='npc'?'Talking':m==='inspection'?'Inspecting':m==='chess'?'Playing chess':liveMenuWorld===G&&['pause','menu','journal','mirror'].includes(m)?'In menus':'';}
 function menuDamageWarning(){let e=document.getElementById('menuDamage');if(!e){e=document.createElement('div');e.id='menuDamage';e.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:9999;box-shadow:inset 0 0 110px 35px #e32626aa;border:5px solid #e54b4b88';e.setAttribute('aria-live','assertive');document.body.append(e);}e.textContent='';e.hidden=false;clearTimeout(menuDamageWarning.timer);menuDamageWarning.timer=setTimeout(()=>e.hidden=true,450);}
 function update(dt){
+ if(window.BFTestMode?.opened)return;
  BFTransit.watch(G,MP.active&&!MP.isHost);
  if(mode==='play'&&G?.rallyStop!=null)gatherAtStation(null);
  if(mode==='play'&&G?.inbound&&!BF_LOADING.active)arriveByTrain();
@@ -18666,7 +18676,7 @@ function updateWorld(dt){
   // bonus sprint clock
   if(G.bonusActive&&!G.sprintFinish){updateSprintGuide();const moved=Math.abs(p.z)>12||Math.abs(p.x)>12;
     if(BFSprintRace.step(G.sprintRace,dt,moved,pauseState().protected)){G.bonusStarted=true;toast('Clock running · reach the treasure!','#ffd24a');}
-    G.bonusTime=BFSprintRace.remaining(G.sprintRace);if(typeof BFEcho!=='undefined'&&!MP.active)BFEcho.step(G,G.sprintRace.elapsed+G.sprintRace.penalty);sprintHud();
+    G.bonusTime=BFSprintRace.remaining(G.sprintRace);if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive)BFEcho.step(G,G.sprintRace.elapsed+G.sprintRace.penalty);sprintHud();
     if(!G.bonusSecured&&G.bonusTime<=0){G.sprintFinish={failed:true,...BFSprintRace.result(G.sprintRace)};endBonus(G.sprintFun?'Time ran out · try this course again!':'Too slow — the vault seals!');return;}
   }
   const spd2=Math.hypot(p.vx,p.vz);
@@ -19838,8 +19848,8 @@ function loadBossRushArena(idx){
 }
 function bossRushTick(dt){
   if(mode!=='play') return;
-  if(typeof BFEcho!=='undefined'&&!MP.active&&!G.brTime)BFEcho.start(G,'rush:'+G.brTier,meta[G.brTier==='brutal'?'bossRushBestBrutal':'bossRushBest'],SLOT);
-  G.brTime=(G.brTime||0)+dt;if(typeof BFEcho!=='undefined'&&!MP.active)BFEcho.step(G,G.brTime);
+  if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive&&!G.brTime)BFEcho.start(G,'rush:'+G.brTier,meta[G.brTier==='brutal'?'bossRushBestBrutal':'bossRushBest'],SLOT);
+  G.brTime=(G.brTime||0)+dt;if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive)BFEcho.step(G,G.brTime);
   if(G.boss && !G.boss.dead) updateBossBar(G.boss);
   if(MP.active&&!MP.isHost) return;                              // guests mirror the host's current king and never advance independently
   if(G.brAdvanceT>0){ G.brAdvanceT-=dt; if(G.brAdvanceT<=0){ const nx=G.brIdx+1; if(nx>=BOSS_RUSH_SEQ.length) bossRushWin(); else loadBossRushArena(nx); } return; }
@@ -19860,7 +19870,7 @@ function bossRushWin(){
   mode='menu'; SFX.win(); try{ musicSting('fanfare'); }catch(e){}
   const brutal=G.brTier==='brutal', t=G.brTime||0, key=brutal?'bossRushBestBrutal':'bossRushBest';
   const prev=meta[key], newBest=(!prev||t<prev); if(newBest) meta[key]=t;
-  if(typeof BFEcho!=='undefined'&&!MP.active)BFEcho.finish(G,t,newBest);
+  if(typeof BFEcho!=='undefined'&&!MP.active&&!testActive)BFEcho.finish(G,t,newBest);
   const firstClear=!meta.bossRushCleared; if(firstClear) meta.bossRushCleared=true;
   meta.hero=snapOf(G.p); meta.bank=null; const bonus=awardGold((brutal?2500:1500)+(firstClear?2000:0));
   persist(); persistGlobal(); if(typeof checkCosmetics==='function') checkCosmetics(); if(typeof checkAchievements==='function') checkAchievements();
@@ -20415,6 +20425,127 @@ function toast(msg,color,icon){ const t=document.getElementById('toast'); t.text
   if(icon){ const i=document.createElement('span'); i.className='ico ico-event ico-'+icon; i.setAttribute('aria-hidden','true'); t.append(i,document.createTextNode(' '+msg)); }
   else t.textContent=msg;
   t.style.color=color||''; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.classList.remove('show');toast._t=null;},1400); }
+// Test Mode uses normal scene builders with a disposable, solo character. The
+// save gates stay shut until a page reload, even on death, abandon or exit.
+const testWeapons=new Map();
+function testModeBridge(){
+ return {
+  zones:ZONES, trials:TRIALS, maps:ARENA_MAPS, classes:CLASSES, slots:{...SLOTS,...TRINKETS},
+  types:ARMOR_TYPE_IDS.map(id=>[id,ARMOR_TYPES[id].name]), qualities:RORDER.map(id=>[id,RARITY[id].name]),
+  pets:PETIDS.map(id=>[id,PETS[id].name]),art:destinationArt,icon:id=>BFUIIcons.url('destination-'+id),
+  journey:id=>frontierRules({frontierId:id}).name,
+  rush:BOSS_RUSH_SEQ.map(spec=>BESTIARY_INFO[spec.t]?.name||STAGES[spec.stage].name),
+  weapons(cid){
+   const choices=['monk','pyromancer'].includes(cid)?[]:ARCHEIDS.filter(id=>(!RETIRED_ARCHES.includes(id)||ARCHES[id].anyClass)&&
+    (ARCHES[id].anyClass||CLASSES[cid].family.includes(ARCHES[id].art))&&ARCHES[id].art!=='fist');
+   const preferred=CLASSSTART[cid]?.[0];
+   if(choices.includes(preferred))choices.unshift(...choices.splice(choices.indexOf(preferred),1));
+   const normal=choices.map(id=>[id,ARCHES[id].disp]);
+   const starter=['starter',classStartWeapon(cid).name];
+   if(intrinsicWeapon(cid))normal.unshift(starter);
+   else normal.push(starter);
+   return normal;
+  },
+  release(){releaseKeyboard();resetMouseLook();input.jumpEdge=input.dodgeEdge=false;
+   if(document.pointerLockElement)document.exitPointerLock();
+   if(G?.p)G.p.attackHeld=G.p.charging=false;
+   if(mode==='play'){canvas.tabIndex=0;canvas.focus({preventScroll:true});}
+  },
+  current:()=>G?.testDestination,
+  canApply:()=>!!G?.p&&!G.p.dead&&(mode==='play'||mode==='pause'),
+  launch:launchTest
+ };
+}
+function testHero(build){
+ const cid=build.classId;
+ delete meta.classes[cid];
+ arenaApplyClass(build);
+ meta.petActive=build.petId;
+ const p=freshPlayer();
+ while(p.level<build.level){p.level++;autoLevelGrow(p);}
+ p.xpNext=CHARACTER_XP(p.level);
+ if(build.weapon!=='starter'){
+  // Keep the exact same roll when comparing rooms or changing one other variable.
+  const key=build.weapon+'-'+build.quality;
+  if(!testWeapons.has(key))testWeapons.set(key,makeWeapon(build.weapon,build.quality));
+  p.weapon=checkpointClone(testWeapons.get(key));
+ }
+ for(const [s,item] of Object.entries(build.gear)){
+  if(item.type)p.gear[s]=(TRINKETS[s]?makeTrinket:makeArmor)(item.rid,s,item.type);
+ }
+ recomputeArmor(p);p.hp=effMaxHp(p);p.mana=p.maxMana;
+ return p;
+}
+function resetTestWorld(){
+ // Give overlays owning animation loops a chance to dispose their scene first.
+ for(const dlg of document.querySelectorAll('dialog[open]:not(#testMode)')){
+  if(dlg.dispatchEvent(new Event('cancel',{cancelable:true}))&&dlg.open)dlg.close();
+ }
+ if(mode==='hubtour')window.BFHubTour?.close();
+ if(BFHubDialogue.active)BFHubDialogue.close(false,true);
+ restoreArenaCampaign();cancelDeathTransition();cancelPortalWarp();stopAllLoops();
+ BFPortalTravel.reset();BF_LOADING.reset();BFChestReveal.clear();BFGuidedTutorial.stop();
+ window.BFAerth?.stop?.();window.BFNarration?.stop();clearStoryNotice();clearWorldTexts();
+ for(const id of ['prisonhud','finalCharge','deathfade','voyagehud','endmods'])document.getElementById(id)?.remove();
+ document.getElementById('bosshpwrap').classList.remove('on','prison-boss');
+ document.getElementById('bonustimer').style.display='none';
+ document.body.classList.remove('t-title','t-attract');
+ liveMenuWorld=pausedMenuWorld=backgroundMenuMode=null;briarPending=null;
+ mode='menu';G=null;showOverlay(false);showGameUI(false);queueLevelUp=0;queueSubclass=false;
+ loadMode('rl');
+}
+function launchTest(room,build,floor,tier){
+ if(MP.active)throw Error('Solo only');
+ if(room){
+  testActive=true;initAudio();resetTestWorld();
+  const flags=ids=>Object.fromEntries(ids.map(k=>[k,true])),opening=room.id==='rescue';
+  Object.assign(meta,{
+   bellbridge:true,zoneMax:opening?0:ZONES.length-1,zoneDone:opening?{}:flags(ZONES.map(z=>z.id)),
+   classUnlocked:flags(Object.keys(CLASSES)),trialsDone:flags(Object.keys(TRIALS)),
+   sideFound:flags(ZONES.flatMap(z=>z.side?[z.side.id]:[])),petOwned:PETIDS.slice(),
+   hubTutDone:true,tutOff:!opening,originSeen:true,introSeen:true,shadeSeen:true,zoneSeen:flags(ZONES.map(z=>z.id)),
+   companionWhistle:true,masterSeal:true,diff:'normal'
+  });
+  meta.hero=snapOf(testHero(build));
+  if(room.ai!=null)enterZone(room.zi,room.ai);
+  else if(room.journey){enterWaystation();startFrontier(room.journey)}
+  else if(room.cid)startTrial(room.cid,room.zi);
+  else if(room.group==='Side')enterSide(room.zi);
+  else if(room.section)startDelve(build.classId,{state:{section:room.section,tier:1,layoutVersion:12}});
+  else if(room.idx!=null)startBossRush(tier,{idx:room.idx});
+  else if(room.map){
+   Object.assign(ARENA_LOADOUT,build,{map:room.map,fair:false,wArch:meta.hero.weapon.arche,wRid:build.quality,aRid:build.gear.chest.rid});
+   enterArena();
+  }else switch(room.id){
+   case 'hub':enterWaystation();break;
+   case 'rift':enterWaystation(true);break;
+   case 'spar':enterSparringRoom();break;
+   case 'rescue':enterZone(0);break;
+   case 'king':enterZone(ZONES.length-1,-1);BFFinalKing.startFight(G.boss,2);prepareFinalScene();break;
+   case 'endless':startEndless({floor});break;
+   case 'sprint':enterWaystation();startHubSprint();break;
+   case 'slide':enterZone(3,-1);startSpillway();break;
+   case 'ship':enterZone(5);startVoyage();break;
+   case 'reef':enterZone(5);break;
+   case 'crown':enterWaystation();break;
+   default:throw Error('Unknown destination');
+  }
+  G.testDestination=room.id;
+ }
+ // Trials, prison and arena supply their own loadouts. Apply after spawn as
+ // well, keeping the live player reference, transform and room-specific state.
+ const hero=testHero(build),p=G.p;
+ for(const key of ['x','y','z','vx','vy','vz','yaw','onGround','jumps'])delete hero[key];
+ Object.assign(p,hero,{combatPose:null,invuln:1});
+ meta.hero=snapOf(p);spawnPet();skillbarUpdate();hudUpdate();questUpdate();
+ if(room){
+  if(room.id==='reef'||room.id==='crown')visitTides(room.id);
+  else if(mode==='play')resumeGameAudio(true);
+ }else if(mode==='pause')resumePlay();
+}
+
+
+
 function openSlots(newCharacter=false){
   newCharacter=newCharacter===true;const allFull=[0,1,2].every(sl=>!slotSummary(sl).empty);
   mode='menu';
@@ -20463,6 +20594,7 @@ function openSlots(newCharacter=false){
   document.getElementById('backBtn').onclick=titleScreen;
 }
 function titleScreen(){
+  if(testActive){location.reload();return;}
   const returning=mode==='menu'&&(!G||!!ovcard.querySelector('.game-options,.ccwizard'));
   clearWorldTexts();clearStoryNotice();
   BFChestReveal.clear();window.BFSocial?.reset();liveMenuWorld=null;pausedMenuWorld=null; musicPlay('title_theme');   // the golden sword and fortress have their own original title score
@@ -20505,6 +20637,7 @@ function titleScreen(){
       <button class="mmbtn" id="mmHistory"><span class="mmtx">Chronicle</span><span class="mmsub">Hear the history of Aerth</span></button>
       <button class="mmbtn" id="mmStudio"><span class="mmtx">Design Studio</span><span class="mmsub">Explore models and weapons</span></button>
       <button class="mmbtn" id="mmDev"><span class="mmtx">Dev Previews</span><span class="mmsub">Design plans &amp; beta proposals</span></button>
+      <button class="mmbtn" id="mmTest"><span class="mmtx">Test Mode</span><span class="mmsub">Quick travel &amp; gear</span></button>
       <button class="mmbtn mmexit" id="mmExit"><span class="mmtx">Title art</span></button>
     </div>
     <div class="tver">v${VERSION3D} · <a href="./recover.html" style="color:#dfbd83;pointer-events:auto">Save recovery</a></div>
@@ -20541,6 +20674,7 @@ function titleScreen(){
     playOpening(()=>{titleScreen();titleScreen._reveal();document.getElementById('mmHistory')?.focus()},null,'Return to menu')
   };
   document.getElementById('mmDev').onclick=openDevPreviews;
+  document.getElementById('mmTest').onclick=()=>BFTestMode.open(testModeBridge());
   document.getElementById('mmStudio').onclick=()=>{ try{SFX.pickup();}catch(e){} openDesignStudio(titleScreen); };   // unified turntable: weapons + pets + bosses + mobs + cast, to preview before greenlighting
   document.getElementById('mmExit').onclick=()=>{ try{SFX.pickup();}catch(e){} titleScreen(); };   // back to the attract logo (web has no OS-quit)
 }
@@ -21591,7 +21725,7 @@ function meetLantern(s){
 function visitTides(type){
  const g=G,sea=type==='reef',kit=window.__deepRoom;
  if(!kit||!g||MP.active||mode!=='play'||g.p.dead||g.p.downed||document.querySelector('#deepRoom'))return;
- if(sea?!inShipwreck()||!g.expedition?.dive||g.voyage:!inReturnHub()||!BFExpedition.cleared(meta))return;
+ if(sea?!inShipwreck()||(!testActive&&!g.expedition?.dive)||g.voyage:!inReturnHub()||(!testActive&&!BFExpedition.cleared(meta)))return;
  beginPause();mode='inspection';showGameUI(false);document.exitPointerLock?.();
  const record=BFRoad.book(meta);
  let message='';
@@ -23400,9 +23534,9 @@ function openPauseV2(){
       </div></section>
     <section class="pausegroup pauseutility"><div class="pausegrouplabel">Menu &amp; Navigation</div><div class="navgrid">
         ${navCard('optBtn','icons/settings.png','Settings','Audio, view, and controls')}
-        ${navCard('multiplayerBtnP','icons/multiplayer.svg','Multiplayer',MP.active?'Room code and party options':'Host or join with friends')}
+        ${testActive?navCard('multiplayerBtnP','icons/resume.png','Test Mode','Travel or change your build · F6'):navCard('multiplayerBtnP','icons/multiplayer.svg','Multiplayer',MP.active?'Room code and party options':'Host or join with friends')}
         ${inBeginnerTrial()&&!MP.active ? navCard('skipTraining','icons/title-leave.png','Skip Training','Unlock your class and enter the Waystation') : beforeBellbridge()?'':navCard('qmenu','icons/title-leave.png','Quit to Hub',isCampaignAdventure()&&G.zone===4?'Return on the freight train':'Return to the Waystation')}
-        ${navCard('titleBtnP',`icons/title-screen-exit.png?v=${VERSION3D}`,'Title Screen','Save and leave the game')}
+        ${navCard('titleBtnP',`icons/title-screen-exit.png?v=${VERSION3D}`,testActive?'Exit test':'Title Screen',testActive?'Discard test hero and return to title':'Save and leave the game')}
       </div></section>
     <div class="hallLinks"><button class="bigbtn ghost" id="hallBtn">Hall of Deeds</button><button class="bigbtn ghost" id="roadBtn">Road stories</button><button class="bigbtn ghost" id="helpBtn">Help &amp; controls</button><button class="bigbtn ghost" id="menuGuideBtn">Menu guide</button></div>
     ${navCard('resBtn','icons/resume.png','Resume','Return to the fight','npcaction')}
@@ -23410,7 +23544,7 @@ function openPauseV2(){
   document.getElementById('titleBtnP').onclick=()=>{ persist(); resumeGameAudio(false); titleScreen(); };
   document.getElementById('resBtn').onclick=()=>{ resumeGameAudio(true); resumePlay(); };
   document.getElementById('optBtn').onclick=()=>openPauseSettingsV2(false);
-  document.getElementById('multiplayerBtnP').onclick=()=>openMPLobby(openPauseV2);
+  document.getElementById('multiplayerBtnP').onclick=()=>{if(testActive)BFTestMode.open();else openMPLobby(openPauseV2);};
   document.getElementById('helpBtn').onclick=()=>openHelp(openPauseV2);
   document.getElementById('gearBtn').onclick=()=>openGear(openPauseV2);
   document.getElementById('bagBtnP').onclick=()=>openBag(openPauseV2);
@@ -27310,7 +27444,7 @@ function library(){return meta.prisonSaves||(meta.prisonSaves=D.saves(null,meta.
 function syncProfiles(){const book=library();meta.prisonProfile=book.slots[book.active];}
 function profile(){const book=library(),i=G?.escape?.saveSlot??book.active;return book.slots[i]||(book.slots[i]=D.profile());}
 loadMode=function(m){const data=loadJSON(MKEY(m))||{};meta.prisonSaves=D.saves(data.prisonSaves,data.prisonProfile);syncProfiles();pendingJoin=null;old.loadMode(m);syncProfiles();};
-persist=function(){
+persist=function(){ if(testActive)return;
  syncProfiles();if(!meta.bank?.prison)return old.persist();
  if(!saveGenerationCurrent()||!MODE)return;
  const saved={...clone(meta.bank.modeState),prisonSaves:clone(library()),prisonProfile:clone(meta.prisonProfile)};
@@ -27556,7 +27690,7 @@ Object.assign(window.__BF3,{startDelve,loadDelveFloor,delveDescend,delveDie,delv
 
 
 window.__BF_INSPECT_API={g:()=>G,enter:()=>{releaseKeyboard();mode='inspection';showOverlay(false);showGameUI(false);if(document.pointerLockElement)document.exitPointerLock();},resume:()=>{resumePlay();const h=document.getElementById("briar-beta-hud");if(G?.devBriar&&h)h.style.display="block";}};
-function awardChessCape(){
+function awardChessCape(){ if(testActive)return;
  if(meta.cosmetics?.['cape:checkmate'])return true;
  if(!saveGenerationCurrent())return false;
  const previous=meta.cosmetics;meta.cosmetics={...previous,'cape:checkmate':1};persistGlobal();

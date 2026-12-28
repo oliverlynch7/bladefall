@@ -16,8 +16,14 @@ function plan(stage){
  const city=g.hubArt.city,lots=[];
  function lot(id,x,z,w,d,yaw=0){lots.push({id,x,z,w,d,yaw})}
  for(const [i,q] of city.blocks.entries()){
-  const {x,z,w,d,style,yaw=0}=q,id=style+i;
+  const {x,z,w,d,style,yaw=0}=q,id=(q.deck?'deck':style)+i;
+  // Turning an end house can strand its back corner over a stepped bank.
+  for(const k of [-1,0,1])for(const t of [-1,0,1]){
+   const px=x+k*w*cos(yaw)/2+t*d*sin(yaw)/2,pz=z-k*w*sin(yaw)/2+t*d*cos(yaw)/2;
+   assert(city.parcels.some(r=>abs(r.x-px)<=r.w/2&&abs(r.z-pz)<=r.d/2),id+' crosses a bank');
+  }
   lot(id,x,z,w+40,d+28,yaw);
+  if(q.deck)continue;
   // Drawn awnings and projecting lintels extend farther than the eaves.
   const side=q.face,front=side*(d/2+20);
   lot(id,x+sin(yaw)*front,z+cos(yaw)*front,88,40,yaw);
@@ -47,13 +53,17 @@ function plan(stage){
  }
  return lots;
 }
+// Leave room for two passing players between residential frontages,
+// including awnings. The short jump between freight decks is intentional.
+const dwelling=o=>/^(house|villa|barn)\d+$/.test(o.id);
 const conflicts=new Set();
 for(let stage=1;stage<=8;stage++){
  const lots=plan(stage);
  for(let i=0;i<lots.length;i++)for(let j=0;j<i;j++){
   const a=lots[i],b=lots[j],d=gap(a,b);
   if(a.id===b.id&&/\d$/.test(a.id))continue;
-  if(d<7&&!(a.id==='wheel'&&b.id==='mill'))conflicts.add([a,b].map(o=>o.id+'('+Math.round(o.x)+','+Math.round(o.z)+')').join(' <> ')+' clearance '+Math.floor(d));
+  const minimum=dwelling(a)&&dwelling(b)?80:7;
+  if(d<minimum&&!(a.id==='wheel'&&b.id==='mill'))conflicts.add([a,b].map(o=>o.id+'('+Math.round(o.x)+','+Math.round(o.z)+')').join(' <> ')+' clearance '+Math.floor(d));
  }
 }
 for(const s of conflicts)console.error(s);

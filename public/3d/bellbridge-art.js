@@ -1,6 +1,6 @@
-import {coastalCity} from './coastal-city.js?v=2489';
-import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2457';
-import {plantCity} from './bellbridge-gardens.js?v=2489';
+import {coastalCity} from './coastal-city.js?v=2490';
+import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2490';
+import {plantCity} from './bellbridge-gardens.js?v=2490';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -529,11 +529,19 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   post(1282,-49,z,31,106,31,wood);post(1282,-12,z,33,6,33,char);
   box(1282,-34,z,17,107,18,wood,.7);
  }
- // Market bunting on two high tension wires, with deliberate gaps above the player's view.
- for(const z of [-184,307])for(let j=0;j<34;j++){
-  const x=-630+j*38,y=209+Math.pow(x/630,2)*72;
-  box(x,y,z,39,1.5,2,wood,0,0,x*.000265);
-  if(j%2===0)part('flag',x,y-15,z,25,31,3,['#ca3921','#ffb425','#00919d','#ffe4a2','#295197'][j%5],0,0,Math.PI);
+ // Suspend the colors along the shopfronts. Keep the central avenue
+ // open above the Waystone from both bridge and staircase approaches.
+ for(const s of [-1,1]){
+  const x=s*650,start=s>0?-340:-166,end=466,span=end-start;
+  const knot=i=>[start+i*span/24,227-39*Math.sin(i*Math.PI/24)];
+  for(const z of [start,end]){
+   post(x,115,z,7,230,7,wood);post(x,228,z,11,11,11,gold);
+  }
+  for(let j=0;j<24;j++){
+   const [z,h]=knot(j),[next,y]=knot(j+1);
+   box(x,(h+y)/2,(z+next)/2,2,1.6,Math.hypot(next-z,y-h)+.4,wood,-Math.atan2(y-h,next-z));
+   if(j%2===1)part('flag',x,h-15,z,3,31,25,['#ca3921','#ffb425','#00919d','#ffe4a2','#295197'][j%5],Math.PI);
+  }
  }
  finish();
  return (t,p)=>{

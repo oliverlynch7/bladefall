@@ -3,7 +3,7 @@
 (function(root){
  'use strict';
  const board={x:-592,z:-225};
- const sites=[[1160,2370],[-3360,-304],[-2720,2020],[-463,-1760],[0,-1760],[1510,-640],[2110,-640],[463,-1760]];
+ const sites=[[1160,2750],[-3860,-304],[-3340,2020],[-463,-1760],[0,-1760],[1510,-640],[2110,-640],[463,-1760]];
  const roads=sites.slice(0,3).map(p=>p[1]);
  const routes=[
   ['Harvest Road','Cross Bell Bridge south of the market. Follow the sheaves home.','Open the city gate.'],
@@ -60,12 +60,12 @@
   const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
   const points=[{x:gate.x,z:gate.z+(gate.road?0:81),left:0}];
   const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
-  for(const [x,z] of [[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
+  for(const [x,z] of [[1160,2430],[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
    sign(x,z,z>900&&x>770?'Bell Bridge':x<-1750&&z>250?'Shield Causeway':x<-950?'Windward Road':market);
-  for(const [x,z]of [[-2980,469],[-3210,603],[-3620,900],[-3890,694],[-3550,1105],[-2990,1345],[-2908,1771],[-3190,1965],[-3150,2413],[-2480,2399],[-1880,2610],[-1350,2806],[-435,2315],[10,2290],[1740,1976],[1924,1726]]){
+  for(const [x,z]of [[-2980,469],[-3210,603],[-3700,900],[-4130,650],[-4550,764],[-4100,1100],[-3550,1105],[-2990,1345],[-2908,1771],[-3190,1965],[-3150,2413],[-2480,2399],[-1880,2610],[-1350,2860],[-1720,3220],[-2610,3020],[-435,2315],[10,2290],[1740,1976],[1924,1726]]){
    sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
   }
-  if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2360],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
+  if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2440],[-2320,-2760],[-3110,-2370],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
   sign(-756,-304,'Windward Road');
   for(const z of [-451,-258,4,301,608])sign(-346,z,market);
   sign(-668,-308,market);sign(-665,-510,market);sign(-645,576,market);
@@ -149,12 +149,12 @@
    <path d="M0 0H407L407 21 392 61 403 103 390 133 406 175 384 209 390 242 401 265 412 303 410 326 440 380 460 410H0Z" fill="#243835" stroke="#48645b" stroke-width="2"/>
    <path d="M8 72 53 21 68 40 92 7 133 68 150 43 164 58 194 17 220 54M300 38 320 10 338 37 349 24 368 50" fill="#314645" stroke="#67817d" stroke-width="2"/>
    <path d="M73 33 92 7 109 32 95 24 90 27 86 22ZM181 34 194 17 206 34 192 28Z" fill="#b1c9be"/>
-   <g transform="translate(73 72) scale(.86 .75)">
+   <g transform="translate(107 89) scale(.765 .661)">
    ${parcels}
    <path d="M60 149 Q59 213 18 241 T41 296 Q84 333 41 345 Q42 373 135 387 T192 404 Q227 398 290 350 M135 331 Q125 377 159 403 M380 343 Q466 327 428 281" fill="none" stroke="#b39c77" stroke-width="5"/>
    ${g.hubArt.city.watch?'<path d="M156 147 Q138 52 167 5 C86 -58 6 27 66 60 Q105 84 156 64" fill="none" stroke="#a5b4bd" stroke-width="5"/>':''}
 
-   <path d="M32 149H290V58H254V27M290 58V27M290 58H325V27M290 149V170H451V61M406 170V61M290 170V299M290 232H378V363M136 149V335H80" stroke="#a89062" opacity=".72" fill="none" stroke-width="7" stroke-linejoin="round"/>
+   <path d="M-8 149H290V58H254V27M290 58V27M290 58H325V27M290 149V170H451V61M406 170V61M290 170V299M290 232H378V393M136 149V335H33" stroke="#a89062" opacity=".72" fill="none" stroke-width="7" stroke-linejoin="round"/>
    <polyline points="${line.join(' ')}" fill="none" stroke="#75e7ff" stroke-width="3" stroke-dasharray="6 3"/>
    ${tag(278,108,'WATCHTOWER',paper)}${tag(273,211,'MARKET',paper)}
    ${tag(427,199,'TIDEWATCH',paper)}${tag(290,278,'Challenge Court',paper)}

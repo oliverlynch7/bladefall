@@ -27,7 +27,7 @@ window.BFBellbridge=(()=>{
    const [x,z]=gates[q.zi];Object.assign(q,{x,z,y:height(z),road:q.zi<3,district:district(q.zi)});
    return q.zi<3||([5,6].includes(q.zi)?city.port:city.watch);
   });
-  g.bounds={minX:-4440,maxX:city.port?2410:2150,minZ:city.watch?-2950:-650,maxZ:3480};
+  g.bounds={minX:-4970,maxX:city.port?2410:2300,minZ:city.watch?-3380:-650,maxZ:3940};
   g.walls=[];g.segments=[];g.rooms=[];
   function solid(x,z,w,d,h,id){g.walls.push({x,z,w,d,h,invisible:true,cameraSolid:id!=='parapet',hubFixture:id})}
   const parcels=city.parcels=[];
@@ -38,7 +38,7 @@ window.BFBellbridge=(()=>{
   }
   land(-920,-650,920,890,'market');
   land(-3050,-650,-920,890);
-  land(-3490,-560,-3050,110,'harvest');
+  land(-4020,-560,-3050,110,'harvest');
   land(-3050,890,-2660,1250,'orchard');
   land(-2200,890,-1810,1250,'bridge');
   land(-150,890,150,1250,'courtBridge');
@@ -48,7 +48,7 @@ window.BFBellbridge=(()=>{
   land(-780,1250,780,1860,'court');
   land(-780,1860,780,2250);
   land(780,1250,1620,2250);
-  land(780,2250,1480,2500,'harvest');
+  land(780,2250,1480,2890,'harvest');
   land(-760,-1900,760,-1010,'bell',city.watch);
   land(-181,-1010,181,-650,'steps',city.watch);
   land(-760,-1010,-181,-650,'grade',city.watch);
@@ -67,16 +67,17 @@ window.BFBellbridge=(()=>{
    }
   };
   const zero=()=>Array(10).fill(0);
-  fan(-3050,-3050,110,890,[970,1110,1240,1320,1370,1390,1390,1330,1260,1130],zero(),'meadow');
-  land(-3800,-110,-3490,110,'meadow');
+  fan(-3050,-3050,110,890,[1230,1500,1650,1790,1880,1920,1920,1900,1840,1790],zero(),'meadow');
+  land(-4240,-110,-4020,110,'meadow');
 
-  land(-4010,890,-3050,1250,'meadow');
-  fan(-2860,-2860,1250,2250,[1080,1004,930,876,829,810,810,837,880,948],zero(),'meadow');
-  land(-3700,2250,780,2500,'meadow');
-  fan(-1600,0,2500,3480,[2030,1890,1740,1510,1320,1170,990,790,450,110],[635,530,342,60,-160,-315,-502,-738,-1060,-1260],'meadow');
-  fan(1620,1620,1250,2250,zero(),[165,270,370,446,503,530,496,420,312,160],'strand');
-  fan(-2200,-960,-2950,-1900,[80,415,682,877,1040,1170,1270,1350,1400,1440],[90,190,286,347,409,440,432,400,342,262],'heights',city.watch);
-  land(-3650,-1900,-2700,-1010,'heights',city.watch);
+  land(-4830,890,-3050,1090,'meadow');
+  land(-4630,1090,-3050,1250,'meadow');
+  fan(-2860,-2860,1250,2250,[1650,1550,1430,1270,1225,1220,1200,1190,1175,1150],zero(),'meadow');
+  land(-3980,2250,780,2500,'meadow');
+  fan(-1600,0,2500,3940,[2350,2260,2150,2010,1870,1700,1490,1310,1030,700],[705,670,500,285,110,-80,-230,-422,-660,-1000],'meadow');
+  fan(1620,1620,1250,2250,zero(),[180,360,500,600,641,680,661,520,408,220],'strand');
+  fan(-2200,-960,-3380,-1900,[482,787,1000,1187,1380,1500,1590,1645,1700,1740],[40,158,219,305,391,422,433,407,393,300],'heights',city.watch);
+  land(-3940,-1900,-2700,-1010,'heights',city.watch);
   land(-3050,-1010,-2700,-650,'grade',city.watch);
   land(920,28,1100,610,'strand');
   for(const n of g.hubNpcs)if(n.district==='undercroft'){
@@ -97,7 +98,7 @@ window.BFBellbridge=(()=>{
     const mid=(l+h)/2,x=axis?mid:at,z=axis?at:mid,w=axis?h-l:12,d=axis?12:h-l;
     edges.push({x,z,w,d});
     solid(x,z,w,d,460,'parapet');
-    if((axis===0&&at===-3490)||(axis===1&&at===2500))continue;
+    if((axis===0&&at===-4020)||(axis===1&&at===2890))continue;
     city.rails.push({x,z,w,d});
    }
   }
@@ -108,28 +109,29 @@ window.BFBellbridge=(()=>{
   }
   // Property footprints are shared by the street builder and the house kit.
   city.blocks=[];
-  function row(x,z,cols,rows,step=243,style='house'){
-   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-    const dx=x+i*step,dz=z+j*step,n=Math.abs(Math.round(dx/11+dz/7)),w=step*(.66+(n%6)*.023),d=step*(rows>2?.69:.75);
-    const h=style==='barn'?154+n%63:184+n%157;
-    const y=height(dz);
-    const face=rows>1?(j===0?-1:1):dz< -400||dz>1200&&dz<1700?1:-1;
-    city.blocks.push({x:dx,z:dz,y,w,d,h,style,face});
-    const deck=style==='barn'&&z===669;
-    const top=deck?124+i*23:h+y+14;
-    solid(dx,dz,w+8,d+8,top,'burgh');
-    if(deck){city.blocks.at(-1).deck=top;g.walls.at(-1).stand=true}
-
+  // Space each frontage independently of house dimensions. Staggered groups
+  // leave cross streets, open views over the river and a broad approach to each gate.
+  function frontage(z,xs,face,style='house'){
+   for(const [i,x]of xs.entries()){
+    const n=Math.abs(Math.round(x/11+z/7)),w=143+n%22,d=146+n%17;
+    const h=style==='barn'?154+n%63:168+n%119,y=height(z);
+    const deck=style==='barn'&&z===669?124+i*23:0;
+    city.blocks.push({x,z,y,w,d,h,style,face,deck});
+    solid(x,z,w+8,d+8,deck||h+y+14,'burgh');
+    if(deck)g.walls.at(-1).stand=true;
    }
   }
-  row(-2850,-530,5,1,204);row(-1390,-530,2,1,214);
-  row(-2790,-38,4,2,215);row(-1637,27,2,2,239);
-  row(-2720,669,3,1,215,'barn');row(-1520,692,2,1,212);
-  row(-2450,1460,2,2,225,'barn');row(-1500,1470,2,2,208);
-  row(-1352,2105,2,1,202,'barn');
-  row(-607,2125,4,1,193);row(565,2125,2,1,194);
-  row(981,1490,1,3,222);row(1475,1530,1,3,225);
-  row(-2510,-1670,3,2,246);row(-1490,-1690,2,1,245);
+  frontage(-532,[-2760,-2370,-1510],1);
+  frontage(-12,[-2730,-2310,-1525],-1);
+  frontage(257,[-2530,-1580],1);
+  frontage(669,[-2720,-2505,-2290],-1,'barn');
+  frontage(697,[-1490],-1);
+  frontage(1445,[-2490,-1340],-1,'barn');
+  frontage(1705,[-2270,-1110],1);
+  frontage(2160,[-1380],-1,'barn');
+  frontage(2170,[-567,-160,534],-1);
+  frontage(-1660,[-2680,-2190,-1320],1);
+  frontage(-1380,[-2430],-1);
   // Rotate the façades around the commons. Approximate turned walls with
   // three short solids instead of enclosing a diagonal home in a huge box.
   city.arcades=[];
@@ -139,26 +141,32 @@ window.BFBellbridge=(()=>{
    const a=Math.cos(yaw),b=Math.sin(yaw);
    for(const k of [-1,0,1])solid(x+k*w*a/3,z-k*w*b/3,Math.abs(w*a/3)+Math.abs(d*b),Math.abs(d*a)+Math.abs(w*b/3),y+h,'burgh')
   }
-  for(let i=0;i<6;i++){
-   const t=2.81-i*.495;
-   cottage(-3720+538*Math.cos(t),655-346*Math.sin(t),t-1.57,111,109);
+  for(let i=0;i<5;i++){
+   const t=2.84-i*.62;
+   cottage(-3940+765*Math.cos(t),720-457*Math.sin(t),t-1.57,126,122);
   }
-  for(const [x,z,yaw] of [[-4278,818,.23],[-3995,855,.13],[-3367,788,-.42],[-3740,1304,.7],[-3525,1480,.43],[-3258,1536,.18],[-3000,1608,-.17],[-3550,2226,-.51],[-1034,2530,.26],[-775,2590,-.27],[85,2500,.25],[311,2402,.53],[1693,1324,.03],[1847,1547,-.14],[1854,1822,-.28],[1735,2086,.22]])cottage(x,z,yaw);
-  for(let i=0;i<11;i++){
-   const a=i*.246+.345;
-   cottage(-1790+1460*Math.cos(a),2360+870*Math.sin(a),a+1.57,155,140);
+  for(const [x,z,yaw] of [
+   [-4670,914,.23],[-4350,1240,.13],[-3270,862,-.42],
+   [-3990,1415,.7],[-3530,1520,.43],[-3070,1580,-.17],[-3720,2330,-.51],
+   [-816,2550,-.27],[300,2440,.53],[905,1520,.27],[903,1925,-.25],
+   [1670,1380,-.59],[1990,1640,-.33],[1860,2050,.22],
+   [-3520,-1450,1.16],[-3120,-1300,.47]
+  ])cottage(x,z,yaw);
+  for(let i=0;i<9;i++){
+   const a=i*.305+.345;
+   cottage(-1740+1770*Math.cos(a),2530+1070*Math.sin(a),a+1.57,155,140);
   }
-  if(city.watch)for(let i=0;i<12;i++){
-   const a=.19+i*.247;
-   cottage(-1845+1150*Math.cos(a),-1830-878*Math.sin(a),a-1.57,145,132);
+  if(city.watch)for(let i=0;i<9;i++){
+   const a=.25+i*.331;
+   cottage(-2080+1370*Math.cos(a),-1820-1240*Math.sin(a),a-1.57,145,132);
   }
-  for(const [x,z] of [[-3700,663],[-1682,2902],[-1805,-2165]]){
+  for(const [x,z] of [[-3940,736],[-1682,2980],[-1805,-2200]]){
    if(z<0&&!city.watch)continue;
    city.arcades.push({x,z,y:height(z)});
    solid(x,z,126,126,height(z)+(z<0?237:z>2000?200:97),'well');
   }
-  city.streetTrees=[[-3160,-86],[-2695,405],[-2240,405],[-1718,659],[-1720,1380],[-969,1860],[-1797,-1474],[-2575,2863],[-466,220],[-2342,-2038],[-1055,781],[-1210,-1123]];
-  city.stalls=[[-3520,1000],[-3856,1017],[-1310,2518],[1252,1897]];
+  city.streetTrees=[[-3160,-86],[-2750,349],[-2240,405],[-1718,659],[-1720,1380],[-895,1710],[-1797,-1474],[-2575,2863],[-766,3010],[-3830,1704],[-1150,-2520],[-2645,-2674],[-2356,-2112],[-1055,781],[-1210,-1123]];
+  city.stalls=[[-3550,1020],[-4290,1000],[-1180,2490],[1630,1820]];
   for(const [x,z]of city.stalls)solid(x,z,124,48,99,'stall');
   city.cargo=[];
   for(const [x,z,h]of [[-2960,814,38],[-2864,818,78],[-2768,826,110]]){
@@ -171,8 +179,8 @@ window.BFBellbridge=(()=>{
   }
   solid(-1095,82,180,132,76,'inn-counter');
   city.gardens=[];
-  for(const s of [-1,1])for(const [dx,z,w,d] of [[168,210,79,87],[185,-207,88,74]]){
-   const x=s*dx;
+  for(const x of [-305,305]){
+   const z=210,w=79,d=87;
    city.gardens.push({x,z,w,d});solid(x,z,w,d,37,'flowerbed');
   }
   solid(-592,-225,20,65,90,'route-board');
@@ -187,11 +195,8 @@ window.BFBellbridge=(()=>{
   fixture('beacon',2255,385,148,148,460);
   fixture('mill',-818,72,164,263);solid(-917,71,61,193,143,'waterwheel');
   fixture('warehouse',1500,449,283,231);
-  fixture('warehouse',1806,480,212,187);
   for(const side of [-1,1]){
    fixture('chapel',side*661,-1360,176,390,314);
-   fixture('house',side*804,395,177,207);
-   if(side<0)fixture('house',side*809,-189,155,138,205);
    fixture('guard',side*196,-593,72,91,205);
    fixture('guard',side*478,510,65,64,139);
   }
@@ -249,7 +254,7 @@ window.BFBellbridge=(()=>{
  // Shared northern limit keeps the mountain skirt beyond the curved ridge.
  function foothill(x){
   const ridge=Math.min(1,Math.max(0,(-x-331)/518),Math.max(0,(x+4230)/1060));
-  return -1910-ridge*1180;
+  return -1930-ridge*1610;
  }
  return {build,height,visitors,tick,news,district,foothill};
 })();

@@ -4745,3 +4745,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Open the Journal with J, N or Pause for tasks, clues, rotatable creatures, companions, records and achievements.
 - Added more varied hairstyles, idle poses, impact responses and eight legendary weapon traits. On solo revisits, look for a gold-tipped flag. After Duskmoor, choose a Fractured World chapter from Journal → Records in Bellbridge.
 - Assisted fresh Mage clear with seven checkpoint retries. Separate staged tests for optional encounters and postgame patterns. Local WebRTC and isolated save checks passed.
+
+## 2026-12-28 · 2.490.0-harbor
+- Spread out the houses, pull back the gate approaches and open up the market. The full city has about 29% more clear ground than 2.489, measured against the base plan and its solid fixtures. Added a hillside lawn and removed low bunting from the bridge approach.
+- Tested all eight construction stages, a copied pre-update save, local co-op, 238 guided paths and 80 more trips from the outer neighborhoods.

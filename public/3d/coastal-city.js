@@ -1,4 +1,4 @@
-import {streets} from './city-life.js?v=2489';
+import {streets} from './city-life.js?v=2490';
 // Bellbridge's outer wards. Surface patches follow the exact play-space leases
 // from bellbridge.js, so locked roads and slopes remain visually continuous.
 import * as T from './three.module.js';
@@ -9,10 +9,10 @@ function streetSurface(root,owned,city){
  // One atlas for all the contiguous streets. Its markings are baked into
  // the paving rather than hovering just above it.
  const canvas=document.createElement('canvas'),low=window.__BF_META?.().quality==='low';
- const span=6950,dy=6480,res=low?2048:4096;
+ const span=7510,dy=7420,res=low?2048:4096;
  canvas.width=res;canvas.height=Math.round(res*dy/span);
  const c=canvas.getContext('2d',{alpha:false});
- c.scale(res/span,canvas.height/dy);c.translate(4480,2980);
+ c.scale(res/span,canvas.height/dy);c.translate(5030,3430);
  function tile(name){
   const b=document.createElement('canvas');b.width=512;b.height=512;
   const t=b.getContext('2d'),stone=name==='stone';
@@ -30,12 +30,21 @@ function streetSurface(root,owned,city){
   return c.createPattern(b,'repeat');
  }
  const rock=tile('stone'),grass=tile('meadow');
- c.fillStyle=grass;c.fillRect(-4480,-2980,span,dy);
+ c.fillStyle=grass;c.fillRect(-5030,-3430,span,dy);
  for(const a of city.parcels){
-  if(['lane','grade','heights'].includes(a.kind)){
+  if(['lane','grade','heights'].includes(a.kind)&&a.z>=-1900){
    c.fillStyle=rock;c.fillRect(a.x-a.w/2,a.z-a.d/2,a.w,a.d);
    c.fillStyle=a.kind==='heights'?'#4054784f':'#f0bc8113';c.fillRect(a.x-a.w/2,a.z-a.d/2,a.w,a.d);
   }
+ }
+ // Let the crescent read as a hillside park. Keep a stone apron at
+ // each doorstep and a grassy verge between the footways and the ridge.
+ for(const a of city.blocks){
+  if(a.style!=='villa')continue;
+  c.save();c.translate(a.x,a.z);c.rotate(-(a.yaw||0));
+  c.beginPath();c.roundRect(-a.w*.69,-a.d*.66,a.w*1.38,a.d*1.63,22);
+  c.fillStyle=rock;c.fill();c.lineWidth=4;c.strokeStyle='#736040';c.stroke();
+  c.restore();
  }
  function road(points,w,col){
   c.lineJoin=c.lineCap='round';
@@ -48,21 +57,29 @@ function streetSurface(root,owned,city){
    c.lineWidth=k;c.strokeStyle=color;c.stroke();
   }
  }
- road([[-3500,-304],[-2780,-256],[-2100,-325],[-1590,-247],[-1140,-347],[-897,-304]],192,'#286d91');
- road([[-2005,-304],[-1960,499],[-2035,1055],[-1980,1350],[-1750,1790],[-1930,2027],[-2430,1997],[-2920,2020]],166,'#8d4430');
- road([[1160,2520],[1220,1610],[1158,1090],[1150,778],[921,727]],158,'#ab7133');
+ road([[-4020,-304],[-2780,-256],[-2100,-325],[-1590,-247],[-1140,-347],[-897,-304]],192,'#286d91');
+ road([[-2005,-304],[-1960,499],[-2035,1055],[-1980,1350],[-1750,1790],[-1930,2027],[-2430,1997],[-3500,2020]],166,'#8d4430');
+ road([[1160,2930],[1220,1610],[1158,1090],[1150,778],[921,727]],158,'#ab7133');
  road([[-2900,-302],[-2900,515],[-2920,1080],[-2670,1410],[-2650,2019]],96,'#935633');
  road([[-2890,471],[-2020,471],[-987,501]],103,'#725239');
  road([[-1702,-300],[-1702,-1265],[-929,-1265]],157,'#355882');
  road([[-1910,1904],[-730,1904],[1110,1970]],112,'#a47548');
  const amber='#926036';
- road([[-2970,-315],[-3100,137],[-2990,510],[-3305,625],[-3710,910],[-3730,1180],[-3140,1355],[-2960,2030]],116,amber);
+ road([[-2970,-315],[-3100,137],[-2990,510],[-3490,606],[-3880,990],[-3790,1180],[-3140,1355],[-2960,2030]],116,amber);
  road([[-3580,1170],[-3198,1350],[-2930,1840],[-3510,1975],[-3150,2440],[-2270,2645],[-1810,2745],[-1410,2935],[-1070,2790],[-470,2332],[0,2205]],136,amber);
- road([[-1790,1998],[-2050,2400],[-1730,2870]],101,amber);
- road([[1156,2100],[1640,1930],[1960,1802],[1800,1355]],94,'#257e80');
+ road([[-1790,1998],[-2050,2400],[-1730,2970]],101,amber);
+ road([[1156,2100],[1640,2000],[1780,1780],[1800,1415]],94,'#257e80');
  road([[-1700,-1260],[-1820,-1740],[-1550,-2070],[-1130,-2070],[-801,-1634]],130,'#517488');
- road([[-1420,-2090],[-1970,-2500],[-3240,-2070],[-3110,-1430],[-2530,-1140],[-1449,-1202]],121,'#517488');
+ road([[-1420,-2090],[-1930,-2890],[-3240,-2300],[-3110,-1430],[-2530,-1140],[-1449,-1202]],121,'#517488');
+ road([[-3980,978],[-4580,762],[-4310,462],[-3820,480],[-3540,885]],109,amber);
+ road([[-1840,3180],[-1310,3440],[-450,3010],[-401,2550]],104,amber);
+ road([[-1850,3150],[-2260,3380],[-2990,2870],[-3130,2440]],104,amber);
+ road([[-1785,-2220],[-2020,-2510],[-2295,-2530],[-2980,-2155]],90,'#517488');
+ road([[-1230,-2080],[-1270,-2260],[-1530,-2535],[-1955,-2675]],94,'#517488');
  for(const {x,z} of city.arcades){
+  if(z<0){
+   c.fillStyle=rock;c.beginPath();c.arc(x,z,198,0,PI*2);c.fill();
+  }
   for(const [r,w,col]of [[195,106,rock],[253,6,amber],[151,6,amber],[186,3,'#eed891'],[118,5,amber]]){
    c.beginPath();c.arc(x,z,r,0,PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke();
   }
@@ -80,7 +97,7 @@ function streetSurface(root,owned,city){
   const n=positions.length/3;
   for(const j of [-1,1])for(const i of [-1,1]){
    const x=a.x+i*a.w/2,z=a.z+j*a.d/2;
-   positions.push(x,window.BFBellbridge.height(z)+.8,z);uv.push((x+4480)/span,1-(z+2980)/dy);
+   positions.push(x,window.BFBellbridge.height(z)+.8,z);uv.push((x+5030)/span,1-(z+3430)/dy);
   }
   idx.push(n,n+2,n+1,n+1,n+2,n+3);
  }
@@ -114,7 +131,7 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
  const mountains=range(root,owned);
  const neighbors=streets(root,owned,city,kit,label,at);
  const signs=[];
- const roadposts=[[-1090,-412,1],[-1650,-412,1],[-2290,-412,1],[-2930,-412,1],[-1910,365,2],[-1910,765,2],[-1910,1340,2],[-2074,2142,2],[1263,1310,0],[1263,1770,0],[1263,2150,0]];
+ const roadposts=[[-1090,-412,1],[-1650,-412,1],[-2290,-412,1],[-2930,-412,1],[-1910,365,2],[-1910,765,2],[-1910,1340,2],[-2074,2142,2],[1263,1310,0],[1263,1770,0],[1263,2150,0],[1263,2450,0],[-3390,-412,1],[-2750,2142,2]];
  for(const [x,z,i]of roadposts){
   const c=[gold,'#0f65ab','#a42e30'][i];
   post(x,82,z,10,164,10,wood);
@@ -172,13 +189,13 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
  for(let j=0;j<225;j++){
   const s=j%3,x=s===0?-3910-hash(j,25)*2020:s===1?-3750+hash(j,6)*5520:-3290+hash(j,12)*3400,
    z=s===0?-2090+hash(j,17)*5340:s===1?2770+hash(j,5)*1830:-2060-hash(j,17)*520;
-  if(city.parcels.some(a=>Math.abs(a.x-x)<a.w/2+145&&Math.abs(a.z-z)<a.d/2+145))continue;
+  if(city.parcels.some(a=>Math.abs(a.x-x)<a.w/2+235&&Math.abs(a.z-z)<a.d/2+235))continue;
   if(Math.abs(x+463)<336||Math.abs(x)<270||Math.abs(x-470)<190||Math.abs(x-1160)<173||Math.abs(z+304)<178||Math.abs(z-2020)<122)continue;
   const h=115+hash(j,13)*295;
   // Background scenery still needs a lot and cannot close the visible road.
   const buffer=j%4===1?155:h*.36;
   if(trunks.some(([u,v])=>hypot(u-x,v-z)<134+buffer)||
-   extras.some(q=>hypot(q.x-x,q.z-z)<q.r+buffer+18)||
+   extras.some(q=>hypot(q.x-x,q.z-z)<q.r+buffer+90)||
    z<window.BFBellbridge.foothill(x)+buffer+40)continue;
   extras.push({x,z,r:buffer});
   if(j%4===1){

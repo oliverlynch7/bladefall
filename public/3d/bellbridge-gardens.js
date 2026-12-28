@@ -68,7 +68,7 @@ export function plantCity(kit,city){
   if(z< -650&&!city.watch)continue;
   tree(x,window.BFBellbridge.height(z),z,.64,Math.abs(x)%3===1?maple:leaf,false);
  }
- // Low borders below the main sightline and slim bronze lamps at the four corners.
+ // Low borders below the main sightline and two lamps flanking the waystone approach.
  for(const {x,z,w,d} of city.gardens){
   box(x,12,z,w,22,d,'#c08f64');box(x,3,z,w+4,5,d+5,'#896448');box(x,22,z,w+5,6,d+5,cream);
   box(x,26,z,w-7,3,d-7,'#435926');
@@ -77,7 +77,6 @@ export function plantCity(kit,city){
   const px=x+Math.sign(x)*24,pz=z+25;
   post(px,72,pz,8,110,8,dark);post(px,108,pz,12,7,12,brass);
   lamp(px,117,pz,1.55);
-  if(z<0)tree(x,26,z,.78,leaf,false);
  }
  for(const s of [-1,1]){
   border(s*445,14,-325,112,74,35);

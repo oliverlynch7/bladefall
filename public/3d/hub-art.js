@@ -115,9 +115,10 @@ export function buildHubArt(scene,w){
   }
 
   // Direction sign at the crossing and a covered gallery behind the challenge doors.
-  if(w.hubArt?.city)at(0,886,Math.PI,()=>{
-    for(const x of [-143,143]){beam(x,78,0,15,156,18,'#755044');block(x,152,0,25,12,25,'#dfb15e')}
-    beam(0,135,0,304,14,23,'#906a4d');label('Challenge Court',0,161,16,210,'#ffdfa1')
+  // Read the sign on the riverbank without passing under a solid lintel.
+  if(w.hubArt?.city)at(278,884,Math.PI,()=>{
+    for(const x of [-87,87]){beam(x,60,0,13,120,13,'#755044');block(x,122,0,18,8,18,'#dfb15e')}
+    label('Challenge Court',0,101,12,203,'#ffdfa1')
   });
   at(0,w.hubArt?.city?1770:775,Math.PI,()=>{
     for(const x of [-515,515]){add('pillar',x,1,0,20);block(x,138,0,25,13,32,'#c9b89b');}

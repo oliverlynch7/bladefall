@@ -2962,3 +2962,7 @@ U-2489 verification · 2.489.0-harbor
 - J and N plus Pause open the Journal. The three service providers with requests share a service and quests menu. Active, new and ready requests show a badge. Settings use a wide category rail.
 - The Bellbridge plan now checks 251 footprints including awnings and tree canopies at full unlock. The High Crescent landmark and mountain skirt are separate. Both Frostfell exits transition.
 - Tested a local assisted fresh Mage win across all eight chapters with checkpoint retries, isolated prior saves, 64 open-city routes, 238 staged paths, local WebRTC and desktop panels from 1280 × 720 to 1920 × 1080. Staged optional incident and boss attack checks are separate from the ordinary campaign. No unaided player, public matchmaking or full postgame run is claimed.
+
+U-2490 · 2026-12-28 · Give Bellbridge room between buildings
+- Oliver accepts longer walks for a less crowded city. See USER_SOURCE_2026-12-28-field-guide.md.
+- Extend the approaches to Briar Town, Hollow Canyon and Ruined Keep. Break up the street walls, open views through the market and leave clear ground around the observatory. Check residential spacing, terrain and outer district navigation in addition to physical overlap.

@@ -17,7 +17,7 @@ export function streets(root,owned,c,k,label,at){
  walk(1160,810,575,810,'bundle',44);
  walk(365,650,-245,650,'child',94,.66);
  walk(365,609,-245,609,'dog',94,.84,-.8);
- walk(-308,347,-308,-185,'woman',37);
+ walk(-399,347,-399,-185,'woman',37);
  walk(-66,-74,-364,-74,'guard',45,1.05);
  walk(-34,302,320,302,'woman',35,.95);
  walk(-1190,385,-1190,385,'baker');
@@ -40,8 +40,8 @@ export function streets(root,owned,c,k,label,at){
  walk(2155,-72,1745,-72,'woman',45,1.02,0,6);
  walk(450,-1080,450,-1550,'guard',50,1.17,0,7);
  walk(388,-1080,388,-1550,'guard',50,1.11,0,7);
- walk(289,310,289,-188,'child',76,.69,0,8);
- walk(263,310,263,-188,'dog',76,1,.7,8);
+ walk(393,310,393,-188,'child',76,.69,0,8);
+ walk(364,310,364,-188,'dog',76,1,.7,8);
  // The Lantern Market trades by daylight. Its round well doubles as the
  // stage for the evening drum circle. Patrols change with the same clock.
  for(const {x,z,y} of c.arcades){
@@ -90,12 +90,12 @@ export function streets(root,owned,c,k,label,at){
   walk(x,z+37,x,z+37,'seller',40);
  }
  walk(-3010,679,-3560,788,'cart',48);
- walk(-3620,903,-3450,1124,'woman',47);
- walk(-3980,703,-3900,967,'child',85,.73);
- walk(-3985,715,-3872,957,'dog',85,.8,.21);
- walk(-3680,786,-3680,786,'drum',37);
- walk(-3650,867,-3650,867,'crowd');
- walk(-3739,912,-3739,912,'crowd');
+ walk(-3780,943,-3620,1124,'woman',47);
+ walk(-4210,655,-4150,943,'child',85,.73);
+ walk(-4240,657,-4195,941,'dog',85,.8,.21);
+ walk(-3914,857,-3914,857,'drum',37);
+ walk(-3830,916,-3830,916,'crowd');
+ walk(-3950,956,-3950,956,'crowd');
  walk(-2030,2507,-1760,2669,'child',82,.72);
  walk(-2035,2521,-1767,2688,'dog',82,.82);
  walk(-2436,2368,-1594,2477,'bundle',43);
@@ -142,28 +142,37 @@ export function streets(root,owned,c,k,label,at){
  }
  if(stage<2){
   for(let j=0;j<3;j++){
-   const v=1530+j*220;
-   for(const d of [-1,1])box(823+d*25,44,v,9,104,82,'#ecd5ae',0,0,d*.55);
-   post(823,47,v-44,6,94,6,oak);
+   const v=1325+j*415;
+   for(const d of [-1,1])box(781+d*25,44,v,9,104,82,'#ecd5ae',0,0,d*.55);
+   post(781,47,v-44,6,94,6,oak);
   }
  }else{
-  load(-1390,0,-127,5,'goods');load(-2390,0,-148,4,'goods');
-  for(const u of [-1250,-1460,-2580,-2750])for(let j=0;j<9;j++)box(u+j*12,77,-154,12,5,63,j%2?linen:'#9e3732',-.25);
+  load(-1364,0,-104,5,'goods');load(-2475,0,-126,4,'goods');
  }
  if(stage>=3)for(const u of [-925,-1240,-1570,-1850]){post(u,169,-1019,12,195,12,oak);pennant(u,257,-1019,68,blue)}
  if(stage>=4)load(261,72,-1740,5,'ore');
  if(stage>=5)load(1398,0,324,4,'ore');
  if(stage>=6)load(1780,0,345,6,'fish');
  if(stage>=7)for(const u of [288,565]){post(u,164,-1260,10,184,10,oak);pennant(u,247,-1260,96,'#ab3329')}
- if(stage>=8)for(const v of [-335,479,746])for(let j=-16;j<=16;j++){
-  const h=151+j*j*.22;
-  box(j*24,h,v,27,3,3,oak,0,0,j*.018);
-  part('tip',j*24,h-14,v,18,28,8,[blue,brass,'#dc493a'][Math.abs(j)%3],PI);
+ // Celebrate the victory on the face of the gallery. Hanging pennants
+ // across the bridge at shoulder-camera height could hide the player.
+ if(stage>=8)for(let j=-8;j<=8;j++){
+  const x=j*57;
+  part('flag',x,156,1749,29,42,5,[blue,brass,'#dc493a'][Math.abs(j)%3],PI);
  }
  return animatePeople(root,owned,actors,stage,roof);
 }
 function animatePeople(root,owned,actors,stage,roof){
  const mat=new T.MeshLambertMaterial(),temp=new T.Object3D(),local=new T.Object3D(),col=new T.Color();
+ // Let passersby fade at the lens when the shoulder camera backs through
+ // a crowd. Screen-door coverage preserves opaque depth and batch order.
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   #include <clipping_planes_fragment>
+   float townFade=smoothstep(42.,93.,length(vViewPosition));
+   if(townFade<1. && townFade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;
+  `);
+ };
  const batches=[new T.SphereGeometry(.5,8,6),new T.CylinderGeometry(.41,.5,1,9),new T.BoxGeometry(),new T.TorusGeometry(.44,.06,5,13)].map(geo=>{
   const m=new T.InstancedMesh(geo,mat,actors.length*22);m.frustumCulled=false;m.name='Bellbridge neighbors';root.add(m);owned.push(geo,m);return m;
  });

@@ -83,3 +83,23 @@ for(let stage=1;stage<=7;stage++){
  }
 }
 console.log('All '+pairs+' pinned walks from the square and each unlocked road clear the hub walls');
+
+// A visitor leaving a new outer ward must be able to join any pinned route.
+const ward={hubArt:{},hubNpcs:[{id:'drillmaster'}],gates:zones.map((z,i)=>({zi:i,open:true}))};
+city.build(ward,{zoneMax:8,bellbridge:true,zoneDone:{}});
+const starts=[[-4500,690],[-4160,1110],[-3720,1610],[-3015,2810],[-1990,3250],
+ [-800,2840],[-1150,-2235],[-3090,-2270],[-2010,-2720],[1770,1720]];
+for(let i=0;i<8;i++){
+ assert(R.pin(ward,i));
+ for(const [x,z]of starts){
+  const p=ward.p={x,z};ward.cityGuide=null;
+  for(let j=0;j<2300;j++){
+   const q=R.target(ward),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+   if(q.zi===i&&d<70)break;
+   const blocked=ward.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+14&&Math.abs(p.z-o.z)<o.d/2+14);
+   if(blocked||!d||j===2299)assert.fail(JSON.stringify({i,x,z,px:p.x,pz:p.z,q,hit:blocked?.hubFixture}));
+   p.x+=5*dx/d;p.z+=5*dz/d;
+  }
+ }
+}
+console.log('All '+starts.length*8+' paths from the outer wards led to the pinned gates.');

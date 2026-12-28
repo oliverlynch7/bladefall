@@ -116,17 +116,7 @@ export function finishMasonry({box,post,pennant,lamp},city){
    }
   }
  }
- // Lintels and deep reveals around the challenge doors.
- for(let i=-2;i<=2;i++){
-  const x=i*200;
-  arch(x,92,739,72,28,'#c29971',19);
-  for(const s of [-1,1]){
-   const a=x+78*s;
-   box(a,48,739,17,97,28,stone);
-   for(const h of [10,78,92])box(a,h,739,21,11,33,h===78?gold:cream);
-   lamp(a,81,718,1.15);
-  }
- }
+ // The challenge entrances and their trim are together across the river.
  for(const {x,z} of city.gardens)if(z>0){
   for(let i=-3;i<=3;i++)box(x+10*i,22,z+46,9,6,2,i%2?gold:cream);
  }

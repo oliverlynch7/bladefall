@@ -13,8 +13,8 @@ import {syncQuarry} from './quarry-art.js?v=2466';
 import {syncSurvey} from './hanging-survey-art.js?v=2466';
 import {syncBakery} from './bakers-row-art.js?v=2465';
 import {syncLife} from './aerth-world.js?v=2432';
-import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2479';
-import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2450';
+import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2489';
+import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2489';
 import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2450';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
 import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2435';
@@ -2136,6 +2136,25 @@ function poseTraversal(p,wrap,anim,reduced){
  }
 }
 
+// These offsets live on top of the mixer. Undo them before sampling the next
+// animation so a suspended or unkeyed bone cannot accumulate a permanent tilt.
+function restPose(a,wrap,p,t,dt,cls){
+ const m=window.__BF3?.meta,g=window.__BF3?.G;
+ if(m?.reduceMotion||!p.onGround||p.dead||p.downed||p.emote||p.sitting||p.dragonRide||p.climb||p.skating||p._portrait||p.charging||p.swingT>0||p.castT>0||p.rollT>0||p.dashT>0||p.blocking||Math.hypot(p.vx||0,p.vz||0)>6||g?.expedition?.active||m?.camMode==='fps'){a._idleTime=0;return;}
+ const u=a._idleTime=(a._idleTime||0)+Math.min(.06,dt);
+ const k=Math.min(1,u*.87),wounded=p.maxHp>0&&p.hp<p.maxHp*.3;
+ const cold=!g?.hub&&g?.zone===3,watch=['bow','crossbow','javelin','knives'].includes(p.weapon?.art),study=['staff','wand','orb'].includes(p.weapon?.art)||cls==='mage';
+ const glance=watch?Math.sin(1.17*u)*.23:Math.sin(.79*u)*.095;
+ const nod=wounded?.19:study?.075+.095*Math.sin(1.4*u):.024*Math.cos(2.2*u);
+ const breath=Math.sin(u*(wounded?3.7:2.02))*(wounded?.042:.019);
+ const offsets=a._rest=[];
+ function move(name,pitch,yaw,roll){
+  const o=wrap.getObjectByName(name);if(!o)return;
+  offsets.push([o,o.quaternion.clone()]);o.rotateX(k*pitch);o.rotateY(k*yaw);o.rotateZ(k*roll);
+ }
+ move('Torso',breath+(wounded?.122:watch?.033:0),glance*.23,cold?.019*Math.sin(u*22):.012*Math.sin(u));
+ move('Head',nod-breath,glance,study?.056*Math.sin(.85*u):0);
+}
 export function drawHero3D(p, t, firstPass=true){
   /* Swap the model when the weapon changes. equipWeapon runs only on load and on class change, so
      without this the right model appeared only if you happened to spawn holding it - picking up a
@@ -2245,6 +2264,7 @@ export function drawHero3D(p, t, firstPass=true){
     restoreReaperPose(anim);
     restoreSkillPose(anim);
     restoreGripPose(anim);
+    if(anim._rest){for(const [o,q]of anim._rest)o.quaternion.copy(q);anim._rest=null;}
     const storyWalk=_isLocal&&window.BFAerth?.partner?.walk;
     const transit=_isLocal&&window.__BF3?.G?.expedition?.active;
     const aboard=transit&&['cart','cage','lift','chute'].includes(transit.route.kind);
@@ -2253,6 +2273,7 @@ export function drawHero3D(p, t, firstPass=true){
     movingCombatLegs(p,anim,dt);
     const cosmeticLocal=_isLocal||(!rec&&window.__BF3?.mode==='mirror'),cosmeticMeta=window.__BF_META?.(),cosmeticClass=cosmeticLocal?cosmeticMeta?.classId:p.cid;
     const lookRoot=rec?rec.node:actor,lookTier=cosmeticLocal?(window.BFClassLooks?.tier(cosmeticMeta,cosmeticClass)||0):(p.lookTier||0);if(cosmeticLocal?castleDisguise():p.disguise)clearClassLook(lookRoot);else syncClassLook(lookRoot,cosmeticClass,lookTier,headMetrics({root:lookRoot,model:rec?rec.model:HERO3D.model}),performance.now()/1000,!cosmeticMeta?.reduceMotion,cosmeticLocal?cosmeticMeta:p);
+    if(!aboard&&!storyWalk)restPose(anim,wrap,p,t,dt,cosmeticClass);
     captureGripPose(wrap,anim);
     if(p.saberSwingT>0&&p.weapon?.intrinsic==='pirate'){
       // The stock sword clip is right-handed. Mirror its arm pose for the off-hand saber.

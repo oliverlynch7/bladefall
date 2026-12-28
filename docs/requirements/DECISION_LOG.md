@@ -2949,3 +2949,16 @@ U-2487 work log · 2.487.0-coast · Local implementation
 U-2487 verification · 2.487.0-coast · Local browser, isolated prior Mage and fresh characters. Assisted runs from creation through all eight chapters, with simulated input, accelerated time and checkpoint retries. The first two clears finished at levels 19 and 21. Another run with a melee Frostbrand stalled at the King while the automated player waited out of range for a counter. Recovered deep falls on the Long Ascent and closed a gap by the Cooling Controls. Walked both edges after repair. Checked local WebRTC rejoin and boss state. Staged separate tests of all eight optional solo events and the bell clues with a forced side boss defeat. These do not measure unaided navigation, hardware performance or public matchmaking.
 
 U-2488 review · The interactive preview at /3d/menu-preview.html uses sample data. Companion shop, My pets and Quests are peers. Settings shows one category at a time. Tested 13 states at six viewport sizes. Existing game menus stay in place for review. The current Beastkeeper, Trainer, Waystone and key bindings are priorities for conversion.
+
+U-2489 · 2026-12-28 · See USER_SOURCE_2026-12-28-field-guide.md. Approved the eight proposed gameplay areas including Fractured World after the campaign. Supersedes preview-only menus.
+1. Keep hub voice and co-op conversations. Give a service greeting one action, moving quest access into the service card. Mark available, accepted and ready requests. Use wide desktop settings and paged menus.
+2. Expand Bellbridge ground and paths together, preserving gates, unlocks and service collision. Give residents daily activities.
+3–6. Build on existing combat, optional encounter, legendary item and rig systems for impacts, roaming events, distinct equipment and character personality.
+7. Use J and Pause for the field journal. Preserve custom bindings, clues, tracking, companions and achievements.
+8. Add optional post-victory variations without resetting the campaign. Inspect real browser flows, prior saves and navigation before publication.
+9. Keep Bellbridge buildings, roofs and turrets separate and terrain clear of the High Crescent landmark. Test the authored footprints across unlocks.
+
+U-2489 verification · 2.489.0-harbor
+- J and N plus Pause open the Journal. The three service providers with requests share a service and quests menu. Active, new and ready requests show a badge. Settings use a wide category rail.
+- The Bellbridge plan now checks 251 footprints including awnings and tree canopies at full unlock. The High Crescent landmark and mountain skirt are separate. Both Frostfell exits transition.
+- Tested a local assisted fresh Mage win across all eight chapters with checkpoint retries, isolated prior saves, 64 open-city routes, 238 staged paths, local WebRTC and desktop panels from 1280 × 720 to 1920 × 1080. Staged optional incident and boss attack checks are separate from the ordinary campaign. No unaided player, public matchmaking or full postgame run is claimed.

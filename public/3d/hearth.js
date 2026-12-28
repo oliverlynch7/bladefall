@@ -12,14 +12,32 @@ function school(w,el,spell){
  const base=w?.el||'lightning';
  return spell&&(!el||el===base)?(base==='ice'?'fire':'ice'):el||base;
 }
-function struck(g,e,src,block,heavy,el){
+function struck(g,e,src,block,heavy,el,solo=false){
+ if(src===g.p&&solo&&!e.dummy&&!e.practice&&!e.bot&&!e._peer&&!root.__BF3?.meta?.reduceMotion&&g.particles){
+  const art=src.weapon?.art,weighty=['hammer','great','axe','scythe'].includes(art);
+  const finish=e.hp<=0,big=finish||weighty||heavy;
+  // Limit rapid volleys and cleaves to one impact accent, even when many bodies overlap.
+  if((g._contactAt??0)<=g.time&&g.particles.length<270){
+   g._contactAt=g.time+(big?.115:.18);
+   const color=block?'#bccddb':({fire:'#ffa335',ice:'#91efff',lightning:'#ccbaff',poison:'#9fdc5a',shadow:'#cf82ff'})[el]||src.weapon?.blade||'#ffe1a5';
+   const count=block?5:finish&&e.boss?17:big?9:3;
+   for(let j=0;j<count;j++){
+    const a=e.hitYaw+(block?Math.PI:0)+(j/(count-1)-.5)*(big?2.8:1.3);
+    const v=44+(j*37%70)*(weighty?2:1);
+    g.particles.push({x:e.x-Math.sin(e.hitYaw)*e.r*.7,y:e.y+e.h*(weighty?.32:.59),z:e.z-Math.cos(e.hitYaw)*e.r*.7,vx:v*Math.sin(a),vy:38+j*29%110,vz:v*Math.cos(a),life:big?.29:.18,color:j%3?color:'#fff2d4',sz:big?2.35:1.48});
+   }
+   if(big&&!block&&!finish&&heavy&&weighty&&(g._weightAt??0)<=g.time){
+    g.slowmo=Math.max(g.slowmo||0,.037);g._weightAt=g.time+.75;
+   }
+  }
+ }
  if(!e||e.dummy||e.bot||e._peer||e.practice||e.boss||e.hydraChain)return;
  if(src!==g.p&&!src?._guest)return;
  const role=e.briarRole||e.campaignRole||e.role;
  const style=block||e.guardPlanted||role==='guard'||e.type==='sentinel'?'brace':
   e.kind==='fly'||e.ranged||e.kind==='caster'||role==='hex'?'spin':
   /boar|hound|jackal|spider|rat|wolf|slime|bat/.test(e.type)||role==='runner'?'skid':'reel';
- e._response={style,start:g.time,yaw:e.hitYaw||0,el,weight:block?.42:heavy||e.hp<=0?1:.58};
+ e._response={style,start:g.time,yaw:e.hitYaw||0,el,weight:block?.42:heavy||e.hp<=0?1:({great:.96,hammer:1,axe:.92,wand:.4,knives:.34,rapier:.47})[src?.weapon?.art]||.58};
 }
 function recoil(rootNode,e,g,dying,wind){
  const a=e._response;

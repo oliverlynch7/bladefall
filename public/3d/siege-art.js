@@ -4,6 +4,7 @@
 const {sin,cos,PI,min,max,abs,hypot}=Math;
 const TAU=PI*2,clamp=x=>max(0,min(1,x));
 function draw(g,kit,still,low){
+ root.BFAfterlight?.draw(g,kit,still,low);
  root.BFMarch?.draw(g,kit,still,low);
  const s=g._siege;
  if(!s||s.party||!g.expedition||s.run!==g.expedition||s.run.scene!==g.enemies||g.voyage||s.run.active||g.hub||g.area<0)return;

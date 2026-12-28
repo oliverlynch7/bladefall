@@ -63,6 +63,11 @@ export function plantCity(kit,city){
    }
   }
  }
+ // Use the same foliage and camera cutaway on the streets as the inner gardens.
+ for(const [x,z] of city.streetTrees){
+  if(z< -650&&!city.watch)continue;
+  tree(x,window.BFBellbridge.height(z),z,.64,Math.abs(x)%3===1?maple:leaf,false);
+ }
  // Low borders below the main sightline and slim bronze lamps at the four corners.
  for(const {x,z,w,d} of city.gardens){
   box(x,12,z,w,22,d,'#c08f64');box(x,3,z,w+4,5,d+5,'#896448');box(x,22,z,w+5,6,d+5,cream);
@@ -102,7 +107,7 @@ export function plantCity(kit,city){
   ivy(x+w*.4,y+h*.65,z+d*.5+14,w*.24,h*.39);
   ivy(x+s*(w*.5+12),y+h*.6,z+d*.41,d*.18,h*.45,1);
  }
- for(const z of [-917,-216,839])tree(-1200,-31,z,1.32,lime,true);
+
  for(const {x,z,w,d} of city.rails){
   const count=Math.floor(Math.max(w,d)/185);
   for(let j=0;j<count;j++){

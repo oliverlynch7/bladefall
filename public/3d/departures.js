@@ -33,7 +33,7 @@
  }
  function crossing(g){
   if(!g?.hubArt?.city)return;
-  const gate=g.gates.find(q=>q.road&&q.open&&(q.zi===0?g.p.z>q.z-3&&Math.abs(g.p.x-q.x)<106:g.p.x<q.x+3&&Math.abs(g.p.z-q.z)<106));
+  const gate=g.gates.find(q=>q.road&&q.open&&(q.zi===0?g.p.z>q.z-3&&Math.abs(g.p.x-q.x)<106:g.p.x<q.x+3&&g.p.x>q.x-152&&Math.abs(g.p.z-q.z)<106));
   if(!gate){if(g.roadCrossed&&distance(g.p,g.roadCrossed)>120)g.roadCrossed=null;return;}
   if(g.roadCrossed||g.p.dead||g.p.downed)return;
   g.roadCrossed=gate;return gate;
@@ -62,6 +62,10 @@
   const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
   for(const [x,z] of [[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
    sign(x,z,z>900&&x>770?'Bell Bridge':x<-1750&&z>250?'Shield Causeway':x<-950?'Windward Road':market);
+  for(const [x,z]of [[-2980,469],[-3210,603],[-3620,900],[-3890,694],[-3550,1105],[-2990,1345],[-2908,1771],[-3190,1965],[-3150,2413],[-2480,2399],[-1880,2610],[-1350,2806],[-435,2315],[10,2290],[1740,1976],[1924,1726]]){
+   sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
+  }
+  if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2360],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
   sign(-756,-304,'Windward Road');
   for(const z of [-451,-258,4,301,608])sign(-346,z,market);
   sign(-668,-308,market);sign(-665,-510,market);sign(-645,576,market);
@@ -121,7 +125,7 @@
  function map(rows,g,focus){
   const p=g.p;
   const dot=(x,z,r,c)=>'<circle cx="'+x+'" cy="'+z+'" r="'+r+'" fill="'+c+'"/>';
-  const tag=(x,y,str,col,size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+col+'">'+str+'</text>';
+  const tag=(x,y,str,col,size=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+col+'">'+str+'</text>';
   const seal='#f9ca72',blue='#91dbd0',paper='#efe6c8';
   const [px,py]=pinXY(p.x,p.z);
   const marks=rows.map(q=>{
@@ -142,18 +146,24 @@
   return `<svg viewBox="0 0 496 410" role="img" aria-label="Bellbridge street plan. North is up. The gold diamond marks your position.">
    <defs><pattern id="current" width="38" height="19" patternUnits="userSpaceOnUse"><path d="M0 9q9-6 19 0t19 0" fill="none" stroke="#3f8192" stroke-opacity=".33"/></pattern></defs>
    <rect width="496" height="410" rx="10" fill="#0a293a"/><rect width="496" height="410" fill="url(#current)"/>
-   <path d="M0 0H392L407 21 392 61 403 103 390 133 406 175 384 209 390 242 401 265 412 303 410 326 440 380 460 410H0Z" fill="#243835" stroke="#48645b" stroke-width="2"/>
+   <path d="M0 0H407L407 21 392 61 403 103 390 133 406 175 384 209 390 242 401 265 412 303 410 326 440 380 460 410H0Z" fill="#243835" stroke="#48645b" stroke-width="2"/>
    <path d="M8 72 53 21 68 40 92 7 133 68 150 43 164 58 194 17 220 54M300 38 320 10 338 37 349 24 368 50" fill="#314645" stroke="#67817d" stroke-width="2"/>
    <path d="M73 33 92 7 109 32 95 24 90 27 86 22ZM181 34 194 17 206 34 192 28Z" fill="#b1c9be"/>
+   <g transform="translate(73 72) scale(.86 .75)">
    ${parcels}
+   <path d="M60 149 Q59 213 18 241 T41 296 Q84 333 41 345 Q42 373 135 387 T192 404 Q227 398 290 350 M135 331 Q125 377 159 403 M380 343 Q466 327 428 281" fill="none" stroke="#b39c77" stroke-width="5"/>
+   ${g.hubArt.city.watch?'<path d="M156 147 Q138 52 167 5 C86 -58 6 27 66 60 Q105 84 156 64" fill="none" stroke="#a5b4bd" stroke-width="5"/>':''}
+
    <path d="M32 149H290V58H254V27M290 58V27M290 58H325V27M290 149V170H451V61M406 170V61M290 170V299M290 232H378V363M136 149V335H80" stroke="#a89062" opacity=".72" fill="none" stroke-width="7" stroke-linejoin="round"/>
    <polyline points="${line.join(' ')}" fill="none" stroke="#75e7ff" stroke-width="3" stroke-dasharray="6 3"/>
    ${tag(278,108,'WATCHTOWER',paper)}${tag(273,211,'MARKET',paper)}
    ${tag(427,199,'TIDEWATCH',paper)}${tag(290,278,'Challenge Court',paper)}
    ${tag(136,127,'Windward',paper)}${tag(147,310,'Shieldfields',paper)}${tag(438,275,'N',paper,15)}
+   ${tag(8,215,'Lantern Market',paper,14)}${tag(145,371,'Orchard Green',paper,14)}${tag(130,32,'High Crescent',paper,14)}
    <path d="M438 281l-8 27 8-6 8 6z" fill="#eac487"/>
    ${marks}<path d="M0 -9L8 0 0 9 -8 0Z" transform="translate(${px} ${py})" fill="#ffca59" stroke="#251f19" stroke-width="2"/>
-   ${tag(248,398,'◆   Your position',seal,13)}
+   </g>
+   ${tag(364,395,'◆   Your position',seal,13)}
   </svg>`;
  }
  function show(el,g,zones,resume){

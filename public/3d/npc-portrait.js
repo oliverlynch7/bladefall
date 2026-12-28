@@ -104,6 +104,26 @@ export function portrait(p,b){
  if(bound&&['shag','mop','braid','sweep','bun'].includes(cut)){
   for(let i=-1;i<=1;i++)lock([[i*6,92,10],[i*6+2,98,10],[i*6+4,103,3]],[2.4,3.4,.07]);
  }
+ if(cut==='bob'){
+  for(let i=-4;i<=4;i++){
+   const a=i*.49,k=Math.sin(a);
+   lock([[9*k,95,-8*Math.cos(a)],[12*k,88,-12*Math.cos(a)],[13*k,75,-12*Math.cos(a)],[11*k,71+i*.73,-10*Math.cos(a)]],[3.8,5,4,1.2])
+  }
+  for(let i=0;i<5;i++)lock([[-5+i*2,99,7],[i*3,93,12],[5+i*2,86+i,11]],[2.6,3.1,.18]);
+ }
+ if(cut==='bunches'||cut==='pony'){
+  const single=cut==='pony';
+  for(const j of single?[0]:[-1,1]){
+   oval(h,j*13,96,-9,7,6,6);oval(a,j*16,94,-12,5,4,5);
+   lock([[j*16,94,-13],[j*19,98,-18],[j*20,86,-20],[j*20-4,single?64:74,-19],[j*24,single?57:71,-20]],[3,6,6,4,.1]);
+  }
+  for(let k=-2;k<=2;k++)lock([[k*4,94,9],[k*3,100,3],[k*3,99,-9]],[2.1,3.3,1])
+ }
+ if(cut==='coils')for(let j=0;j<10;j++){
+  const a=.7*j;
+  oval(j%2?shine:h,13*Math.sin(a),95+Math.sin(j*3)*2,10*Math.cos(a),5.4,7,5.5);
+  if(j>2&&j<8)oval(h,13*Math.sin(a),81,12*Math.cos(a),6,11,6);
+ }
  if(cut==='braid'){
   for(let i=0;i<6;i++)oval(i%2?h:shine,14.75-i*.6,79-i*4.3,4+i*1.55,3.7-i*.26,4,3.6,i%2?.45:-.45);
   oval(a,11.5,55,12.8,2.6,1.54,2.6);gem(h,11,51.5,13,2.2,4.1,2.15);
@@ -177,7 +197,7 @@ function headwear(p,b,W){
   line(a,[[-13,91,3],[-20,99,2],[-22,110,1]],[.4,3.15,.1],.23,10);
   line(gold,[[-13,90,5],[-19,99,5],[-22,110,1]],[.6,.4,.01]);
  }
- if(hat==='flowers'||hat==='pins'){
+ if(hat==='flowers'){
   for(const i of hat==='flowers'?[0,1,2]:[0]){
    const x=-13+i*2.6,y=90+i*2,z=10+i*1.35;
    for(let j=0;j<5;j++)oval(cream,x+Math.sin(j*1.257)*1.5,y+Math.cos(j*1.257)*1.5,z,1.27,1.27,1.1);

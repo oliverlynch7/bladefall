@@ -10,10 +10,10 @@ export function streets(root,owned,c,k,label,at){
   actors.push({x,z,u,v,job,pace,scale,delay,unlock,dist:hypot(u-x,v-z),yaw:Math.atan2(u-x,v-z)});
  }
  // Refugees arrive from the south. Clear room along the arrow path and on the bridge.
- walk(1212,2180,1212,1305,'bundle',42);
- walk(1214,2180,1214,1305,'child',42,.69,1.2);
- walk(1102,1300,1102,2090,'guard',55,1.13);
- walk(1157,1310,1157,2020,'dog',55,.9,1);
+ walk(1131,2180,1131,1305,'bundle',42);
+ walk(1168,2180,1168,1305,'child',42,.69,1.2);
+ walk(1086,1300,1086,2090,'guard',55,1.13);
+ walk(1058,1310,1058,2020,'dog',55,.9,1);
  walk(1160,810,575,810,'bundle',44);
  walk(365,650,-245,650,'child',94,.66);
  walk(365,609,-245,609,'dog',94,.84,-.8);
@@ -42,6 +42,69 @@ export function streets(root,owned,c,k,label,at){
  walk(388,-1080,388,-1550,'guard',50,1.11,0,7);
  walk(289,310,289,-188,'child',76,.69,0,8);
  walk(263,310,263,-188,'dog',76,1,.7,8);
+ // The Lantern Market trades by daylight. Its round well doubles as the
+ // stage for the evening drum circle. Patrols change with the same clock.
+ for(const {x,z,y} of c.arcades){
+  if(z>2000){
+   // Old cider orchard, ringed by a low timber bench.
+   post(x,y+14,z,153,27,153,oak);post(x,y+27,z,162,8,162,'#e3ae6a');
+   post(x,y+92,z,44,158,44,'#57302a');
+   for(let j=0;j<9;j++){
+    const a=j*2.4,r=36+j*6,h=y+222-j*7;
+    part('leaf',x+cos(a)*r,h,z+sin(a)*r,152,127,146,['#436c38','#87a342','#719844'][j%3]);
+    for(const k of [-1,1])part('leaf',x+cos(a+k*.35)*(r+45),h-45,z+sin(a+k*.35)*(r+45),16,18,16,k<0?'#d83821':'#efae28');
+   }
+   continue;
+  }
+  if(z<0){
+   // The High Crescent observatory's brass armillary.
+   post(x,y+15,z,148,30,148,'#877886');post(x,y+51,z,74,66,74,coal);post(x,y+86,z,118,12,118,brass);
+   post(x,y+54,z,77,7,77,brass);post(x,y+92,z,89,6,89,coal);
+   part('orb',x,y+167,z,75,75,75,'#1486a2');
+   part('ring',x,y+167,z,151,151,91,brass);
+   part('ring',x,y+167,z,127,127,72,linen,.51,PI/2);
+   part('ring',x,y+167,z,108,108,55,brass,1.21,.6);
+   post(x,y+169,z,5,163,5,brass);
+   part('orb',x,y+249,z,14,14,14,'#ffda79',0,0,0,true);
+   for(let i=-1;i<=1;i++)part('ring',x,y+167+i*18,z,i?71:81,i?71:81,26,brass,PI/2);
+   for(let j=0;j<12;j++){
+    const a=j*PI/6;
+    part('stone',x+71*sin(a),y+167+71*cos(a),z,8,9,9,'#ffeab0',0,0,-a);
+    part('stone',x+52*sin(a),y+91,z+52*cos(a),6,5,6,'#ffeab0');
+   }
+   continue;
+  }
+  for(const [r,h,dy,col] of [[164,9,4,oak],[151,18,16,'#a88c66'],[144,14,29,'#f2cd8e'],[122,5,37,'#338e9b'],[43,37,54,brass],[88,12,77,linen],[74,6,85,blue]])post(x,y+dy,z,r,h,r,col);
+  part('stone',x,y+100,z,22,34,22,'#72e6e4',0,0,0,true);
+  for(let j=0;j<8;j++){
+   const a=PI*j/4;
+   part('stone',x+sin(a)*62,y+40,z+cos(a)*62,14,11,14,'#ffe2b0')
+  }
+ }
+ for(const [x,z]of c.stalls){
+  for(const s of [-1,1])post(x+58*s,52,z,6,104,6,oak);
+  for(let j=-5;j<6;j++)box(x+j*12,98,z,12,5,79,j%2?linen:blue,.19);
+  box(x,30,z,124,10,44,oak);
+  for(let n=0;n<16;n++)part('leaf',x+(n%8-3.5)*13,39,z+Math.floor(n/8)*11,13,13,13,n%3?brass:'#c24939');
+  lamp(x+58,110,z);
+  walk(x,z+37,x,z+37,'seller',40);
+ }
+ walk(-3010,679,-3560,788,'cart',48);
+ walk(-3620,903,-3450,1124,'woman',47);
+ walk(-3980,703,-3900,967,'child',85,.73);
+ walk(-3985,715,-3872,957,'dog',85,.8,.21);
+ walk(-3680,786,-3680,786,'drum',37);
+ walk(-3650,867,-3650,867,'crowd');
+ walk(-3739,912,-3739,912,'crowd');
+ walk(-2030,2507,-1760,2669,'child',82,.72);
+ walk(-2035,2521,-1767,2688,'dog',82,.82);
+ walk(-2436,2368,-1594,2477,'bundle',43);
+ walk(-1990,-1885,-1330,-2084,'watch',39,1.12,0,3);
+ walk(1740,79,1740,316,'fish',45,1,0,5);
+ walk(1722,222,1722,222,'angler',45,1,0,5);
+ walk(-920,-222,-388,-207,'watch',59,1.12);
+ walk(-450,669,400,669,'crowd',45);
+ walk(-283,678,-283,678,'drum');
  // The Copper Kettle is an open front coaching inn. A cutaway roof keeps
  // the counter visible when entering from either camera height.
  const x=-1095,z=165;
@@ -102,7 +165,7 @@ export function streets(root,owned,c,k,label,at){
 function animatePeople(root,owned,actors,stage,roof){
  const mat=new T.MeshLambertMaterial(),temp=new T.Object3D(),local=new T.Object3D(),col=new T.Color();
  const batches=[new T.SphereGeometry(.5,8,6),new T.CylinderGeometry(.41,.5,1,9),new T.BoxGeometry(),new T.TorusGeometry(.44,.06,5,13)].map(geo=>{
-  const m=new T.InstancedMesh(geo,mat,actors.length*16);m.frustumCulled=false;m.name='Bellbridge neighbors';root.add(m);owned.push(geo,m);return m;
+  const m=new T.InstancedMesh(geo,mat,actors.length*22);m.frustumCulled=false;m.name='Bellbridge neighbors';root.add(m);owned.push(geo,m);return m;
  });
  owned.push(mat);
  function draw(i,x,y,z,w,h,d,color,rx=0,ry=0,rz=0){
@@ -117,7 +180,10 @@ function animatePeople(root,owned,actors,stage,roof){
   last=t;
   for(const m of batches)m.count=0;
   actors.forEach(({x,z,u,v,job,pace,scale,delay,unlock,dist,yaw},i)=>{
-   if(unlock>stage)return;
+   const dark=window.BFHomecoming.night>.4;
+   if(unlock>stage||((job==='watch'||job==='crowd'||job==='drum')&&!dark)||dark&&['angler','fish','cart','child','seller'].includes(job))return;
+   if(job==='watch')job='guard';
+   if(job==='crowd')job='woman';
    const span=dist/pace,period=span+2.7,phase=(t+delay+period*(i*.37%1+2))%(2*period),f=Math.min(1,(phase%period)/Math.max(span,.01));
    const a=phase<period?f:1-f,turn=dist?yaw+(phase>=period?PI:0)+PI*Math.min(1,Math.max(0,(phase%period-span-.6)/1.4)):0;
    x+=(u-x)*a;z+=(v-z)*a;
@@ -150,7 +216,18 @@ function animatePeople(root,owned,actors,stage,roof){
    draw(0,0,y+26,1,24,26,23,skin);draw(0,0,y+32,-2,27,21,26,guard?'#6c8096':hair);
    draw(1,0,y+15,0,23,6,24,guard?brass:linen);
    if(guard||job==='baker')draw(1,0,y+32,0,30,4,28,guard?brass:linen);
-   if(skirt)draw(0,0,y+33,-11,16,16,14,hair);
+   if(skirt){
+    if(i%3===0)draw(0,0,y+39,-10,17,17,14,hair);
+    else if(i%3===1)for(const s of [-1,1])draw(0,10*s,y+22,-5,12,23,16,hair);
+    else draw(1,0,y+36,-2,37,5,34,brass);
+   }
+   if(job==='seller')draw(1,0,y+38,-1,32,11,29,linen);
+   if(job==='drum'){
+    draw(1,0,y-8,18,28,21,28,'#9c4529');draw(1,0,y+3,18,28,2,28,linen);
+    for(const j of [-1,1])draw(1,j*8,y+9+sin(8*t)*j*5,14,2,24,2,brass,-1.22+j*.45*cos(t*8))
+   }
+   if(job==='fish'){draw(2,0,y-9,17,38,14,25,oak);for(const j of [-1,1])draw(0,j*8,y,17,12,8,26,'#7fbfc2')}
+   if(job==='angler'){draw(1,14,y+24,22,3,114,3,oak,.47);draw(1,14,31,48,1,172,1,linen)}
    for(const s of [-1,1]){
     draw(0,s*4,y+26,11,2.6,4,2,coal);
     draw(1,s*7,18,s*step*6,10,26,12,coal,s*step*.54);

@@ -151,6 +151,7 @@ function settle(g,floor,resolve,completed=false,book){
  root.BFMarch?.install(r,o=>seat(g,floor,resolve,o),book);
  root.BFLostBell?.install(r,o=>seat(g,floor,resolve,o));
  root.BFHidden?.install(r,o=>seat(g,floor,resolve,o),completed);
+ root.BFAfterlight?.install(g,r,o=>seat(g,floor,resolve,o),book,completed);
  for(const link of r.rides){
   const a=seat(g,floor,resolve,link.a),b=seat(g,floor,resolve,link.b);
   if(a&&b)Object.assign(link,{a,b});else link.off=true;

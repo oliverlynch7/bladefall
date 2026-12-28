@@ -4738,3 +4738,10 @@ Campaign squads and side guards now change their approach by position and role. 
 - Added distant terrain, changing regional weather, the ninth bell mystery and one optional solo encounter in each main chapter. Discoveries pay once per hero.
 - Moved the Frostfell ride off the main route. Both rides require boarding confirmation. Closed a gap near the cooling controls and shortened the recovery from deep falls on the Long Ascent in normal solo play.
 - Try the standalone Beastkeeper and Settings concepts in /3d/menu-preview.html without touching a character or saved options.
+
+## 2026-12-28 · 2.489.0-harbor
+- Explore Lantern Market, Orchard Green and High Crescent. The new streets use shared ground and collision data. Added a clearance test for the buildings, scenery and hillside. Added a lower exit beneath the Frostfell bridge.
+- Meet the Beastkeeper, Smith and Quartermaster in a single greeting. Their service and quest tabs share a panel. Desktop Settings and item lists use a wider layout with paging.
+- Open the Journal with J, N or Pause for tasks, clues, rotatable creatures, companions, records and achievements.
+- Added more varied hairstyles, idle poses, impact responses and eight legendary weapon traits. On solo revisits, look for a gold-tipped flag. After Duskmoor, choose a Fractured World chapter from Journal → Records in Bellbridge.
+- Assisted fresh Mage clear with seven checkpoint retries. Separate staged tests for optional encounters and postgame patterns. Local WebRTC and isolated save checks passed.

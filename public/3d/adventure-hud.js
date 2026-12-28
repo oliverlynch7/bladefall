@@ -64,7 +64,7 @@
   const effects=it=>[...(it?.affixes||[]).map(x=>x.label),it?.el?it.el+' element':'',it?.lifesteal?Math.round(it.lifesteal*100)+'% lifesteal':''].filter(Boolean).join(' · ')||'None';
   rows+='<div class="loot-effects"><span>Found: '+esc(effects(o))+'</span><span>Equipped: '+esc(effects(old))+'</span></div>';
   const history=window.BFTreasures?.record(o);
-  if(history)rows+='<div class="find-history">'+esc(history.text)+'</div>';
+  if(history)rows+='<div class="find-history">'+esc(history.text)+' · '+esc(history.trait)+'</div>';
   return rows;
  }
  function tick(dt,visible,g){

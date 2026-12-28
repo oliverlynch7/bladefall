@@ -44,7 +44,7 @@ function settings(card,remember,query=''){
    count+=found
   });
   status.textContent=q?(count?count+' matching setting'+(count===1?'':'s'):'No matches. Try “camera” or “music”.'):'Changes save automatically';
-  body.scrollTop=0
+  body.scrollTop=0;window.BFDesk?.settings(body,groups,current,q)
  }
  for(const [i,{b,summary,name}] of groups.entries()){
   b.onclick=summary.onclick=e=>{e.preventDefault();current=i;remember(name);search.value='';filter();if(e.target===summary||summary.contains(e.target))summary.scrollIntoView({block:'nearest'})}

@@ -63,6 +63,7 @@ function target(g){
  // of the central ramp before following the marker to the upper exit.
  if(g.frostOfficers&&g.area<0&&g.portal&&g.p.y<128){
   const p=g.p;
+  if(p.y<66&&p.z< -282)return {...g.portal,y:0,navLabel:'Use the lower gate under the bridge'};
   if(p.y<24&&(p.z< -90||Math.abs(p.x)>150))return {x:0,z:205,y:0,navLabel:'Climb the center ramp'};
   if(Math.abs(p.x)<165&&p.z> -428)return {x:0,z:-488,y:160,navLabel:'Follow the ridge up'};
  }

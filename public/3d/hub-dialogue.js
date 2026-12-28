@@ -101,13 +101,15 @@
   return '<section class="dialogue-group dialogue-group-side" aria-label="Quests"><h3>◇ Quests</h3>'+quests+'</section>';
  }
  function greetingLine(n,a){const def=book?.npcs[n.id];return def&&book.nodes[def.start]?{id:def.start,node:book.nodes[def.start]}:a.greeting||null;}
+ const enterLabel={beastkeeper:'Pet shop',anvil:'Forge',quartermaster:'Shop',drillmaster:'Class trainer',keeper:'Wardrobe'};
  function greet(){
-  if(!active)return;const {n,a}=active,hello=greetingLine(n,a);if(!hello){landing();return;}
+  if(!active)return;const {n,a}=active,service=enterLabel[n.id],hello=greetingLine(n,a)||(service&&{node:{text:'Welcome. How can I help?'}});if(!hello){landing();return;}
   stopVoice();const token=++generation;active.greeting=true;active.lineId=hello.id;active.voiceText=hello.node.text;active.greeted=true;
-  shell(`<p class="hub-dialogue-welcome">${esc(book?.npcs[n.id]?.role||n.role||'')}</p><div class="hub-greeting-first"><p class="hub-dialogue-label">A MOMENT WITH ${esc(n.name)}</p><p id="hubLine" class="hub-dialogue-line">${esc(hello.node.text)}</p>${voiceControls()}</div><button id="hubGreetingContinue" class="hub-greeting-continue" disabled>Continue <kbd>${esc(window.__BF3?.controlHint?.('interact')||'E')}</kbd><span aria-hidden="true">›</span></button>`);
-  const button=el('hubGreetingContinue');button.onclick=()=>{if(!active||token!==generation||button.disabled)return;state(a,n.id).introduced=true;commit();landing(true);};
+  shell(`<p class="hub-dialogue-welcome">${esc(book?.npcs[n.id]?.role||n.role||'')}</p><div class="hub-greeting-first"><p class="hub-dialogue-label">A MOMENT WITH ${esc(n.name)}</p><p id="hubLine" class="hub-dialogue-line">${esc(hello.node.text)}</p>${voiceControls()}</div><button id="hubGreetingContinue" class="hub-greeting-continue" disabled>${service||'Continue'}${service&&a.returnInfo?.(n)?' &amp; quests':''} <kbd>${esc(window.__BF3?.controlHint?.('interact')||'E')}</kbd><span aria-hidden="true">›</span></button>`);
+  const button=el('hubGreetingContinue');button.onclick=()=>{if(!active||token!==generation||button.disabled)return;state(a,n.id).introduced=true;commit();if(service){close(true);return}landing(true);};
   el('hubDialogue').dataset.dialogueArming='true';timer=setTimeout(()=>{if(!active||token!==generation)return;button.disabled=false;delete el('hubDialogue').dataset.dialogueArming;button.focus({preventScroll:true});},250);
-  wireVoice(hello.id,hello.node);
+  if(service)el('hubDialogue').classList.add('singleGreeting');
+  if(hello.id)wireVoice(hello.id,hello.node);
  }
  function landing(keepVoice=false){
   if(!active)return;if(keepVoice){generation++;clearTimeout(timer);cancelAnimationFrame(frame);}else stopVoice();active.greeting=false;active.lineId=null;const {n,a}=active,s=state(a,n.id),def=book?.npcs[n.id]||{role:n.role||'Requests'};s.cursor=null;commit();const hello=greetingLine(n,a),greeting=hello?.node;
@@ -188,8 +190,8 @@
  }
  function shell(content){
   const {n}=active;let root=el('hubDialogue');if(!root){root=document.createElement('section');root.id='hubDialogue';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','hubSpeaker');document.body.append(root);bindOrbit(root)}
-  delete root.dataset.dialogueArming;
-  root.innerHTML=`<div class="hub-dialogue-panel"><p class="hub-dialogue-label">${active.external?esc(active.a.location||'BRIAR TOWN'):'WAYSTATION'}</p><h2 id="hubSpeaker">${esc(n.name)}</h2>${content}<p class="dialogue-key-hint">W / S or ↑ / ↓ · ${esc(window.__BF3?.controlHint?.('interact')||'E')} choose</p><footer>${!active.greeting&&!active.spectator&&active.lineId&&(!active.external||active.a.hubMenu&&active.canChoose)?'<button id="hubTopics">'+(active.external?(n.questOnly?'Back to quests':'Shop & quests'):'Other questions / quests')+'</button>':''}${!active.greeting&&!active.external&&!active.spectator&&active.lineId&&n.open&&!n.questOnly?serviceButton('hubQuickService',n):''}<button id="hubLeave">Leave conversation <small>Q / Esc</small></button></footer></div>`;
+  root.classList.remove("singleGreeting");delete root.dataset.dialogueArming;
+  root.innerHTML=`<div class="hub-dialogue-panel"><p class="hub-dialogue-label">${active.external?esc(active.a.location||'BRIAR TOWN'):'BELLBRIDGE'}</p><h2 id="hubSpeaker">${esc(n.name)}</h2>${content}<p class="dialogue-key-hint" ${active.greeting?'hidden':''}>W / S or ↑ / ↓ · ${esc(window.__BF3?.controlHint?.('interact')||'E')} choose</p><footer>${!active.greeting&&!active.spectator&&active.lineId&&(!active.external||active.a.hubMenu&&active.canChoose)?'<button id="hubTopics">'+(active.external?(n.questOnly?'Back to quests':'Shop & quests'):'Other questions / quests')+'</button>':''}${!active.greeting&&!active.external&&!active.spectator&&active.lineId&&n.open&&!n.questOnly?serviceButton('hubQuickService',n):''}<button id="hubLeave">Leave conversation <small>Q / Esc</small></button></footer></div>`;
   if(el('hubTopics'))el('hubTopics').onclick=returnToMenu;
   if(el('hubQuickService'))el('hubQuickService').onclick=()=>close(true);el('hubLeave').onclick=()=>close();window.BFMenuClose?.mount(root.querySelector('.hub-dialogue-panel'),()=>el('hubLeave'));selectFirst(root);
  }

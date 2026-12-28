@@ -6,7 +6,7 @@ const cast=JSON.parse(fs.readFileSync('public/3d/npc-voices/manifest.json','utf8
 let checks=0;const ok=(v,m)=>{assert(v,m);checks++;};
 async function fixture(id,extra={}){
  const nodes={},history=[],clips=[],timers=new Map();let serial=0,services=0,focused='';
- function element(id){return {id,dataset:{},disabled:false,textContent:'',focus(){focused=id;},remove(){this.removed=true;}};}
+ function element(id){return {id,classList:{add(){}},dataset:{},disabled:false,textContent:'',focus(){focused=id;},remove(){this.removed=true;}};}
  const w={__BF3:{controlHint:()=> 'E'}},doc={getElementById:id=>nodes[id],addEventListener(){},body:{classList:{add(){},remove(){}}}};
  // Only replace the layout builder. Greeting, voice, timers, transition and service code remain actual.
  w.renderGreetingTest=html=>{history.push(html);for(const k of Object.keys(nodes))delete nodes[k];nodes.hubDialogue=element('hubDialogue');for(const match of html.matchAll(/id="([^"]+)"/g))nodes[match[1]]=element(match[1]);if(nodes.hubGreetingContinue)nodes.hubGreetingContinue.disabled=true;};
@@ -26,13 +26,18 @@ async function fixture(id,extra={}){
   ok(f.clips.length===1&&f.clips[0].plays===1&&f.api.speaking,'approved '+id+' voice starts before options');
   f.nodes.hubGreetingContinue.onclick();ok(f.api.active.greeting,'initial interaction cannot double-advance');
   f.arm();ok(f.focused==='hubGreetingContinue','continue gets keyboard focus');
-  f.nodes.hubGreetingContinue.onclick();ok(!f.api.active.greeting&&!!f.nodes.hubLanding,'continue opens '+id+' options');
-  ok(f.clips.length===1&&f.clips[0].plays===1&&f.clips[0].pauses===0,'continue does not cut or restart '+id+' greeting');
-  if(id!=='thomas'){f.nodes.hubService.onclick();ok(f.services===1&&!f.api.active,'service opens only after '+id+' greeting');}
-  else f.api.close();
+  f.nodes.hubGreetingContinue.onclick();
+  if(id==='thomas'){
+   ok(!f.api.active.greeting&&!!f.nodes.hubLanding,'quest-only greeting leads to options');
+   ok(f.clips.length===1&&f.clips[0].plays===1&&f.clips[0].pauses===0,'conversation continues without restarting voice');
+   f.api.close();
+  }else{
+   ok(!f.nodes.hubLanding&&f.services===1&&!f.api.active,id+' goes straight to its service');
+   ok(f.clips.length===1&&f.clips[0].plays===1&&f.clips[0].pauses===1,'voice releases when shop takes focus');
+  }
   await f.open();ok(f.api.active.greeting,'fresh '+id+' reinteraction greets again');f.api.close();
  }
- const muted=await fixture('anvil',{soundOn:false});await muted.open();muted.arm();muted.nodes.hubGreetingContinue.onclick();ok(!!muted.nodes.hubService&&muted.clips.length===0,'muted greeting never blocks service access');muted.api.close();
+ const muted=await fixture('anvil',{soundOn:false});await muted.open();muted.arm();muted.nodes.hubGreetingContinue.onclick();ok(muted.services===1&&!muted.api.active&&muted.clips.length===0,'muted greeting never blocks service access');muted.api.close();
  const back=await fixture('anvil');back.a.resumeMenu=true;await back.open();ok(!!back.nodes.hubService&&!back.nodes.hubGreetingContinue&&back.clips.length===0,'explicit shop Back restores options without repeating voice');back.api.close();
  const closed=await fixture('anvil');await closed.open();closed.api.close();closed.arm();ok(!closed.api.active&&closed.clips[0].pauses===1,'leaving during greeting stops voice and cancels delayed Continue');
  const index=fs.readFileSync('public/3d/index.html','utf8'),start=index.indexOf('function hubNpcGreeting(');let requested=0,presented=[],backFromService=null,resumed=0,questOpened=0;
@@ -40,7 +45,7 @@ async function fixture(id,extra={}){
  c.openNpcTalk(n,false,true);ok(requested===1&&!presented.length,'co-op shop Back must reacquire conversation ownership');c.openNpcTalk(n,true);ok(presented.at(-1).resumeMenu&&g._hubMenuReturn===null,'grant consumes the explicit Back marker once');
  c.openNpcTalk(n);c.openNpcTalk(n,true);ok(!presented.at(-1).resumeMenu,'fresh co-op interaction cannot inherit a prior Back bypass');
  g._hubMenuReturn='anvil';c.openNpcTalk({id:'keeper'});c.openNpcTalk({id:'keeper'},true);ok(!presented.at(-1).resumeMenu,'different NPC cannot inherit stale return marker');
- c.MP.active=false;c.openNpcTalk(n);presented.at(-1).openService();ok(typeof backFromService==='function','actual shop receives return callback');backFromService();ok(presented.at(-1).resumeMenu,'solo shop Back restores existing options');c.G={p:{},storyState:{}};backFromService();ok(resumed===1,'stale shop Back cannot reopen NPC in a changed world');
+ c.MP.active=false;c.openNpcTalk(n);presented.at(-1).openService();ok(typeof backFromService==='function','actual shop receives return callback');const seen=presented.length;backFromService();ok(resumed===1&&presented.length===seen,'solo shop Back restores play in one step');c.G={p:{},storyState:{}};backFromService();ok(resumed===2&&presented.length===seen,'stale shop Back cannot reopen NPC in a changed world');
  c.G={p:{},storyState:{conversation:{npc:'anvil'}}};c.openNpcTalk(n);ok(questOpened===1,'ongoing shared quest dialogue keeps its authoritative cursor');
  console.log(checks+' hub greeting-first, approved voice, continue, return and cancellation checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

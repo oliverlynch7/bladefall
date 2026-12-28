@@ -1,4 +1,4 @@
-import {streets} from './city-life.js?v=2487';
+import {streets} from './city-life.js?v=2489';
 // Bellbridge's outer wards. Surface patches follow the exact play-space leases
 // from bellbridge.js, so locked roads and slopes remain visually continuous.
 import * as T from './three.module.js';
@@ -9,10 +9,10 @@ function streetSurface(root,owned,city){
  // One atlas for all the contiguous streets. Its markings are baked into
  // the paving rather than hovering just above it.
  const canvas=document.createElement('canvas'),low=window.__BF_META?.().quality==='low';
- const span=5200,dy=4440,res=low?2048:4096;
+ const span=6950,dy=6480,res=low?2048:4096;
  canvas.width=res;canvas.height=Math.round(res*dy/span);
  const c=canvas.getContext('2d',{alpha:false});
- c.scale(res/span,canvas.height/dy);c.translate(3520,1920);
+ c.scale(res/span,canvas.height/dy);c.translate(4480,2980);
  function tile(name){
   const b=document.createElement('canvas');b.width=512;b.height=512;
   const t=b.getContext('2d'),stone=name==='stone';
@@ -30,7 +30,7 @@ function streetSurface(root,owned,city){
   return c.createPattern(b,'repeat');
  }
  const rock=tile('stone'),grass=tile('meadow');
- c.fillStyle=grass;c.fillRect(-3520,-1920,span,dy);
+ c.fillStyle=grass;c.fillRect(-4480,-2980,span,dy);
  for(const a of city.parcels){
   if(['lane','grade','heights'].includes(a.kind)){
    c.fillStyle=rock;c.fillRect(a.x-a.w/2,a.z-a.d/2,a.w,a.d);
@@ -39,18 +39,34 @@ function streetSurface(root,owned,city){
  }
  function road(points,w,col){
   c.lineJoin=c.lineCap='round';
-  c.beginPath();for(const [x,z]of points)c.lineTo(x,z);
+  c.beginPath();c.moveTo(...points[0]);
+  for(let k=1;k+1<points.length;k++){
+   const [x,z]=points[k],[a,b]=points[k+1];c.quadraticCurveTo(x,z,(x+a)/2,(z+b)/2)
+  }
+  c.lineTo(...points.at(-1));
   for(const [k,color]of [[w+16,'#554733'],[w+12,'#e3ce99'],[w,rock],[w-10,col],[w-17,rock],[w-17,'#e4b5722f']]){
    c.lineWidth=k;c.strokeStyle=color;c.stroke();
   }
  }
- road([[-3500,-304],[-2200,-304],[-1250,-304],[-897,-304]],192,'#286d91');
- road([[-2005,-304],[-2005,460],[-2005,1310],[-1870,1640],[-1870,2020],[-2920,2020]],166,'#8d4430');
- road([[1160,2520],[1160,1090],[1160,790],[921,727]],158,'#ab7133');
+ road([[-3500,-304],[-2780,-256],[-2100,-325],[-1590,-247],[-1140,-347],[-897,-304]],192,'#286d91');
+ road([[-2005,-304],[-1960,499],[-2035,1055],[-1980,1350],[-1750,1790],[-1930,2027],[-2430,1997],[-2920,2020]],166,'#8d4430');
+ road([[1160,2520],[1220,1610],[1158,1090],[1150,778],[921,727]],158,'#ab7133');
  road([[-2900,-302],[-2900,515],[-2920,1080],[-2670,1410],[-2650,2019]],96,'#935633');
  road([[-2890,471],[-2020,471],[-987,501]],103,'#725239');
  road([[-1702,-300],[-1702,-1265],[-929,-1265]],157,'#355882');
  road([[-1910,1904],[-730,1904],[1110,1970]],112,'#a47548');
+ const amber='#926036';
+ road([[-2970,-315],[-3100,137],[-2990,510],[-3305,625],[-3710,910],[-3730,1180],[-3140,1355],[-2960,2030]],116,amber);
+ road([[-3580,1170],[-3198,1350],[-2930,1840],[-3510,1975],[-3150,2440],[-2270,2645],[-1810,2745],[-1410,2935],[-1070,2790],[-470,2332],[0,2205]],136,amber);
+ road([[-1790,1998],[-2050,2400],[-1730,2870]],101,amber);
+ road([[1156,2100],[1640,1930],[1960,1802],[1800,1355]],94,'#257e80');
+ road([[-1700,-1260],[-1820,-1740],[-1550,-2070],[-1130,-2070],[-801,-1634]],130,'#517488');
+ road([[-1420,-2090],[-1970,-2500],[-3240,-2070],[-3110,-1430],[-2530,-1140],[-1449,-1202]],121,'#517488');
+ for(const {x,z} of city.arcades){
+  for(const [r,w,col]of [[195,106,rock],[253,6,amber],[151,6,amber],[186,3,'#eed891'],[118,5,amber]]){
+   c.beginPath();c.arc(x,z,r,0,PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+  }
+ }
  for(const a of city.blocks){
   c.save();c.translate(a.x,a.z);c.scale(a.w,a.d);
   const shade=c.createRadialGradient(0,0,.4,0,0,.87);
@@ -64,7 +80,7 @@ function streetSurface(root,owned,city){
   const n=positions.length/3;
   for(const j of [-1,1])for(const i of [-1,1]){
    const x=a.x+i*a.w/2,z=a.z+j*a.d/2;
-   positions.push(x,window.BFBellbridge.height(z)+.8,z);uv.push((x+3520)/span,1-(z+1920)/dy);
+   positions.push(x,window.BFBellbridge.height(z)+.8,z);uv.push((x+4480)/span,1-(z+2980)/dy);
   }
   idx.push(n,n+2,n+1,n+1,n+2,n+3);
  }
@@ -76,7 +92,9 @@ function range(root,owned){
  const pos=[],col=[],faces=[],tint=new T.Color();
  const n=112;
  for(let j=0;j<=22;j++)for(let i=0;i<=n;i++){
-  const x=i*91-7100+hash(i,j)*65,z=-1910-j*128-hash(j,i)*72;
+  // Carry the slope around High Crescent. Leave the original saddle beside the lift.
+  const x=i*91-7100+hash(i,j)*65;
+  const z=window.BFBellbridge.foothill(x)-j*128-hash(j,i)*72;
   const crest=620+500*cos(x*.002)+740*Math.abs(sin(x*.003+2))*Math.abs(cos(x*.0016))+660*Math.pow(Math.max(0,cos((x+485)*.002)),4);
   const h=35+Math.max(0,Math.min((j-1)/10,1))*Math.max(400,crest)+j*(14+hash(i,j)*19);
   const gap=Math.min(1,Math.max(0,(Math.abs(x+463)-100)/410)),valley=Math.min(1,Math.abs(x)/280,Math.abs(x-500)/335);
@@ -134,22 +152,35 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
  // Foundation planes stop at the tidal channel. All land approaches continue
  // visibly past the playable gate. Leave room at sea for the working vessels.
  for(const a of city.parcels){
-  if(!['lane','heights','orchard','harvest','bridge'].includes(a.kind))continue;
+  if(!['lane','heights','orchard','harvest','bridge','strand','meadow'].includes(a.kind))continue;
   const h=hill(a.z)+121;
   box(a.x,h/2-123,a.z,a.w-.5,h,a.d-.5,a.kind==='bridge'?'#8a785e':'#71604e');
  }
  box(-5560,-104,-120,4110,190,8400,'#82944b');
  box(-2890,-127,3940,9300,230,2890,'#8ea64c');
- box(-1350,-105,-2530,4840,194,1230,'#6f8947');
+ box(-1350,-105,-2680,4840,194,1530,'#6f8947');
  box(-3090,-97,1970,470,182,1090,'#93a654');
  box(-3200,-115,-1250,1000,204,1240,'#768d43');
  box(-2590,-120,2360,6820,203,260,'#799149');
  box(1350,-116,2350,250,200,599,'#7e9a46');
+ const beyond=(gate,j)=>{
+  const a=j<3?0:sin((j-3)*.21)*j*28;
+  return gate.zi===0?[gate.x+a,gate.z+190+j*126]:[gate.x-190-j*126,gate.z+a];
+ };
+ const trunks=gates.filter(g=>g.road).flatMap(g=>Array.from({length:16},(_,j)=>beyond(g,j)));
+ const extras=[];
  for(let j=0;j<225;j++){
   const s=j%3,x=s===0?-3910-hash(j,25)*2020:s===1?-3750+hash(j,6)*5520:-3290+hash(j,12)*3400,
    z=s===0?-2090+hash(j,17)*5340:s===1?2770+hash(j,5)*1830:-2060-hash(j,17)*520;
+  if(city.parcels.some(a=>Math.abs(a.x-x)<a.w/2+145&&Math.abs(a.z-z)<a.d/2+145))continue;
   if(Math.abs(x+463)<336||Math.abs(x)<270||Math.abs(x-470)<190||Math.abs(x-1160)<173||Math.abs(z+304)<178||Math.abs(z-2020)<122)continue;
   const h=115+hash(j,13)*295;
+  // Background scenery still needs a lot and cannot close the visible road.
+  const buffer=j%4===1?155:h*.36;
+  if(trunks.some(([u,v])=>hypot(u-x,v-z)<134+buffer)||
+   extras.some(q=>hypot(q.x-x,q.z-z)<q.r+buffer+18)||
+   z<window.BFBellbridge.foothill(x)+buffer+40)continue;
+  extras.push({x,z,r:buffer});
   if(j%4===1){
    box(x,h*.29-50,z,165,h*.68,178,['#d4b179','#a89979','#dcd0a6'][j%3]);
    part('flag',x,h*.63-30,z,284,h*.34,285,j%3?brick:slate,0,.785);
@@ -158,9 +189,9 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
    for(let k=0;k<3;k++)part('tip',x,h*(.4+k*.17)-28,z,h*(.68-k*.11),h*.61,h*(.68-k*.11),['#27624d','#467852','#638544'][k]);
   }
  }
- for(const [x,z]of [[-3200,-105],[-2850,395],[-2240,413],[-1502,606],[-1580,1360],[-1590,1680],[-955,1880],[875,2180],[1330,2160],[-1590,-1400]])planted.push({x,y:hill(z),z,h:207,variant:1});
  for(let i=0;i<city.blocks.length;i++){
   const a=city.blocks[i],{x,y,z,w,h,d}=a;
+  if(a.yaw)part.pivot=[x,z,a.yaw];
   const roof=[slate,brick,'#87523e','#ab572e','#37696c'][i%5];
   if(a.deck){
    box(x,a.deck/2-5,z,w,a.deck-10,d,wood);
@@ -170,13 +201,14 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
     box(x,a.deck-15,z+side*d*.5,w,10,10,gold);
    }
   }else house(x,y,z,w,h,d,roof,a.style==='barn'?'#bc774b':i%3?'#f1d59d':'#deb180');
-  const face=z<-400||z>1200&&z<1700?1:-1,front=z+face*(d*.5+6);
+  const face=a.face,front=z+face*(d*.5+6);
   box(x,y+36,front,39,71,7,wood);
   for(const s of [-1,1])box(x+s*21,y+35,front+face*3,6,73,8,iron);
   post(x,y+71,front+face*4,48,11,48,wood,PI/2);
   for(let j=-3;j<=3;j++)box(x+j*12,y+91,front+face*12,11.9,6,39,j%2?'#f9c879':roof,face*.29);
   box(x,y+4,front+face*9,62,9,24,'#d7bd94');
   box(x+11,y+34,front+face*5,4,5,4,gold);
+  part.pivot=null;
  }
  for(const {x,z,h}of city.cargo){
   box(x,h/2,z,82,h,73,wood);

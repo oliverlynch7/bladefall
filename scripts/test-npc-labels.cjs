@@ -7,9 +7,9 @@ for(const dpr of [.5,.66,1,1.25,1.5,2])for(const guest of [false,true]){
  const prompt=node(),button=node(),quest=node(),tag=node(),box=node(),n={id:'quartermaster',name:'Quartermaster',x:0,z:0,prop:'board'};
  tag.querySelector=s=>s==='.hq'?quest:null;box.children=[tag];box.childElementCount=1;
  let projected;const c={G:{hub:true,hubNpcs:[n],p:{x:0,z:0},interact:{anchorNpc:n,x:0,y:142,z:0,label:'Talk to Quartermaster',service:'Equipment'}},mode:'play',DPR:dpr,MP:{active:true,isHost:!guest},meta:{},HUB_TAG_NEAR:72,HUB_TAG_HEIGHT:{board:92},
-  window:{__npc3dAnchor:()=>({x:13,y:80,z:0})},BFHubDialogue:{known:()=>false},returnHubInfo:()=>({fresh:true}),dXZ:()=>10,project:(x,y,z)=>{projected={x,y,z};return [640,360];},controlHint:()=> 'F',htmlSafe:s=>s,
+  window:{__npc3dAnchor:()=>({x:13,y:80,z:0})},BFHubDialogue:{known:()=>false},returnHubInfo:()=>({fresh:true}),dXZ:()=>10,project:(x,y,z)=>{projected={x,y,z};return [640,360];},controlHint:()=> 'F',controlKey:()=> 'F',htmlSafe:s=>s,
   document:{getElementById:id=>({interactprompt:prompt,bInteract:button,hubtags:box})[id]}};
- vm.createContext(c);for(const name of ['npcLabelAnchor','updateInteractPrompt','hubTagAnchor','updateHubTags'])vm.runInContext(fn(name),c);
+ vm.createContext(c);vm.runInContext(fs.readFileSync('public/3d/first-play.js','utf8'),c);c.BFFirstPlay=c.window.BFFirstPlay;for(const name of ['npcLabelAnchor','updateInteractPrompt','hubTagAnchor','updateHubTags'])vm.runInContext(fn(name),c);
  c.updateInteractPrompt();ok(prompt.style.left===undefined&&prompt.style.top===undefined,'action dock is independent of projection at '+dpr+' guest='+guest);ok(prompt.innerHTML.includes('Talk to Quartermaster'),'dock identifies current target');ok(prompt.innerHTML.includes('F'),'rebound interaction key retained');
  c.updateHubTags();ok(tag.style.display==='none'&&prompt.innerHTML.includes('npcquest'),'focused quest badge merges into interaction pill');c.G.interact.anchorNpc=null;c.updateHubTags();ok(tag.style.left==='640px'&&tag.style.top==='346px','quest marker uses same CSS projection');ok(projected.x===13&&projected.y===98&&!quest.hidden,'quest attaches above rendered actor');
  c.G.interact.anchorNpc=n;c.window.__npc3dAnchor=()=>null;c.updateInteractPrompt();ok(prompt.innerHTML.includes('Talk to Quartermaster'),'dock remains available while model loads');

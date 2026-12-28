@@ -1,6 +1,6 @@
-import {coastalCity} from './coastal-city.js?v=2487';
+import {coastalCity} from './coastal-city.js?v=2489';
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2457';
-import {plantCity} from './bellbridge-gardens.js?v=2487';
+import {plantCity} from './bellbridge-gardens.js?v=2489';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -8,7 +8,7 @@ const rand=(x,z)=>{const n=Math.sin(x*12.99+z*71.28)*43214;return n-Math.floor(n
 export function workshop(root,owned,focus=null){
  const batches=new Map(),stamp=new T.Object3D();
  const geometries={
-  leaf:()=>new T.IcosahedronGeometry(.5,0),cube:()=>new T.BoxGeometry(),stone:()=>new T.DodecahedronGeometry(.5),
+  orb:()=>new T.SphereGeometry(.5,24,16),leaf:()=>new T.IcosahedronGeometry(.5,0),cube:()=>new T.BoxGeometry(),stone:()=>new T.DodecahedronGeometry(.5),
   bough:()=>new T.CylinderGeometry(.5,.5,1,7),
   post:()=>new T.CylinderGeometry(.5,.5,1,window.__BF_META?.().quality==='low'?7:12),tip:()=>new T.ConeGeometry(.5,1,8),
   flare:()=>new T.CylinderGeometry(.3,.5,1,8),ring:()=>new T.TorusGeometry(.47,.03,6,32),
@@ -17,6 +17,10 @@ export function workshop(root,owned,focus=null){
   cloth:()=>new T.PlaneGeometry(1,1,8,8)
  };
  function part(kind,x,y,z,w,h,d,color,rx=0,ry=0,rz=0,glow=false){
+  if(part.pivot){
+   const [u,v,a]=part.pivot,s=Math.sin(a),c=Math.cos(a),X=x-u,Z=z-v;
+   x=u+c*X+s*Z;z=v-s*X+c*Z;ry+=a
+  }
   const key=kind+Number(glow);
   if(!batches.has(key))batches.set(key,{kind,glow,items:[]});
   stamp.position.set(x,y,z);stamp.rotation.set(rx,ry,rz,'YXZ');stamp.scale.set(w,h,d);stamp.updateMatrix();
@@ -284,7 +288,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
    box(x+s*(w/4+4),y+e+r/2-4,z,Math.hypot(w*.5,r)+24,13,d+28,roof,0,0,-s*Math.atan2(r,w*.5));
    for(let i=0;i<6;i++){
     const t=(i+.5)/6;
-    box(x,y+e+t*r,z,Math.max(4,w*(1-t)),r/6+.25,d,char);
+    if(s===1)box(x,y+e+t*r,z,Math.max(4,w*(1-t)),r/6+.25,d,char);
     box(x+s*w*t*.5,y+e+r*(1-t)+5,z,5,7,d+26,rand(i,x)>.5?'#bd6d42':roof);
    }
    for(let i=0;i<3;i++){
@@ -384,7 +388,17 @@ export function buildCity(root,owned,city,label,at,planted,gates){
    post(x,524,z,9,53,9,gold);
   }else{
    house(x,y,z,w,h,d,kind==='chapel'?slate:kind==='warehouse'?sea:'#9e422c',kind==='chapel'?'#c8d2c6':'#efc690');
-   if(kind==='chapel')for(const s of [-1,1])tower(x,y,z+s*178,62,236);
+   // Give the hall its own gable. Tower cylinders used to protrude from both ends.
+   if(kind==='chapel'){
+    for(const s of [-1,1]){
+     const face=z+s*(d/2+12),cy=y+h*.78;
+     for(const [r,t,col]of [[46,6,wood],[39,4,gold],[32,3,'#468ba6']])
+      post(x,cy,face+s*(9-t),r,t,r,col,Math.PI/2);
+     for(let j=0;j<4;j++)box(x,cy,face+s*9,3,33,2,cream,0,0,j*Math.PI/4);
+     box(x,y+46,face,48,93,8,wood);
+     for(const u of [-1,1])box(x+u*10,y+44,face+5*s,17,86,4,'#4e352b');
+    }
+   }
   }
  }
  const wheel=new T.Group();wheel.position.set(-917,29,70);root.add(wheel);
@@ -485,7 +499,7 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   }
  }
  // The dock gantries carry cargo above the quayside stacks.
- for(const [x,z] of [[1390,260],[1990,409],[2255,-475]]){
+ for(const [x,z] of city.cranes){
   for(const s of [-1,1]){
    box(x+54*s,82,z,15,164,15,wood);
    box(x+s*39,142,z,10,54,12,char,0,0,-s*.74);

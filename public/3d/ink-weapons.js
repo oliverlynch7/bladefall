@@ -142,7 +142,18 @@ export function forgeWeapon(actor,rig,palm,name,source,w={}){
  if(history){
   const h=art==='great'?.67:art==='wand'?.52:art==='staff'?1.25:art==='hammer'?.75:art==='bow'?.4:art==='javelin'?1.06:.52;
   const z=art==='hammer'?.18:.105,mark=history.mark;
+  // Paired fins, outer tines and wing joints leave the palm and bowstring clear.
+  if(mark==='coals')for(const s of sides){
+   shard(iron,s*.168,h+.069,.075,.18,-s*.33);
+   shard(gem,s*.171,h+.112,.051,.174,-s*.32,.031);
+  }
+  if(mark==='eclipse')for(const s of sides)
+   shard(gem,s*.151,h+.152,.046,.21,s*.27);
+  if(mark==='tides'||mark==='leaves')for(const s of sides)for(let j=0;j<3;j++)
+   shard(j===2?gold:gem,s*(.119+.043*j),h+.044*j,.028,.142-.019*j,-s*(mark==='tides'?.86:.6+j*.25),.018);
   if(art==='bow'){
+   for(const s of sides)for(let j=0;j<4;j++)
+    shard(j===3?gold:edge,.123+j*.046,s*(.52-j*.057),.026,.153-.021*j,-s*.87,.046);
    for(const s of sides)for(let j=0;j<3;j++)shard(j===0?gold:gem,.12+j*.022,s*(.24+j*.109),.03,.103,-s*.64,.07);
   }else for(const face of sides){
    const d=face*z;

@@ -1,3 +1,4 @@
+import {premises,visit} from './shop-art.js?v=2491';
 import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {buildCity,workshop} from './bellbridge-art.js?v=2458';
 import {installTransit} from './transit3d.js?v=2458';
@@ -92,6 +93,7 @@ export function buildHubArt(scene,w){
 
   const planted=[];
   const animateCity=buildCity(root,owned,w.hubArt.city,label,at,planted,w.gates);
+  premises(root,owned,w.hubArt.city,label,at);
   const transit=installTransit(root,owned,w.hubArt.city,w.gates,at,label,workshop);
   const palette=['#b99d60','#7997a2','#87927a','#9eb8bf','#be8357','#9f83b0','#c6ad75','#907daa'];
   const icons=['outskirts','hollow','keep','frost','ember','abyss','palace','castle'];
@@ -129,7 +131,7 @@ export function buildHubArt(scene,w){
 
   const stationArt={quartermaster:['Quartermaster','action_buy.png'],chest:['Your Bag','action_bag_stash.png'],anvil:['The Smith','action_forge_fuse.png'],keeper:['The Stylist','action_wardrobe_stylist.png'],drillmaster:['Drillmaster','class-core.png'],beastkeeper:['Beastkeeper','beastkeeper.png'],board:['Postings',null],mirror:['The Mirror',null],sparring:['Sparring Room',null]};
   for(const n of w.hubNpcs||[]){
-    if(n.id==='rifthall')continue;
+    if(n.id==='rifthall'||n.shopDoor)continue;
     if(n.id==='thomas'){at(n.x,n.z,0,()=>{for(const x of [-30,30]){
         beam(x,11,-38,7,23,11,'#463527');beam(x,36,-53,6,31,6,'#65432b');
         block(x,53,-53,8,4,8,'#e0b14c');block(x,25,-40,10,4,30,'#e1a948');
@@ -237,7 +239,7 @@ export function buildHubArt(scene,w){
     });
   }
   // Reuse the detailed campaign trees rather than constructing crude clumps of blocks.
-  for(const x of [-445,445]){
+  for(const x of [-445]){
     block(x,6,-325,132,12,95,'#9d977e');block(x,13,-325,117,3,80,'#4b674d');
     for(const edge of [-1,1]){block(x+edge*63,17,-325,7,9,94,'#cfbea0');block(x,17,-325+edge*44,131,9,7,'#cfbea0');}
   }
@@ -283,13 +285,14 @@ export function buildHubArt(scene,w){
   triangles+=plantedTriangles;
   const counts={upgrades:upgrades.userData.counts,upgradeTriangles,waystoneTriangles,plantedTriangles,hub:true,hubArt:true,floorTiles:1833,gatehouse:w.gates.length,hubAnvil:Number(w.hubArt.city.smith),drawCalls:batches.size+owned.filter(o=>o.isMaterial).length+plantedDraws+1,triangles,instances};
   active={scene,key,fill,adjustedLights,animateCity,transit,tide,root,lamps,lights,animated,waystone,upgrades,counts,quality:null};window.__HUB_ART_ACTIVE=true;window.__HUB_SHADOW_DIRTY=true;
-  root.userData.dispose=()=>{disposed=true;transit.release();pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
+  root.userData.dispose=()=>{disposed=true;active?.room?.release();transit.release();pets.forEach(p=>p.userData.portraitDispose?.());scene.fog=oldFog;for(const light of adjustedLights)light.intensity=light.userData._w3dOrig;key.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HUB_ART_ACTIVE=false;};
   return {group:root,counts};
 }
 const moon=new THREE.Color('#7ea7ff'),haze=new THREE.Color('#26375b');
 export function updateHubArt(w,t){
   if(w.hubArt?.riftHall){updateRiftHallArt(w,t);return;}
   if(!active)return;const p=w.p;if(!p)return;
+  if(visit(active,w))return;
   const low=window.__BF_META?.().quality==='low';if(active.quality!==low){active.quality=low;window.__HUB_SHADOW_DIRTY=true;}
   const night=window.BFHomecoming.night;
   const story=window.__BF3?.G?.homecoming;

@@ -79,7 +79,7 @@ export function plantCity(kit,city){
   lamp(px,117,pz,1.55);
  }
  for(const s of [-1,1]){
-  border(s*445,14,-325,112,74,35);
+  if(s<0)border(-445,14,-325,112,74,35);
   if(s>0)for(const z of [-310,590]){tree(s*800,20,z,1.18,lime,true);border(s*800,19,z,109,86,31)}
   // Garden trees are against the wings of the watchtower, away from the stairs.
   tree(s*364,90,-1370,1.24,maple,false);border(s*364,90,-1370,119,86,34,false);

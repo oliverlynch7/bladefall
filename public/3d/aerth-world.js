@@ -977,20 +977,75 @@ function lamps(scene,g){
 const handByRig=new WeakMap();
 function aftermath(g,api){
  const p=g.p,t=g.time,meta=window.__BF3?.meta;
+ if(!still)for(const cue of g._strokeCues||[]){
+  const {e,contact,angle:a,finish}=cue,u=(t-cue.at)/(finish?.48:.23);
+  if(u<0||u>=1||Math.hypot(e.x-p.x,e.z-p.z)>840)continue;
+  const sn=sin(a),cs=cos(a),r=Math.min(50,e.r||18),guard=contact==='guard';
+  const X=e.x-sn*r*.85,Y=e.y+e.h*.51,Z=e.z-cs*r*.85;
+  if(guard||contact==='cut'){
+   let prev;
+   for(let j=0;j<=6;j++){
+    const f=j/6,h=guard?f*4-1.2+u*.9:(f-.5)*1.9+u-.4,
+     v=guard?sin(h)*r*1.15:h*r*1.8,k=guard?cos(h)*r*1.15:h*r*.95;
+    const point=[X+cs*v,Y+k,Z-sn*v];
+    if(prev)line(glint,j<4?cue.color:'#fffbdd',...prev,...point,2.15*(1-u));
+    prev=point;
+   }
+  }else if(contact==='pin'||contact==='pierce'){
+   line(glint,cue.color,X+sn*r*u,Y,Z+cs*r*u,X-sn*r*(2-2*u),Y,Z-cs*r*(2-2*u),1.85*(1-u));
+  }else{
+   const ice=contact==='freeze',burn=contact==='burn';
+   for(let i=0;i<(budget?4:9);i++){
+    const h=2.4*i,l=r*(.42+(burn?.5:2)*u);
+    dab(ice?glint:stone,ice?'#a5f5ff':burn?(i%2?'#ff8225':'#ffcf61'):'#b9966c',
+     e.x+sin(h)*l,e.y+6+(burn?(i%3+1)*22*u:sin(u*PI)*(12+i*3)),e.z+cos(h)*l,3*(1-u),(ice?12:burn?8:4)*(1-u),3*(1-u),ice?sin(h)*u:u*4,h);
+   }
+  }
+ }
  const ev=g._assist;
  if(ev&&!still&&t-ev.at>.31&&t<ev.end){
   const u=clamp((t-ev.at-.31)/.56),v=1-u;
   dab(stone,'#8c817a',ev.from.x*v+ev.x*u,((ev.from.y||0)+43)*v+ev.y*u+sin(PI*u)*45,ev.from.z*v+ev.z*u,4,3,4,u*4,u*7);
+ }
+ for(const m of g._marks||[]){
+  const {x,y,z,dx,dy,dz}=m,age=t-m.at;
+  if(age<0||age>7||Math.hypot(p.x-x,p.z-z)>630)continue;
+  const u=Math.min(1,7-age);
+  if(m.arrow){
+   const l=31*u;
+   line(wood,'#b99a69',x,y,z,x-dx*l,y-dy*l,z-dz*l,1);
+   line(wood,'#dae4c9',x-dx*l*.77,y-dy*l*.77,z-dz*l*.77,x-dx*l,y-dy*l,z-dz*l,2.45,1.15);
+  }else{
+   dab(round,'#332429',x,y+.67,z,22*u,.43,16*u);
+   if(age<1.4&&!still)for(let j=0;j<6;j++)dab(glint,j%2?'#ffa533':'#ff6935',x+sin(j)*15,y+1.25,z+cos(j)*11,1,1,2,0,-j);
+  }
  }
  for(const q of g._brittle||[]){
   const {x,y,z,kind:k}=q;
   if(Math.hypot(x-p.x,z-p.z)>610)continue;
   const c=['#985d31','#cc8458','#9a9388','#acddec','#ac5a32','#8c7150'][k];
   if(q.broken){
-   for(let j=0;j<6;j++){
-    const u=still?1:clamp((t-q.at)*1.75),a=2.4*j;
-    dab(stone,c,x+sin(a)*u*(19+j*4),y+2+sin(u*PI)*(19+5*j),z+cos(a)*u*(19+j*4),3,2,7,u*j,a);
+   const age=t-q.at,plank=q.shape==='barrel'||q.shape==='stall'||q.shape==='crate';
+   if(age>12)continue;
+   const fade=Math.min(1,12-age);
+   for(let j=0;j<(q.shape==='stall'?11:6);j++){
+    const u=still?1:clamp(age*(1.28+j*.06)),a=2.4*j,v=1-(1-u)*(1-u);
+    const h=2+(1-u)*(q.shape==='stall'?58:13)+4*u*(1-u)*(13+j*3);
+    dab(plank?wood:stone,j%2?c:plank?'#734327':c,x+sin(a)*v*(19+j*4),y+h,z+cos(a)*v*(19+j*4),3*fade,1.8*fade,(plank?14:7)*fade,u*PI*(j%3+1),a,PI*u);
    }
+   if(q.gold&&age<.8&&!still)for(let i=0;i<4;i++)dab(glint,'#ffd558',x+sin(i*4)*11,y+27+sin(age*3.9)*(25+i*8),z+cos(i*4)*11,3.5,1.1,3.5,age*12+i);
+  }else if(q.shape==='stall'){
+   for(const h of [-37,37]){
+    dab(wood,'#734128',x+h,y+41,z-10,3,41,3);
+    dab(wood,'#734128',x+h,y+15,z+12,3,15,3);
+   }
+   for(let j=-4;j<=4;j++){
+    const hue=j%2?'#bd5537':'#ffe2a4';
+    dab(wood,hue,x+j*9,y+79,z,4.55,1.5,23,0,0,.16);
+    dab(wood,hue,x+j*9,y+71,z+22,4.55,5,1);
+    dab(round,j%2?'#ffad34':'#ab3024',x+j*8,y+37,z+sin(j)*7,5,5,5);
+   }
+   dab(wood,'#a97543',x,y+30,z,43,2,18);
   }else if(q.shape==='barrel'){
    for(let i=0;i<10;i++){
     const a=i*.628319;
@@ -1179,6 +1234,46 @@ function surf(scene,g){
  pos.needsUpdate=true;
 }
 
+function siegeArt(g){
+ const flag=g.hubArt?.city?.muster;if(!flag||g._visit)return;
+ const w=g._bellWar,now=still?0:g.time;
+ function banner(x,y,z,victory){
+  const hue=victory?'#107264':'#ae2f29';
+  dab(wood,'#71482f',x,y+60,z,2.7,60,2.7);
+  dab(glint,'#ffc060',x,y+123,z,4,8,4);
+  for(let i=0;i<9;i++){
+   const u=i*5,s=sin(now*3-i*.5),v=y+94-3*Math.sin(i*.39);
+   dab(wood,i===0||i===8?'#f3c26a':hue,x+u,v,z+s*3,2.65,18,1.6);
+   if(i>1&&i<7)dab(wood,'#fff4ad',x+u,v,z+s*3,2.66,10-Math.abs(4-i)*3.9,2);
+  }
+ }
+ if(Math.hypot(g.p.x-flag.x,g.p.z-flag.z)<1040)banner(flag.x,0,flag.z,flag.won&&!w);
+ if(!w)return;
+ for(const [x,z]of [[1690,72],[1870,-366],[1160,-199],[906,6],[-187,-495],[410,182]]){
+  if(Math.hypot(g.p.x-x,g.p.z-z)>950)continue;
+  for(let i=0;i<(budget?4:8);i++){
+   const u=(now*.5+i*.35)%1;
+   dab(haze,'#534444',x+u*52,46+u*235,z+i*3,18+u*20,29,27,i);
+   dab(glint,i%2?'#ffb538':'#fd782a',x+sin(i*3)*16,18+u*20,z+cos(i)*17,9,14+13*u,10,u*.4);
+  }
+ }
+ if(w.volley&&w.t-w.volley.t<.25){
+  const {x,z}=w.volley;line(glint,'#bde6ff',x,26,z,x+155,271,z+45,1.4);
+ }
+ if(w.phase===1)for(let i=0;i<3;i++)dab(glint,'#7bd7e2',w.x+37*i,81,-97+(i-1)*32,4,7,4,.24,now,.2);
+ const e=w.marshal;
+ if(!e||e.dead)return;
+ const a=e.yaw||0,s=sin(a),c=cos(a);
+ for(const sign of [-1,1]){
+  const x=e.x-s*18+c*20*sign,z=e.z-c*18-s*20*sign;
+  line(wood,'#aa7442',x,48,z,x+c*14*sign,136,z-s*14*sign,2.4);
+  for(let i=0;i<6;i++)dab(wood,i===0?'#ffbc49':'#af2824',x+c*sign*(11+i*2)-s*i*5,117-i*2,z-s*sign*(11+i*2)-c*i*5,4,14-i,4,0,a);
+ }
+ if(w.wind>0)for(let i=-2;i<=2;i++){
+  const a=w.dir+i*.24,r=53-w.wind*23;
+  dab(glint,'#ffac48',e.x+sin(a)*r,46+w.wind*34,e.z+cos(a)*r,6,9,6);
+ }
+}
 export function syncLife(scene){
  if(breaker)breaker.visible=false;
  const b=window.__BF3,g=b?.G,api=window.BFAerth;
@@ -1186,7 +1281,7 @@ export function syncLife(scene){
  prepare(scene);group.visible=true;weatherPass(scene,g);
  still=document.body.classList.contains('ae-still');budget=b.meta?.quality==='low'||b.meta?.particles===false;
  const now=performance.now()*.001;time=still?0:g.time||0;
- lamps(scene,g);actors(g,api);paintJourney(scene,g,time);surf(scene,g);
+ siegeArt(g);lamps(scene,g);actors(g,api);paintJourney(scene,g,time);surf(scene,g);
  if(!still&&!budget)for(let i=api.events.length-1;i>=max(0,api.events.length-16);i--){const f=api.events[i];if(f.g===g)impact(f,now-f.at)}
  if(g._wild&&g._wild.scene===g.enemies&&!g.hub)seasons(g,g._wild);bladeScene(g);homeEffects(g,time);teamwork(g,time);signatureArt(g);traces(g,api.zone);welcomeEffects(g,{glint,stone,dab,line},still,budget);aftermath(g,api);window.BFSiegeArt?.draw(g,{dab,line,stone,wood,haze,glint,round},still,budget);window.BFFieldLife?.draw(g,{dab,line,stone,wood,haze,glint,water},still,budget);arena(g);drops(g,time);life(g,api.zone);
  for(const m of group.children){m.visible=!!m.count;if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}

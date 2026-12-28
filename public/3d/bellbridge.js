@@ -122,8 +122,8 @@ window.BFBellbridge=(()=>{
    }
   }
   frontage(-532,[-2760,-2370,-1510],1);
-  frontage(-12,[-2730,-2310,-1525],-1);
-  frontage(257,[-2530,-1580],1);
+  frontage(-12,[-2730,-2310],-1);
+  frontage(257,[-2530],1);
   frontage(669,[-2720,-2505,-2290],-1,'barn');
   frontage(697,[-1490],-1);
   frontage(1445,[-2490,-1340],-1,'barn');
@@ -172,12 +172,11 @@ window.BFBellbridge=(()=>{
   for(const [x,z,h]of [[-2960,814,38],[-2864,818,78],[-2768,826,110]]){
    city.cargo.push({x,z,h});solid(x,z,82,73,h,'cargo');g.walls.at(-1).stand=true;
   }
-  solid(-1095,27,260,13,173,'inn');
-  for(const s of [-1,1]){
-   solid(-1095+128*s,165,9,283,130,'inn');
-   solid(-1095+87*s,241,55,104,51,'inn-table');
+  window.BFHouses.install(g,city,solid);
+  for(const n of g.hubNpcs){
+   if(n.id==='sparring')Object.assign(n,{x:624,z:566});
+   if(n.id==='chest')Object.assign(n,{x:-575,z:70});
   }
-  solid(-1095,82,180,132,76,'inn-counter');
   city.gardens=[];
   for(const x of [-305,305]){
    const z=210,w=79,d=87;
@@ -205,10 +204,7 @@ window.BFBellbridge=(()=>{
   }
   city.cranes=[[1390,260],[2045,409],[2255,-475]];
   for(const [x,z] of city.cranes)solid(x,z,124,48,172,'gantry');
-  for(const [x,z] of [[-594,-110],[593,-289]])for(const s of [-1,1])solid(x,z+s*60,26,26,48,'barrel');
   for(const x of [540,680])solid(x,1518,35,49,155,'crownfall');
-  if(!city.smith)solid(-610,205,99,116,160,'shutter');
-  if(!city.watch)solid(-610,375,99,116,160,'shutter');
   g.departure=g.gates.find(q=>q.open&&!q.done);
   g.goalPos=g.departure||{x:0,z:30};
  }
@@ -242,7 +238,7 @@ window.BFBellbridge=(()=>{
    g.cityDistrict=region;document.getElementById('stagetag').textContent=region.toUpperCase()+' · WAYSTATION';
   }
   const near=!c.watch&&p.z<-475&&Math.abs(p.x)<170?'watch':!c.port&&p.x>751&&Math.abs(p.z+88)<130?'port':
-   !c.smith&&Math.hypot(p.x+610,p.z-205)<138?'smith':!c.watch&&Math.hypot(p.x+610,p.z-375)<138?'stylist':'';
+   !c.smith&&Math.hypot(p.x+555,p.z-348)<138?'smith':!c.watch&&Math.hypot(p.x+1470,p.z-428)<138?'stylist':'';
   if(near&&g._cityHint!==near)toast({
    watch:'Stairs collapsed · Free the masons in Ruined Keep to rebuild the high road.',
    port:'Winch broken · Bring iron back from Emberdeep to lower the bridge.',

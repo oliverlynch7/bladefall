@@ -3,6 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const R=require('../public/3d/departures.js');
 const ctx={window:{BFDepartures:R}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../public/3d/houses.js'),'utf8'),ctx);
 vm.runInNewContext(fs.readFileSync(require.resolve('../public/3d/bellbridge.js'),'utf8'),ctx);
 const {sin,cos,abs}=Math;
 const extent=(o,t)=>abs(cos(t-o.yaw))*o.w/2+abs(sin(t-o.yaw))*o.d/2;
@@ -41,7 +42,7 @@ function plan(stage){
  for(const o of city.arcades)lot('landmark',o.x,o.z,175,175);
  for(const o of g.walls.filter(o=>o.hubFixture==='stall'))lot('stall',o.x,o.z,136,84);
  for(const [x,z]of city.streetTrees)lot('tree',x,z,148,148);
- lot('inn',-1095,181,278,330);
+ for(const o of city.houses)lot(o.id,o.x,o.z,o.w+26,o.d+26,o.yaw);
  for(const q of city.cargo)lot('crate',q.x,q.z,82,73);
  for(const q of city.plots)lot('planter',q.x,q.z,137,118);
  for(const q of g.walls.filter(o=>o.hubFixture==='gantry'))lot('crane',q.x,q.z,170,48);

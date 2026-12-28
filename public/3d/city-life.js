@@ -21,7 +21,7 @@ export function streets(root,owned,c,k,label,at){
  walk(-66,-74,-364,-74,'guard',45,1.05);
  walk(-34,302,320,302,'woman',35,.95);
  walk(-1190,385,-1190,385,'baker');
- walk(-1078,99,-1078,99,'host',48,1.19);
+
  walk(-1520,-372,-2980,-372,'guard',41);
  walk(-1909,-264,-2800,-264,'cart',53,1,0,2);
  walk(-2840,-215,-1150,-215,'bundle',46,1,3,2);
@@ -102,35 +102,9 @@ export function streets(root,owned,c,k,label,at){
  walk(-1990,-1885,-1330,-2084,'watch',39,1.12,0,3);
  walk(1740,79,1740,316,'fish',45,1,0,5);
  walk(1722,222,1722,222,'angler',45,1,0,5);
- walk(-920,-222,-388,-207,'watch',59,1.12);
+ walk(-920,-259,-388,-259,'watch',59,1.12);
  walk(-450,669,400,669,'crowd',45);
  walk(-283,678,-283,678,'drum');
- // The Copper Kettle is an open front coaching inn. A cutaway roof keeps
- // the counter visible when entering from either camera height.
- const x=-1095,z=165;
- box(x,1.6,z,256,2,280,oak);
- box(x,4,z+40,123,1,171,'#963738');
- for(const s of [-1,1]){
-  box(x+s*55,5,z+40,3,1,166,brass);box(x+s*128,62,z,7,125,280,'#9b5936');
-  for(const v of [-131,0,132])post(x+s*124,87,z+v,16,176,16,coal);
-  lamp(x+s*116,92,319,1.1);
-  box(x+s*93,44,241,35,9,104,oak);
-  for(const j of [-1,1]){
-   post(x+s*94,54,241+j*23,8,16,8,linen);post(x+s*65,16,241+j*23,24,32,24,oak);
-  }
- }
- box(x,85,27,260,170,13,'#975234');box(x,25,135,180,50,26,oak);
- for(const y of [81,115,147]){
-  box(x,y,44,211,6,25,coal);
-  for(let j=0;j<11;j++){
-   const u=x-87+j*17;
-   post(u,y+11,44,10,17,10,[blue,'#58582e','#ae4227'][(j+y)%3]);post(u,y+21,44,5,9,5,brass);
-  }
- }
- for(let j=0;j<11;j++)box(x-120+j*24,164,296,24,8,90,j%2?linen:blue,.22);
- at(x,343,0,()=>label('Copper Kettle',0,182,0,201));
- const capGeo=new T.BoxGeometry(295,17,256),capMat=new T.MeshLambertMaterial({color:'#296579'});
- const roof=new T.Mesh(capGeo,capMat);roof.position.set(x,181,z-25);root.add(roof);owned.push(capGeo,capMat);
  // Freight at the point of use helps a player see which industries have recovered.
  function load(x,y,z,n,type){
   for(let j=0;j<n;j++){
@@ -147,7 +121,7 @@ export function streets(root,owned,c,k,label,at){
    post(781,47,v-44,6,94,6,oak);
   }
  }else{
-  load(-1364,0,-104,5,'goods');load(-2475,0,-126,4,'goods');
+  load(-2475,0,-126,4,'goods');
  }
  if(stage>=3)for(const u of [-925,-1240,-1570,-1850]){post(u,169,-1019,12,195,12,oak);pennant(u,257,-1019,68,blue)}
  if(stage>=4)load(261,72,-1740,5,'ore');
@@ -160,9 +134,9 @@ export function streets(root,owned,c,k,label,at){
   const x=j*57;
   part('flag',x,156,1749,29,42,5,[blue,brass,'#dc493a'][Math.abs(j)%3],PI);
  }
- return animatePeople(root,owned,actors,stage,roof);
+ return animatePeople(root,owned,actors,stage);
 }
-function animatePeople(root,owned,actors,stage,roof){
+function animatePeople(root,owned,actors,stage){
  const mat=new T.MeshLambertMaterial(),temp=new T.Object3D(),local=new T.Object3D(),col=new T.Color();
  // Let passersby fade at the lens when the shoulder camera backs through
  // a crowd. Screen-door coverage preserves opaque depth and batch order.
@@ -184,13 +158,12 @@ function animatePeople(root,owned,actors,stage,roof){
  let last=-10;
  return (t,p)=>{
   const meta=window.__BF3.meta,low=meta.quality==='low';
-  roof.visible=hypot(p.x+1095,p.z-140)>427;
   if(t>=last&&t-last<(low?.047:.027))return;
   last=t;
   for(const m of batches)m.count=0;
   actors.forEach(({x,z,u,v,job,pace,scale,delay,unlock,dist,yaw},i)=>{
    const dark=window.BFHomecoming.night>.4;
-   if(unlock>stage||((job==='watch'||job==='crowd'||job==='drum')&&!dark)||dark&&['angler','fish','cart','child','seller'].includes(job))return;
+   if(window.__BF3.G?._bellWar||unlock>stage||((job==='watch'||job==='crowd'||job==='drum')&&!dark)||dark&&['angler','fish','cart','child','seller'].includes(job))return;
    if(job==='watch')job='guard';
    if(job==='crowd')job='woman';
    const span=dist/pace,period=span+2.7,phase=(t+delay+period*(i*.37%1+2))%(2*period),f=Math.min(1,(phase%period)/Math.max(span,.01));

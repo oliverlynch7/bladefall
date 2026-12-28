@@ -32,7 +32,7 @@ const g={zone:1,area:0,obstacles:[],walls:[],time:1,projectiles:[],p:{x:0,y:0,z:
 const ground=()=>0;
 life.install(g,ground);field.scatter(g,ground);
 const state=life.get(g);
-assert.deepEqual(Array.from(g._brittle,x=>x.shape),['barrel','pot','crate']);
+assert.deepEqual(Array.from(g._brittle,x=>x.shape),['barrel','pot','stall']);
 for(const o of g._brittle){
  g.p.x=o.x-50;g.projectiles=[{owner:'player',x:o.x,y:27,z:o.z}];
  field.fieldStep(g,false,()=>true);assert(o.broken);

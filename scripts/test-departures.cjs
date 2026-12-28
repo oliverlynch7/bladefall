@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const R=require('../public/3d/departures.js');
 const root={BFDepartures:R};
+vm.runInNewContext(fs.readFileSync(require.resolve('../public/3d/houses.js'),'utf8'),{window:root});
 vm.runInNewContext(fs.readFileSync(require.resolve('../public/3d/bellbridge.js'),'utf8'),{window:root});
 const city=root.BFBellbridge;
 const zones=R.routes.map(([name])=>({name}));

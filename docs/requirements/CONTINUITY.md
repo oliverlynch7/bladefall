@@ -3622,3 +3622,15 @@ U-2489 verification · 2.489.0-harbor
 U-2490 · 2026-12-28 · Give Bellbridge room between buildings
 - Oliver accepts longer walks for a less crowded city. See USER_SOURCE_2026-12-28-field-guide.md.
 - Extend the approaches to Briar Town, Hollow Canyon and Ruined Keep. Break up the street walls, open views through the market and leave clear ground around the observatory. Check residential spacing, terrain and outer district navigation in addition to physical overlap.
+
+U-2491 · 2026-12-28 · See USER_SOURCE_2026-12-28-siege.md
+1–2. Author district architecture and dedicated merchant buildings against Bellbridge’s collision plan. Use a short entry transition and create only the visited interior. Keep existing service menus, return requests and co-op access.
+3. Reflect campaign and restoration progress in the town and Briar.
+4–5. Extend the existing hit and prop systems with directional reactions, finishing effects, breakage and random barrel gold.
+6. Add an optional late-campaign Siege of Bellbridge with civilian protection, allies, restoration benefits and a commander.
+7. Support skippable in-engine scenes with reduced-motion handling.
+8. Benchmark representative scenes, then run an isolated fresh assisted campaign, fix issues, test older saves and publish to main.
+- Delivered in 2.491.0-siege. Seven solo interiors share the city renderer and release their room art on exit. Co-op retains outdoor services. The optional solo Siege unlocks after Storm Coast. A first victory earns 180 gold and the watch standard.
+- An isolated fresh level-one Mage reached win with all eight zone receipts at level 18, retrying once in Emberdeep and once against the Abyss King. This used accelerated simulation, scripted inputs, game state and navigation hooks. A first run exposed a stranded Frostfell officer. Both officer types now pass the reproduction at (121, -66).
+- 40 targeted Node suites, 318 route checks, 64 gate pairs, seven room visits, a copied older character, solo Siege win and failure paths, and local two-client WebRTC checks passed. Public matchmaking and physical low-spec hardware were not tested.
+- Run npm run ux:benchmark in harness, optionally with -- --high. For 40 measured frames per scene at a 1280 by 720 viewport on an RTX 4070, the Siege median was 7.0 ms low and 7.8 ms high. The 95th percentiles were 8.1 ms and 9.2 ms. These include a GPU readback and exclude animation-frame waiting.

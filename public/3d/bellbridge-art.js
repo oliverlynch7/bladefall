@@ -1,6 +1,6 @@
-import {coastalCity} from './coastal-city.js?v=2490';
+import {coastalCity} from './coastal-city.js?v=2491';
 import {rigHarbor,finishMasonry} from './bellbridge-details.js?v=2490';
-import {plantCity} from './bellbridge-gardens.js?v=2490';
+import {plantCity} from './bellbridge-gardens.js?v=2491';
 // Bellbridge and the burning croft share timber, brass, banners and the city's bell silhouette.
 import * as T from './three.module.js';
 const tau=Math.PI*2,wood='#713e29',char='#42292b',gold='#efb153',slate='#375369',stone='#ada28b',cream='#ffe1ac',sea='#308483';
@@ -128,12 +128,47 @@ export function workshop(root,owned,focus=null){
 }
 
 export function installCityRoad(root,g){
- if(!root||!g||(!g.rescue&&!g.bruteArena)||g.hub||g.side||g.bossRush)return;
+ if(!root||!g||(!g.rescue&&!g.bruteArena&&!g.croftRepairs)||g.hub||g.side||g.bossRush)return;
  const owned=[],art=new T.Group(),kit=workshop(art,owned);
  root.add(art);
  const {box,post,part,tower,pennant,bell,lamp}=kit;
  let tick;
- if(g.rescue){
+ if(g.croftRepairs){
+  art.name='Briar · Rebuilding the family croft';
+  const level=g.croftRepairs,roof=new T.Group(),rk=workshop(roof,owned);art.add(roof);
+  box(-1140,136.6,800,348,4,208,wood);
+  for(let i=0;i<18;i++)box(-1140,138.6,705+i*11.2,348,1.3,10.9,i%3===0?'#ac6843':'#965536');
+  for(const s of [-1,1]){
+   const z=800+s*101;
+   for(let j=0;j<=4;j++)box(-1310+j*85,197,z,11,124,12,wood);
+   for(const y of [153,254])box(-1140,y,z,351,12,12,char);
+   if(level>=2){
+    for(const x of [-1266,-1181,-1096,-1011]){
+     box(x,191,z,78,98,8,'#bb784c');box(x,206,z,48,46,11,'#ffda90');
+     box(x,206,z,4,49,14,wood);box(x,206,z,51,4,14,wood);
+    }
+   }
+   for(let i=0;i<4;i++)box(-1290+i*15,153+i*5,802+s*62,12,28,34,'#b28a57');
+   for(let i=0;i<(level>=3?20:3);i++)rk.box(-1304+i*17.3,288,800+s*56,17.1,12,136,level>=3?'#406374':wood,-s*.52);
+  }
+  box(-1314,193,800,12,114,211,'#a46042');
+  if(level>=3){
+   for(const s of [-1,1]){
+    box(-969,197,800+72*s,13,124,63,'#c78652');
+    box(-965,197,800+42*s,17,124,10,char);
+    box(-965,249,800+72*s,21,11,72,char);
+    if(s===1)for(let j=0;j<6;j++)box(-974,260+j*9,800,14,9,210-34*j,wood);
+   }
+   box(-961,254,800,22,12,94,char);lamp(-948,209,730,.84);
+  }
+  box(-940,175,869,7,77,7,wood);box(-935,196,869,5,31,28,cream);
+  if(level>=3){
+   box(-1220,152,800,94,32,57,wood);box(-1220,172,800,108,9,68,'#d29957');
+   for(const x of [-1247,-1193])post(x,180,800,22,5,22,cream);
+   if(level===4)lamp(-1220,181,800,1.25);
+  }
+  rk.finish();tick=()=>{roof.visible=Math.hypot(g.p.x+1140,g.p.z-800)>230};
+ }else if(g.rescue){
   art.name='Briar · Thomas’s croft';
   // Batch each wall separately. Only the wall between the camera and the hero
   // drops to its sill, leaving the far wall, floor and exit in view.
@@ -445,13 +480,6 @@ export function buildCity(root,owned,city,label,at,planted,gates){
  }
  if(!city.port)at(885,-88,-Math.PI/2,()=>label('Tidewatch  ·  Winch broken',0,111,2,182));
  ship(2604,-277,1);
- for(const [x,z] of [[-610,205],[-610,375]]){
-  if(z===205?city.smith:city.watch)continue;
-  box(x-22,57,z,48,114,119,char);
-  for(let j=-3;j<=3;j++)box(x+5,55,z+j*17,11,106,16,wood);
-  for(const side of [-1,1])box(x+12,55,z,8,12,139,'#bb7a47',side*.63);
-  at(x+22,z,Math.PI/2,()=>label(z===205?'Forge  ·  Closed':'Stylist  ·  Closed',0,119,0,124));
- }
  for(const {x,z} of city.plots){
   const y=window.BFBellbridge.height(z);
   box(x,y+8,z,137,16,118,stone);box(x,y+16,z,126,6,107,'#53825d');
@@ -477,25 +505,6 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   if(g.open&&!g.done){
    for(let i=0;i<3;i++)for(const s of [-1,1])
     box(x+9*s,y+1.6,z+121+i*22,23,.6,5,gold,0,-s*.55);
-  }
- }
- // Wheat, apples and dyed canvas on the two market fronts.
- for(const [x,z,side,shade] of [[-610,-110,1,'#b7352b'],[609,-289,-1,'#275573']]){
-  for(let i=0;i<9;i++){
-   const c=i%2?cream:shade,zz=z+(i-4)*14;
-   box(x+side*4,138,zz,83,5,13.95,c,0,0,-side*.26);
-   box(x+side*44,121,zz,4,13,13.95,c);
-  }
-  for(const s of [-1,1]){
-   post(x+side*16,17,z+60*s,28,34,28,wood);
-   for(const h of [5,26,34])post(x+side*16,h,z+60*s,29,3,29,char);
-   for(let j=0;j<11;j++){
-    const a=j*2.45;
-    if(s>0){
-     box(x+side*16+Math.sin(a)*9,54,z+60*s+Math.cos(a)*8,2,41,2,gold,0,0,a*.017);
-     part('stone',x+side*16+Math.sin(a)*9,72+Math.sin(j)*5,z+60*s+Math.cos(a)*8,5,19,5,cream);
-    }else part('stone',x+side*16+Math.sin(a)*9,36+Math.sin(j)*4,z+60*s+Math.cos(a)*8,10,10,10,j%2?'#b73929':'#f77827');
-   }
   }
  }
  // The dock gantries carry cargo above the quayside stacks.
@@ -528,20 +537,6 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   const z=-713+i*104;
   post(1282,-49,z,31,106,31,wood);post(1282,-12,z,33,6,33,char);
   box(1282,-34,z,17,107,18,wood,.7);
- }
- // Suspend the colors along the shopfronts. Keep the central avenue
- // open above the Waystone from both bridge and staircase approaches.
- for(const s of [-1,1]){
-  const x=s*650,start=s>0?-340:-166,end=466,span=end-start;
-  const knot=i=>[start+i*span/24,227-39*Math.sin(i*Math.PI/24)];
-  for(const z of [start,end]){
-   post(x,115,z,7,230,7,wood);post(x,228,z,11,11,11,gold);
-  }
-  for(let j=0;j<24;j++){
-   const [z,h]=knot(j),[next,y]=knot(j+1);
-   box(x,(h+y)/2,(z+next)/2,2,1.6,Math.hypot(next-z,y-h)+.4,wood,-Math.atan2(y-h,next-z));
-   if(j%2===1)part('flag',x,h-15,z,3,31,25,['#ca3921','#ffb425','#00919d','#ffe4a2','#295197'][j%5],Math.PI);
-  }
  }
  finish();
  return (t,p)=>{

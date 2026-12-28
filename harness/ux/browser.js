@@ -42,6 +42,15 @@ export async function browserSession(run) {
   let browser;
   try {
     const opts = { headless: true, args: ['--mute-audio', '--enable-unsafe-swiftshader'] };
+    // Keep Playwright's existing feature settings. Scope the two Autofill
+    // exclusions to this test browser, never the user's normal profile.
+    if (process.argv[1]?.endsWith('benchmark.js')) {
+      const defaults = chromium._connection.toImpl(chromium)._innerDefaultArgs({...opts,args:[]});
+      const base = defaults.find(s => s.startsWith('--disable-features='));
+      if (!base) throw Error('Check Chromium launch arguments before benchmarking');
+      opts.ignoreDefaultArgs = [base];
+      opts.args.push(base+',AutofillAiWalletPrivatePasses,AutofillAmbientAutofill');
+    }
     browser = await chromium.launch({ ...opts, channel: 'chrome' }).catch(() => chromium.launch(opts));
     const origin = 'http://127.0.0.1:' + server.address().port;
     await run(browser, origin + '/3d/?mute=1');

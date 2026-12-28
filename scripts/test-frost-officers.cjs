@@ -56,3 +56,13 @@ assert.equal(cueRings.length,0,'no future wave footprint');
 wave.offState='strike';F.draw(waveView,0);
 assert.equal(cueRings.length,1,'released moving attack remains visible');
 console.log('Shield Officer holds a frontal brace, resumes its wave and shows the wave only at release.');
+
+// Stalled on the last guard in the fresh Mage route after a push under the saddle.
+for(const role of ['shield','spear']){
+ const e={x:121,z:-66,y:0,hp:100,frostOfficer:role};
+ const arena=G.frostOfficers,player={x:-6,z:-734,y:160,hp:100};
+ assert.equal(F.floor(e.x,e.z,arena),76);
+ for(let i=0;i<1000;i++){F.step(e,.016,player,{arena,enemies:[e],speed:125});F.support(e,arena)}
+ assert.equal(e.y,F.floor(e.x,e.z,arena));
+ assert(e.z< -400,role+' must be able to leave the lower shelf and approach the exit');
+}

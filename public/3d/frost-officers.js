@@ -10,7 +10,16 @@ function nav(arena,e,p){const nodes=arena.nodes,nearest=q=>nodes.reduce((best,n,
  if(!e._offRoute||e._offEnd!==end){const route=[end];let v=end;while(prev[v]!=null){v=prev[v];route.unshift(v);}e._offRoute=route;e._offEnd=end;}
  while(e._offRoute.length){const n=nodes[e._offRoute[0]];if(Math.hypot(e.x-n[0],e.z-n[1])<40&&Math.abs(e.y-floor(n[0],n[1],arena))<45)e._offRoute.shift();else return n;}return [p.x,p.z,p.y];
 }
+// A knockback or pull can cross a whole slab edge outside move(). Do not
+// let a stale support height strand an officer under the next waypoint.
+function support(e,arena){
+ const height=floor(e.x,e.z,arena);
+ if(Math.abs(height-e.y)>.01){
+  e.y=height;e._offRoute=null;
+ }
+}
 function move(e,p,arena,dt,speed){
+ support(e,arena);
  let routed=!!e._offRoute?.length||Math.abs(e.y-p.y)>28;
  let q=routed?nav(arena,e,p):[p.x,p.z,p.y];
  const towards=([x,z])=>({x:x-e.x,z:z-e.z});
@@ -106,5 +115,5 @@ function draw({G,bx,ring},t){
  else if(e.frostOfficer==='shield'){ring(e.offX,y,e.offZ,strike?35+295*(1-e.offClock/.9):330,color,.9,1.7,e.offDX,e.offDZ);}
 
 }}
-const api={paths,fields,alive,busy,floor,nav,step,inAttack,build,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFrostOfficers=api;if(typeof module!=='undefined')module.exports=api;
+const api={support,paths,fields,alive,busy,floor,nav,step,inAttack,build,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFrostOfficers=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

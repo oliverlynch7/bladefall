@@ -13,8 +13,9 @@ function school(w,el,spell){
  return spell&&(!el||el===base)?(base==='ice'?'fire':'ice'):el||base;
 }
 function struck(g,e,src,block,heavy,el,solo=false){
- if(src===g.p&&solo&&!e.dummy&&!e.practice&&!e.bot&&!e._peer&&!root.__BF3?.meta?.reduceMotion&&g.particles){
-  const art=src.weapon?.art,weighty=['hammer','great','axe','scythe'].includes(art);
+ const projectile=src?.projSrc&&!src.pet&&src.artShot?.owner==='player';
+ if((src===g.p||projectile)&&solo&&!e.dummy&&!e.practice&&!e.bot&&!e._peer&&!root.__BF3?.meta?.reduceMotion&&g.particles){
+  const art=g.p.weapon?.art,weighty=['hammer','great','axe','scythe'].includes(art);
   const finish=e.hp<=0,big=finish||weighty||heavy;
   // Limit rapid volleys and cleaves to one impact accent, even when many bodies overlap.
   if((g._contactAt??0)<=g.time&&g.particles.length<270){
@@ -32,12 +33,21 @@ function struck(g,e,src,block,heavy,el,solo=false){
   }
  }
  if(!e||e.dummy||e.bot||e._peer||e.practice||e.boss||e.hydraChain)return;
- if(src!==g.p&&!src?._guest)return;
+ if(src!==g.p&&!src?._guest&&!projectile)return;
+ const art=g.p.weapon?.art;
+ const contact=block?'guard':el==='ice'?'freeze':el==='fire'?'burn':
+  /hammer|axe|great/.test(art)?'slam':projectile?'pin':/rapier|spear/.test(art)?'pierce':'cut';
+ // One arc per struck body. It follows a mobile shield instead of hanging in midair.
+ if(solo&&g.particles&&!root.__BF3?.meta?.reduceMotion){
+  const cues=g._strokeCues??=[];
+  if(cues.length>=12)cues.shift();
+  cues.push({e,at:g.time,contact,angle:e.hitYaw||0,finish:e.hp<=0,color:block?'#96def2':src.artShot?.color||g.p.weapon?.blade||'#ffe2a1'});
+ }
  const role=e.briarRole||e.campaignRole||e.role;
  const style=block||e.guardPlanted||role==='guard'||e.type==='sentinel'?'brace':
   e.kind==='fly'||e.ranged||e.kind==='caster'||role==='hex'?'spin':
   /boar|hound|jackal|spider|rat|wolf|slime|bat/.test(e.type)||role==='runner'?'skid':'reel';
- e._response={style,start:g.time,yaw:e.hitYaw||0,el,weight:block?.42:heavy||e.hp<=0?1:({great:.96,hammer:1,axe:.92,wand:.4,knives:.34,rapier:.47})[src?.weapon?.art]||.58};
+ e._response={style,contact,start:g.time,yaw:e.hitYaw||0,el,weight:block?.42:heavy||e.hp<=0?1:({great:.96,hammer:1,axe:.92,wand:.4,knives:.34,rapier:.47})[src?.weapon?.art]||.58};
 }
 function recoil(rootNode,e,g,dying,wind){
  const a=e._response;
@@ -47,12 +57,16 @@ function recoil(rootNode,e,g,dying,wind){
  const s=a.style,brace=s==='brace',skid=s==='skid',spin=s==='spin';
  const swing=Math.sin(Math.PI*Math.pow(d,.76)),w=a.weight*swing;
  const away=a.yaw-(e.yaw||0),sign=Math.sin(away)>=0?1:-1;
- const bend=dead?d*d*(brace?.46:skid?.86:spin?.24:1.12):w*(brace?.08:skid?.13:.2);
- const push=(dead?d*(2-d):w)*(brace?2:skid?10:5);
+ const slam=a.contact==='slam',freeze=a.contact==='freeze',pin=a.contact==='pin'||a.contact==='pierce';
+ const stagger=freeze?.18:slam?1.42:pin?1.13:1;
+ const bend=(dead?d*d*(brace?.46:skid?.86:spin?.24:1.12):w*(brace?.08:skid?.13:.2))*stagger;
+ const push=(dead?d*(2-d):w)*(brace?2:skid?10:5)*stagger;
  rootNode.position.x+=Math.sin(a.yaw)*push;rootNode.position.z+=Math.cos(a.yaw)*push;
+ if(dead&&slam)rootNode.position.y+=Math.abs(Math.sin(d*Math.PI*1.6))*14*(1-d);
+
  rootNode.position.y+=dead?(spin?7*swing-10*d:skid?6*swing-4*d:-5*d):skid?2*w:-1.4*w;
  rootNode.rotation.x=Math.cos(away)*bend;rootNode.rotation.z=-Math.sin(away)*bend+sign*(spin?.19:skid?.12:.03)*w;
- rootNode.rotation.y=(e.yaw||0)+sign*(dead?d*(spin?2.6:brace?.19:.48):w*(spin?.51:.08));
+ rootNode.rotation.y=(e.yaw||0)+sign*(dead?d*(a.contact==='burn'?1.75:freeze?.05:spin?2.6:brace?.19:pin?.13:.48):w*(spin?.51:.08));
 }
 function evade(g){
  g._answer={until:g.time+1.12,at:g.time,scene:g.enemies};

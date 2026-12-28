@@ -4749,3 +4749,10 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-28 · 2.490.0-harbor
 - Spread out the houses, pull back the gate approaches and open up the market. The full city has about 29% more clear ground than 2.489, measured against the base plan and its solid fixtures. Added a hillside lawn and removed low bunting from the bridge approach.
 - Tested all eight construction stages, a copied pre-update save, local co-op, 238 guided paths and 80 more trips from the outer neighborhoods.
+
+## 2026-12-28 · 2.491.0-siege
+- Bellbridge now has district architecture and seven walkable interiors. Press E at a shop door, speak to the proprietor, or visit a side desk. Co-op services stay on the street.
+- Townspeople remember the campaign, stock follows reopened routes and the family croft changes on return visits.
+- Hits, shields, elemental finishes, embedded arrows, scorches and breakable stalls have distinct motion. Player-broken barrels have a 26% chance of a few coins, capped at one successful drop per main campaign room in solo play.
+- After Storm Coast, look for the standard northeast of the Waystone. Hold Tidewatch, escort families over the bridge and defeat Marshal Veyr. First victory awards 180 gold. Recruits and city projects help with the defense.
+- Skippable city shots, updated boss entrances, five-scene performance checks and a Frostfell pursuit fix. Fresh assisted Mage clear with two checkpoint retries. See the requirements log for test scope.

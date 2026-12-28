@@ -9,6 +9,17 @@ let group,currentWorld=null,currentScene='';
 export function buildNpcActor(id,standard=false){return makeCharacter(id,standard);}
 
 function entriesFor(g){
+ if(g._bellWar)return window.BFBellWar.people(g);
+ if(g._visit){
+  const {n,lot}=g._visit;
+  if(n)return [n];
+  if(lot.id==='emlyn'){
+   const x=g.hubArt.room.x,ids={bren:'martin',nell:'roadtrader',tess:'grace',orin:'iron_worker0',kit:'roadcook',sela:'ellis'};
+   const guests=g.hubArt.room.allies.filter(id=>CAST[ids[id]]).map((id,i)=>({id:ids[id],instance:'guest-'+id,x:x+(i%2?1:-1)*197,z:100-128*Math.floor(i/2),task:'meal',_yaw:i%2?-1.3:1.3}));
+   return [{id:'emlyn',x,z:-165,task:'shop'},...guests];
+  }
+  return [];
+ }
  const entries=npcEntries(g,{campaign:!!window.__BF3?.isCampaignAdventure?.(),thomasPose:waystationScene(g)?window.BFSocial?.npcPose('thomas'):null});
  if(g.expedition&&window.BFMarch)entries.push(...window.BFMarch.company(g));
  if(g.hubArt?.city?.crew?.length)entries.push(...window.BFTransit.column(g));
@@ -50,6 +61,7 @@ export function syncNpcs(scene,dt){
   const chess=waystationScene(g)?window.BFSocial?.npcPose(n.id):null;
   window.__restoreChessNpc?.(r.chessAnim);
   let x=n.x+(['shade','sunspire_orb','abyss_king','arenamaster'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),h=heightOf(g,r.profile);
+  if(g._visit||g._bellWar){x=n.x;z=n.z}
   // Keep the speech controller and its camera/label anchors. The loaded combat
   // rig performs these lines in person, including the split across his face.
   if(n.id==='abyss_king'){
@@ -96,7 +108,7 @@ export function syncNpcs(scene,dt){
    r.root.rotation.y=scenePartner.nYaw;
   }
   const voice=window.BFPerformance?.sample(n.id);
-  const working=g.hubArt?.city&&perform&&!danger&&dist>57;
+  const working=g.hubArt?.city&&!g._visit&&perform&&!danger&&dist>57;
   const work=!working?0:n.id==='anvil'?window.BFHomecoming.hammer(g.time):n.id==='quartermaster'? .5+.5*Math.sin(g.time*3):0;
   if(working&&n.id==='anvil')r.root.rotation.y=2.36;
   r.tick(delta,{work,sceneBeat:scenePartner?.beat||0,action:scenePartner?.gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});

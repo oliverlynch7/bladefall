@@ -1,4 +1,4 @@
-import {streets} from './city-life.js?v=2490';
+import {streets} from './city-life.js?v=2491';
 // Bellbridge's outer wards. Surface patches follow the exact play-space leases
 // from bellbridge.js, so locked roads and slopes remain visually continuous.
 import * as T from './three.module.js';
@@ -217,7 +217,58 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
     for(const u of [-1,0,1])box(x+u*w*.45,a.deck/2,z+side*d*.5,9,a.deck,12,iron);
     box(x,a.deck-15,z+side*d*.5,w,10,10,gold);
    }
-  }else house(x,y,z,w,h,d,roof,a.style==='barn'?'#bc774b':i%3?'#f1d59d':'#deb180');
+  }else if(z < -1020){
+   // High Ward townhouses have stone galleries, parapets and copper lantern roofs.
+   const H=h*.79;
+   box(x,y+H/2,z,w,H,d,'#b4a499');
+   for(const level of [8,H*.5,H])box(x,y+level,z,w+13,11,d+14,'#686771');
+   for(const s of [-1,1]){
+    box(x+s*(w/2-6),y+H/2,z,17,H,d+7,'#eee2bf');
+    for(let j=-1;j<=1;j++){
+     const X=x+j*w*.26;
+     box(X,y+H*.74,z+s*d/2,w*.18,H*.32,7,'#335272');
+     box(X,y+H*.74,z+s*(d/2+4),4,H*.32,3,cream);
+     box(X,y+H*.9,z+s*(d/2+4),w*.215,6,5,cream);
+     box(x+s*(w/2+1),y+H*.45,z+j*d*.286,8,H*.58,26,'#565461');
+    }
+   }
+   post(x,y+H+17,z,w*.68,27,w*.68,stoneColor(0));
+   part('tip',x,y+H+59,z,w*.99,77,w*.99,i%2?'#297372':slate);
+   post(x,y+H+104,z,6,24,6,gold);
+  }else if(x<-3040&&z<1800){
+   // Lantern merchants trade below an open wooden balcony.
+   const H=h*.8,col=['#9f3a32','#207f7f','#9d5730','#674068'][i%4];
+   box(x,H*.5,z,w,H,d,'#edbd82');
+   for(const l of [12,H*.58,H])box(x,l,z,w+12,9,d+12,wood);
+   for(const s of [-1,1]){
+    box(x,H*.62,z+s*d/2,w-14,15,26,col);
+    for(const j of [-1,0,1]){
+     box(x+j*w*.36,H*.5,z+s*d*.5,9,H,10,wood);
+     box(x+s*w*.5,H*.51,z+j*d*.35,8,H*.68,17,wood);
+     box(x+j*w*.3,H*.8,z+s*d*.5,21,H*.18,7,'#ffce70');
+    }
+    lamp(x+s*w*.32,H*.45,z+d*.5+10,1.17);
+   }
+   for(let j=0;j<2;j++){
+    part('flag',x,H+29+j*38,z,w*(1.52-.34*j),69-j*10,d*(1.52-.34*j),col,0,PI*.25);
+    box(x,H+5+j*38,z,w*(1.11-.24*j),6,d*(1.11-.24*j),gold);
+   }
+  }else if(z>2320||a.style==='barn'){
+   // Cottages on the orchard side sit below the old roof line.
+   const H=h*.55;
+   box(x,H*.5,z,w,H,d,'#efd695');
+   for(let j=0;j<6;j++)box(x,H+6+j*11,z,w+21-j*w*.14,14,d+23-j*d*.14,j%2?'#b97633':'#c7904c');
+   for(const s of [-1,1]){
+    box(x+s*w*.42,H*.5,z,9,H,d+5,wood);
+    box(x+s*w*.34,H*.48,z+d*.5,25,32,9,'#456357');
+    box(x+s*w*.5,H*.54,z,7,40,49,wood);box(x+s*(w*.5+4),H*.54,z,4,32,39,cream);
+   }
+   box(x,H+69,z,w*.39,8,d*.39,wood);
+   box(x-w*.3,H+53,z-31,23,92,22,'#925c46');
+  }else{
+   house(x,y,z,w,h,d,roof,i%3?'#f1d59d':'#deb180');
+   for(const s of [-1,1])box(x+s*w*.25,y+h*.46,z-d*.5-3,8,w*.53,5,wood,0,0,-s*.93);
+  }
   const face=a.face,front=z+face*(d*.5+6);
   box(x,y+36,front,39,71,7,wood);
   for(const s of [-1,1])box(x+s*21,y+35,front+face*3,6,73,8,iron);

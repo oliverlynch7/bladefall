@@ -10,6 +10,7 @@
     "ux:weapons": "node ux/weapon-clearance.js",
     "ux:classes": "node ux/classes.js",
     "ux:report": "node ux/class-report.js",
+    "ux:benchmark": "node ux/benchmark.js",
     "ux:party": "node ux/party.js",
     "ux:motion": "node ux/sweep.js",
     "ux:watch": "node ux/run.js --watch",

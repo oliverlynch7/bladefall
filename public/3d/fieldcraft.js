@@ -318,7 +318,7 @@ function light(g,meta,torch){
 }
 // Small expendable scenery uses existing walkable ground. It never blocks traversal.
 function scatter(g,floor){
- const list=g._brittle=[];g._assist=null;g._flare=null;g._tracks=null;
+ const list=g._brittle=[];g._strokeCues=[];g._marks=[];g._assist=null;g._flare=null;g._tracks=null;
  if(g.area<0)return;
  for(const e of g.enemies||[]){
   if(e.boss||e.dummy||e.kind==='fly'||e.homeRaid||e.immobile)continue;
@@ -327,11 +327,33 @@ function scatter(g,floor){
   if(g.obstacles.some(q=>abs(x-q.x)<q.w/2+28&&abs(z-q.z)<q.d/2+28&&q.h>y+6))continue;
   // Preserve the material class and network order used by shatter and co-op.
   const kind=[0,1,2,3,4,5,2,1][g.zone]||0;
-  list.push({x,y,z,kind,shape:kind===3?'crystal':['barrel','pot','crate'][list.length%3]});
+  let shape=kind===3?'crystal':['barrel','pot','crate'][list.length%3];
+  if(shape==='crate'&&list.length%6===2&&[0,1,5].includes(g.zone)&&
+    ![...g.obstacles,...(g.walls||[])].some(o=>abs(o.x-x)<o.w/2+55&&abs(o.z-z)<o.d/2+44)&&
+    [-45,45].every(i=>abs(floor(x+i,z,0,y+5)-y)<5))shape='stall';
+  list.push({x,y,z,kind,shape});
   if(list.length>=20)break;
  }
 }
-function fieldStep(g,solo,clear){
+// A single successful roll per campaign region and room, across retries.
+function salvage(book,zone,area,roll){
+ if(!book||!Number.isInteger(zone)||zone<0||zone>7||!(area===0||area===1))return 0;
+ const bit=1<<(zone*2+area);
+ if((book.barrelClaims&bit)||!(roll>=0&&roll<.26))return 0;
+ book.barrelClaims=(book.barrelClaims||0)|bit;
+ return 2+zone+Math.floor(roll*12);
+}
+function mark(g,pr,floor){
+ if(pr.owner!=='player'||pr.petSeek||pr.visual||pr.axe||!g._marks)return;
+ const arrow=pr.shape==='arrow',burn=pr.el==='fire'||pr.shape==='fireball';
+ if(!arrow&&!burn)return;
+ const h=arrow?pr.y:floor(pr.x,pr.z,1,pr.y+2);
+ if(!Number.isFinite(h)||h< -200||pr.y-h>88)return;
+ const l=hypot(pr.vx,pr.vz,pr.vy||0)||1;
+ if(g._marks.length>=18)g._marks.shift();
+ g._marks.push({x:pr.x,z:pr.z,y:h,at:g.time,arrow,dx:pr.vx/l,dy:(pr.vy||0)/l,dz:pr.vz/l});
+}
+function fieldStep(g,solo,clear,award){
  const p=g.p,t=g.time;
  if(!live(p)||p.downed||g._tutorialSafe)return;
  const swing=p.atkTimer>0&&p.weapon?.cls==='melee',yaw=p.yaw||0;
@@ -339,9 +361,10 @@ function fieldStep(g,solo,clear){
   const dx=o.x-p.x,dz=o.z-p.z;
   if(o.broken||dx*dx+dz*dz>490000)continue;
   const d=hypot(dx,dz);
-  if((swing&&d<max(74,p.weapon.range||0)&&abs(p.y-o.y)<42&&dx*sin(yaw)+dz*cos(yaw)>d*.12)
-     ||g.projectiles.some(a=>abs(a.x-o.x)<25&&abs(a.z-o.z)<26&&a.y-o.y<55&&a.y>o.y-4)
-     ||g.enemies.some(e=>e.active&&!e.dead&&(e.chargeT>0||e.ceState==='strike')&&abs(e.y-o.y)<48&&hypot(e.x-o.x,e.z-o.z)<62)){
+  const strike=swing&&d<max(74,p.weapon.range||0)&&abs(p.y-o.y)<42&&dx*sin(yaw)+dz*cos(yaw)>d*.12&&(!clear||clear(p,o));
+  const bolt=g.projectiles.find(a=>!a.visual&&a.life!==0&&abs(a.x-o.x)<25&&abs(a.z-o.z)<26&&a.y-o.y<55&&a.y>o.y-4);
+  if(strike||bolt||g.enemies.some(e=>e.active&&!e.dead&&(e.chargeT>0||e.ceState==='strike')&&abs(e.y-o.y)<48&&hypot(e.x-o.x,e.z-o.z)<62)){
+   if(solo&&o.shape==='barrel'&&(strike||bolt?.owner==='player'&&!bolt.petSeek))award?.(o);
    o.broken=true;o.at=t;root.BFHearth?.shatter(g,o,solo,clear);root.BFAerth?.wreck(g,o,o.kind===3?'#a6deff':'#d19961');
   }
  }
@@ -368,6 +391,6 @@ function fieldStep(g,solo,clear){
 }
 
 const joints=new WeakMap();
-root.BFField={pattern,handling,intent,swing,activeSwing,attackTap,readControls,corner,leftLedge,response,resetControls,scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
+root.BFField={salvage,mark,pattern,handling,intent,swing,activeSwing,attackTap,readControls,corner,leftLedge,response,resetControls,scatter,fieldStep,light,joints,drive,pose,release,contact,styles,plan,route};
 if(typeof module!=='undefined')module.exports=root.BFField;
 })(globalThis);

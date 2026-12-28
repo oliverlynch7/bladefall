@@ -100,7 +100,7 @@ function mark(g,tag,title,note,color){
 }
 function mount(){
  const wrap=document.createElement('div');wrap.id='aerthCinema';
- wrap.innerHTML='<div class="ae-title"><small></small><strong></strong></div><button id="aerthSkip" type="button">Skip  ›</button>';
+ wrap.innerHTML='<div class="ae-title"><small></small><strong></strong></div><button id="aerthSkip" type="button">Skip  ·  Space  ›</button>';
  wrap.hidden=true;document.body.append(wrap);
  const gift=document.createElement('div');gift.id='aerthGift';gift.hidden=true;gift.setAttribute('role','status');document.body.append(gift);
  $('aerthSkip').onclick=stop;
@@ -110,7 +110,7 @@ function mount(){
    if(['Escape','KeyQ','KeyB'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault();modal.close()}
    return;
   }
-  if(shot&&['Escape','Enter','Space'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault();stop()}},true);
+  if(shot&&!e.repeat&&['Escape','Enter','Space','KeyE'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault();stop()}},true);
 }
 function stop(){
  if(!shot)return;
@@ -123,11 +123,35 @@ function begin(g,b,phase,name){
  node.querySelector('strong').textContent=phase?(b.phase>=3?'Last stand':th.turn):name;
  node.style.setProperty('--theme',th.color);node.hidden=false;document.body.classList.add('ae-filming');
 }
+// Use the normal skip controls and simulation hold for the two city reveals.
+function cityScene(g,meta,title,b,kind){
+ if(!g?._bellWar||meta.reduceMotion||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.__BF3?.MP?.active||root.BF_LOADING?.active)return;
+ if(!$('aerthCinema'))mount();
+ stop();
+ const node=$('aerthCinema');
+ shot={g,b,kind,th:{form:'banner'},start:now(),length:kind==='landing'?2.65:1.95,yaw:Math.atan2(g.p.x-b.x,g.p.z-b.z)};
+ node.querySelector('small').textContent=kind==='landing'?'Siege of Bellbridge  ·  The eastern quay':'Siege of Bellbridge  ·  Last guard';
+ node.querySelector('strong').textContent=title;
+ node.style.setProperty('--theme','#ffcf82');node.hidden=false;document.body.classList.add('ae-filming');
+}
 function hold(g){return !!shot&&shot.g===g&&now()-shot.start<shot.length&&(shot.victory||!shot.b.dead)}
 function camera(g,eye){
  if(!hold(g))return;
  const {b,phase,th,start,length,yaw}=shot,t=clamp((now()-start)/length),s=ease(t);
  const h=Math.max(54,b.h||80),wide=th.form==='feather'||th.form==='blade',low=['stone','wood','cinder'].includes(th.form);
+ if(shot.kind==='landing'){
+  return {from:[1450+s*125,229-s*133,-252+s*93],look:[1764+85*s,36,-112],fov:55-7*s};
+ }
+ if(shot.kind==='enemy'){
+  return {from:[b.x+196-44*s,118-68*s,b.z+96-56*s],look:[b.x,68,b.z],fov:49};
+ }
+ if(!shot.victory&&!phase&&(b.marksmanCrossing||b.frostOfficer||b.furnaceColossus||b.fallenDuel)){
+  const giant=b.furnaceColossus,flank=b.marksmanCrossing?-.39:b.fallenDuel?.28:.15;
+  const a=yaw+flank*(1-s),r=(giant?3.1:2.9)*h*(1-.18*s);
+  const y=b.y||0;
+  return {from:[b.x+Math.sin(a)*r,y+h*(giant?.26+.3*s:b.marksmanCrossing?1.9-1.04*s:1.26-.77*s),b.z+Math.cos(a)*r],
+   look:[b.x,y+h*(giant?.38+.25*s:.58),b.z],fov:51-6*s};
+ }
  if(shot.victory){
   const a=yaw+.41-.32*s,r=Math.max(153,h*(2.52+s*.46))*Math.max(1,innerHeight/innerWidth);
   return {from:[b.x+Math.sin(a)*r,(b.y||0)+h*(1.2+.22*s),b.z+Math.cos(a)*r],
@@ -321,5 +345,5 @@ function landmarks(g,c,xy,turn){
  }
  c.restore();
 }
-root.BFAerth={award,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+root.BFAerth={cityScene,award,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

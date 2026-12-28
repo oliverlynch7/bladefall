@@ -1,6 +1,8 @@
 import {NPC_LOOKS,NPC_ALIASES} from './npc-looks.js?v=2344';
 
 export const CAST={...NPC_LOOKS,
+ emlyn:{...NPC_LOOKS.gus,name:'Emlyn',role:'Innkeeper',cloth:'#844227',leather:'#452518',accent:'#ffc976'},
+
  nessa:{...NPC_LOOKS.skip,name:'Nessa',role:'Bell ringer',cloth:'#245881',accent:'#ddb057',metal:'#88bcba'},
  linn:{...NPC_LOOKS.grace,name:'Novice Linn',role:'Springfall infirmary',cloth:'#227f81',accent:'#fff1cc',metal:'#d8c29a'},
  railbram:{...NPC_LOOKS.jack,name:'Foreman Bram',role:'Bellbridge freight foreman',cloth:'#29546a',leather:'#613e33',accent:'#f4bd4a',metal:'#ae7d4e'},
@@ -71,6 +73,7 @@ const designs={
  mentor_pyromancer:'9e543c d84021 crest none band apron flame 99 101 h flourish 118',
  otto:'b36841 66412d buzz short cap apron mallet 121 99 d forge 94',
  rose:'8d543c c4b3a2 sweep fork tricorn tails medal 105 106 g brace 73',
+ emlyn:'c17c4d 532d1c curl brush none apron tray 115 112 h open 97',
  hugh:'b67652 e3d7c8 bald wisps glasses gown book 93 104 d study 75',
  simon:'e29c6d 593528 curl none glasses vest scroll 85 96 h study 129',
  heath:'935638 3e2825 shag long hood wool pick 114 108 f scout 95',

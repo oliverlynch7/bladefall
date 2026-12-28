@@ -28,6 +28,12 @@ function build({G,plat,spawn}){
  for(const [id,ps]of Object.entries(paths))if(id!=='bridge')route(ps,['roof','catchReturn'].includes(id)?145:id==='court'?380:260,id==='drain'?2:-1);
  const rooms=[['Western landing',0,510,0,660,500],['Repair yard',-850,-1010,120,900,660],['Armor wash',-1300,-1800,140,650,600],['Supply yard',840,-1880,120,1120,960],['Bell post',0,-2710,200,900,650],['Drain controls',-870,-3240,100,520,740],['Confiscation room',1810,-2520,220,680,820],['Gate court',0,-4530,280,1580,1500],['Tower entrance',0,-5530,280,750,580],['Hidden supply balcony',-1770,-3450,510,420,340]];
  for(const [name,x,z,y,w,d]of rooms){if(name!=='Drain controls')floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,encounter:false,cleared:true,monsters:[]});}
+ // The wheel is west of the portcullis, beyond the central causeway.
+ // Give the whole approach a landing, including the return from the bell.
+ floor(-312,-5082,280,390,210,{gateLanding:true});
+ // The two north bastions leave a wheel-width notch down the middle.
+ // Close it flush with the first span so backpedalling cannot drop a player.
+ floor(50,-5797.6,280,118,124.8,{gateLanding:true});
  G.castleGates.drainSteps=[[-805,-3135,110],[-965,-3195,130],[-825,-3320,110]];
  for(const p of G.castleGates.drainSteps)floor(...p,105,105);
  floor(-960,-3430,100,290,290);

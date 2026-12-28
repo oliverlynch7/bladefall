@@ -285,6 +285,31 @@ function arena(g){
    const a=i*2.4;dab(stone,q.kind==='cart'?i%2?'#9b4829':'#db9f57':'#6a6653',x+sin(a)*(w*.6+i),2,z+cos(a)*(d*.58+i*1.4),4+i%4,3,5,0,a);
   }
  }
+ // Three cast-iron valve wheels. The face rotates through the actual refill,
+ // including the instant reset when the hammer strikes a valve.
+ if(g.colossusArena&&g.boss?.furnaceColossus){
+  const cd=g.boss.fcValveCd||0,steel='#4a5964',bronze='#dc9251',lit=cd>0?'#8b6954':'#73eef5';
+  for(const q of g.storyObjects||[]){
+   if(!q.key?.startsWith('fc.valve.'))continue;
+   const {x,z}=q,a=still?0:cd*.45;
+   dab(round,'#372f31',x,8,z,42,8,42);
+   dab(round,bronze,x,17,z,34,4,34);
+   dab(round,steel,x,40,z,27,23,27);
+   dab(round,'#be7146',x,57,z,30,5,30);
+   dab(round,steel,x,75,z,15,22,15,0,0,PI/2);
+   dab(round,bronze,x,75,z+21,11,7,11,0,0,PI/2);
+   dab(glint,lit,x,75,z+29,8,8,5);
+   for(let j=0;j<16;j++){
+    const t=a+j*PI/8,X=x+32*cos(t),Y=75+32*sin(t);
+    line(round,j%4===0?bronze:lit,X,Y,z+20,x+32*cos(t+PI/8),75+32*sin(t+PI/8),z+20,4);
+    if(j%4===0)line(round,bronze,x,75,z+20,X,Y,z+20,3);
+   }
+   if(!cd&&!still)for(let i=0;i<3;i++){
+    const t=(time*.7+i/3)%1;
+    dab(haze,'#baf8ff',x+20+sin(i+t*3)*8,50+t*64,z-10,5+t*6,5+t*7,5+t*6);
+   }
+  }
+ }
  if(g.marbleArena&&g.boss?.mcScreens){
   for(const [i,p] of window.BFMarbleGuardian.stations.entries()){
    const b=g.boss,x=p.x,z=p.z,on=b.mcScreens[i]%2===1,spent=b.mcUsed[i]===b.mcScreens[i];

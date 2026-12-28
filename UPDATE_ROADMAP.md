@@ -4706,3 +4706,6 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 - Changed the floor plans of 166 campaign rooms and 63 side rooms. Repositioned side-adventure landmarks, roads and encounters. Existing story order, gate logic and quest IDs remain intact.
 - Rebuilt the 42-map field atlas from in-game geometry, including new route notes for the seven regular side adventures. The Castle Gates drain platform retains its original footprint to protect the moving mechanism.
+
+## 2026-12-27 · 2.483.0-battlegrounds
+Campaign squads and side guards now change their approach by position and role. Eight boss arenas feature new lanes, cover and counters. The field atlas shows routes through each. Restored the west duel bay, Frostfell ridge access and continuous footing through Castle Gates. An isolated new Mage completed the campaign with simulated controls and game-state guidance.

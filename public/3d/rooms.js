@@ -481,7 +481,7 @@ function side(g,id,ctx,kit){
   const r=rooms[k];
   for(const [t,mob]of s.mob.entries()){
    const x=r.x+(t?119:-123),z=r.z+(j%2?-65:87),e=ctx.mkMonster(mob,x,z,r);
-   Object.assign(e,{x,z,y:r.y,sx:x,sz:z})
+   Object.assign(e,{x,z,y:r.y,sx:x,sz:z,fieldPair:id+'-'+k,fieldBeat:j%2})
   }
  }
  function leader(n,type,name){

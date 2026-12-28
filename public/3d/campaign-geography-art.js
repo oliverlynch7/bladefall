@@ -6,6 +6,7 @@ let active=null;
 function addGrades(parent,w){
  const strips=w.obstacles?.grades;if(!strips?.length||w.hub||w.trial)return;
  const positions=[],colors=[],uv=[];
+ const arena=strips.some(r=>r.lo.arenaWalk),zone=w.geography?.zone||w.zone;
  const base=new T.Color(({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
  for(const r of strips){
   const xyz=(a,b,h)=>r.axis==='x'?[a,h,b]:[b,h,a];
@@ -21,7 +22,9 @@ function addGrades(parent,w){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const opts={vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1};
+ const mat=arena?campaignMaterial(({frost:'ice',ember:'metal',palace:'marble',hollow:'wood',castle:'flagstone'})[zone]||'stone',
+  {...opts,emissive:base,emissiveIntensity:.24,detailStrength:.67}):new T.MeshLambertMaterial(opts);
  const mesh=new T.Mesh(geo,mat);mesh.name='Walkable grades';mesh.receiveShadow=true;parent.add(mesh);
  const dispose=parent.userData.dispose;parent.userData.dispose=()=>{dispose?.();geo.dispose();mat.dispose()}
 }

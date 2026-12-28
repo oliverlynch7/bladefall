@@ -1,6 +1,14 @@
 /* Campaign-only tactical defenses. Direct hits, companions and status damage share one mitigation rule. */
 (function(root){'use strict';
 const live=e=>e&&!e.dead&&e.hp>0;
+// The central officer can still ward the starting ledge. Drawing the shield
+// down the far side of the ridge breaks the line sooner than on level ice.
+function wardLinked(shield,caster){
+ if(!shield||!caster)return false;
+ const dz=Math.abs(shield.z-caster.z);
+ return Math.hypot(shield.x-caster.x,dz)<=1000&&
+  (dz<=415||Math.abs((shield.y||0)-(caster.y||0))<100);
+}
 function behind(e,p){
  if(!p)return false;
  const dx=p.x-e.x,dz=p.z-e.z;
@@ -44,9 +52,9 @@ function rule(G,e,src,kind='direct',guardSrc=src){
  }
  else if(e.frostOfficer){
   const shield=(G.enemies||[]).find(q=>q.frostOfficer==='shield'&&live(q));
-  const linked=shield&&Math.hypot(e.x-shield.x,e.z-shield.z)<=1000;
+  const linked=wardLinked(shield,e);
   if(e.frostOfficer==='caster'){
-   if(linked)armor(.16,'WARD LINK','Lure the shield away or take it down first');
+   if(linked)armor(.16,'WARD LINK','Separate them across the ridge or defeat the shield');
    else armor(e.offState==='wind'?1.75:1.1,'ISOLATED','Strike the caster as the ice rises');
   }else if(e.frostOfficer==='shield'){
    if(rear)armor(1.75,'BLIND SIDE','Hold this angle to bypass the shield');
@@ -62,12 +70,13 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   else if(e.fcHot>0)armor(1.42,'OPEN JOINT','Hit from the glowing side',e.fcHot);
   else if(e.fcTipped&&e.fcSplit)armor(.96,'CRACKED PLATING','Hit the elbow after a heavy swing');
   else if(e.fcSplit||e._fcCool)armor(.72,'SPLIT PLATING',e.fcValveCd>0?'Keep hitting the split armor as it reheats':'Turn another valve to quench the joints');
-  else armor(.14,'MOLTEN PLATING','Turn a cooling valve to split the armor');
+  else armor(.14,'MOLTEN PLATING','Turn a valve or lure a slam onto one');
  }
  else if(e.marbleGuardian){
   if(e.mcBrace>0&&!e.mcCracked)armor(1,'THE BROKEN NAVE',G.marbleArena?.nave?.rider?'Jump between the ivory grips':G.p.z>1670&&e.mcAge<14&&!G.storyState?.flags?.['mc.scholars']?'Shield the scholars on either roof':'Climb west or take the middle stairs');
   else if(e.mcCracked&&e.mcExposed>7)armor(2,'CROWN SPLIT','Aim for the broken seal',e.mcExposed);
   else if(e.mcExposed>0)armor(2,'REFLECTED','The deflected hammer shattered a seal',e.mcExposed);
+  else if(e.mcFractures>0&&guardSrc?.y>=135&&kind==='direct')armor(1.65,'CROWN IN REACH','Hit the fractured crown from the upper gallery');
   else if(e.mcFractures>0)armor(Math.min(1.35,.52+e.mcFractures*.28),'BROKEN SEALS','Each reflected blow deepens the cracks');
   else armor(.12,'SEALED MARBLE','Face a screen toward the hammer and shelter behind it');
  }
@@ -75,7 +84,9 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   const h=G.hydraArena;
   if(!h||h.freed)return r;
   const active=h.head===e.hydraIndex;
-  if(active&&h.state==='recover'&&h.seq>0)armor(2.5,'PALE JOINT','Break this restraint while the neck rests',h.clock);
+  const snag=h.state==='recover'&&h.seq>0&&h.kind==='bite'&&Math.abs(h.y-e.y)<90&&Math.hypot(h.x-e.x,h.z-e.z)<155;
+  if(snag)armor(2.85,'JAMMED CHAIN','The jaw caught the shackle. Strike now',h.clock);
+  else if(active&&h.state==='recover'&&h.seq>0)armor(2.5,'PALE JOINT','Break this restraint while the neck rests',h.clock);
   else if(!active&&h.second?.head!==e.hydraIndex)armor(1.1,'SLACK CHAIN','Cut this restraint while another head attacks');
   else armor(.34,'TAUT CHAIN','Move to a different chain as this neck pulls');
  }
@@ -141,9 +152,9 @@ function cue(G,e,keys={}){
  }
  if(e.fallenDuel){if(e.fallState==='feint')return out('Feint — wait for the real sweep');if(e.fallState==='thrust')return out('Sidestep or strike as his arm snaps forward');if(e.fallState==='sweep')return out('Sweep — '+dodge+' to move behind the blade');if(e.fallState==='stagger')return out('Blade caught — attack now',true);if(e.fallState==='recover')return out('Advance before he regains his footing');}
  if(e.frostOfficer){const threats=(G.enemies||[]).filter(q=>q.frostOfficer&&live(q)&&['wind','strike'].includes(q.offState));const t=threats.find(q=>q.offState==='strike')||threats[0];if(t)return out(t.frostOfficer==='shield'?'Shield wave — '+jump+' to jump':t.frostOfficer==='spear'?'Spear rush — sidestep the lane':'Ice rising — keep moving');return out('Use the ramps to split the officers; flank the shield');}
- if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Reach a cooling valve while it recovers');}
+ if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Turn a valve or bait a slam onto it');}
  if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
- if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Head resting — strike the pale joint':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Jaws open — move sideways');}
+ if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}
  if(e.finalKing){
   if(!['fight1','fight2'].includes(e.akStage))return null;
   if(e.akState==='adds')return out('Royal guards — draw them across his blade');
@@ -156,5 +167,5 @@ function cue(G,e,keys={}){
 }
 
 function snapshot(e){const out={};for(const key of ['riposte','offLast','offRescue','offLoss','fcHeat','fcBreak','mcFractures','markScatter','markBreaks','bruteBreaks','bruteMiss','bruteClub','bruteCleave','_fcCool','akEnvSeq','akEnvPhase','akCounters','markCoverSeq'])if(e[key]!=null)out[key]=e[key];return out;}
-root.BFBossTactics={parry,rule,damage,cue,snapshot,view,focus};if(typeof module!=='undefined')module.exports=root.BFBossTactics;
+root.BFBossTactics={wardLinked,parry,rule,damage,cue,snapshot,view,focus};if(typeof module!=='undefined')module.exports=root.BFBossTactics;
 })(typeof window!=='undefined'?window:globalThis);

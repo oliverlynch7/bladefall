@@ -11,7 +11,10 @@ function build({G,plat,spawn,attackDamage}){
  for(const side of [-1,1]){
   floor(side*526,473,120,565,176);floor(side*610,210,120,410,410);
   floor(side*550,-182,120,479,431);floor(side*429,-404,120,338,166);
-  floor(side*798,-165,120,227,278)
+  floor(side*798,-165,120,227,278);
+  // The low reef joins all three shackles. It remains in sweep range.
+  floor(side*301,-395,120,220,194);
+  floor(side*188,-475,120,175,176);
  }
  // Raised rear crescent offers another response to the low sweep.
  for(const side of [-1,1])for(let i=0;i<=15;i++)floor(side*(780-i*18),550+i*14,120+i*8,160,170);
@@ -41,7 +44,9 @@ function step(G,dt,p,cue){const h=G.hydraArena;if(!h)return;dt=Math.min(.05,Math
   }
  }
  h.clock=Math.max(0,h.clock-dt);if(h.clock)return;
- if(h.state==='recover'){const e=alive[h.beat%alive.length];h.head=e.hydraIndex;h.kind=['bite','sweep','blast'][h.beat++%3];h.state='wind';h.clock=h.kind==='blast'?2:1.6;h.x=p.x;h.z=p.z;h.y=p.y;cue?.('wind');}
+ if(h.state==='recover'){// Bait the nearest living jaw. The other necks retain their alternating attacks.
+  const dist=q=>Math.hypot(q.x-p.x,q.z-p.z);
+  const e=h.beat%3===0?alive.reduce((a,b)=>dist(b)<dist(a)?b:a):alive[h.beat%alive.length];h.head=e.hydraIndex;h.kind=['bite','sweep','blast'][h.beat++%3];h.state='wind';h.clock=h.kind==='blast'?2:1.6;h.x=p.x;h.z=p.z;h.y=p.y;cue?.('wind');}
  else if(h.state==='wind'){h.state='strike';h.clock=.45;h.seq++;cue?.('strike');}
  else{
   h.state='recover';h.clock=3.4;cue?.('rest');

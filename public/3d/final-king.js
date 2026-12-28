@@ -8,8 +8,10 @@ const waveClearances=new WeakMap();
 const combat=e=>e&&['fight1','fight2'].includes(e.akStage);
 function build({G,plat,spawn}){for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
 Object.assign(G,{kingFinal:{},boss:null,haz:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[],spireRY:null,storyObjects:[],storyNpcs:[]});
-const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:32,checkpoint:true});// A broken nave tapering to the throne with two staggered screens of pillars.
+const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:32,checkpoint:true,arenaWalk:true});// A broken nave tapering to the throne with two staggered screens of pillars.
 for(const [x,z,w,d] of [[0,952,1210,310],[0,647,1930,310],[-113,232,1704,530],[0,-159,1970,260],[105,-504,1700,446],[0,-864,1910,289],[0,-1125,1190,240],[0,-1394,812,305]])floor(x,z,0,w,d);
+// Offset stairs make the galleries a through-route during the last stand.
+for(const side of [-1,1])for(let i=0;i<=13;i++)floor(side*(655+407*i/13),side<0?160:-360,10*i,168,192);
 for(const sign of [-1,1]){floor(sign*1062,-88,130,291,1215);floor(sign*988,sign*360,130,423,399);for(let i=0;i<=13;i++){floor(sign*(850+i*18),690-i*15,i*10,210,180);floor(sign*(850+i*18),-790+i*15,i*10,210,180);}}
 for(const q of pillars)G.walls.push({...q,y0:0,w:90,d:90,h:230,courtWall:true,invisible:true});
 G.rooms=[{name:'The King’s Hall',x:0,z:0,y:0,w:1900,d:2200,encounter:false,cleared:true,monsters:[]}];G.bounds={minX:-1300,maxX:1300,minZ:-1580,maxZ:1200};G.startPos={x:0,z:850,y:0};G.lastSafe={...G.startPos};G.goalPos={x:0,z:-650,y:0};G.portalPos=null;
@@ -72,9 +74,9 @@ function blades(e,p,dt,cue){
  e.akBlades.push({x:p.x,y:p.y||0,z:p.z,left:1.38,id:++e.akBladeId});
  e.akBladeTime=--e.akVolley>0? .68:5.5;cue('blade');
 }
-function bladeHit(e,p){
+function bladeHit(e,p,spent=e._bladeHit||0){
  if(!combat(e)||p.hp<=0||p.downed)return;
- return e.akBlades?.find(b=>b.left<=0&&b.left>=-.23&&b.id>(e._bladeHit||0)&&
+ return e.akBlades?.find(b=>b.left<=0&&b.left>=-.23&&b.id>spent&&
   Math.hypot(p.x-b.x,p.z-b.z)<81+(p.r||16)&&Math.abs(p.y-b.y)<119);
 }
 function step(e,dt,p,{adds=0,summon=()=>{},cue=()=>{}}={}){

@@ -154,7 +154,7 @@ function apply(G,zone){
    arch('cell-vault',0,-650,180,700,370);arch('lift-vault',0,-2440,180,1330,610);arch('upper-vault',0,-3630,360,1060,480);
    route('Prison rescue',[[0,300],[0,-650],[-750,-950],[-1300,-1370],[-1050,-1930],[0,-2200],[0,-2500],[0,-3440],[0,-4700]]);
   }else{
-   floor('release-hall-floor',0,0,0,1260,1660);rect('release-hall',0,0,0,1390,1820,570);arch('release-vault',0,-610,0,1280,560);
+   floor('release-hall-floor',0,0,0,1260,1660);rect('release-hall',-72,0,0,1830,1820,570);arch('release-vault',0,-610,0,1280,560);
   }
  }
  if(zone==='palace'){

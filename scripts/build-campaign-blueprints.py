@@ -323,6 +323,28 @@ def build_room_atlas(capture):
         m['protected'] = PLANS[i]['protect']
     for i, m in enumerate(p for p in pages if p['kind'] == 'Side'):
         m['journey'] = SIDE_TOPOLOGY[i]
+    # Keep the approaches and counterplay visible before walking the physical builds.
+    arenas = [
+        ('Lead a rush across the orchard into a cart. Once the cart breaks, cut through it or turn the bull into a standing stone.',
+         [[0,850,0],[-270,414,0],[-530,70,0],[-310,-292,0],[0,-850,0]], [[0,850,0],[486,388,0],[540,-364,0],[0,-850,0]]),
+        ('Draw a shot from the ravine, then double back up the blind stair to the first nest. Follow the high cable or climb under the east parapet.',
+         [[0,650,0],[-485,610,0],[-715,559,0],[-1060,400,0],[-1050,150,0],[-1180,-185,70],[-1050,-450,140],[-700,-450,140]], [[-1050,150,0],[-1490,10,0],[-1410,-610,0],[-1190,-1170,0],[-810,-870,70],[-700,-450,140]]),
+        ('Weave between the tilted ranks of columns. Step out of a thrust into the west bay or break away through the eastern recess.',
+         [[0,650,0],[-78,250,0],[80,-110,0],[0,-660,0]], [[0,500,0],[-478,329,0],[-735,195,0],[-471,92,0],[-456,-142,0],[0,-660,0]]),
+        ('Split the officers at the fork. The inside ridge lets you reach the caster while the shield takes the long way around.',
+         [[0,520,0],[0,100,0],[235,52,58],[408,-133,120],[472,-301,180]], [[0,520,0],[-600,520,0],[-356,285,40],[-600,0,100],[-600,-500,100],[0,-740,160]]),
+        ('Bring a hammer strike down beside a cooling valve. Retreat onto the high service walk before the next sweep.',
+         [[0,1040,0],[-350,100,0],[-545,-63,60],[-790,-250,120],[-920,-650,170],[-700,-850,220],[0,-1030,220]], [[0,1040,0],[350,100,0],[590,-80,60],[790,-250,120],[594,-574,171],[700,-850,220],[0,-1030,220]]),
+        ('Draw the bite across a chain. Cross between the anchors on the reef, or take the high tide route over the sweep.',
+         [[0,510,120],[610,430,120],[550,-250,120],[300,-392,120],[0,-520,120]], [[0,510,120],[-610,430,120],[-550,-250,120],[-300,-392,120],[0,-520,120]]),
+        ('Brace a mirror in the nave. The short side ramps bring you from its shelter up to the gallery for an elevated counterattack.',
+         [[0,830,0],[-470,260,0],[-675,234,70],[-920,216,140],[-940,-172,180],[-717,-510,200],[-530,-840,220],[0,-1000,220]], [[0,830,0],[470,260,0],[692,132,90],[905,0,180],[805,-510,186],[530,-840,220],[0,-1000,220]]),
+        ('Use the offset gallery stairs to flank the throne. Pull a guard into the path of a falling blade, then return to the center for the last stand.',
+         [[0,850,0],[-850,690,0],[-1084,495,130],[-1062,160,130],[-655,160,0],[0,0,0]], [[0,850,0],[850,690,0],[1084,495,130],[1062,-360,130],[655,-360,0],[0,0,0]])
+    ]
+    for m in (p for p in pages if p['kind'] == 'Boss'):
+        m['journey'], primary, flank = arenas[m['i']]
+        m['ways'] = [[1, *primary], [0, *flank]]
     for kind, count in [('Campaign', 167), ('Side', 63), ('Trial', 142)]:
         assert sum(len(m['rooms']) for m in pages if m['kind'] == kind) == count
     assert all(m['floors'] for m in pages)

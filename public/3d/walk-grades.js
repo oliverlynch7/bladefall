@@ -30,12 +30,13 @@ window.BFWalkGrades=(()=>{
   return attach(obs,pairs)
  }
  function build(g){
-  if(!g.side&&(!g.geography||g.area<0)||g.hub||g.trial)return;
+  const arena=g.area<0&&!g.side;
+  if((!g.side&&!g.geography)||g.hub||g.trial)return;
   const ramps=[];
   for(const o of g.obstacles)byHigh.delete(o);
   let prev=null;
   for(const o of g.obstacles){
-   const eligible=o.kind==='plat'&&!o.invisible&&!o.nocol&&!o.freightClimb&&!o.alarmClimb&&!o.shelfJump&&!o.shelfCatch&&!o.bridge&&!o.crumbles&&!o.water&&!o.mover&&!o.cargoBracket&&(o.checkpoint||o.stairs||o.path);
+   const eligible=(!arena||o.arenaWalk)&&o.kind==='plat'&&!o.invisible&&!o.nocol&&!o.freightClimb&&!o.alarmClimb&&!o.shelfJump&&!o.shelfCatch&&(!o.bridge||o.arenaWalk)&&!o.crumbles&&!o.water&&!o.mover&&!o.cargoBracket&&(o.checkpoint||o.stairs||o.path);
    const a=prev;prev=eligible?o:null;
    if(!a||!prev||a.w!==o.w||a.d!==o.d||a.h===o.h)continue;
    const [lo,hi]=a.h<o.h?[a,o]:[o,a],rise=hi.h-lo.h;

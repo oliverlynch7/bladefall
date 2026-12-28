@@ -1,7 +1,7 @@
 /* One shared attack slot; locked geometry is also the visible warning and hit test. */
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
-const paths={west:[[-600,520,0],[-356,285,40],[-600,0,100],[-600,-500,100],[-472,-685,130],[0,-740,160]],east:[[600,520,0],[715,231,67],[600,-80,180],[472,-301,180],[600,-520,180],[276,-587,160],[0,-740,160]],south:[[-600,520,0],[0,520,0],[600,520,0]],center:[[0,520,0],[0,100,0],[0,-300,0]],saddle:[[-600,-500,100],[-308,-375,138],[0,-488,160],[284,-444,174],[472,-301,180]]};
+const paths={ridge:[[0,100,0],[235,52,58],[408,-133,120],[472,-301,180]],west:[[-600,520,0],[-356,285,40],[-600,0,100],[-600,-500,100],[-472,-685,130],[0,-740,160]],east:[[600,520,0],[715,231,67],[600,-80,180],[472,-301,180],[600,-520,180],[276,-587,160],[0,-740,160]],south:[[-600,520,0],[0,520,0],[600,520,0]],center:[[0,520,0],[0,100,0],[0,-180,76],[0,-488,160],[0,-740,160]],saddle:[[-600,-500,100],[-308,-375,138],[0,-488,160],[284,-444,174],[472,-301,180]]};
 const fields=['frostOfficer','offState','offClock','offSeq','offX','offZ','offY','offDX','offDZ','offRange','offTravel','offTwin','offAttack','offTurn','offFlankedSeq','yaw','y','h','r','boss','kind','label'];
 const alive=e=>!e.dead&&e.hp>0,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),busy=e=>alive(e)&&['wind','strike'].includes(e.offState);
 function floor(x,z,arena){let y=0;for(const p of arena.surfaces)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.y);return y;}
@@ -53,7 +53,7 @@ function step(e,dt,p,a){if(!alive(e))return;dt=clamp(dt,0,.05);const group=a.ene
   }
   if(facing.bracing(e))return;
   const distance=Math.hypot(p.x-e.x,p.z-e.z),reach=e.frostOfficer==='caster'?450:e.frostOfficer==='shield'?facing.shieldOfficerReach:480,shieldOfficer=e.frostOfficer==='shield';
-  const shouldMove=distance>(e.frostOfficer==='caster'?300:140)||Math.abs(e.y-p.y)>45;
+  const shouldMove=distance>(e.frostOfficer==='caster'?300:140)||Math.abs(e.y-p.y)>(shieldOfficer?22:35);
   if(!shouldMove||!shieldOfficer)facing.turn(e,p.x-e.x,p.z-e.z,dt);
   if(facing.pivoting(e))return;
   if(shouldMove){
@@ -81,23 +81,26 @@ function inAttack(e,p){if(!alive(e)||e.offState!=='strike'||!(e.offAttack>0)||p.
  return dy<65&&forward>=-r&&forward<=e.offTravel+r&&side<24+r;
 }
 function build({G,seg,plat,col,spawn}){const arena=G.frostOfficers={surfaces:[],nodes:[],edges:[]};G.haz=null;G.vertical=true;G._scapeTable='FROST_OFFICERS';seg(0,0,1760,1800);
- const surface=(x,z,y,w,d)=>{arena.surfaces.push({x,z,y,w,d});plat(x,z,y,w,d,{slab:24,checkpoint:true});};
+ const surface=(x,z,y,w,d)=>{arena.surfaces.push({x,z,y,w,d});plat(x,z,y,w,d,{slab:24,checkpoint:true,arenaWalk:true});};
  for(const p of Object.values(paths)){let prev=null;for(const q of p){let i=arena.nodes.findIndex(n=>n.every((v,k)=>v===q[k]));if(i<0){i=arena.nodes.push(q)-1;arena.edges[i]=[];}if(prev!=null){arena.edges[i].push(prev);arena.edges[prev].push(i);}prev=i;}
   for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/70,Math.abs(b[2]-a[2])/12));for(let i=0;i<=n;i++)surface(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n,260,260);}}
  surface(-618,-270,100,334,540);surface(571,-290,180,324,393);surface(15,-711,160,682,257);
- // Optional narrow jumping shortcuts; the full floor below catches missed jumps.
- for(const side of [-1,1])for(let i=1;i<=4;i++)surface(side*(90+i*110),-270,side<0?i*20:i*35,85,95);
+ // Fan out the central incline into the saddle. Isolated jump blocks here
+ // used to trap a sidestep between the two inner ramps during a spear rush.
+ for(let i=1;i<=14;i++)surface(-110,100-i*42,i*160/14,356,196);
  for(const [x,z,w,d,h]of [[-915,0,60,1860,600],[915,0,60,1860,680],[0,-945,1890,60,720],[0,945,1890,60,470]])G.walls.push({x,z,y0:0,w,d,h,caveWall:true});
  for(const side of [-1,1])for(const z of [-760,-330,170,690])G.deco.push({theme:'frost',x:side*850,z,y0:0,w:70,d:75,h:180+(z+760)/10,c:'#86b9cb'});
  for(const x of [-760,760])G.deco.push({kind:'officerBanner',x,z:-750,y0:180,w:110,d:25,h:240,c:'#314653'});
  G.deco.push({kind:'caveroof',x:0,z:-800,y0:790,w:1760,d:300,h:80,c:'#86b9cb'});
  G.rooms=[{name:'The Officers’ Cavern',x:0,z:0,y:0,w:1760,d:1800,monsters:[],encounter:false,cleared:true}];G.bounds={minX:-870,maxX:870,minZ:-900,maxZ:890};G.startPos={x:0,z:720,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-740,y:160};G.goalPos={...G.portalPos};G.progressEnd=-880;G.campaignLayout={revision:2010,zone:'frost',area:-1};
  const c=spawn('sorcerer',600,-420,null),base=Math.round(c.maxHp*.84),damage=c.dmg*.88;for(const [e,role,x,z,y,weight]of [[c,'caster',600,-420,180,.5],[spawn('warden',-150,-100,null),'shield',-150,-100,0,.6],[spawn('sentinel',-600,-310,null),'spear',-600,-310,100,.45]])Object.assign(e,{frostOfficer:role,boss:true,kind:'boss',active:true,dropT:0,h:role==='caster'?78:70,r:22,x,z,y,sx:x,sz:z,hp:base*weight,maxHp:base*weight,dmg:damage*(role==='spear'?.8:.9),xp:Math.round(250*weight/1.55),speed:125,role:null,spec:null,lunge:0,home:null,label:{caster:'Frost Sorcerer',shield:'Shield Officer',spear:'Spear Officer'}[role]});
+ // A widened ridge can raise a post. Never leave the sentry inside it.
+ for(const q of G.enemies)if(q.frostOfficer)q.y=floor(q.x,q.z,arena);
  G.boss=c;Object.assign(G.p,{...G.startPos,vy:0,vx:0,vz:0,onGround:true});G.camYaw=Math.PI;G.camPitch=.12;
 }
 function draw({G,bx,ring},t){
  const shield=G.enemies.find(e=>e.frostOfficer==='shield'&&alive(e)),caster=G.enemies.find(e=>e.frostOfficer==='caster'&&alive(e));
- if(shield&&caster&&Math.hypot(shield.x-caster.x,shield.z-caster.z)<1000){for(let i=1;i<9;i++){const q=i/9;bx(shield.x+(caster.x-shield.x)*q,shield.y+(caster.y-shield.y)*q+35,shield.z+(caster.z-shield.z)*q,7,7,7,'#93d6eb','#73bed9',.6);}ring(caster.x,caster.y+5,caster.z,42,'#93d6eb',.6);}
+ if(root.BFBossTactics?.wardLinked(shield,caster)){for(let i=1;i<9;i++){const q=i/9;bx(shield.x+(caster.x-shield.x)*q,shield.y+(caster.y-shield.y)*q+35,shield.z+(caster.z-shield.z)*q,7,7,7,'#93d6eb','#73bed9',.6);}ring(caster.x,caster.y+5,caster.z,42,'#93d6eb',.6);}
  for(const e of G.enemies){if(!e.frostOfficer||e.offState!=='strike')continue;const strike=e.offState==='strike',color=strike?'#e9fcff':e.frostOfficer==='caster'?'#75cde3':e.frostOfficer==='shield'?'#e6c47c':'#f0a478',y=e.offY+5;
  if(e.frostOfficer==='caster'){for(const offset of e.offTwin?[0,240]:[0]){if(strike)for(let i=0;i<7;i++){const a=i*Math.PI*2/7;bx(e.offX+offset+Math.cos(a)*70,y+40,e.offZ+Math.sin(a)*70,15,80,15,color);}}}
  else if(e.frostOfficer==='shield'){ring(e.offX,y,e.offZ,strike?35+295*(1-e.offClock/.9):330,color,.9,1.7,e.offDX,e.offDZ);}

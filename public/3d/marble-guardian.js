@@ -2,10 +2,10 @@
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
 const stations=[{x:-470,z:0},{x:470,z:0},{x:0,z:470}],fields=['mcBrace','mcAge','mcLift','mcSouth','mcCracked','untargetable','marbleGuardian','mcState','mcClock','mcKind','mcSeq','mcX','mcZ','mcY','mcDX','mcDZ','mcExposed','mcBeat','mcBlock','mcUsed','mcScreens','yaw','y','h','r','boss','kind','label','slamW','atkT'];
 const alive=e=>e&&!e.dead&&e.hp>0;
-const paths={west:[[-500,700,0],[-787,421,98],[-920,216,140],[-940,-172,180],[-717,-510,200],[-530,-840,220],[0,-1000,220]],east:[[500,700,0],[894,440,89],[905,0,180],[805,-510,186],[530,-840,220],[0,-1000,220]],orb:[[0,-1000,220],[0,-1380,220],[0,-1730,220]]};
+const paths={westSpur:[[-470,260,0],[-675,234,70],[-920,216,140]],eastSpur:[[470,260,0],[692,132,90],[905,0,180]],west:[[-500,700,0],[-787,421,98],[-920,216,140],[-940,-172,180],[-717,-510,200],[-530,-840,220],[0,-1000,220]],east:[[500,700,0],[894,440,89],[905,0,180],[805,-510,186],[530,-840,220],[0,-1000,220]],orb:[[0,-1000,220],[0,-1380,220],[0,-1730,220]]};
 function build({G,plat,spawn}){for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
 Object.assign(G,{marbleArena:{intro:false},boss:null,haz:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[]});
-const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:35,checkpoint:true});
+const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:35,checkpoint:true,arenaWalk:true});
 // Three apses open around the mirror stands, leaving clear reflection lines.
 for(const [x,z,w,d] of [[0,859,645,230],[0,664,1150,165],[0,401,1540,364],[0,80,1970,280],[0,-237,1674,360],[0,-524,1402,220],[0,-695,1012,125],[0,-853,708,200]])floor(x,z,0,w,d);
 for(const ps of Object.values(paths))for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/80,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(...a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),230,230);}
@@ -31,7 +31,10 @@ if(s.flags['mc.defeated']){G.walls=G.walls.filter(w=>!w.marbleGate);G.storyNpcs=
 function deflector(e){if(e.mcKind!=='hammer')return -1;const len=Math.hypot(e.mcX-e.x,e.mcZ-e.z);return stations.findIndex((q,i)=>{const dx=q.x-e.x,dz=q.z-e.z,along=dx*e.mcDX+dz*e.mcDZ;return e.mcScreens[i]%2===1&&e.mcUsed[i]!==e.mcScreens[i]&&along>0&&along<len&&Math.abs(dx*e.mcDZ-dz*e.mcDX)<95;});}
 function step(e,dt,p,cue){if(!alive(e))return;dt=Math.min(.05,Math.max(0,dt));e.mcClock=Math.max(0,e.mcClock-dt);e.mcExposed=Math.max(0,e.mcExposed-dt);e.atkT=Math.max(0,(e.atkT||0)-dt);e.slamW=e.mcState==='wind'?e.mcClock:0;if(e.mcClock)return;
 if(e.mcState==='recover'){
- const kind=(e.mcFractures?['hammer','fall','sweep','hammer','fall']:['hammer','sweep','hammer','fall'])[e.mcBeat%(e.mcFractures?5:4)];
+ // Deliberately stand behind an unused, turned screen to draw the hammer.
+ const dx=p.x-e.x,dz=p.z-e.z,length=Math.hypot(dx,dz)||1;
+ const bait=p.y<85&&deflector({...e,mcKind:'hammer',mcX:p.x,mcZ:p.z,mcDX:dx/length,mcDZ:dz/length})>=0;
+ const kind=bait?'hammer':(e.mcFractures?['hammer','fall','sweep','hammer','fall']:['hammer','sweep','hammer','fall'])[e.mcBeat%(e.mcFractures?5:4)];
  facing.turn(e,p.x-e.x,p.z-e.z,dt);if(!facing.aligned(e,p,kind==='hammer'?.06:.65))return;
  e.mcBeat++;e.mcKind=kind;e.mcState='wind';e.mcClock=e.mcKind==='hammer'?2.2:1.9;e.mcX=p.x;e.mcZ=p.z;e.mcY=p.y;[e.mcDX,e.mcDZ]=facing.forward(e);e.slamW=e.mcClock;e.mcBlock=-1;cue?.('wind');return;}
 if(e.mcState==='wind'){const k=deflector(e);e.slamW=0;e.atkT=.5;e.mcSeq++;if(k>=0){e.mcFractures=(e.mcFractures||0)+1;e.mcUsed[k]=e.mcScreens[k];e.mcBlock=k;e.mcExposed=7;e.mcState='recover';e.mcClock=7;cue?.('break');return;}e.mcState='strike';e.mcClock=.45;cue?.('strike');return;}

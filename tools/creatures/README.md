@@ -12,13 +12,17 @@ $deps = Join-Path $env:TEMP bladefall-creature-build
 npm install --prefix $deps --no-save esbuild@0.25.5 meshoptimizer@0.24.0
 $env:NODE_PATH = Join-Path $deps node_modules
 python bodies.py
+python fauna.py
+python portraits.py
 python wildboar.py
 python ox.py
 node build.cjs
 node check.cjs
 ```
 
-The Python scripts produce intermediate surfaces in the ignored cache directory. Set SCULPT_CACHE to use a different scratch directory. To iterate on one model after generating the surfaces, use `node build.cjs archer`. Review changes to the baked files before staging. For later releases bump the asset suffix in the build, loader and check together when replacing a cached file.
+The Python scripts produce intermediate surfaces in the ignored cache directory. Set SCULPT_CACHE to use a different scratch directory. To iterate on one model after generating the surfaces, use `node build.cjs archer`. Review changes to the baked files before staging. When replacing models, bump the fetch query in creature-cast.js and refresh its import map entry. The cast and Crownfall share a single module. The query does not change the key in the source cache.
+
+The fauna and portrait fields supply species bodies and faces. The bake applies contact shading from neighbouring parts and fits the three distance budgets. For journal images use the browser function in portrait-render.mjs on a blank page under /3d/ with the game's Three import map. Pass the existing portrait basenames except dummy, which remains a prop. Each result is a base64 WebP for the matching file in bestiary-portraits.
 
 ## Runtime
 

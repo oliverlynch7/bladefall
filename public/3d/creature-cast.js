@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {sculptClips} from './creature-motion.js?v=2480';
+import {sculptClips} from './creature-motion.js?v=2484';
 
 // Files contain a JSON line of absolute bind pivots followed by three packed meshes.
 // Each vertex uses 20 bytes, each index two. Decode the cheapest level first.
@@ -10,7 +10,10 @@ export function selectDetail(rec,e,distance,low,crowd){
  const m=rec.src.sculpt;if(!m)return;
  levelByEnemy.set(e,(e.h||38)*m.mult);
  const scale=Math.max(.48,Math.min(2.1,(e.h||38)*m.mult/64));
- const dist=distance/scale;
+ // Keep facial features on a single large boss when its whole silhouette fills
+ // the frame. Ordinary crowds, including Crownfall mobs, use the existing cutoffs.
+ const giant=e.boss&&(e.h||38)*m.mult>=180&&!crowd;
+ const dist=distance/(giant?Math.min(5.35,(e.h||38)*m.mult/64):scale);
  const levels=rec.src.levels;
  const near=low||crowd?0:260,far=low?(e.boss?275:115):crowd?195:485;
  // Hysteresis avoids swapping silhouettes each time the camera trembles near a cutoff.
@@ -26,7 +29,7 @@ export async function loadCreature(id){
  try{return await p}finally{shared.delete(id)}
 }
 async function read(id){
- const r=await fetch('./'+creatureFile(id));
+ const r=await fetch('./'+creatureFile(id)+'?v=2484');
  if(!r.ok)throw Error('Creature '+id+' HTTP '+r.status);
  const buffer=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const bytes=new Uint8Array(buffer),start=bytes.indexOf(10)+1;

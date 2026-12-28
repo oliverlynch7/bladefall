@@ -43,6 +43,40 @@ function motion({id,shape,tool},name,u){
   P.jaw=[.083+.05*a+(spit?.435:.317)*w+.041*f,0,0];
   shift[1]+=(spring?.155:move==='crush'?.13:.035)*f-.052*w+(walk&&spring?.039*bounce:0);
   scale[1]-=.091*w;
+  if(id==='sporeback'){
+   // The foot contracts lengthwise while the shell rides the passing wave.
+   P.body[0]=.027*r-.061*w+.13*f+.51*die;P.body[1]=.054*r;
+   P.head[0]+=.167*w-.319*f+.09*r;P.head[2]=.134*a;
+   scale[2]+=.063*r-.092*w+.146*f;shift[1]-=walk?.009*bounce:0
+  }else if(id==='choir'){
+   const hop=walk?Math.max(0,sway):0;
+   shift[1]+=.067*hop;
+   for(const k of ['L','R']){
+    P['arm'+k][0]=-.18*hop+.105*w-.285*f;
+    P['rear'+k][0]=.336*hop-.173*w+.284*f
+   }
+   P.jaw[0]=.019+.031*a+.224*w+.14*f;
+   P.head[0]=-.154*w+.243*f+.07*hop+.374*die
+  }else if(id==='prison_maw'){
+   P.body[1]+=.154*r;
+   P.head[0]+=.133*r-.489*w;
+   P.jaw[0]=.043+.032*a+.59*w+.08*f;
+   if(move==='crush')for(const k of ['L','R'])P['arm'+k][0]-=1.6*w
+  }else if(/^(cragspitter|magmaskit|frostshell)$/.test(id)){
+   const scorpion=id==='cragspitter',spider=id==='magmaskit';
+   const kick=walk?(spider?beat:sway):0;
+   P.tail=[-.326*w+.629*f+.052*a,.105*a+.067*r,0];
+   P.body[0]=.029*r-.072*w+.121*f+.843*die;
+   P.head[0]=scorpion?-.426*w+.214*f:.166*w-.081*f;
+   for(const s of [-1,1]){
+    const k=s>0?'R':'L';
+    for(const part of ['arm','rear']){
+     const z=s*kick*(part==='arm'?1:-1);
+     P[part+k]=[z*.087,s*z*.157,s*(.096*Math.max(z,0)+.065*w+.754*die)]
+    }
+    P['pawarm'+k]=[spider?0:-.394*w+.177*f,s*(.231*w-.377*f),0]
+   }
+  }
  }else if(shape==='bull'){
   const rush=name==='BruteRush',load=name==='BruteBrace'||rush;
   const swing=load?0:w;
@@ -66,7 +100,15 @@ function motion({id,shape,tool},name,u){
   for(let s of [-1,1])P[s>0?'armR':'armL']=[-.21*w-.468*f,.164*flap,s*((wings?.719:.273)*flap+.496*w-.221*f)];
   P.tail=[.236*flap,.198*flap,0];
   shift[1]+=(dive?.23:.046)*w+(walk?.045*beat:.024*a)-.104*die;
-  if(id==='toxling')scale[0]+=.316*w+.297*die;
+  if(id==='toxling')scale[0]+=.174*w+.119*die;
+  if(id==='voidtether'){scale[0]=scale[2]=1-.128*flap;scale[1]=1+.112*flap;P.tail[0]+=.276*f}
+  if(id==='galewisp'||id==='sparkling'){
+   const ray=id==='galewisp',arc=ray?.237*flap:.661*(walk?beat:a);
+   P.armL=[.051*flap,0,-arc-.322*w+.103*f];P.armR=[.051*flap,0,arc+.322*w-.103*f];
+   P.body[2]+=.133*r;P.tail[1]+=.181*flap;
+   P.body[0]=-.164*w+.201*f+.045*flap+.521*die
+  }
+  if(id==='frostling'){P.head[1]+=.207*a;shift[1]+=walk?.046*bounce:0}
   if(id==='emberling')scale[1]+=.363*f;
   if(id==='frostling')P.head[0]+=.215*w-.421*f
  }else if(shape==='mimic'){
@@ -144,9 +186,26 @@ function motion({id,shape,tool},name,u){
   if(trick){P.body[1]+=.302*trick;P.armR[0]-=.934*trick}
   if(id==='sable'&&move==='volley'){P.armL=[-1.387*w-1.55*f,0,-.03];P.armR=[-.14,0,.35]}
   if(id==='blinkstalker'||id==='goblin'){P.body[0]+=.183;P.armL[2]-=.167;P.armR[2]+=.179}
-  if(id==='tyrant')P.cloak[0]+=.393*w+.131*a;
+  if(id==='tyrant'){P.cloak[0]+=.393*w+.131*a;P.armL[2]-=.327;P.head[0]+=.111}
+  if(id==='prison_unbound'){P.cloak[0]-=.226*w+.116*a;P.armL[2]-=.34;P.armR[2]+=.29}
+  if(id==='prison_bell'){P.head[2]+=.17*r+.272*w-.42*f;P.body[1]+=.113*r}
+  const rest=(1-Math.max(w,f,die,stagger))*(walk?.45:1);
+  if(id==='colossus'){
+   P.armL[2]-=.168;P.armR[2]+=.133;P.body[0]+=.119;P.body[2]+=.087*r;
+   P.forearmL[0]-=.254*rest
+  }
+  if(id==='officer-shield'||id==='prison_guard'){P.forearmL[0]-=.544*rest;P.armL[1]+=.412*rest}
+  if(id==='officer-spear'||id==='warden'||id==='sable'){
+   P.body[1]+=.34*rest;P.head[1]-=.329*rest;
+   P.armR[0]-=.283*rest;P.forearmR[0]-=.266*rest;P.legL[0]+=.112*rest
+  }
+  if(id==='voss'||id==='engineer'){P.body[0]+=.097;P.forearmR[0]-=.31*rest;P.armR[2]+=.163*rest}
+  if(id==='sorcerer'||id==='king'||id==='royalarcanist'||id==='sunpriest'){
+   P.armL[2]-=(.292+.093*a)*rest;P.forearmL[0]-=(.836+.172*a)*rest;
+   P.armR[2]+=.229*rest
+  }
  }
- const pulse=id==='choir'?.602*w-.123*f:id==='sporeback'?.24*w+.38*die:shape==='totem'?.205*w+.114*a:0;
+ const pulse=id==='choir'?.368*w-.143*f+.043*a:id==='toxling'?.316*w+.46*die:id==='sporeback'?.107*w+.257*die:shape==='totem'?.205*w+.114*a:0;
  return {angles:P,shift,scale,pulse}
 }
 // Solve in the chest frame at bake time so the support wrist, arrow and string agree at release.

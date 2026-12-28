@@ -10,7 +10,7 @@ export function createHydra(parent){
  const ell=(x,y,z,a,b,c,m,p=root)=>{const o=make(new T.SphereGeometry(1,16,10),m,p);o.position.set(x,y,z);o.scale.set(a,b,c);return o;};
  ell(0,-50,-940,360,220,540,skin);for(let i=0;i<8;i++){const fin=make(new T.ConeGeometry(45,140,4),ridge);fin.position.set(0,110-i*9,-650-i*95);fin.rotation.x=-.35;}
  for(const side of [-1,1])for(let j=0;j<5;j++){const plate=ell(side*(250-j*19),60-j*9,-1150+j*145,92,24,125,scale);plate.rotation.z=side*.27;}
- const low=window.__BF3?.meta?.quality==='low',rings=low?14:24,sides=low?10:18;
+ const low=window.__BF3?.meta?.quality==='low',rings=low?19:32,sides=low?12:20;
  const neckMat=mat('#ffffff');neckMat.vertexColors=true;neckMat.side=T.DoubleSide;
  function surface(profile,m,p){
   const g=new T.BufferGeometry(),pos=[],index=[];
@@ -31,7 +31,9 @@ export function createHydra(parent){
   for(let j=0;j<=rings;j++)for(let k=0;k<sides;k++){
    const side=Math.sin(k*2*Math.PI/sides);
    const c=skin.color.clone().lerp(belly.color,T.MathUtils.smoothstep(-side,.24,.83)).lerp(ridge.color,Math.max(0,side)*.51);
-   c.multiplyScalar(.912+.085*Math.cos(j*3.05));colors.push(c.r,c.g,c.b)
+   const rows=j/rings*29,crest=Math.max(0,side);
+   c.lerp(scale.color,crest*.64*(.5+.5*Math.cos(rows+Math.sin(k*2.4))));
+   c.multiplyScalar(.942+.128*Math.cos(rows*2.6+.8*Math.sin(k*2.41)));colors.push(c.r,c.g,c.b)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));o.frustumCulled=false;
   const X=new T.Vector3(),Y=X.clone(),Z=X.clone(),a=g.attributes.position,n=g.attributes.normal;
@@ -47,7 +49,8 @@ export function createHydra(parent){
     for(let k=0;k<sides;k++){
      const angle=k*Math.PI*2/sides,c=Math.cos(angle),b=Math.sin(angle),ix=j*sides+k;
      const nx=c*X.x+b*Y.x,ny=b*Y.y,nz=c*X.z+b*Y.z;
-     n.setXYZ(ix,nx,ny,nz);a.setXYZ(ix,x*u+dx+r*nx,20+(y-20)*u+wave*amp+r*ny,-850+(z+850)*u+r*nz)
+     const dorsal=1+wave*Math.max(0,b)**16*(.21+.16*Math.cos(9*Math.PI*u));
+     n.setXYZ(ix,nx,ny,nz);a.setXYZ(ix,x*u+dx+r*nx*dorsal,20+(y-20)*u+wave*amp+r*ny*dorsal,-850+(z+850)*u+r*nz*dorsal)
     }
    }
    a.needsUpdate=n.needsUpdate=true
@@ -61,7 +64,14 @@ export function createHydra(parent){
    o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),a=g.attributes,offset=positions.length/3;
    for(let j=0;j<a.position.count;j++){
     positions.push(a.position.getX(j),a.position.getY(j),a.position.getZ(j));
-    normals.push(a.normal.getX(j),a.normal.getY(j),a.normal.getZ(j));colors.push(...o.material.color.toArray())
+    const ny=a.normal.getY(j),z=a.position.getZ(j),x=a.position.getX(j);
+    normals.push(a.normal.getX(j),ny,a.normal.getZ(j));
+    const tint=o.material.color.clone();
+    if(o.material===skin||o.material===scale){
+     tint.lerp(ridge.color,.35*(.5+.5*Math.sin(.182*z+.069*x))).lerp(belly.color,Math.max(0,-ny)*.65)
+    }
+    tint.multiplyScalar(.97+.23*ny+.048*Math.cos(z*.38+x*.31));
+    colors.push(tint.r,tint.g,tint.b)
    }
    for(let j=0;j<g.index.count;j++)idx.push(g.index.getX(j)+offset);
    group.remove(o);g.dispose();geos.delete(o.geometry);o.geometry.dispose()
@@ -85,7 +95,20 @@ export function createHydra(parent){
   ell(s*56,38,91,2.3,2.4,1.8,tooth,head);
   const brow=ell(s*51,49,36,23,13,47,scale,head);brow.rotation.z=s*.345;brow.rotation.y=-s*.357;
   const horn=surface([[0,0,19,17],[34,9,17,14],[70,27,11,9],[106,62,5,5],[134,91,1,1]],tooth,head);
-  horn.position.set(s*48,49,-21);horn.rotation.y=Math.PI-s*.47;
+  horn.position.set(s*48,49,-21);horn.rotation.y=Math.PI-s*[.91,.39,.64][i];
+  horn.scale.y=[.76,1.48,1.12][i];
+  // One crown, a pair of swept ear fans and a scarred horn identify the three heads.
+  if(i===2&&s===1)horn.scale.set(.925,.48,.64);
+  if(i===0)for(let j=0;j<3;j++){
+   const ray=surface([[0,0,11,8],[39,18,15,9],[89,24-j*19,8,6],[118,7-j*18,.5,.5]],j===1?tooth:scale,head);
+   ray.position.set(s*59,22-j*6,8);ray.rotation.y=Math.PI-s*(1.32-.216*j)
+  }
+  const lip=surface([[-1,0,4,4],[31,2,7,5],[79,3,6,5],[118,3,2,2]],ridge,head);
+  lip.position.set(s*53,-9,62);lip.rotation.y=-s*.143;
+  for(let j=0;j<4;j++){
+   const plate=ell(s*(19+8*j),52+6*j,68-j*23,15,7,26,scale,head);
+   plate.rotation.z=-s*.47;plate.rotation.x=.331
+  }
   const nostril=ell(s*25,29,175,11,8,17,shadow,head);nostril.rotation.y=s*.32;
   for(let j=0;j<5;j++){
    const scute=ell(s*(48+j*3),10+j*5,105-j*26,12,9+j,20,scale,head);
@@ -101,7 +124,11 @@ export function createHydra(parent){
    fin.position.set(s*(72+j*4),29-15*j,-47-j*4);fin.rotation.set(-1.03,0,-s*.74)
   }
  }
- for(let j=0;j<4;j++){const fin=make(new T.ConeGeometry(14,61-j*9,8),ridge,head);fin.position.set(0,78-j*4,-67+j*29);fin.rotation.x=-.48}
+ for(let j=0;j<5;j++){
+  const height=(i===1?126:61)-j*9;
+  const fin=make(new T.ConeGeometry(17,height,8),i===1?tooth:ridge,head);
+  fin.position.set(0,54+height*.323,-67+j*29);fin.rotation.x=-.48
+ }
  fuse(head);fuse(jaw);
  const cuff=make(new T.TorusGeometry(59,10,6,12),iron,g);cuff.material=iron.clone();mats.push(cuff.material);cuff.rotation.x=Math.PI/2;const links=new T.InstancedMesh(linkGeo,iron,10);g.add(links);
  links.frustumCulled=false;links.instanceMatrix.setUsage(T.DynamicDrawUsage);

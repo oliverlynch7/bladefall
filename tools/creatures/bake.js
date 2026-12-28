@@ -1,3 +1,6 @@
+import {shade} from './occlusion.js';
+import {faces,proportion} from './regalia.js';
+import {fauna} from './fauna.js';
 import {roster,sculpt} from './cast.js';
 import {MeshoptSimplifier as simplify} from 'meshoptimizer';
 import * as T from './three.module.js';
@@ -10,11 +13,11 @@ const names={base:'root',chest:'body',arm:'armR',guard:'armL'};
 function flatten(model,id){
  const {root,shape,tool,mult,scale}=model;
  root.updateMatrixWorld(true);
- const pos=[],normal=[],attributes=[],weights=[],indices=[],joint=[],colors=[],bones=[],joints=[],seen=new Map();
+ const lit=[],pos=[],normal=[],attributes=[],weights=[],indices=[],joint=[],colors=[],bones=[],joints=[],seen=new Map();
  const S=new T.Vector3(...scale),P=new T.Vector3(),N=new T.Vector3();
  root.traverse(o=>{
   if(!o.isBone)return;
-  const p=o.getWorldPosition(P).multiply(S);
+  const p=o.getWorldPosition(P);if(shape==='knight')proportion(id,p,o.name);p.multiply(S);
   joints.push([names[o.name]||o.name,bones.indexOf(o.parent),...p.toArray()]);bones.push(o)
  });
  let lo=Infinity,hi=-Infinity;
@@ -27,10 +30,12 @@ function flatten(model,id){
   if(index?.count===0)return;
   const c=o.material.color,nm=new T.Matrix3().getNormalMatrix(o.matrixWorld);
   for(let i=0;i<a.position.count;i++){
-   P.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld).multiply(S);
+   P.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld);
+   if(shape==='knight')proportion(id,P,rigid?b.name:o.skeleton.bones[a.skinIndex.getX(i)].name);
+   P.multiply(S);
    N.fromBufferAttribute(a.normal,i).applyMatrix3(nm).divide(S).normalize();
    const rgb=a.color?new T.Color().fromBufferAttribute(a.color,i):c.clone();
-   if(rigid){
+   if(rigid&&!a.color){
     const glow=o.material.emissiveIntensity;
     // Bake the light and shade along seams and lower edges into the existing color attribute.
     const tone=.894+.298*N.y+.093*Math.sin(6*P.y+.74*N.z)+.036*Math.sin(17*P.x+3*P.y);
@@ -45,6 +50,7 @@ function flatten(model,id){
    const idx=start[i]=pos.length/3;if(key)seen.set(key,idx);
    lo=Math.min(lo,P.y);hi=Math.max(hi,P.y);
    pos.push(P.x,P.y,P.z);normal.push(N.x,N.y,N.z);
+   lit.push(o.material.emissiveIntensity>.21);
    colors.push(rgb.r,rgb.g,rgb.b);
    attributes.push(rgb.r,rgb.g,rgb.b,N.x,N.y,N.z);
    if(o.name==='bowstring'&&Math.abs(P.y-1.127)<.031){joint.push(bones.findIndex(b=>b.name==='nock'),0,0,0);weights.push(1,0,0,0)}
@@ -53,6 +59,7 @@ function flatten(model,id){
   }
   for(let i=0;i<(index?.count??start.length);i++)indices.push(start[index?index.getX(i):i])
  });
+ if(!id.startsWith('pet_')&&id!=='brute'&&id!=='thornboar')shade(pos,normal,indices,colors,attributes,lit);
  // Anchor the marble guardian's wrist and soles in the climb encounter's existing joint space.
  let unit=id==='marblecolossus'?1/3.17:1/(hi-lo),sx=id==='marblecolossus'?1.205:1;
  for(let i=0;i<pos.length;i++)pos[i]*=unit*(i%3===0?sx:1);
@@ -86,7 +93,7 @@ function pack(m,count){
 export async function bake(cache,out,only){
  await simplify.ready;
  const data={};
- for(const name of 'soldier veil skull titan imp wolf jaw tortoise beetle lion spirit gel'.split(' '))data[name]=JSON.parse(readFileSync(join(cache,name+'.json')));
+ for(const name of [...new Set(Object.values(faces).map(f=>f[0])),...fauna,...'soldier veil skull titan imp wolf lion spirit gel'.split(' ')])data[name]=JSON.parse(readFileSync(join(cache,name+'.json')));
  for(const id of roster){
   if(only.length&&!only.includes(id))continue;
   const m=flatten(await sculpt(id,data),id);

@@ -4709,3 +4709,9 @@ Run `node harness/ux/bellbridge.js` to check the opening, saves, district crossi
 
 ## 2026-12-27 · 2.483.0-battlegrounds
 Campaign squads and side guards now change their approach by position and role. Eight boss arenas feature new lanes, cover and counters. The field atlas shows routes through each. Restored the west duel bay, Frostfell ridge access and continuous footing through Castle Gates. An isolated new Mage completed the campaign with simulated controls and game-state guidance.
+
+## 2026-12-27 · 2.484.0-menagerie
+
+- Rebuilt enemy silhouettes around distinct anatomy, from a mushroom snail to a knuckle-walking Iron Maw. Updated flight, attack poses and body movement for the new forms.
+- Bosses have individual faces, equipment and proportions. The Abyss King now visibly transforms, and the Hydra's three heads have different crests. The journal shows portraits rendered from the combat models.
+- Kept shared mesh budgets and distance-based detail. Large bosses retain more detail at close range.

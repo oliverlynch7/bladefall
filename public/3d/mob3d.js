@@ -126,7 +126,8 @@ function ground(rec,e,s){
   const w=Math.max(14,Math.min(230,s*(shape==='animal'?.82:shape==='bull'?.84:shape==='gel'?1.25:.63)));
   footprint.position.set(e.x,(e.y||0)+2.7,e.z);
   footprint.rotation.y=e.yaw||0;
-  footprint.scale.set(w,1,w*(shape==='animal'?1.78:.729));footprint.updateMatrix();
+  const broad=/^(magmaskit|frostshell|choir|prison_maw|cragspitter)$/.test(rec.type);
+  footprint.scale.set(w*(broad?1.59:1),1,w*(broad?1.27:shape==='animal'?1.78:.729));footprint.updateMatrix();
   contacts.setMatrixAt(contacts.count++,footprint.matrix)
 }
 const MOB_TINTS={normal:new THREE.Color(0xffffff),slow:new THREE.Color(0xb6ddff),runner:new THREE.Color(0xffd4a6),guard:new THREE.Color(0xb1d2ee),hex:new THREE.Color(0xe0b9ff)};
@@ -225,7 +226,10 @@ export async function loadKitModel(file){
 export function kitModel(file){ return _mobModels.get(file); }
 
 // Actor identity survives list reordering; skinned clones share immutable geometry/materials.
-function appearance(e, w){if(e.captain)return "sable";if(e.choir)return "choir";if(e.hook)return e.hook.admiral?"voss":"chain";if(e.gear?.phase)return "engineer";if(e.prisonFoe)return e.prisonFoe;if(w.briarBeta&&e.betaAppearance)return e.betaAppearance;const elite={forge:'siegeknight',shore:'archer',tower:'royalarcanist'}[e.ceKind];if(elite)return elite;if(e.frostOfficer&&e.frostOfficer!=='caster')return 'officer-'+e.frostOfficer;return e.type==='colossus' && w.theme==='marble' ? 'marblecolossus' : e.type;}
+function appearance(e, w){
+ // The encounter keeps a single gameplay actor across the recognition scene.
+ if(e.finalKing)return e.phase===2?'tyrant':'king';
+ if(e.captain)return "sable";if(e.choir)return "choir";if(e.hook)return e.hook.admiral?"voss":"chain";if(e.gear?.phase)return "engineer";if(e.prisonFoe)return e.prisonFoe;if(w.briarBeta&&e.betaAppearance)return e.betaAppearance;const elite={forge:'siegeknight',shore:'archer',tower:'royalarcanist'}[e.ceKind];if(elite)return elite;if(e.frostOfficer&&e.frostOfficer!=='caster')return 'officer-'+e.frostOfficer;return e.type==='colossus' && w.theme==='marble' ? 'marblecolossus' : e.type;}
 function requestModel(file){
   if(!_mobModels.has(file) && !_pending.has(file)){
     const p=loadKitModel(file);_pending.set(file,p);p.finally(()=>_pending.delete(file));
@@ -306,6 +310,7 @@ function syncMobsInner(scene,dt,camera){
 
     const type=appearance(e,w),cast=MOB_CAST[type];if(!cast)continue;
     if(!e.dead)requestModel(cast.file);
+    if(e.finalKing&&e.phase!==2&&!e.dead)requestModel(MOB_CAST.tyrant.file);
     let rec=_actors.get(e);
     if(e.finalKing&&window.__BF3?.G?.storyNpcs?.some(n=>n.id==='abyss_king'&&!n.hidden&&!n.dead)){
       if(rec)rec.root.visible=false;
@@ -369,7 +374,7 @@ function syncMobsInner(scene,dt,camera){
     for(const m of rec.materials){
       // A crack covers only 11% of a wave. Blend toward its mean when
       // that bright part falls below a pixel, including on sloping armour.
-      if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat phase=vKingLocal.y*13.0+vKingLocal.z*9.0;float span=fwidth(phase);if(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float aa=clamp(span*0.5,0.002,0.35);float edge=acos(clamp(sin(phase),-1.0,1.0));float crack=mix(1.0-smoothstep(0.348-aa,0.348+aa,edge),0.111,smoothstep(0.16,0.84,span));diffuseColor.rgb=mix(vec3(0.055,0.035,0.10),vec3(0.62,0.42,0.86),crack);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v2';m.needsUpdate=true;}
+      if(e.finalKing&&!m.userData.kingPhase){m.userData.kingPhase={value:0};const previous=m.onBeforeCompile;m.onBeforeCompile=shader=>{previous?.(shader);shader.uniforms.kingPhase=m.userData.kingPhase;shader.vertexShader='varying vec3 vKingLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKingLocal = position;');shader.fragmentShader='uniform float kingPhase; varying vec3 vKingLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat phase=vKingLocal.y*35.0+vKingLocal.z*18.0+3.5*sin(16.0*vKingLocal.x+11.0*vKingLocal.z)+1.7*sin(19.0*vKingLocal.y-28.0*vKingLocal.x);float span=fwidth(phase);if(kingPhase > 0.5 && (kingPhase > 1.5 || vKingLocal.x < 0.0)){float aa=clamp(span*0.5,0.002,0.35);float edge=acos(clamp(sin(phase),-1.0,1.0));float crack=mix(1.0-smoothstep(0.348-aa,0.348+aa,edge),0.111,smoothstep(0.16,0.84,span));vec3 tinted=diffuseColor.rgb*vec3(0.79,0.69,0.97)+vec3(0.022,0.007,0.053);diffuseColor.rgb=mix(tinted,vec3(0.70,0.35,1.0),crack*0.39);}');};m.customProgramCacheKey=()=> 'final-king-infusion-v3';m.needsUpdate=true;}
       if(m.userData.kingPhase)m.userData.kingPhase.value=e.finalKing?e.phase:0;
       if(e.boss||m.userData.fracture){
        const data=m.userData.fracture||fracture(m,hue);
@@ -451,6 +456,7 @@ export function clearMobs(){
 export function trimMobSources(world){
  if(!world)return;
  const cast=(world.enemies||[]).map(e=>appearance(e,world));
+ if(world.enemies?.some(e=>e.finalKing))cast.push('king','tyrant');
  trimRegalia(new Set(cast));
  const keep=new Set(cast.map(type=>MOB_CAST[type]?.file));
  for(const [file,model] of _mobModels){

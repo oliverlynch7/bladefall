@@ -109,6 +109,7 @@ function fieldLesson(u,api){
     near<165?'A little closer to Thomas.':'Move toward Thomas, your father.'];
   }
   if(id==='interact')return ['interact','interact',help?'Press once beside Thomas. You don’t need to jump or attack the beam.':'Lift the beam to free your father.'];
+  if(id==='escape'&&g._siege?.cue?.lesson===id)return [id,'move',g._siege.cue.msg];
   if(id==='escape')return ['escape','move',help?'Follow the gold arrow out of the house and down the path to the wounded.':'Follow Thomas outside. The neighbors need help.'];
   if(id==='regroup')return ['regroup','move','The neighbors are safe. Meet Thomas by the village beds.'];
   // An attack elsewhere in the house is not evidence of a hit on a raider.

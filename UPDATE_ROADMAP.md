@@ -4768,3 +4768,6 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-29 · 2.494.0-footing
 - Smoothed supported landings and corners on main campaign walks, including the road from Thomas’s house, Hollow Canyon and the Deep Ice Caves. Visible slopes now follow the same surface as the character’s feet.
 - Protected the wreck jumps and ice ledges. Narrow indoor stairs, locked gates and the stacked Long Ascent keep their original traversal rules.
+
+## 2026-12-29 · 2.495.0-clearpath
+- Fixed the overlapping warning and movement controls on the way out of the burning house. Players who turn off tutorial hints still see the warning until they leave the rafters.

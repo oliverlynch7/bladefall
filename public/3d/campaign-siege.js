@@ -53,9 +53,9 @@ function install(g,party){
  return s;
 }
 function text(api,q,msg,tint=amber){api.tag(q.x,q.y+(q.h||38)+20,q.z,msg,tint)}
-function cue(s,msg,who='',ttl=3.15){
+function cue(s,msg,who='',ttl=3.15,lesson=null){
  if(s.cue?.who==='Abyss King'&&who!=='Abyss King')return;
- s.cue={msg,who,until:s.age+ttl};
+ s.cue={msg,who,until:s.age+ttl,lesson};
 }
 function fx(s,kind,q,life,more){
  const f={kind,x:q.x,z:q.z,y:q.y,life,t:0,...more};s.effects.push(f);return f;
@@ -184,8 +184,10 @@ function stand(g,s,api){
   s.roof=fx(s,'roof',point(-785,780,90),3.9);
   api.fx('wallbreak',.66);
   // Only the scorched half of the descending ramp is obstructed. No new permanent wall.
-  cue(s,'Follow Thomas around the burning rafters.');
+  cue(s,'Follow Thomas around the burning rafters.','',3.15,'escape');
  }
+ // Clear the warning once the player reaches the road or retreats inside.
+ if(s.cue?.lesson==='escape'&&(p.x>-630||p.x<-995||r?.escaped))s.cue=null;
  const roof=s.roof;
  if(roof&&roof.t>=.7&&roof.t<3.7&&p.x>-895&&p.x<-697&&p.z<810&&p.onGround){
   p.z=min(820,p.z+152*api.dt);
@@ -522,7 +524,9 @@ function present(g,mode,menu){
  const s=g?._siege;
  const visible=mode==='play'&&!menu&&!root.BF_LOADING?.active&&!root.BFChestReveal?.active&&!g?.lootCard&&!g?.storyState?.conversation&&!g?._arrivalLine&&!root.BFAerth?.shot;
  const cue=visible&&inScene(g,s)&&!s.run.active&&!g.voyage&&s.cue;
- if(!cue){if(hud)hud.hidden=true;return}
+ // Let the matching field lesson carry the line alongside the movement keys.
+ const integrated=cue?.lesson&&root.BFGuidedTutorial?.state?.id===cue.lesson&&document.getElementById('guidedLesson')?.hidden===false;
+ if(!cue||integrated){if(hud)hud.hidden=true;return}
  if(!hud){
   hud=document.createElement('div');hud.id='march-line';hud.setAttribute('role','status');
   hud.append(document.createElement('b'),document.createElement('span'));document.body.append(hud)

@@ -1252,7 +1252,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-hunts.js?v=2365"></script>
 <script src="./home-bell-defense.js?v=2153"></script>
 <script src="./briar-combat.js?v=2342"></script>
-<script src="./campaign-elites.js?v=2418f"></script>
+<script src="./campaign-elites.js?v=2496"></script>
 <script src="./campaign-encounters.js?v=2440"></script>
 <script src="./enemy-navigation.js?v=2103"></script>
 <script src="./campaign-objects.js?v=2319"></script>
@@ -1309,7 +1309,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
-<script src="./hostile-art.js?v=2415c"></script>
+<script src="./hostile-art.js?v=2496"></script>
 <link rel="stylesheet" href="./chest-reveal.css?v=2438">
 <script src="./chest-rules.js?v=2311"></script>
 <script src="./chest-reveal.js?v=2481"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.495.0-clearpath';
+const VERSION3D='2.496.0-sightlines';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -9560,11 +9560,25 @@ function updateCampaignElite(e,dt,p,eff){
    if(formation)eff*=formation.pace;
    if(move){command.target=move.goal;command.attack=false;}
   }
+  let lane;
+  if(!clear&&living&&command.target===target&&e.ceState==='hunt'&&eff>0&&(e.briarRole==='hex'||e.campaignRole==='caster')){
+   let context,boxes;
+   lane=BFCampaignElites.castingLane(G,e,target,(x,z)=>{
+    context??=enemyRouteContext(e,256);
+    const end=enemyRouteEdge(e,e,{x,z},context);
+    if(!end||Math.abs(end.y-e.y)>24||Math.abs(end.y-target.y)>=65)return;
+    boxes??=enemySightBoxes();
+    if(enemyClearBetween({...end,h:e.h},target,boxes))return end;
+   });
+  }
   BFCampaignElites.step(e,dt,command.target,eff,command.attack,(dx,dz,length,rush)=>{
    if(!(length>0)||!(dt>0))return;
    if(rush){const next={x:e.x+dx*length,z:e.z+dz*length};if(enemyRouteEdge(e,e,next,enemyRouteContext(e,length+e.r*2+32))){e.x=next.x;e.z=next.z;}}
-   else moveGroundEnemy(e,dx,dz,length/dt,dt,Math.max(90,Math.min(300,dXZ(e.x,e.z,command.target.x,command.target.z))),e.briarRole==='guard'||e.campaignRole==='guard');
-  });
+   else {
+    const range=lane?dXZ(e.x,e.z,lane.x,lane.z):Math.max(90,Math.min(300,dXZ(e.x,e.z,command.target.x,command.target.z)));
+    moveGroundEnemy(e,dx,dz,length/dt,dt,range,e.briarRole==='guard'||e.campaignRole==='guard');
+   }
+  },lane);
   if(serial!==e.ceSerial){e.ceStartedAt=G.time;if(e.ceState==='wind'&&BFCampaignElites.shape(e)==='circle'){const ground=floorAt(e.ceX,e.ceZ,2,command.target.y+8);if(Number.isFinite(ground))e.ceY=ground;}}
  }
  if(['wind','strike'].includes(e.ceState))e.yaw=Math.atan2(e.ceDX,e.ceDZ);
@@ -9585,6 +9599,7 @@ function updateCampaignElite(e,dt,p,eff){
 // Only the released attack exists in world space. Telegraphs are on the actor.
 function drawCampaignEliteDanger(e){
  if(e.ceState!=='strike')return;
+ if(three3DLive()&&window.BF_COMBAT_ART?.threeReady&&window.BF_HOSTILE_ART?.replacesCast?.(G,e,meta.quality))return;
  const k=BFCampaignElites.kits[e.ceKind];if(!k)return;
  const shape=BFCampaignElites.shape(e),x=e.ceX,z=e.ceZ,y=e.ceY,c=k.color||'#ffb966';
  const dx=e.ceDX,dz=e.ceDZ;
@@ -12780,9 +12795,11 @@ function enemyPartyTarget(e,p){
  }
  return BFEnemyFacing.selectTarget(e,targets)||p;
 }
-function enemyMeleeClear(e,target){
+function enemySightBoxes(){return [...(G.obstacles||[]),...(G.walls||[]).map(w=>w.courtWall?{...w,h:(w.y0||0)+w.h}:w),...(G.doors||[])];}
+function enemyMeleeClear(e,target){return enemyClearBetween(e,target,enemySightBoxes());}
+function enemyClearBetween(e,target,boxes){
  const a={x:e.x,z:e.z,y:(e.y||0)+Math.min(e.h||40,48)*.55},b={x:target.x,z:target.z,y:(target.y||0)+Math.min(target.h||40,48)*.55};
- return !BFEnemyNavigation.blocked(a,b,[...(G.obstacles||[]),...(G.walls||[]).map(w=>w.courtWall?{...w,h:(w.y0||0)+w.h}:w),...(G.doors||[])]);
+ return !BFEnemyNavigation.blocked(a,b,boxes);
 }
 function galewispCoverPerch(e,p){
  if(!e.dive||!isCampaignAdventure())return null;

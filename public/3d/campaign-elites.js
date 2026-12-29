@@ -68,7 +68,34 @@ function hit(e,dealt){if(!e.campaignRole||e.dead||e.hp<=0||!(dealt>0))return nul
 }
 function shape(e){return kits[e.ceKind]?.shape||(e.briarRole==='hex'?'circle':e.briarRole==='runner'?'lunge':e.ceKind==='forge'?'ring':e.ceKind==='tower'?'cross':e.ceKind==='shore'?'volley':'fan');}
 
-function step(e,dt,target,speed,canAttack=true,move=null){const k=kits[e.ceKind];if(!k||e.dead||!target)return;dt=Math.min(.05,Math.max(0,dt));const form=shape(e),travel=(dx,dz,n,rush=false)=>{if(move)move(dx,dz,n,rush);else{e.x+=dx*n;e.z+=dz*n;}};e.ceClock=Math.max(0,e.ceClock-dt);
+// A hex or volley needs a sight line. Look for a short sidestep on real ground,
+// keeping the target for facing. A waypoint is never an attack target.
+const lanes=new WeakMap();
+function rangedCast(e){
+ return !e.boss&&!e.elite&&(e.briarRole==='hex'||e.campaignRole==='caster')&&
+   (e.ceKind==='dusk_curse'||e.ceKind==='briar_hex'||e.ceKind==='coast_volley');
+}
+function castingLane(g,e,p,probe){
+ if(!rangedCast(e)||!active(g)||e.ceState!=='hunt'||e.encReturning||e.immobile||e.stunT>0)return;
+ const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz),reach=kits[e.ceKind].reach;
+ if(d<64||d>reach||Math.abs(p.y-e.y)>=65)return;
+ const prev=lanes.get(e);
+ if(prev&&prev.until>g.time&&prev.target===p&&Math.hypot(p.x-prev.x,p.z-prev.z)<40)return prev.goal;
+ // Check the nearer angles first and stick with the same side in a tie.
+ const side=prev?.side??(e.mid%2?1:-1),u=dx/d,v=dz/d;
+ const plan={target:p,x:p.x,z:p.z,side,until:g.time+.4,goal:null};
+ lanes.set(e,plan);
+ for(const offset of [48,96,144,192])for(const sign of [side,-side]){
+  const along=Math.max(0,d-Math.sqrt(reach*reach-offset*offset));
+  const x=e.x+u*along+v*sign*offset,z=e.z+v*along-u*sign*offset;
+  const goal=probe(x,z);
+  if(!goal)continue;
+  plan.side=sign;plan.goal=goal;
+  return goal;
+ }
+}
+
+function step(e,dt,target,speed,canAttack=true,move=null,lane=null){const k=kits[e.ceKind];if(!k||e.dead||!target)return;dt=Math.min(.05,Math.max(0,dt));const form=shape(e),travel=(dx,dz,n,rush=false)=>{if(move)move(dx,dz,n,rush);else{e.x+=dx*n;e.z+=dz*n;}};e.ceClock=Math.max(0,e.ceClock-dt);
  if(e.ceState==='hunt'){
   let dx=target.x-e.x,dz=target.z-e.z,d=Math.hypot(dx,dz);if(d<.001){dx=Math.sin(e.yaw||0);dz=Math.cos(e.yaw||0);d=1;}
   const stop=k.stop??(!canAttack?20:e.ceKind==='shore'?210:e.briarRole==='hex'?305:e.briarRole==='runner'?125:e.briarRole==='guard'?85:85);
@@ -76,6 +103,11 @@ function step(e,dt,target,speed,canAttack=true,move=null){const k=kits[e.ceKind]
   // the last path node. The turn must face the opponent, not that node.
   if(canAttack&&d<=stop+.01&&form==='thrust')e._facingRoute=false;
   facing?.turn(e,dx,dz,dt);if(facing.pivoting(e))return;
+  if(lane&&!canAttack){
+   const x=lane.x-e.x,z=lane.z-e.z,n=Math.hypot(x,z);
+   if(n>.01)travel(x/n,z/n,Math.min(n,speed*dt));
+   return;
+  }
   const guard=e.briarRole==='guard'||e.campaignRole==='guard';
   if(d>stop&&(!guard||facing.canAdvance(e,target))){const length=Math.min(d-stop,speed*dt);travel(dx/d,dz/d,length);}
   if((e.briarRole==='hex'||e.campaignRole==='caster')&&d<150)travel(-dx/d,-dz/d,speed*dt*.6);
@@ -89,6 +121,7 @@ function step(e,dt,target,speed,canAttack=true,move=null){const k=kits[e.ceKind]
  }
 }
 function local(e,p){const dx=p.x-e.ceX,dz=p.z-e.ceZ;return {forward:dx*e.ceDX+dz*e.ceDZ,side:dx*e.ceDZ-dz*e.ceDX,d:Math.hypot(dx,dz)};}
+const volleyAngles=[-.32,0,.32];
 function contains(e,p){const k=kits[e.ceKind];if(!k||e.ceState!=='strike'||e.dead||p.hp<=0)return false;const form=shape(e),height=p.y-e.ceY;if(height> (form==='ring'?38:85)||height< -45)return false;
  const q=local(e,p),r=Math.min(20,p.r||12);
  if(form==='circle')return q.d<=k.radius+r;
@@ -97,16 +130,38 @@ function contains(e,p){const k=kits[e.ceKind];if(!k||e.ceState!=='strike'||e.dea
  if(form==='fan')return q.d<=k.reach+r&&(q.d<r||q.forward/(q.d||1)>=Math.cos(1.05));
  if(form==='ring'){const wave=25+(k.reach-25)*(1-e.ceClock/k.strike);return Math.abs(q.d-wave)<r+24;}
  if(form==='cross')return (Math.abs(q.forward)<k.reach+r&&Math.abs(q.side)<22+r)||(Math.abs(q.side)<k.reach+r&&Math.abs(q.forward)<22+r);
- return [-.32,0,.32].some(a=>{const f=q.forward*Math.cos(a)+q.side*Math.sin(a),s=q.side*Math.cos(a)-q.forward*Math.sin(a);return f>=-r&&f<k.reach+r&&Math.abs(s)<13+r;});
+ return volleyAngles.some(a=>{const f=q.forward*Math.cos(a)+q.side*Math.sin(a),s=q.side*Math.cos(a)-q.forward*Math.sin(a);return f>=-r&&f<k.reach+r&&Math.abs(s)<13+r;});
 }
 // Solid props above the combat floor stop a strike; floor slabs do not.
-function blocked(e,p,obstacles){return obstacles.some(o=>{
- if(o.h<=e.ceY+35||(o.y0||0)>e.ceY+85)return false;
- let lo=0,hi=1;for(const [start,delta,center,half]of [[e.ceX,p.x-e.ceX,o.x,o.w/2],[e.ceZ,p.z-e.ceZ,o.z,o.d/2]]){
-  if(Math.abs(delta)<.0001){if(Math.abs(start-center)>=half)return false;continue;}
-  let a=(center-half-start)/delta,b=(center+half-start)/delta;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>=hi)return false;
- }return hi>0&&lo<1;
-});}
+// Fraction of this horizontal segment before entering the box. One means clear.
+function boxEntry(e,dx,dz,o){
+ let lo=0,hi=1;
+ for(const [start,delta,center,half]of [[e.ceX,dx,o.x,o.w/2],[e.ceZ,dz,o.z,o.d/2]]){
+  if(Math.abs(delta)<.0001){if(Math.abs(start-center)>=half)return 1;continue;}
+  let a=(center-half-start)/delta,b=(center+half-start)/delta;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>=hi)return 1;
+ }
+ return hi>0&&lo<1?lo:1;
+}
+function aboveFloor(e,o){return !(o.h<=e.ceY+35||(o.y0||0)>e.ceY+85);}
+function blocked(e,p,obstacles){
+ return obstacles.some(o=>aboveFloor(e,o)&&boxEntry(e,p.x-e.ceX,p.z-e.ceZ,o)<1);
+}
+// Clip only the artwork. Hit resolution still checks each actual victim.
+function volleyRays(g,e){
+ const reach=kits[e.ceKind].reach;
+ return volleyAngles.map(a=>{
+  const dx=(e.ceDX*Math.cos(a)+e.ceDZ*Math.sin(a))*reach,dz=(e.ceDZ*Math.cos(a)-e.ceDX*Math.sin(a))*reach;
+  const x=e.ceX+dx*.5,z=e.ceZ+dz*.5,rx=Math.abs(dx)*.5,rz=Math.abs(dz)*.5;
+  let end=1;
+  for(const o of g.obstacles||[]){
+   if(Math.abs(o.x-x)>rx+o.w*.5||Math.abs(o.z-z)>rz+o.d*.5||!aboveFloor(e,o))continue;
+   end=Math.min(end,boxEntry(e,dx,dz,o));
+  }
+  for(const o of g.walls||[])end=Math.min(end,boxEntry(e,dx,dz,o));
+  for(const o of g.doors||[])if(!o.open)end=Math.min(end,boxEntry(e,dx,dz,o));
+  return {x:e.ceX+dx*end,z:e.ceZ+dz*end,hit:end<1};
+ });
+}
 function snapshot(e){const out={role:null,spec:null,shot:null,kind:'walk',normalMelee:false};for(const key of ['combatRecovery','campaignRole','briarRole','homeRaid','patrolGroup','patrolStyle','patrolReturn','color','speed','campaignElite','elite','label','y','h','r','dmg','ceKind','ceState','ceClock','ceSerial','ceX','ceY','ceZ','ceDX','ceDZ'])if(e[key]!=null)out[key]=e[key];return out;}
-const api={kits,setup,briar,campaign,active,dangerous,decision,damage,hit,shape,step,contains,blocked,snapshot};root.BFCampaignElites=api;if(typeof module!=='undefined')module.exports=api;
+const api={kits,setup,briar,campaign,active,dangerous,decision,rangedCast,castingLane,volleyRays,damage,hit,shape,step,contains,blocked,snapshot};root.BFCampaignElites=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

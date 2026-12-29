@@ -4771,3 +4771,7 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2026-12-29 · 2.495.0-clearpath
 - Fixed the overlapping warning and movement controls on the way out of the burning house. Players who turn off tutorial hints still see the warning until they leave the rafters.
+
+## 2026-12-29 · 2.496.0-sightlines
+- Ordinary hex and volley casters can step sideways to see past a post or crate. They still commit to the same wind-up. Kept the opening raiders and attack stats unchanged.
+- Added cast light near the hands and replaced the Three.js cube trails for those spells. Volley streaks stop at cover.

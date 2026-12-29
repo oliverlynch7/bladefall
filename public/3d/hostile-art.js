@@ -11,6 +11,66 @@ function replacesWave(g,sw,quality){
  const eligible=(g.shockwaves||[]).filter(w=>w.fxType&&w.dmg>0&&!w.hitPlayer&&!(w.delay>0));
  const index=eligible.indexOf(sw);return index>=0&&index<(quality==='low'?1:3);
 }
+// Keep the old drawing path when Three.js is unavailable or the batch is full.
+function activeCast(e){
+ return e.active&&!e.dead&&e.hp>0&&(e.ceState==='wind'||e.ceState==='strike')&&root.BFCampaignElites?.rangedCast?.(e);
+}
+const castLimit=quality=>quality==='low'?3:6;
+function replacesCast(g,e,quality){
+ if(!activeCast(e))return false;
+ let left=castLimit(quality);
+ for(const q of g.enemies){
+  if(q===e)return true;
+  if(activeCast(q)&&!--left)break;
+ }
+ return false;
+}
+function casterArt(g,e,line,glow){
+ const C=root.BFCampaignElites,k=C.kits[e.ceKind],volley=C.shape(e)==='volley';
+ const tint=volley?'#36efdb':'#bf6af6',core=volley?'#bcfffb':'#f4caff';
+ const dx=e.ceDX,dz=e.ceDZ;
+ // Draw into the hands on the character throughout the tell. No ground preview.
+ if(e.ceState==='wind'){
+  const q=Math.max(0,1-e.ceClock/k.wind),size=6+q*8;
+  const hand=(side,h,f)=>[e.x+side*dz+f*dx,e.y+(e.h||56)*.64+h,e.z-side*dx+f*dz];
+  const focus=hand(0,5*q,14+5*q);
+  glow(focus,size*1.65,tint,.38+q*.44);
+  glow(focus,size*.55,core,.88);
+  for(let i=0;i<3;i++){
+   const a=g.time*5+i*2.094,r=22-8*q;
+   const tip=hand(r*Math.cos(a),5*q+r*Math.sin(a),10+7*q);
+   line(hand(1.2*r*Math.cos(a-.8),5*q+1.2*r*Math.sin(a-.8),4),tip,1.7,tint,.45+q*.4);
+   line(tip,focus,1.1,core,.38+q*.46);
+  }
+  return;
+ }
+ const q=Math.max(0,1-e.ceClock/k.strike),fade=1-q*.72;
+ if(volley){
+  const start=[e.ceX,e.ceY+31,e.ceZ];
+  glow(start,22,tint,.9*fade);
+  for(const r of C.volleyRays(g,e)){
+   const end=[r.x,e.ceY+24,r.z];
+   const at=t=>[start[0]+(r.x-start[0])*t,start[1]-7*t,start[2]+(r.z-start[2])*t];
+   // The strike is immediate. The pulse follows the already visible streak.
+   line(start,end,6.2,tint,.76*fade);
+   line(at(q*.83),at(q*.83+.17),3.8,core,fade);
+   glow(end,r.hit?19:10,tint,fade);
+   if(r.hit)for(const side of [-1,1])line(end,[r.x-7*dx+side*dz*7,end[1]+8+q*12,r.z-7*dz-side*dx*7],2,core,fade);
+  }
+ }else{
+  const center=[e.ceX,e.ceY+5,e.ceZ];
+  glow(center,k.radius*.67,tint,.76*fade);
+  // Short tapered wisps climb from the marked patch only after release.
+  for(let i=0;i<5;i++){
+   const a=i*2.4,r=k.radius*Math.sqrt((i+.45)/5),h=30+(i%3)*8+30*q;
+   const at=t=>[center[0]+Math.cos(a+t*.47)*r*(1-t*.28),center[1]+h*t,center[2]+Math.sin(a+t*.47)*r*(1-t*.28)];
+   const root=at(.02),bend=at(.38),tip=at(.73);
+   line(root,bend,9,tint,fade);
+   line(bend,tip,5,tint,fade);
+   line(tip,at(1),1.9,core,fade);
+  }
+ }
+}
 function render(g,d){
  let budget=d.quality==='low'?120:300,count=0;
  const {pushM,popM,mv,rotY,rotX}=d;
@@ -19,6 +79,16 @@ function render(g,d){
  function diamond(x,y,z,r,c){line([x,y+r,z],[x+r,y,z],1.7,c);line([x+r,y,z],[x,y-r,z],1.7,c);line([x,y-r,z],[x-r,y,z],1.7,c);line([x-r,y,z],[x,y+r,z],1.7,c);}
  function crown(r,y,c,broken){for(let j=0;j<5;j++){const x=(j-2)*r*.35,h=j%2?7:18;line([x-r*.17,y,0],[x,y+h,broken?j*3:0],2,c,.8);line([x,y+h,broken?j*3:0],[x+r*.17,y,0],2,c,.8);}}
  const t=g.time||0;
+ function glow(point,radius,color,alpha){
+  if(!d.glow||budget<=0)return;
+  d.glow(point,radius,color,alpha);budget--;count++;
+ }
+ let casters=0;
+ for(const e of g.enemies||[]){
+  if(!activeCast(e))continue;
+  if(++casters>castLimit(d.quality))break;
+  casterArt(g,e,line,glow);
+ }
  // Collision blooms are short, directional shards; no expanding damage-like boundary.
  for(const e of (d.particles===false?[]:g.hostileArt||[]).slice(-4)){
   const q=e.t/e.life,c=colors[e.style];pushM();mv(e.x,e.y,e.z);
@@ -73,5 +143,5 @@ function render(g,d){
  }
  return count;
 }
-root.BF_HOSTILE_ART={render,impact,tick,types,colors,replacesWave};
+root.BF_HOSTILE_ART={render,impact,tick,types,colors,replacesWave,replacesCast};
 })(window);

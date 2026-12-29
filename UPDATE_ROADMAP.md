@@ -4764,3 +4764,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-28 · 2.493.0-firstlight
 - You can take your time beside Thomas. Rescue hints stay with the task, change if you step away and clear as you act. The camera tip waits until you lose sight of your target.
 - Open the Journal with J and choose How to play for searchable controls and a guide to the HUD. Closing it preserves mouse control. On arrival in Bellbridge, look for the route to Hollow Canyon and an optional city tour.
+
+## 2026-12-29 · 2.494.0-footing
+- Smoothed supported landings and corners on main campaign walks, including the road from Thomas’s house, Hollow Canyon and the Deep Ice Caves. Visible slopes now follow the same surface as the character’s feet.
+- Protected the wreck jumps and ice ledges. Narrow indoor stairs, locked gates and the stacked Long Ascent keep their original traversal rules.

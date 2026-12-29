@@ -28,7 +28,7 @@ function build({G,plat,spawn}){
  const floor=(x,z,y,w,d,extra={})=>plat(x,z,y,w,d,{slab:40,checkpoint:true,...extra});
  for(const [id,points]of Object.entries(paths)){const walk=[];for(let j=1;j<points.length;j++){
   const a=points[j-1],b=points[j],jump=id==='wreck'&&j===2,n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/(jump?155:105),Math.abs(b[2]-a[2])/(jump?25:12)));
-  for(let i=0;i<=n;i++){const p=a.map((v,k)=>v+(b[k]-v)*i/n);floor(...p,jump?90:id==='cache'?180:300,jump?90:id==='cache'?180:300,{shoreTimber:id==='wreck'});if(jump)floor(p[0],p[1],p[2]-80,210,210);walk.push(p);}
+  for(let i=0;i<=n;i++){const p=a.map((v,k)=>v+(b[k]-v)*i/n);floor(...p,jump?90:id==='cache'?180:300,jump?90:id==='cache'?180:300,{shoreTimber:id==='wreck',jumpOnly:jump});if(jump)floor(p[0],p[1],p[2]-80,210,210,{jumpOnly:true});walk.push(p);}
  }G.shore.walks[id]=walk;}
  for(const [name,x,z,y,w,d]of [['Work beach',0,-450,30,820,1900],['Broken hull',-1510,-1830,240,500,500],['Rudder deck',-1370,-2320,300,520,520],['Occupied lookout',1350,-1900,350,620,600],['Dry storage cave',2300,-1380,0,650,1550],['Lower hatch',-1860,-1220,40,500,500],['Rose\'s wreck',-1320,-3400,130,750,650],['Lantern wreck',-2130,-3540,200,630,660],['Crew memorial',0,-4050,30,650,480]]){floor(x,z,y,w,d,{shoreTimber:name==='Broken hull'||name==='Rudder deck'});G.rooms.push({name,x,z,y,w,d,monsters:[],encounter:false,cleared:true});}
  // Lower crawlspace has its own route under the leaning hull, not an invisible pickup.
@@ -36,7 +36,7 @@ function build({G,plat,spawn}){
  for(let j=1;j<G.shore.walks.hatch.length;j++){const a=G.shore.walks.hatch[j-1],b=G.shore.walks.hatch[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/90);for(let i=0;i<=n;i++)floor(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n,150,170);}
  // Short jumping return from the upper wreck, with a broad low catch beach.
  floor(-790,-1760,20,900,550);G.shore.jumps=[];
- for(let i=0;i<5;i++){const p=[-1090+i*150,-1880,260-i*42];floor(...p,110,120);G.shore.jumps.push(p);}
+ for(let i=0;i<5;i++){const p=[-1090+i*150,-1880,260-i*42];floor(...p,110,120,{jumpOnly:true});G.shore.jumps.push(p);}
  for(const [x,z,y,w,d,h]of [[-2700,-2850,-80,200,2300,500],[2820,-1430,-80,180,2200,600],[2630,-2280,0,300,100,420],[1890,-1220,0,110,800,330],[2750,-1150,0,110,1050,380],[1400,-2210,300,650,90,130],[-1750,-3890,130,70,300,180]])G.walls.push({x,z,y0:y,w,d,h,c:'#405158',caveWall:true});
  G.shore.hatch={x:-1860,z:-1460,y0:40,w:500,d:70,h:150,shoreHatch:true,c:'#67482f'};G.walls.push(G.shore.hatch);
  G.walls.push({x:BALLISTA.x,z:BALLISTA.z,y0:BALLISTA.y,w:145,d:90,h:38,c:'#725039',shoreBallista:true});

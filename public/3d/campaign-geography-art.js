@@ -7,15 +7,27 @@ function addGrades(parent,w){
  const strips=w.obstacles?.grades;if(!strips?.length||w.hub||w.trial)return;
  const positions=[],colors=[],uv=[];
  const arena=strips.some(r=>r.lo.arenaWalk),zone=w.geography?.zone||w.zone;
- const base=new T.Color(({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
+ const road=strips.some(r=>r.box);
+ const finishes={outskirts:['soil','#a48e65'],hollow:['stone','#ce9656'],keep:['flagstone','#928779'],
+  frost:w.area?['ice','#a2c8dd']:['snow','#e1e6df'],ember:['metal','#7e7065'],
+  abyss:w.area?['stone','#918b82']:['wood','#a27b53'],palace:['marble','#cbb89a'],castle:['flagstone','#575268']};
+ const [finish,tint]=finishes[zone]||['stone','#a88a72'];
+ const base=new T.Color(road?tint:({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
  for(const r of strips){
-  const xyz=(a,b,h)=>r.axis==='x'?[a,h,b]:[b,h,a];
-  const low=r.base+1.8,high=low+r.rise;
-  const a=xyz(r.start,r.left,low),b=xyz(r.start,r.right,low),c=xyz(r.end,r.right,high),d=xyz(r.end,r.left,high);
   const draw=(p,q,v,light)=>{
    const n=new T.Vector3().subVectors(new T.Vector3(...q),new T.Vector3(...p)).cross(new T.Vector3(...v).sub(new T.Vector3(...p)));
    for(const h of n.y<0?[p,v,q]:[p,q,v]){positions.push(...h);colors.push(base.r*light,base.g*light,base.b*light);uv.push(h[0]/145,h[2]/145)}
   };
+  if(r.box){
+   for(const poly of window.BFWalkGrades.faces(r)){
+    for(const v of poly)v[1]+=1.8;
+    for(let i=2;i<poly.length;i++)draw(poly[0],poly[i-1],poly[i],1);
+   }
+   continue
+  }
+  const xyz=(a,b,h)=>r.axis==='x'?[a,h,b]:[b,h,a];
+  const low=r.base+1.8,high=low+r.rise;
+  const a=xyz(r.start,r.left,low),b=xyz(r.start,r.right,low),c=xyz(r.end,r.right,high),d=xyz(r.end,r.left,high);
   draw(a,b,c,1);draw(a,c,d,1);
   draw(a,d,xyz(r.end,r.left,low),.68);draw(b,c,xyz(r.end,r.right,low),.68)
  }
@@ -23,7 +35,7 @@ function addGrades(parent,w){
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
  const opts={vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1};
- const mat=arena?campaignMaterial(({frost:'ice',ember:'metal',palace:'marble',hollow:'wood',castle:'flagstone'})[zone]||'stone',
+ const mat=road?campaignMaterial(finish,{...opts,emissive:base,emissiveIntensity:.04,detailStrength:.85}):arena?campaignMaterial(({frost:'ice',ember:'metal',palace:'marble',hollow:'wood',castle:'flagstone'})[zone]||'stone',
   {...opts,emissive:base,emissiveIntensity:.24,detailStrength:.67}):new T.MeshLambertMaterial(opts);
  const mesh=new T.Mesh(geo,mat);mesh.name='Walkable grades';mesh.receiveShadow=true;parent.add(mesh);
  const dispose=parent.userData.dispose;parent.userData.dispose=()=>{dispose?.();geo.dispose();mat.dispose()}

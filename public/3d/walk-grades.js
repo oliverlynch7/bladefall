@@ -1,8 +1,7 @@
-// Bevel the exposed riser between two successive treads of the same walk.
-// Both the physics sampler and the render mesh consume this exact strip.
-// Never span open space or connect surfaces just because their projections touch.
+// Joined campaign treads and landings use the same surface for drawing and physics.
+// Side walks and arena stairs retain their authored single-axis connections.
 window.BFWalkGrades=(()=>{
- const byHigh=new WeakMap(),checked=new WeakSet();
+ const byHigh=new WeakMap(),roadWorld=new WeakMap(),checked=new WeakSet();
  // Opening a gate can replace the obstacle list. Keep only surviving pairs.
  function attach(obs,ramps){
   const rows=new Map();
@@ -20,6 +19,8 @@ window.BFWalkGrades=(()=>{
  function ensure(obs){
   if(!obs||checked.has(obs))return obs?.grades;
   checked.add(obs);
+  const member=obs.find(o=>roadWorld.has(o));
+  if(member){const g=roadWorld.get(member);if(g.obstacles===obs)return build(g)}
   if(!obs.some(o=>byHigh.has(o)))return;
   const keep=new Set(obs),pairs=[];
   for(const hi of obs){
@@ -29,16 +30,133 @@ window.BFWalkGrades=(()=>{
   }
   return attach(obs,pairs)
  }
+ // Main roads are overlapping decks. At a bend either face of a deck can
+ // be approached, including across a room landing from a different generator.
+ // Continue its top down over the lower deck, never beyond its footprint.
+ // The run for the largest supported step must fit on the approach deck.
+ // A steeper connecting face keeps the apron off the next lower storey.
+ const pitch=.36,stepLimit=50,reach=stepLimit/pitch;
+ function road(o){
+  return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&o.w>=82&&o.d>=82&&
+   !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
+     o.freightClimb||o.alarmClimb||o.shelfJump||o.shelfCatch||o.cargoBracket||o.canyonCliff||
+     o.roofShard||o.campRidge||o.corniceRidge||o.tideRock||o.tideThreshold||o.thunderCatch||
+     o.bethBeam||o.returnSupplyLedge||o.iceServiceLedge||o.gateLanding||o.courtCatch||
+     o.liftDock||o.castleBridge||o.castleCatch||o.vaultRack||o.roomProp||o.autoCol);
+ }
+ function bounds(o){
+  return {x0:o.x-o.w/2,x1:o.x+o.w/2,z0:o.z-o.d/2,z1:o.z+o.d/2,h:o.h||0,o}
+ }
+ function intersection(a,b){
+  const x0=Math.max(a.x0,b.x0),x1=Math.min(a.x1,b.x1);
+  if(x1-x0<.001)return;
+  const z0=Math.max(a.z0,b.z0),z1=Math.min(a.z1,b.z1);
+  if(z1-z0>=.001)return {x0,x1,z0,z1}
+ }
+ // Partition once when the room loads. Overlapping treads must not emit
+ // coplanar faces or blend the same patch twice.
+ function outside(a,b){
+  const q=intersection(a,b);
+  if(!q)return [a];
+  const out=[];
+  if(a.x0<q.x0)out.push({...a,x1:q.x0});
+  if(a.x1>q.x1)out.push({...a,x0:q.x1});
+  if(a.z0<q.z0)out.push({...q,z0:a.z0,z1:q.z0});
+  if(a.z1>q.z1)out.push({...q,z0:q.z1,z1:a.z1});
+  return out
+ }
+ function surface(b,x,z){
+  return b.h-pitch*Math.max(0,b.x0-x,x-b.x1,b.z0-z,z-b.z1)
+ }
+ function under(a,x,z){
+  if(x<a.minX||x>a.maxX||z<a.left||z>a.right)return false;
+  for(const q of a.pieces)if(x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)return true;
+  return false
+ }
+ // The four sloping faces meet along the 45-degree corner bisectors.
+ // Cut each face to the same rectangles used by the collision sampler.
+ function faces(a){
+  const b=a.box,polys=[];
+  const planes=[([x])=>b.x0-x,([x])=>x-b.x1,([,z])=>b.z0-z,([,z])=>z-b.z1];
+  for(const q of a.pieces){
+   const corners=[[q.x0,q.z0],[q.x1,q.z0],[q.x1,q.z1],[q.x0,q.z1]];
+   for(const f of planes){
+    let poly=corners;
+    for(const other of planes){
+     if(other===f||!poly.length)continue;
+     const next=[];
+     let from=poly.at(-1),u=f(from)-other(from);
+     for(const to of poly){
+      const v=f(to)-other(to);
+      if(u*v<0){const t=u/(u-v);next.push([from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t])}
+      if(v>=0)next.push(to);
+      from=to;u=v
+     }
+     poly=next
+    }
+    if(poly.length>2)polys.push(poly.map(([x,z])=>[x,surface(b,x,z),z]))
+   }
+  }
+  return polys
+ }
+ function roads(g){
+  const obs=g.obstacles,ramps=[],decks=obs.filter(road).map(bounds);
+  const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
+  const seen=new Map();
+  for(const b of decks){
+   const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
+   if(seen.has(key)){
+    const a=seen.get(key);
+    if(a)byHigh.set(b.o,a);
+    continue
+   }
+   const blocked=[b],lower=[];
+   for(const s of supports){
+    const rise=b.h-s.h;
+    if(s===b||rise>stepLimit||rise< -stepLimit)continue;
+    if(rise<=0){
+     if(s.x0<b.x1+reach&&s.x1>b.x0-reach&&s.z0<b.z1+reach&&s.z1>b.z0-reach)blocked.push(s);
+     continue
+    }
+    const dx=Math.min(b.x1,s.x1)-Math.max(b.x0,s.x0),dz=Math.min(b.z1,s.z1)-Math.max(b.z0,s.z0);
+    if(dx<0||dz<0||Math.max(dx,dz)<46)continue;
+    lower.push(s)
+   }
+   const pieces=[];
+   for(const s of lower.sort((a,b)=>b.h-a.h)){
+    const d=(b.h-s.h)/pitch;
+    const region=intersection(s,{x0:b.x0-d,x1:b.x1+d,z0:b.z0-d,z1:b.z1+d});
+    if(!region)continue;
+    let add=[region];
+    for(const cut of blocked){
+     add=add.flatMap(r=>outside(r,cut));
+     if(!add.length)break
+    }
+    pieces.push(...add);blocked.push(s)
+   }
+   if(!pieces.length){seen.set(key,null);continue}
+   const a={box:b,hi:b.o,lo:lower[0].o,pieces,axis:'rim',minX:Math.min(...pieces.map(q=>q.x0)),maxX:Math.max(...pieces.map(q=>q.x1)),left:Math.min(...pieces.map(q=>q.z0)),right:Math.max(...pieces.map(q=>q.z1))};
+   seen.set(key,a);byHigh.set(b.o,a);ramps.push(a)
+  }
+  return ramps
+ }
  function build(g){
   const arena=g.area<0&&!g.side;
   if((!g.side&&!g.geography)||g.hub||g.trial)return;
   const ramps=[];
   for(const o of g.obstacles)byHigh.delete(o);
+  const joined=g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15;
+  if(joined){
+   for(const o of g.obstacles)if(road(o))roadWorld.set(o,g);
+   ramps.push(...roads(g))
+  }
+  // Keep the original straight strips on the narrow watch, orchard and
+  // granary stairs as well as areas outside the main network.
   let prev=null;
   for(const o of g.obstacles){
-   const eligible=(!arena||o.arenaWalk)&&o.kind==='plat'&&!o.invisible&&!o.nocol&&!o.freightClimb&&!o.alarmClimb&&!o.shelfJump&&!o.shelfCatch&&(!o.bridge||o.arenaWalk)&&!o.crumbles&&!o.water&&!o.mover&&!o.cargoBracket&&(o.checkpoint||o.stairs||o.path);
+   const eligible=(!joined||o.stairs||o.granaryStair||o.orchardStair)&&!o.jumpOnly&&(!arena||o.arenaWalk)&&o.kind==='plat'&&!o.invisible&&!o.nocol&&!o.freightClimb&&!o.alarmClimb&&!o.shelfJump&&!o.shelfCatch&&(!o.bridge||o.arenaWalk)&&!o.crumbles&&!o.water&&!o.mover&&!o.cargoBracket&&(o.checkpoint||o.stairs||o.path);
    const a=prev;prev=eligible?o:null;
-   if(!a||!prev||a.w!==o.w||a.d!==o.d||a.h===o.h)continue;
+   if(!a||!prev||(joined&&road(a)&&road(o))||a.w!==o.w||a.d!==o.d||a.h===o.h)continue;
    const [lo,hi]=a.h<o.h?[a,o]:[o,a],rise=hi.h-lo.h;
    const dx=hi.x-lo.x,dz=hi.z-lo.z,along=Math.abs(dx)>Math.abs(dz);
    const axis=along?'x':'z',side=along?'z':'x',span=along?hi.w:hi.d,width=along?hi.d:hi.w;
@@ -50,11 +168,12 @@ window.BFWalkGrades=(()=>{
    const ramp={lo,axis,side,sign,start,end,left,right,base:lo.h,rise,run};
    byHigh.set(hi,ramp);ramps.push(ramp)
   }
-  attach(g.obstacles,ramps)
+  return attach(g.obstacles,ramps)
  }
  // A short approach margin permits a grounded character to walk onto a slope.
  function height(o,x,z){
   const a=byHigh.get(o);if(!a)return o.h;
+  if(a.box)return under(a,x,z)?surface(a.box,x,z):o.h;
   const side=a.side==='z'?z:x;
   if(side<a.left||side>a.right)return o.h;
   const travel=a.sign*((a.axis==='x'?x:z)-a.start);
@@ -64,6 +183,10 @@ window.BFWalkGrades=(()=>{
   const ramps=g.obstacles?.grades?.rows.get(Math.floor(z/192));if(!ramps)return -Infinity;
   let h=-Infinity;
   for(const a of ramps){
+   if(a.box){
+    if(under(a,x,z)){const y=surface(a.box,x,z);if(y<=foot+5)h=Math.max(h,y)}
+    continue;
+   }
    const side=a.side==='z'?z:x;if(side<a.left||side>a.right)continue;
    const t=a.sign*((a.axis==='x'?x:z)-a.start);
    if(t<0||t>a.run)continue;
@@ -72,5 +195,5 @@ window.BFWalkGrades=(()=>{
   }
   return h
  }
- return {build,ensure,top:height,sample}
+ return {build,ensure,top:height,sample,faces}
 })();

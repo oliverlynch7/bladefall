@@ -116,3 +116,19 @@ body:has(#overlay:not(.hide) .journal-card) #journalNotice{visibility:hidden}
 #bagPlan input{accent-color:#ffcf83;width:19px;height:19px;flex-shrink:0}
 #bagPlan label b{color:#b3f0bc}
 #ovcard .baginventory:has(#bagPlan:not([hidden])) :is(#bagItems,.bagchange){display:none}
+
+/* Compact field reference. Keep bindings and action names together. */
+#ovcard .fieldGuide .guidePair{display:flex;justify-content:space-between;align-items:center;gap:1em;border-top:1px solid #7997ac4a;padding:.46em 0;font-size:.95em;line-height:1.25}
+#ovcard .fieldGuide .guidePair b{text-align:right;color:#ffdb92}
+#ovcard .fieldGuide .bookDetail>div:has(.guidePair){width:100%}
+#ovcard .fieldGuide .bookDetail:has(.guidePair) h2{margin:.25em 0;font-size:1.45em}
+#ovcard .fieldGuide .bookDetail:has(.guidePair) p{line-height:1.4;margin:.35em 0 .85em}
+#ovcard .fieldGuide .deskTabs button:last-child{color:#f5dbab}
+#guidedLesson .lesson-actions:has(button:only-child){padding-top:3px}
+@media(max-width:1050px){
+ #ovcard .fieldGuide .deskTabs{flex-wrap:wrap}
+ #ovcard .fieldGuide .deskTabs button{min-height:34px;font-size:14px;padding:4px}
+}
+@media(max-height:760px){
+ #ovcard .fieldGuide .guidePair{padding:.29em 0}
+}

@@ -4760,3 +4760,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-28 · 2.492.0-angler
 - Bellbridge fishing now lives on the south market quay. Look for the fish sign and minimap symbol. Press E to sit, hold on a bite and release when the fish pulls.
 - Each of 23 species has a personal weight record. Five rarities affect price and celebration. Each catch grants immediate gold and independent fishing XP. Rod upgrades at 5, 12, 20 and 30 raise sale prices and improve odds.
+
+## 2026-12-28 · 2.493.0-firstlight
+- You can take your time beside Thomas. Rescue hints stay with the task, change if you step away and clear as you act. The camera tip waits until you lose sight of your target.
+- Open the Journal with J and choose How to play for searchable controls and a guide to the HUD. Closing it preserves mouse control. On arrival in Bellbridge, look for the route to Hollow Canyon and an optional city tour.

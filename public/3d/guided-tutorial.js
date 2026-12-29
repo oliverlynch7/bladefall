@@ -19,25 +19,10 @@ function stop(){
  panel?.remove();panel=null;guide=null;
 }
 const lessons={
- camera:['Look around','Drag to turn. Click the game to aim in shoulder view. Scroll to zoom.'],
- interact:['interact','When a gold button appears, use it to talk or pick something up.'],
- tracking:['journal','Follow the gold arrow. Open the quest card to see all tasks, clues and controls.'],
  vitals:['Health & mana','Red is your health. Green crosses heal you. The blue bar powers skills.'],
  dodge:['dodge','Dodge as an enemy swings. Move to choose a direction.'],
- guard:['guard','Hold to defend with a weapon that can block.'],
- jumping:['jump','Hold to jump higher. Dodge in the air to cross a gap.'],
- skills:['skill1','Your skill bar is at the bottom. Use a lit skill. Watch it refill before using it again.'],
- gear:['bag','Choose a slot in your bag to compare replacements. A star keeps an item safe from sale.'],
- advance:['Progress','The bars below your skills show hero level and class rank. Ranking up unlocks new skills.'],
- menu:['pause','Pause to change controls or free your mouse. Your journal has a full controls list.'],
- welcome:['Bellbridge','You made it through the gate. This city is your safe base while you push back the Legion.'],
- way:['interact','Use the Waystone to travel or heal. The route board marks the next road on your map.'],
- build:['Supply Crates','Earn crates by clearing regions and side adventures. At the Waystone choose Rebuild Bellbridge to fund a project.'],
- market:['Market','See the Quartermaster for gear. More people and services return as you clear the roads.'],
- games:['Games','Cross the south bridge for optional games. Follow the gold arrow to continue the story.']
+ welcome:['Bellbridge','Bellbridge is your safe base. Visit the blue Waystone to heal or choose a destination.']
 };
-const course=['camera','interact','tracking','vitals','dodge','guard','jumping','skills','gear','advance','menu'];
-const city=['welcome','way','build','market','games'];
 function start(g,lessonId,tour,finish){
  stop();if(!g)return;
  g._guidedUsed=true;
@@ -73,25 +58,138 @@ function observe(u,input){
  if(!g.hasKey)u.key=false;
  if(g._tutorialSafe&&(done.has('attack')||u.age>9||Math.hypot(p.x-u.x,p.z-u.z)>135))g._tutorialSafe=false;
 }
+// The rescue and first visit are live situations. Only optional reading tips
+// expire. A player can wait at the beam, leave its range, or skip straight ahead.
+function rescueStep(g){
+ const r=g.rescue,p=g.p,n=r.father;
+ if(!r.freed)return Math.hypot(p.x-n.x,p.z-n.z)<=109?'interact':'move';
+ if(p.x<-520)return 'escape';
+ const threats=r.guards.filter(e=>!e.dead&&e.hp>0);
+ if(!threats.length)return 'regroup';
+ return r.step>=4||threats.some(e=>e.active&&Math.hypot(e.x-p.x,e.z-p.z)<440)?'attack':'escape';
+}
+function fieldLesson(u,api){
+ const {g,done}=u,p=g.p,r=g.rescue;
+ if(p.dead||p.downed||g._visit||g._bellWar)return null;
+ if(u.only==='way'){
+  if(g.homecoming?.elapsed<9&&!g.homecoming.cut)return null;
+  const gate=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
+  if(!done.has('welcome')){
+   if(gate?.zi===1)return ['welcome',null,'Bellbridge is safe. Follow the gold arrows west past the mill to Hollow Canyon.'];
+   const road=window.BFDepartures?.routes[gate?.zi];
+   return ['welcome',null,road?'Bellbridge is your base. '+road[1]:lessons.welcome[1]];
+  }
+  if(!done.has('way')&&Math.hypot(p.x,p.z-30)<150)return ['way','interact','At the blue Waystone you can heal, travel or spend Supply Crates to rebuild Bellbridge.'];
+  return null;
+ }
+ if(!r)return null;
+ if(!r.escaped){
+  const id=rescueStep(g);
+  // Brief turns and overhead play need no camera advice. Only intervene
+  // when the player has lost every relevant target for a few seconds.
+  let behind=false;
+  if(!done.has('camera')&&(id==='move'||id==='attack')&&Number.isFinite(g.camYaw)&&api.aimView?.()){
+   const back=e=>(e.x-p.x)*Math.sin(g.camYaw)+(e.z-p.z)*Math.cos(g.camYaw)<0;
+   behind=id==='move'?back(r.father):r.guards.every(e=>e.dead||e.hp<=0||back(e));
+  }
+  if(!behind){
+   u.turnedAt=null;
+   if(u.active==='camera')done.add('camera');
+  }else{
+   u.turnedAt??=u.age;
+   if(u.age-u.turnedAt>=2.5){
+    const how=api.controller?.()?'Use the right stick':window.matchMedia?.('(pointer:coarse)').matches?'Drag on the right':document.pointerLockElement?'Move the mouse':'Click the game and move the mouse';
+    return ['camera',null,how+(id==='move'?' to look back at Thomas.':' to face the raiders behind you.')];
+   }
+  }
+  const help=u.active===id&&u.elapsed>=6;
+  if(id==='move'){
+   const near=Math.hypot(p.x-r.father.x,p.z-r.father.z);
+   return ['move','move',help?'Walk up to your father at the fallen beam. Stop when the gold action appears.':
+    near<165?'A little closer to Thomas.':'Move toward Thomas, your father.'];
+  }
+  if(id==='interact')return ['interact','interact',help?'Press once beside Thomas. You don’t need to jump or attack the beam.':'Lift the beam to free your father.'];
+  if(id==='escape')return ['escape','move',help?'Follow the gold arrow out of the house and down the path to the wounded.':'Follow Thomas outside. The neighbors need help.'];
+  if(id==='regroup')return ['regroup','move','The neighbors are safe. Meet Thomas by the village beds.'];
+  // An attack elsewhere in the house is not evidence of a hit on a raider.
+  if(!u.hit){
+   u.hit=r.guards.some(e=>e.dead||e.hp<=0||e.hp<e.maxHp);
+   if(!u.hit){
+    const close=p.weapon?.cls==='melee';
+    return ['attack','attack',help?(close?'Get close, face a raider and tap attack.':'Face a raider and tap attack to fire. Keep moving between shots.'):'Attack the raiders to protect the wounded.'];
+   }
+  }
+  if(!done.has('dodge'))return ['dodge','dodge','Move sideways and dodge as a raider swings.'];
+  if(!done.has('guard')&&api.stance?.())return ['guard','guard','Face the attacker and guard just before the hit.'];
+  return null;
+ }
+ // After the rescue, teach a system only when the player can use it.
+ if(!u.clearAt){u.clearAt=u.age;u.items=api.itemCount?.()||0}
+ if(!done.has('vitals')&&p.hp<p.maxHp)return ['vitals',null,lessons.vitals[1]];
+ const threatened=g.enemies?.some(e=>!e.dead&&e.active&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<310);
+ if(threatened){
+  if(!done.has('dodge'))return ['dodge','dodge',lessons.dodge[1]];
+  if(!done.has('skills')&&api.hasSkill?.())return ['skills','skill1','Use your first skill. Its icon lights up again when it’s ready.'];
+  return null;
+ }
+ if(g.interact||u.age<u.clearAt+2)return null;
+ if(!done.has('gear')&&(api.itemCount?.()||0)>u.items)return ['gear','bag','New gear in your bag. Compare it with what you’re wearing or use Equip Best.'];
+ if(!done.has('tracking'))return ['tracking','journal','The gold arrow points to your task. Open the Journal for clues and controls.'];
+ return null;
+}
+const fieldKeys={move:'Stick',interact:'Action',attack:'Attack',dodge:'Dodge',guard:'Guard',skill1:'Skill 1',bag:'Bag',journal:'Journal'};
+function fieldTick(u,api,dt){
+ const {g,done}=u;
+ if(g.p.weaponGuard||g.p.guardHeld)done.add('guard');
+ if(g.p.skillCd?.some(t=>t>0))done.add('skills');
+ if(u.active&&u.elapsed>=10&&!['move','interact','attack','regroup','escape'].includes(u.active))done.add(u.active);
+ if(u.only==='way'&&u.age>=42){u.finish?.();stop();return}
+ const next=fieldLesson(u,api);
+ if(!next){
+  if(u.active){suspend();u.active=null;u.elapsed=0}
+  return;
+ }
+ const [id,key,copy]=next;
+ if(id!==u.active){
+  window.BFNarration?.hide(u);panel?.querySelector('.narration-controls')?.remove();
+  u.active=id;u.elapsed=0;u.refresh=0;
+ }
+ u.refresh-=dt;
+ if(u.refresh>0&&!panel?.hidden)return;
+ u.refresh=.2;
+ const touch=window.matchMedia?.('(pointer:coarse)').matches&&!api.controller?.();
+ const keys=!key?[]:touch?[fieldKeys[key]]:[...new Set((key==='move'?['up','left','down','right']:[key]).map(k=>api.hint(k).split(' / ')[0]))];
+ if(!panel){
+  panel=document.createElement('aside');panel.id='guidedLesson';panel.setAttribute('aria-label','Field hints');
+  panel.innerHTML='<div class="hintTop"><span class="hintKeys"></span><span class="hintWords" role="status"></span><button type="button" aria-label="Dismiss hints" title="Dismiss hints" class="hintClose">&#215;</button></div><div class="lesson-actions"></div>';
+  const row=panel.querySelector('.lesson-actions');
+  function button(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;row.append(b)}
+  if(u.tour)button('Show me around',()=>{stop();u.tour()});
+  button('How to play',()=>{suspend();api.help?.()});
+  panel.querySelector('.hintClose').onclick=()=>{u.finish?.();stop()};
+  document.body.append(panel);
+ }
+ panel.hidden=false;panel.dataset.lesson=id;panel.dataset.rescue=g.rescue?'yes':'no';
+ const words=panel.querySelector('.hintWords'),group=panel.querySelector('.hintKeys');
+ if(words.textContent!==copy)words.textContent=copy;
+ if(group.dataset.labels!==keys.join(' ')){
+  group.dataset.labels=keys.join(' ');
+  group.replaceChildren(...keys.map(k=>{const el=document.createElement('kbd');el.textContent=k;return el}));
+ }
+ if(window.innerWidth<=590)document.documentElement.style.setProperty('--lesson-height',panel.offsetHeight+'px');
+ const line=id==='move'?'steps.rescue':id==='attack'?'steps.defend':null;
+ const voice=line&&window.BFNarration?.resolve(line);
+ if(voice)window.BFNarration.show(panel,voice,u,()=>guide===u&&u.active===id&&panel?.isConnected&&!panel.hidden);
+}
+
 function select(u){
  const {g,done}=u;
  if(u.only==='dash')return u.age<9?'dash':null;
- if(u.only==='way')return city.find(k=>!done.has(k))||null;
  if(u.key&&!done.has('key'))return 'key';
  if(u.only==='key')return null;
  if(g.portal&&g.trial)return done.has('exit')?null:'exit';
  if(u.skill&&!done.has('skill'))return 'skill';
  if(u.only)return null;
- if(g.rescue){
-  const r=g.rescue;
-  if(r.freed)done.add("interact");
-  if(u.age<.4)return null;
-  if(!r.freed&&!done.has('move'))return 'move';
-  if(!done.has('attack')&&r.freed&&r.guards.some(e=>e.active&&!e.dead&&e.hp>0&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<350))return 'attack';
-  if(!r.freed&&g.interact&&!done.has('interact'))return 'interact';
-  if(!r.escaped)return ['camera','tracking','vitals'].find(k=>!done.has(k))||null;
-  return course.find(k=>!done.has(k))||null;
- }
  if(!done.has('move'))return 'move';
  const nearby=g.enemies?.some(e=>!e.dead&&e.active&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<390);
  if(nearby&&!done.has('attack'))return 'attack';
@@ -99,12 +197,6 @@ function select(u){
  return basics.find(k=>!done.has(k)&&(k!=='charge'||g.p.weapon?.chg));
 }
 function keys(id,hint){
- if(lessons[id]&&id!=='dodge'||id==='dodge'&&guide?.g.rescue){
-  const key=lessons[id][0];
-  if(!/^[a-z0-9]+$/.test(key))return [key];
-  if(window.matchMedia?.('(pointer:coarse)').matches)return [{skill1:'Skill 1',interact:'Action',jump:'Jump',pause:'Pause',bag:'Bag',journal:'Journal',dodge:'Dodge',guard:'Guard'}[key]];
-  return (id==='skills'?['skill1','skill2','skill3','skill4']:[key]).map(k=>hint(k).split(' / ')[0])
- }
  if(id==='dash')return window.matchMedia?.('(pointer:coarse)').matches?[]:[hint('jump'),hint('dodge')].map(x=>x.split(' / ')[0]);
  if(window.matchMedia?.('(pointer:coarse)').matches)
   return {move:['Stick'],skill:['1'],attack:['Attack'],dodge:['Dodge'],jump:['Jump'],charge:['Attack']}[id]||[];
@@ -119,26 +211,15 @@ function draw(u,hint){
   panel.innerHTML='<div class="hintTop"><span class="hintKeys"></span><span class="hintWords" role="status"></span><button type="button" aria-label="Dismiss hints" title="Dismiss hints" class="hintClose">&#215;</button></div>';
   document.body.append(panel);
   panel.querySelector('.hintClose').onclick=()=>{guide?.finish?.();stop()};
-  if(u.g.rescue||u.only==='way'){
-   const extra=document.createElement('div');extra.className='lesson-actions';
-   const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;extra.append(b)};
-   if(u.tour)button('Show me around',()=>{stop();u.tour()});
-   button('Next ›',()=>{if(guide!==u)return;u.done.add(u.active);u.elapsed=14;window.BFNarration?.hide(u)});
-   panel.append(extra);
-  }
  }
- const home=u.g.rescue,way=u.g.hubArt?.city&&id==='way';
- const info=(home||u.only==='way')&&lessons[id],touch=window.matchMedia?.('(pointer:coarse)').matches;
- const custom=info?(touch&&id==='camera'?'Drag the open side of the screen to turn the camera.':touch&&id==='menu'?'Tap Pause for settings. Find the full guide in your journal.':info[1]):home?(id==='move'?'Move toward Thomas':'Attack the raiders'):null;
- const cue=home?(id==='move'?'rescue':'defend'):id;
- const line=info?null:window.BFNarration?.resolve('steps.'+cue);
+ const line=window.BFNarration?.resolve('steps.'+id);
  panel.hidden=false;
- panel.dataset.rescue=home?'yes':'no';
+ panel.dataset.rescue='no';
  if(panel.dataset.lesson!==id){
   panel.dataset.lesson=id;
   const cls=window.__BF3?.meta.classId;
   const technique=({mage:'Tap for fire. Hold and release for frost.',ranger:'Release at the gold glint for a perfect shot.'})[cls];
-  panel.querySelector('.hintWords').textContent=custom||(id==='charge'&&technique?technique:
+  panel.querySelector('.hintWords').textContent=(id==='charge'&&technique?technique:
    id==='dodge'&&cls==='warrior'?'Dodge through the swing, then strike.':captions[id]);
   if(!window.__BF3?.meta.reduceMotion)panel.querySelector('.hintTop').animate?.([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
  }
@@ -157,15 +238,14 @@ function tick(g,mode,dt,input,api){
  if(mode!=='play'||window.BF_LOADING?.active||window.BFPortalTravel?.blocking){suspend();return false}
  u.age+=dt;u.elapsed+=dt;
  observe(u,input);
+ if(g.rescue||u.only==='way'){fieldTick(u,api,dt);return false}
  const playing=['loading','waiting','playing'].includes(window.BFNarration?.state?.status);
- if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:u.only==='way'?12:9))u.done.add(u.active);
- if(g.rescue&&g.rescue.escaped&&course.every(k=>u.done.has(k))||u.only==='way'&&city.every(k=>u.done.has(k))){u.finish?.();stop();return false}
+ if(!playing&&u.active&&u.elapsed>(u.active==='move'?14:9))u.done.add(u.active);
  const next=select(u);
  // Record early actions at once. Let a spoken sentence land before replacing it.
  if(next!==u.active&&(!u.active||(!playing&&u.elapsed>1.45)||u.elapsed>11)){
   if(!next){
-   if(g.rescue){suspend();u.active=null}
-   else if(!g.trial||u.only||g.portal)stop();
+   if(!g.trial||u.only||g.portal)stop();
    else {suspend();u.active=null;g._tutorialSafe=false}
    return false;
   }
@@ -282,7 +362,19 @@ function map(g,mode){
 }
 
 const mapStyle=document.createElement('style');mapStyle.textContent='#localMap{width:216px!important;height:216px!important}@media(max-width:650px){#localMap{width:140px!important;height:140px!important}}';document.head.append(mapStyle);
-window.BFGuidedTutorial={start,skill,crossing,keyFound,tick,map,stop,suspend,practice:suspend,control:()=>false,back:()=>false,
+function rescueClue(g){
+ return {
+  move:'Walk toward your father at the fallen beam. The gold prompt appears when you’re close enough.',
+  interact:'Use the gold prompt beside Thomas to help him lift the beam.',
+  escape:'Head out through the opening and down the path. Your neighbors are under attack.',
+  attack:'Face the raiders near the wounded and attack. Dodge as they swing.',
+  regroup:'The path is safe. Follow Thomas to the beds in the village.'
+ }[rescueStep(g)];
+}
+window.BFGuidedTutorial={rescueClue,start,skill,crossing,keyFound,tick,map,stop,suspend,practice:suspend,control:()=>false,back:()=>false,
  get blocksPointerLock(){return false},
- get state(){return guide?{id:guide.active||'watching',title:captions[guide.active]}:null}};
+ get state(){
+  if(!guide||(!guide.active&&(guide.g.rescue||guide.only==='way')))return null;
+  return {id:guide.active||'watching',title:captions[guide.active]};
+ }};
 })();

@@ -1340,9 +1340,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2464"></script>
-<link rel="stylesheet" href="./first-play.css?v=2481">
+<link rel="stylesheet" href="./first-play.css?v=2493">
 <script src="./first-play.js?v=2481"></script>
-<script src="./guided-tutorial.js?v=2492"></script>
+<script src="./guided-tutorial.js?v=2493"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.492.0-angler';
+const VERSION3D='2.493.0-firstlight';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4526,8 +4526,8 @@ function addJournalNote(id,title,text){
   const state=adventureStoryState();journalNoticeSync();state.notes[id]={region:curZone().id,part:G.area,order:Math.max(state.revision,...Object.values(state.notes).map(n=>Number(n.order)||0))+1,title:String(title),text:String(text)};journalNoticeSync();return true;
 }
 const journalEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let _journalFrom='play';
-function closeJournal(){if(mode!=='journal')return;if(_journalFrom==='pause')openPause();else resumePlay();}
+let _journalFrom='play',_journalCaptured=false;
+function closeJournal(){if(mode!=='journal')return;if(_journalFrom==='pause')openPause();else resumePlay(_journalCaptured);}
 function discoveredOptionalTasks(){
   const state=adventureStoryState(),entry=(title,progress,done)=>({title,progress,done});
   const optional=(G.optionalMissions||[]).filter(m=>m.discovered).map(m=>entry(m.name,`${m.progress}/${m.total}`,m.done));
@@ -4567,10 +4567,40 @@ function fieldHandbook(){
  const rows=KEYACTIONS.map(({id,label})=>'<div><span>'+htmlSafe(label)+'</span><b>'+htmlSafe(controlHint(id))+'</b></div>').join('');
  return '<details class="journal-fold field-handbook"><summary>How to play · HUD &amp; controls</summary><p><b>Your hero</b> · Red is health. Blue pays for skills. Find a green cross to heal.</p><p><b>Finding your way</b> · Follow the gold arrow and check the map for paths. Stand near an object to see its action. Select this journal to revisit clues.</p><p><b>Combat</b> · Face an enemy and attack. Some weapons charge while held. Dodge as the enemy swings. A dark skill is recharging or locked. The two progress bars track your hero and your current class.</p><p><b>Equipment</b> · Open the bag and pick a slot to compare gear you can use. A star protects a favorite from sale.</p><p><b>Camera</b> · Drag to look around. In shoulder and first person click the game to aim with your mouse. Scroll to zoom. Pause to free the mouse.</p><section>'+rows+'</section></details>'
 }
+// One source of bindings for the searchable reference and the action hints.
+function fieldReference(add,esc){
+ const pad=hudInputDevice==='controller'&&!meta.padOff;
+ const touch=!pad&&window.matchMedia?.('(pointer:coarse)').matches;
+ const kit=BFSteel.kit(G.p.weapon),moves=G.p.weapon?BFField.handling(G.p.weapon,classFamilyOk(G.p.weapon),meta.autoAttack,controlKey('guard')):'';
+ const names={up:'Forward',left:'Left',down:'Back',right:'Right',interact:'Talk or use',bag:'Open bag',auto:'Auto-fight',loot:'Auto-sell gear',guard:'Weapon guard'};
+ function page(title,category,body,ids){
+  const rows=ids.map(id=>[names[id]||KEYACTIONS.find(a=>a.id===id).label,controlHint(id)]);
+  const detail=rows.map(([label,value])=>'<div class="guidePair"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
+  add('How to play',title,category,body,{detail,keywords:rows.flat().join(' ')});
+ }
+ const camera=touch?'Drag the open side of the screen to look around.':pad?'Use the right stick to look around.':'Drag to look around. In shoulder or first-person view, click the game to aim with the mouse. Scroll to zoom or change your field of view.';
+ page('Movement & camera','Basics',camera+' Hold jump to go higher. Dodge in the air to cross a gap.',
+  ['up','left','down','right','jump','dodge']);
+ page('Attack & defend','Equipped weapon',moves+'. '+(kit?'Face the incoming hit to defend.':'This weapon has no separate guard. Dodge to avoid a hit.'),
+  ['attack',...(kit?['guard']:[]),'dodge','auto']);
+ page('Quests & interactions','Finding your way','The gold arrow points toward your next task. Walk up to a person or object until the gold prompt appears. Use the button shown once. Open Quests to check your goal or Clues to reread advice.',
+  ['interact','journal','pause']);
+ page('Health, mana & skills','Reading the HUD','The red bar is health. Stand on a green cross to heal. Skills use the blue mana bar. A dim skill is recharging or unavailable. The bars below your skills track hero level and class rank. Higher class ranks unlock skills.',
+  ['skill1','skill2','skill3','skill4']);
+ page('Bag & loot','Equipment','Compare gear in your bag. Equip Best chooses items your level and class allow. Star an item to keep it safe from sale.',
+  ['bag','lootEquip','lootBag','lootSell','loot']);
+ page('Map & Bellbridge','Travel','Your arrow on the map shows which way you face. Follow the gold road markers to your next region. In Bellbridge the blue Waystone lets you heal, travel and spend Supply Crates to rebuild the city. Earn crates by clearing regions and side adventures.',
+  ['journal','interact']);
+ page('Friends & travel','Other controls','Party controls work with other players. Mount controls need a rideable dragon. Change your buttons in Settings under Controls.',
+  ['ping','partyTeleport','partyNext','emote','mount','fullscreen']);
+}
+const fieldHintAPI={hint:controlHint,aimView:()=>meta.camMode==='shoulder'||meta.camMode==='fps',help:()=>openJournal('How to play'),
+ controller:()=>hudInputDevice==='controller'&&!meta.padOff,stance:()=>BFSteel.kit(G.p.weapon),
+ hasSkill:()=>skillUnlocked(0),itemCount:()=>meta.stash?.length||0};
 function openJournal(focusId){
  if(G?.devBriar){BFBriarBeta.journal();return;}
   if(!G||!['play','pause'].includes(mode))return;
-  _journalFrom=mode;mode='journal';showGameUI(false);document.getElementById('toast')?.classList.remove('show');for(const k in input)if(typeof input[k]==='boolean')input[k]=false;
+  _journalCaptured=document.pointerLockElement===canvas;_journalFrom=mode;mode='journal';showGameUI(false);document.getElementById('toast')?.classList.remove('show');for(const k in input)if(typeof input[k]==='boolean')input[k]=false;
   if(document.pointerLockElement)document.exitPointerLock();
   const region=curZone(),campaign=isCampaignAdventure(),state=adventureStoryState(),esc=journalEscape;
   const main=campaign?(G.area<0?[{title:'Defeat '+region.boss.name,done:!!G.boss?.dead}]:areaQuests().map(q=>({title:q.d,progress:questProgressText(q),done:questDone(q)}))):[];
@@ -4579,7 +4609,9 @@ function openJournal(focusId){
     main.push({title,progress});
   }
   const optional=G.frontierId==='abbey'?[...BFSpringfall.tasks(G),...BFSpringfall.shrines.map(s=>({title:'Healer shard · '+s.label,done:meta.riftShards.includes(s.id)}))]:G.frontier?frontierRules(G).tasks(G):discoveredOptionalTasks(),active=main.filter(q=>!q.done),finished=main.concat(optional).filter(q=>q.done);
-  const supplyCard=BFFirstPlay.supplies(G);
+  const rescuing=G.rescue&&!G.rescue.escaped;
+  if(rescuing)active.splice(0,active.length,{title:BFHomeRescue.goal(G.rescue)});
+  const supplyCard=!rescuing&&BFFirstPlay.supplies(G);
   if(supplyCard&&active[0]&&/root|dressing|Mara/i.test(active[0].title))active[0]={title:BFFirstPlay.supplyStep(G)};
   const notes=Object.entries(state.notes).map(([id,n],i)=>({id,...n,sort:n.order||i})).concat(BFRoadStories.notes(meta.fieldBook,ZONES)).sort((a,b)=>b.sort-a.sort);
   const current=notes.filter(n=>n.region===region.id&&(n.part==null||n.part===G.area));
@@ -4589,7 +4621,7 @@ function openJournal(focusId){
   const names={tangle_root:'Tangle roots',dressings:'Clean dressings',gus_tools:'Gus’s tool roll','cg.coat':'Legion coat','cg.helmet':'Legion helmet','cg.papers':'Patrol papers','cg.personal':'Roland’s armor','pc.seeds':'Seed tin','sc.rudder':'Rudder','sc.sail':'Sail','sc.rope':'Ship rope','sc.bell':'Ship bell'};
   const fetchItems=campaign?areaQuests().filter(q=>q.k==='fetch'&&(G.qs[q.id]||0)>0).map(q=>[q.item||q.d,Math.min(q.n||1,G.qs[q.id])]):[];
   const data=meta.fieldBook||BFDeeds.read(),chapter=G.hub?'Bellbridge':G.areaName||region.name;
-  const tabs={'Quests':[],Clues:[],Bestiary:[],Companions:[],Records:[],Achievements:[]};
+  const tabs={'Quests':[],Clues:[],Bestiary:[],Companions:[],Records:[],Achievements:[],'How to play':[]};
   const add=(tab,title,label,body,extra={})=>tabs[tab].push({title,label,body,...extra});
   const hud=document.querySelector('#questbox:not(.hide) .qrow:not(.qdone) .qtx')?.textContent;
   if(inReturnHub()){
@@ -4598,7 +4630,7 @@ function openJournal(focusId){
    add('Quests','Explore Bellbridge','City guide','Start at the blue Waystone. Take the west road for Hollow Canyon or the north stairs for the lift. The east bridge leads to the ships.',{action:'Take the city tour',run:()=>{BFGuidedTutorial.stop();hubTutorial()}});
   }
   for(const [i,q] of active.entries()){
-   const clue=!i&&related?related.text:'';
+   const clue=rescuing?BFGuidedTutorial.rescueClue(G):!i&&related?related.text:'';
    add('Quests',!i&&hud||q.title,i?'Campaign':'Next step',clue||(!i&&hud&&hud!==q.title?q.title:'Follow the gold arrow to the next objective.'),{detail:(!i?supplyCard||'':'')+(q.progress?'<p>'+esc(q.progress)+'</p>':'')});
   }
   for(const q of optional)if(!q.done)add('Quests',q.title,'Optional',q.progress||q.hint||q.title);
@@ -4609,9 +4641,7 @@ function openJournal(focusId){
   if(carried.length)add('Quests','Quest items','Carried separately',carried.map(([id,n])=>(names[id]||id.replace(/[._]/g,' '))+' × '+n).join(' · '));
   if(riftShardJournal())add('Quests','Rift shards','This region','',{detail:riftShardJournal()});
   for(const q of finished)add('Quests',q.title,'Completed',q.progress||'Task complete.');
-  const instructions=KEYACTIONS.map(a=>a.label+'  ·  '+controlHint(a.id));
-  add('Quests','Reading the HUD','How to play','Red is health. Blue pays for skills. A green cross marks a healing pad. The gold arrow points to your next task. Press '+controlKey('interact')+' when you reach an object or person.');
-  for(let i=0;i<instructions.length;i+=6)add('Quests','Controls · '+(1+i/6),'How to play','',{detail:instructions.slice(i,i+6).map(x=>'<div>'+esc(x)+'</div>').join('')});
+  fieldReference(add,esc);
   for(const n of [related,...notes.filter(n=>n!==related)])if(n)add('Clues',n.title,ZONES.find(z=>z.id===n.region)?.name||'Discovery',n.text,{id:n.id});
   if(data.tide)add('Clues','The ninth bell','Secret',BFLostBell.hint(meta));
   for(const i of data.secrets||[])if(ZONES[i])add('Clues',ZONES[i].name,'Secret found','You uncovered the hidden encounter in '+ZONES[i].name+'.');
@@ -4682,7 +4712,7 @@ function openJournal(focusId){
   }
   let tab;
   function populate(){
-   const q=search.value.toLowerCase().trim(),rows=tabs[tab].filter(v=>[v.title,v.label,v.body].join(' ').toLowerCase().includes(q));
+   const q=search.value.toLowerCase().trim(),rows=tabs[tab].filter(v=>[v.title,v.label,v.body,v.keywords].join(' ').toLowerCase().includes(q));
    list.replaceChildren();
    for(const v of rows){const b=document.createElement('button');b.entry=v;b.innerHTML='<small>'+esc(v.label)+'</small>'+esc(v.title);b.onclick=()=>show(v);list.append(b)}
    const page=i=>{const count=5;[...list.children].forEach((b,k)=>b.hidden=Math.floor(k/count)!==i);BFDesk.pages(list,i,Math.ceil(rows.length/count),page);show(rows[i*count])};
@@ -18306,7 +18336,7 @@ function updateWorld(dt){
 
   if(mode==='studio'){ if(studio&&studio.design) designUpdate(dt); else studioUpdate(dt); return; }
   if(mode==='mirror'){ mirrorUpdate(dt); return; }
-  if(!backgroundMenuMode&&BFGuidedTutorial.tick(G,mode,dt,input,{hint:controlHint,release:releaseKeyboard}))return;
+  if(!backgroundMenuMode&&BFGuidedTutorial.tick(G,mode,dt,input,fieldHintAPI))return;
   BFEmotes.tick(G,mode,dt,input);
   if(mode!=='play') return;
   if(BFRiftWelcome.tick(G,mode,{meta,current:()=>G,hint:controlHint,spot:riftSpiritSpot,enter:()=>{mode='npc';releaseKeyboard();stopAllLoops();showOverlay(false);showGameUI(false);if(document.pointerLockElement)document.exitPointerLock();},resume:resumePlay,save:persist}))return;
@@ -19828,7 +19858,7 @@ function randomLoot(rid){ const r=Math.random();
 function regrabCam(){ acquireCameraLock(); }
 // The single menu-to-game boundary. Active play must always have the full HUD restored;
 // individual menus are allowed to hide it, but they never get to decide whether it returns.
-function resumePlay(){ pausedMenuWorld=null;mode='play'; musicForScene(); showOverlay(false); showGameUI(true); skillbarUpdate(); questUpdate(); hudUpdate(); regrabCam(); }
+function resumePlay(relock=true){ pausedMenuWorld=null;mode='play'; musicForScene(); showOverlay(false); showGameUI(true); skillbarUpdate(); questUpdate(); hudUpdate(); if(relock!==false)regrabCam(); }
 function cancelDeathTransition(){
   clearTimeout(die._timer);die._timer=null;document.getElementById('deathfade')?.remove();
 }

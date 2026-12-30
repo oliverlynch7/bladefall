@@ -4797,3 +4797,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - In Lost Canyon, follow the map and arrow to the records desk and back. Ward takes the shift orders when you return, even if you left his instructions early.
 - The south yard route leads to the foot of the scaffold. The north escort marker guides you around the holding pen and back to the group if you lose sight of them. The cover rock now stands clear of the prisoners.
 - New dispatches leave the middle of the desktop view clear. The old gate hint clears when you find the papers.
+
+## 2026-12-30 · 2.502.0-clearview
+- Objective arrows and captions stay together at low graphics quality and move clear of the map, Journal and boss bar. An off-screen Hollow Marksman is named on the marker.
+- Roof trim now disappears with the roof when it blocks the player at the south cage.

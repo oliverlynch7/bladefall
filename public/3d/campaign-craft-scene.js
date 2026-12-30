@@ -16,7 +16,19 @@ export function attachCampaignCraft(parent,w,counts){
   const records=craftModel(name,theme,options),matrix=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,yaw,0)),new T.Vector3(scale,scale,scale));
   const row={id,name,x,y,z,theme,options,triangles:records.reduce((n,r)=>n+r.tri,0)};items.push(row);
   if(dynamic){const node=createCraftModel(name,theme,options);node.position.set(x,y,z);node.rotation.y=yaw;node.scale.setScalar(scale);root.add(node);animated.push({node,step:dynamic,row});return node;}
-  for(const r of records){const cell=Math.floor(x/500)+','+Math.floor(z/500),key=cell+'|'+r.geo.uuid;if(!bins.has(key))bins.set(key,{cell,r,list:[]});bins.get(key).list.push({matrix,row});}return null;
+  // All material batches of a roof share one cutaway, including its thin ridge.
+  let roof;
+  if(name==='roof'){
+   const box=new T.Box3();
+   for(const {geo} of records){
+    if(!geo.boundingBox)geo.computeBoundingBox();
+    box.union(geo.boundingBox);
+   }
+   box.applyMatrix4(matrix);
+   const {min,max}=box;
+   roof={x:(min.x+max.x)/2,z:(min.z+max.z)/2,w:max.x-min.x,d:max.z-min.z,y0:min.y,h:max.y};
+  }
+  for(const r of records){const cell=Math.floor(x/500)+','+Math.floor(z/500),key=cell+'|'+r.geo.uuid;if(!bins.has(key))bins.set(key,{cell,r,list:[]});bins.get(key).list.push({matrix,row,roof});}return null;
  };
  const fitting=(id,name,o,extra={})=>add(id,name,o.x,o.y0||0,o.z,{w:o.w||100,h:o.h||100,d:o.d||80,...extra},o.rot||0);
  for(const [i,d]of (w.deco||[]).entries()){
@@ -211,7 +223,12 @@ export function attachCampaignCraft(parent,w,counts){
  const dummy=new T.Object3D();let triangles=0;
  for(const {cell,r,list}of bins.values()){
   const mesh=new T.InstancedMesh(r.geo,r.material,list.length);mesh.name='Craft '+list[0].row.name;mesh.castShadow=true;mesh.receiveShadow=true;
-  list.forEach(({matrix,row},i)=>{mesh.setMatrixAt(i,matrix);if(row.name!=='farm-stair')trackCampaignOccluder(occluders,mesh,i,matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);
+  list.forEach(({matrix,row,roof},i)=>{
+   mesh.setMatrixAt(i,matrix);
+   if(roof)occluders.push({mesh,index:i,matrix,hidden:false,o:roof});
+   else if(row.name!=='farm-stair')trackCampaignOccluder(occluders,mesh,i,matrix);
+  });
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh);
   const broad=list.some(({row})=>row.options.grass||row.name==='farm-stair'),[cx,cz]=cell.split(',').map(n=>(+n+.5)*500);mesh.matrixAutoUpdate=false;groups.push({mesh,cell,cx,cz,broad});triangles+=r.tri*list.length;
  }
  counts.craft={theme,models:items.length,triangles:triangles+animated.reduce((sum,a)=>sum+a.row.triangles,0),drawCalls:bins.size+animated.reduce((n,a)=>n+a.node.children.length,0),items,visibleDrawCalls:0};

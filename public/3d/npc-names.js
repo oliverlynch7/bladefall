@@ -18,7 +18,7 @@ function update(api){
  const {g,mode,project,anchor}=api;box=document.getElementById('npcNames');if(!box)return;
  if(g!==world){clear();world=g;}
  if(!g||mode!=='play'||g.hub||root.BF_LOADING?.active){box.hidden=true;return;}box.hidden=false;
- const focus=g.interact?.anchorNpc?.id,now=performance.now(),seen=new Set(),placed=[];
+ const focus=g.interact?.anchorNpc?.id,now=performance.now(),seen=new Set(),placed=api.reserved?.slice()||[];
  const sorted=entries(g).map(n=>({n,d:Math.hypot(n.x-g.p.x,n.z-g.p.z)})).filter(v=>v.d<650).sort((a,b)=>(b.n.id===focus)-(a.n.id===focus)||a.d-b.d);
  for(const {n,d}of sorted){const id=n.id;seen.add(id);let r=pool.get(id);if(!r){const el=document.createElement('div');el.className='npc-nameplate';el.setAttribute('aria-hidden','true');box.append(el);r={el,next:0};pool.set(id,r);}const a=anchor(n);if(!a){r.el.hidden=true;continue;}
   const hunt=root.BFCampaignHunts?.marker(g,g.storyState||{},id),label=hunt?'! '+n.name+(hunt==='ready'?' · Turn in':' · Hunt'):n.name;const p=project(a.x,a.y,a.z),width=Math.min(240,label.length*7+28),height=26;

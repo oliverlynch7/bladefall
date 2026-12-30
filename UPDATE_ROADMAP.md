@@ -4810,3 +4810,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - In Ruined Keep, the kitchen entrance is visible and the timber stairs meet the parapet smoothly. The overhead camera lifts over the descent, and the marker takes you down to the bell.
 - The east approach now crosses the court. The ram route takes you around its wheels after the gate opens. Grant's Journal entry points to Nell's alternatives. The prison marker keeps the key on the west route and guides the east route around the tower to the wheel.
 - The original choices, rewards and save format remain intact. Muted browser checks used assisted combat and a separate older character.
+
+## 2026-12-30 · 2.505.0-cellblock
+- Old arrival directions no longer follow you into another room. The Dungeons now point west at the foot of the stairs and retire the service door hint when you open it.
+- The lift offers a grip within working reach. Walk around the drum in either direction, then take the center aisle past the shelters once the reserve is clear.
+- Checked the transfer to The Fallen with assisted travel and combat, release and retry with keyboard input, both winding directions, alarm gating and a returning character. No changes to the optional routes, locks or save format.

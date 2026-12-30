@@ -71,11 +71,21 @@ function finish(g,title,color='#f3d394'){
  const secs=Math.floor(Math.max(0,(g.time||0)-stageStart));
  award(g,'Area cleared',title,[stageKills+' defeated',evades?evades+' perfect dodges':'',Math.floor(secs/60)+'m '+secs%60+'s'].filter(Boolean).join('   ·   '),color,.8);
 }
-function award(g,tag,title,note,color,delay=0){
+// The same world object survives campaign room changes. Only the directions
+// belong to one visit. Rewards and the area-clear result can cross the door.
+function expired(q,g){
+ const visit=q?.visit;
+ if(!visit)return false;
+ if(g.expedition!==visit)return true;
+ const f=g.storyState?.flags;
+ return !!(visit.i===3&&(f?.['lc.orders']||f?.['lc.entry']||f?.['lc.gate.fight'])||
+           visit.i===4&&f?.['rk.help']||visit.i===5&&f?.['kd.hidden']);
+}
+function award(g,tag,title,note,color,delay=0,visit=null){
  if(!g||!title)return;
  queue=queue.filter(q=>q.g===g&&q.title!==title);
  if(queue.length>=8)queue.shift();
- queue.push({g,tag,title,note,color,show:now()+delay});
+ queue.push({g,tag,title,note,color,visit,show:now()+delay});
 }
 function wreck(g,point,color='#daaa72'){
  emit(g,{type:'wreck',x:point.x,y:point.y||0,z:point.z,life:.74,color,h:23});
@@ -294,13 +304,8 @@ function frame(g,live,mp,meta,zone){
   }
  }
  const gift=$('aerthGift');
- // A queued first-visit hint may outlive Ward's request while other notices play.
- const f=g?.storyState?.flags;
- if(g?.canyon&&g.expedition?.story&&(f?.['lc.orders']||f?.['lc.entry']||f?.['lc.gate.fight'])){
-  const stale=q=>q?.g===g&&q.title===g.expedition.story[0];
-  if(queue.some(stale))queue=queue.filter(q=>!stale(q));
-  if(stale(gift._current)){giftUntil=0;gift.hidden=true;gift._current=null}
- }
+ if(queue.length&&queue.some(q=>expired(q,g)))queue=queue.filter(q=>!expired(q,g));
+ if(expired(gift._current,g)){giftUntil=0;gift.hidden=true;gift._current=null}
  const blocked=shot||root.BFFieldFocus?.busy(g)||root.BFProgressCelebration?.presenting;
  if(blocked){
   if(!gift.hidden&&time<giftUntil&&gift._current?.g===g)queue.unshift(gift._current);

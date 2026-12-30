@@ -28,6 +28,9 @@ const outcomes={
 };
 function outcome(key){return outcomes[key]||null;}
 function notice(event,before,after,object,id){
+ if(object?.key==='kd.hidden'&&!before.flags['kd.hidden']&&after.flags['kd.hidden']){
+  return {id:'kd.hidden.open',kind:'Path opened',title:'Service door opened',text:outcomes['kd.hidden']};
+ }
  const keepOpen={'rk.gate':['rk.gate','Outer gate opened'],'rk.timing':['rk.workshop','Workshop gate opened']}[object?.key];
  if(keepOpen&&!before.flags[keepOpen[0]]&&after.flags[keepOpen[0]])return {id,replaceKey:'puzzle:'+object.key,kind:'Path opened',title:keepOpen[1],text:outcomes[object.key]};
  if(event?.effects?.some(e=>e.id==='rv.supplies.balance.open')&&after.flags['rv.supplies.balance.open'])return {id,replaceKey:'puzzle:rv.supplies',kind:'Supplies lowered',title:'Hoist brake freed',text:'The counterweight rises and the food basket descends. Return to the floor and collect the supplies.'};

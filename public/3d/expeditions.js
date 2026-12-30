@@ -8,7 +8,7 @@ const maps=[
  ['High water','The canyon lift is across the chasm. Trace the freight line to its missing span.'],
  ['The hanging pens','Read the orders above the gate or take the rooftops around Ward.'],
  ['Siege of the ward','Reach Grant. The arrow tower overlooks the breach.'],
- ['The drowned cells','Follow the cell ring above the drain. Listen for the winch in the shaft.'],
+ ['The drowned cells','The prisoners are missing. Check the empty cells on the left at the bottom of the stairs.'],
  ['The white wall','Watch for rolling snow on the exposed switchback. The western ledge offers shelter.'],
  ['Under the mountain','Follow the blue seam into the laboratory. The lower passage circles behind it.'],
  ['The iron river','Free the workers to start the overhead freight line.'],
@@ -284,7 +284,7 @@ function interact(g,api){
 function tick(g,dt,api){
  if(!valid(g))return;
  const r=g.expedition,p=g.p;
- if(!r.announced&&g.time-r.at>.85&&(!g.rescue||g.rescue.escaped)){r.announced=true;api.notice(...r.story)}
+ if(!r.announced&&g.time-r.at>.85&&(!g.rescue||g.rescue.escaped)){r.announced=true;api.notice(...r.story,r)}
  const v=r.slide;if(!v)return;
  if(v.phase==='quiet'){
   if(Math.hypot(p.x-1020,p.z+3260)<640&&p.y>390&&g.time>v.time){

@@ -1104,7 +1104,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2504"></script>
+<script src="./expeditions.js?v=2505"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1136,7 +1136,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
-<script src="./aerth.js?v=2501"></script>
+<script src="./aerth.js?v=2505"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 </head>
 <body class="adventure-hud">
@@ -1259,13 +1259,13 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./briar-journey.js?v=2481"></script>
 <script src="./world-plan.js?v=2500"></script><script src="./crossroads.js?v=2500"></script>
 <script src="./briar-district.js?v=2482"></script>
-<script src="./campaign-interaction.js?v=2185"></script>
+<script src="./campaign-interaction.js?v=2505"></script>
 <script src="./hollow-cliffs.js?v=2500"></script>
 <script src="./hanging-survey.js?v=2466"></script>
 <script src="./lost-canyon.js?v=2501"></script>
 <script src="./keep-siege.js?v=2504"></script>
 <script src="./broken-walls.js?v=2504"></script>
-<script src="./prison-dungeons.js?v=2481"></script>
+<script src="./prison-dungeons.js?v=2505"></script>
 <script src="./snowbound-peaks.js?v=2481"></script>
 <script src="./deep-ice-caves.js?v=2494"></script>
 <script src="./iron-machinery.js?v=2318"></script>
@@ -1295,8 +1295,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./furnace-colossus.js?v=2483"></script>
 <link rel="stylesheet" href="./journal-notice.css?v=2201">
 <script src="./journal-notice.js?v=2481"></script>
-<script src="./puzzle-feedback.js?v=2197"></script>
-<script src="./journal-clues.js?v=2203"></script>
+<script src="./puzzle-feedback.js?v=2505"></script>
+<script src="./journal-clues.js?v=2505"></script>
 <script src="./music-score.js?v=2293"></script>
 <script src="./fallen-encounter.js?v=2483k"></script>
 <script src="./frost-officers.js?v=2491"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.504.0-breach';
+const VERSION3D='2.505.0-cellblock';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -22099,10 +22099,10 @@ function expeditionKit(){
     burst(e.x,e.y+30,e.z,'#a9dbfb',6);
    }
   },
-  notice:(title,body)=>{
+  notice:(title,body,visit)=>{
     // The rescue and the quest card already explain the first objective.
     if(G.rescue&&title===G.expedition?.story?.[0])return;
-    return window.BFSiege?.warning(G,title,body)||window.BFAerth?.award(G,G.areaName,title,body,'#ffcf83',.1);
+    return window.BFSiege?.warning(G,title,body)||window.BFAerth?.award(G,G.areaName,title,body,'#ffcf83',.1,visit);
   },
   hit:(f,x,z,name)=>hurtPlayer(Math.ceil(f*effMaxHp(G.p)),x,z,name),
   chime:()=>SFX.pickup(),dive:()=>visitTides('reef'),

@@ -17,6 +17,7 @@
   if(!g||!p||!o)return false;
   // Existing hub/boss/side-mode interfaces retain their separate interaction rules.
   if(g.hub||g.side||g.trial||g.delve||g.riftHall||g.area<0)return true;
+  if(o.key==='kd.lift.winch'&&g.prison&&!root.BFPrison.inReach(p,o))return false;
   const a={x:p.x,y:(p.y||0)+45,z:p.z},b={x:o.x,y:(o.y||0)+52,z:o.z};
   if(![a.x,a.y,a.z,b.x,b.y,b.z].every(Number.isFinite))return false;
   for(const w of g.walls||[])if(intersects(a,b,w,!!w.courtWall))return false;

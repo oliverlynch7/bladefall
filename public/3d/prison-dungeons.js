@@ -27,10 +27,11 @@ function pressState(clock,i,open=false){
 }
 const flag=(s,k)=>!!s.flags[k],live=(G,g)=>(G.enemies||[]).filter(e=>e.prisonGuard===g&&!e.dead&&e.hp>0).length;
 function ready(s){return ['kd.free','kd.transfer'].every(k=>flag(s,k))&&(!flag(s,'kd.alarm')||flag(s,'kd.stood'));}
-function quest(s,k){const owner=k?.winchOwner??k?.winch?.owner,progress=k?.winchProgress??k?.winch?.progress??0;return !flag(s,'kd.hidden')?'Follow the service marks behind the empty west cells':!flag(s,'kd.free')?(k?.guards>0?'Clear the holding-room guards · '+k.guards+' remain':'Release the prisoners at the cell lock'):!flag(s,'kd.lift.open')?(k?.rescueT<8?'Meet the prisoners at the central lift':owner?'Walk around the winch drum · '+Math.round(progress*100)+'% raised':'Board the lift and grip its winch handle'):!flag(s,'kd.transfer')?'Follow the group onto the upper shelter':!ready(s)?'Hold the upper shelter against the reserve':!flag(s,'kd.shelter')?'Choose shelter on either side or continue to The Fallen':'Follow the upper hall to The Fallen';}
+function quest(s,k){const owner=k?.winchOwner??k?.winch?.owner,progress=k?.winchProgress??k?.winch?.progress??0;return !flag(s,'kd.hidden')?(s.notes?.['kd.marks']?'Push the loose door behind the west cells':'Follow the service marks behind the empty west cells'):!flag(s,'kd.free')?(k?.guards>0?'Clear the holding-room guards · '+k.guards+' remain':'Release the prisoners at the cell lock'):!flag(s,'kd.lift.open')?(k?.rescueT<8?'Meet the prisoners at the central lift':owner?'Walk around the winch drum · '+Math.round(progress*100)+'% raised':'Board the lift and grip its winch handle'):!flag(s,'kd.transfer')?'Follow the group onto the upper shelter':!ready(s)?'Hold the upper shelter against the reserve':!flag(s,'kd.shelter')?'Choose shelter on either side or continue to The Fallen':'Follow the upper hall to The Fallen';}
 function status(G){const k=G.prison||{},w=k.winch||{};return {rescueT:k.rescueT||0,guards:live(G,'cells'),winchProgress:w.progress||0,winchOwner:w.owner||null,winchDirection:w.direction||0,winchAngle:w.angle||0,pressClock:k.pressClock||0};}
 function destination(G){
  const f=G.storyState?.flags||{},p=G.p,k=G.prison?.remote||status(G),ob=key=>(G.storyObjects||[]).find(o=>o.key===key),at=(x,z,y,navLabel)=>({x,z,y,navLabel});
+ const via=(x,z,y,label)=>({...at(x,z,y,label),journeyVia:true});
  // Return along the authored low routes, rather than pointing through their ceilings.
  const back=(name,label)=>{const a=G.prison?.walks?.[name]||[];if(!a.length)return null;let i=0,best=Infinity;for(let j=0;j<a.length;j++){const q=a[j],d=Math.hypot(q[0]-p.x,q[1]-p.z,(q[2]-p.y)*3);if(d<best){best=d;i=j;}}const q=a[Math.max(0,i-2)];return at(...q,label);};
  if(p.x>2150&&p.z>-3800)return back('deadDrain','Dry store walkway · back to the drain');
@@ -38,6 +39,10 @@ function destination(G){
  if(p.x>1230&&p.z<-1750)return back('drain','Dry ledges · back to the cells');
  if(p.y<135||p.x>760&&p.z<-3000)return back('lower','Service stair · back to the lift');
  if(!f['kd.hidden']||!f['kd.free']){
+  // The cell list is optional and lies east of the junction. Clear the end
+  // of the west wall before turning, even if the player skipped that list.
+  if(Math.abs(p.x)<340&&p.z< -550&&p.z> -935)return via(0,-990,180,'Descend to the cell block');
+  if(p.z<=-935&&p.z>=-1300&&p.x<340&&p.x> -600)return via(-700,-980,180,'West gallery');
   if(p.z> -790&&p.x> -500)return at(0,-900,180,'Descend to the cell block');
   if(p.z>=-1300&&p.x> -600)return at(-700,-900,180,'West gallery');
  }
@@ -48,7 +53,21 @@ function destination(G){
   if(p.x>-640)return at(-760,-1850,180,'Holding-room doorway');
   if(!f['kd.free']){const e=(G.enemies||[]).filter(e=>e.prisonGuard==='cells'&&!e.dead&&e.hp>0).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];return e?at(e.x,e.z,e.y,'Clear the holding-room guards'):ob('kd.free');}
  }
- if(p.y>=315&&f['kd.lift.open']){if(p.z>-2910)return at(0,-2910,360,'Upper landing');if(!f['kd.transfer'])return at(0,-3410,360,'Follow the prisoners to shelter');return p.z>-4030?at(0,-3960,360,'Release hall'):G.portal||G.goalPos;}
+ // The handle itself is the release action, not a destination to chase.
+ if(k.winchOwner&&Math.hypot(p.x-WINCH.x,p.z-WINCH.z)<130)return null;
+ if(p.y>=315&&f['kd.lift.open']){
+  if(p.z> -2850)return via(0,-2910,360,'Upper landing');
+  if(!f['kd.transfer'])return p.z> -3350?via(0,-3410,360,'Follow the prisoners to shelter'):null;
+  if(!ready(G.storyState))return p.z> -3250?via(0,-3410,360,'Defend the upper shelter'):null;
+  // The two shelters are optional. Stay between the barricades instead
+  // of taking the graph's larder detour or stopping short of the gate.
+  const hall=(x,z)=>via(x,z,360,'Release hall');
+  if(p.z> -3550&&p.x>250&&p.z< -3320)return hall(281,-3565);
+  if(p.z> -3655&&p.z<=-3450&&Math.abs(p.x)>160)return hall(0,-3565);
+  if(p.z> -3730)return hall(0,-3860);
+  const exit=G.portal||G.goalPos;
+  return exit&&{...exit,journeyVia:true,navLabel:'Exit to The Fallen'};
+ }
  if(p.x<-835)return at(-760,-1850,180,'Leave through the holding-room doorway');
  if(p.z<-2830&&Math.abs(p.x)<250)return at(p.x<0?-420:420,-3000,180,'Gallery around the lift shaft');
  if(Math.abs(p.x)>250&&p.z<-2180)return at(p.x<0?-420:420,-2080,180,'Lower boarding dock');
@@ -65,9 +84,31 @@ const liftHeight=t=>{
  const phase=(t-24)%14;
  return phase<3?360:phase<7?360-180*(phase-3)/4:phase<10?180:180+180*(phase-10)/4;
 };
-function moveLift(G,m){if(!m||!G.prison)return;const y=liftHeight(G.prison.rescueT),p=G.p;if(p.onGround&&Math.abs(p.y-m.h)<4&&Math.abs(p.x-m.x)<m.w/2+p.r*.4&&Math.abs(p.z-m.z)<m.d/2+p.r*.4)p.y+=y-m.h;m.px=m.x;m.py=m.h;m.h=y;const drum=G.obstacles.find(o=>o.prisonWinch);if(drum){drum.y0=y;drum.h=y+65;}const handle=G.storyObjects?.find(o=>o.key==='kd.lift.winch');if(handle){const w=G.prison.winch,angle=w.angle;handle.x=WINCH.x+Math.cos(angle)*WINCH.r;handle.z=WINCH.z+Math.sin(angle)*WINCH.r;handle.y=y;handle.label=w.owner?'Release the winch handle':'Grip the winch handle · walk around the drum';}}
+function moveLift(G,m){if(!m||!G.prison)return;const y=liftHeight(G.prison.rescueT),p=G.p;if(p.onGround&&Math.abs(p.y-m.h)<4&&Math.abs(p.x-m.x)<m.w/2+p.r*.4&&Math.abs(p.z-m.z)<m.d/2+p.r*.4)p.y+=y-m.h;m.px=m.x;m.py=m.h;m.h=y;const drum=G.obstacles.find(o=>o.prisonWinch);if(drum){drum.y0=y;drum.h=y+65;}const handle=G.storyObjects?.find(o=>o.key==='kd.lift.winch');if(handle)positionHandle(handle,G.prison.winch,y);}
 function apply(G,p){G.prison.remote=p;G.prison.rescueT=p.rescueT;G.prison.winch.progress=p.winchProgress||0;G.prison.winch.owner=p.winchOwner||null;G.prison.winch.direction=p.winchDirection||0;G.prison.winch.angle=p.winchAngle||0;G.prison.pressClock=p.pressClock||0;moveLift(G,G.movers.find(m=>m.prisonLift));}
-function grip(G,actor,position){const k=G.prison,w=k.winch;if(flag(G.storyState,'kd.lift.open')||k.rescueT<7.99||w.owner&&w.owner!==actor)return false;if(w.owner){w.owner=null;w.lastAngle=null;return true;}w.owner=actor;w.pendingAngle=0;w.lastAngle=Math.atan2(position.z-WINCH.z,position.x-WINCH.x);w.angle=w.lastAngle;w.travel=w.progress*Math.PI*2;return true;}
+// The prompt, host and operating check share the same handle and ring.
+function inReach(p,handle){
+ if(!p||!handle)return false;
+ const r=Math.hypot(p.x-WINCH.x,p.z-WINCH.z);
+ return r>=56&&r<=122&&Math.abs((p.y||0)-handle.y)<=50&&Math.hypot(p.x-handle.x,p.z-handle.z)<=55;
+}
+function grip(G,actor,position){
+ const k=G.prison,w=k.winch;
+ if(!flag(G.storyState,'kd.free')||flag(G.storyState,'kd.lift.open')||k.rescueT<7.99||w.owner&&w.owner!==actor)return false;
+ if(w.owner){release(G,actor);return true;}
+ const handle=G.storyObjects.find(o=>o.key==='kd.lift.winch');
+ if(!inReach(position,handle))return false;
+ w.owner=actor;w.pendingAngle=0;
+ w.lastAngle=Math.atan2(position.z-WINCH.z,position.x-WINCH.x);
+ w.angle=w.lastAngle;w.travel=w.progress*Math.PI*2;
+ positionHandle(handle,w,handle.y);
+ return true;
+}
+function positionHandle(handle,w,y){
+ handle.x=WINCH.x+Math.cos(w.angle)*WINCH.r;
+ handle.z=WINCH.z+Math.sin(w.angle)*WINCH.r;
+ handle.y=y;handle.label=w.owner?'Release the winch handle':'Grip the winch handle · walk around the drum';
+}
 function release(G,actor){if(G.prison?.winch?.owner===actor){G.prison.winch.owner=null;G.prison.winch.lastAngle=null;}}
 function build(a){const {G,seg,plat,solid,spawn}=a;for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];Object.assign(G,{haz:null,canyonWind:null,thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,bonusPortal:null,bonusActive:false,vertical:true});
 G.prison={rescueT:0,wet:0,walks:{},paths,pressClock:0,presses:[],pressHitUntil:0,winch:{progress:0,owner:null,lastAngle:null,direction:0,travel:0,angle:0}};G.keepPrisoners=[];G.areaName='Ruined Keep · The Dungeons';G.campaignLayout={revision:2196,zone:'keep',area:1};
@@ -106,7 +147,7 @@ for(const [type,x,z,y,group]of [['grunt',-970,-1980,180,'cells'],['caster',-1220
 G.bounds={minX:-1800,maxX:2800,minZ:-5150,maxZ:700};G.progressEnd=-4900;G.startPos={x:0,z:300};G.lastSafe={x:0,z:300,y:300};G.portalPos={x:0,z:-4700,y:360};G.goalPos={...G.portalPos};Object.assign(G.p,{x:0,z:300,y:300,vy:0});
 }
 function sync(a){const {G,state:s,openWay}=a,f=s.flags;
- if(G.prison)for(const [flag,ids]of [['kd.hidden',['kd.roster','kd.marks','inspect.kd.hidden']],['kd.free',['inspect.kd.free']],['kd.lift.open',['kd.rescue','kd.lift','inspect.kd.lift.winch']],['kd.deep.open',['kd.depth','inspect.kd.press.brake']]])if(f[flag]&&!G.prison['notice.'+flag]){G.prison['notice.'+flag]=true;for(const id of ids)root.BFJournalNotice?.queue.dismiss(id);}
+ if(G.prison)for(const [flag,ids]of [['kd.hidden',['kd.roster','kd.marks','inspect.kd.hidden']],['kd.free',['kd.hidden.open','inspect.kd.free']],['kd.lift.open',['kd.rescue','kd.lift','inspect.kd.lift.winch']],['kd.transfer',['kd.rescue','kd.lift']],['kd.deep.open',['kd.depth','inspect.kd.press.brake']]])if(f[flag]&&!G.prison['notice.'+flag]){G.prison['notice.'+flag]=true;for(const id of ids)root.BFJournalNotice?.queue.dismiss(id);}
  const feedback=(key,text)=>{const o=G.storyObjects.find(o=>o.key===key);if(o)o.blockedText=text;},k=G.prison?.remote||status(G);
  feedback('kd.hidden','Follow the service marks behind the empty west cells.');
  feedback('kd.free',k.guards?'Defeat the holding-room guards before releasing the prisoners.':'Open the hidden service entrance behind the west cells first.');
@@ -114,8 +155,12 @@ function sync(a){const {G,state:s,openWay}=a,f=s.flags;
  feedback('kd.lift.winch',!f['kd.free']?'Free the hidden prisoners before using the lift.':k.rescueT<8?'Wait for the prisoners to board the central lift, then grip its winch handle.':'Board the central lift, grip the handle, and walk around its drum.');
  feedback('kd.press.brake','Raise the prisoner lift first. The lower works are an optional route to a Rift Shard.');
  feedback('kd.return',!f['kd.keepsake']?"Speak to Sly about the missing locket first.":'Free the hidden prisoners before returning the locket to its owner\'s bundle.');
- if(s.notes['kd.rescue'])s.notes['kd.rescue'].text=f['kd.transfer']?'The prisoners reached the upper shelter. Follow the upper hall to The Fallen. The lift keeps cycling if you need to return.':f['kd.lift.open']?'The lift is raised. Follow the prisoners onto the upper shelter; the lift will keep cycling afterward.':'The hidden prisoners are free. Meet them on the central lift, grip its winch handle, and walk around the drum to raise everyone to shelter.';
- if(s.notes['kd.lift'])Object.assign(s.notes['kd.lift'],{title:'Lift winch plate',text:f['kd.lift.open']?'The lift is raised. It cycles between the lower dock and upper shelter after the group arrives, so you can return or bring a late companion up.':'Grip the handle on the lift and walk around its drum; one full turn raises the platform. Letting go lowers it for another try.'});
+ // On transfer the existing shelter note takes over. Do not put an
+ // earlier boarding instruction back at the front of the queue.
+ if(s.notes['kd.rescue'])Object.assign(s.notes['kd.rescue'],f['kd.lift.open']?
+  {title:'Lift raised',text:'Follow the prisoners onto the upper landing. The lift keeps running if you need to return.'}:
+  {title:'Get them to the lift',text:'Meet the prisoners on the central lift. Grip the handle and walk one full circle around the drum to raise the platform.'});
+ if(s.notes['kd.lift'])Object.assign(s.notes['kd.lift'],{title:'Lift winch plate',text:f['kd.lift.open']?'The lift now runs between the lower dock and the upper shelter. You can return or bring a late companion up.':'Grip the handle on the lift and walk around its drum; one full turn raises the platform. Letting go lowers it for another try.'});
  if(s.notes['kd.depth'])Object.assign(s.notes['kd.depth'],{title:f['kd.deep.open']?'Counterweight presses stopped':'Counterweight press warning',text:f['kd.deep.open']?'The presses are locked overhead. The lower gate is open; a Rift Shard lies beyond it.':'The old presses drop in turns. Watch each warning lamp, cross when its plate rises, and wait in the clear floor between them. The emergency brake past the third press stops the machine and opens the shard gate.'});
  if(s.notes['kd.drain'])s.notes['kd.drain'].text='Pairs of scratches follow the old dry route. Three scratches mark unused turns. Jump between the raised stones where the walkway is broken. If you fall, the current returns you to the drain entrance.';
  G.obstacles=G.obstacles.filter(o=>!o.prisonBlock||!({hidden:f['kd.hidden'],holdingExit:f['kd.free'],release:ready(s),depth:f['kd.deep.open']}[o.prisonBlock]));
@@ -126,8 +171,8 @@ function tick(a,dt){const {G,state:s,host,complete,toast,operator,hurt}=a,k=G.pr
  if(host&&flag(s,'kd.free')){
   if(k.rescueT<8)k.rescueT=Math.min(8,k.rescueT+dt);
   else if(!flag(s,'kd.lift.open')){
-   if(w.owner){const p=operator,r=p&&Math.hypot(p.x-WINCH.x,p.z-WINCH.z),angle=p&&Math.atan2(p.z-WINCH.z,p.x-WINCH.x),lift=G.movers.find(m=>m.prisonLift),handle=G.storyObjects.find(o=>o.key==='kd.lift.winch');
-    if(!p||p.dead||p.downed||p.hp<=0||r<56||r>122||Math.abs((p.y||0)-lift.h)>50||Math.hypot(p.x-handle.x,p.z-handle.z)>55){w.owner=null;w.lastAngle=null;toast('The handle slips free. The lift lowers so you can try again.');}
+   if(w.owner){const p=operator,angle=p&&Math.atan2(p.z-WINCH.z,p.x-WINCH.x),handle=G.storyObjects.find(o=>o.key==='kd.lift.winch');
+    if(!inReach(p,handle)||p.dead||p.downed||p.hp<=0){w.owner=null;w.lastAngle=null;toast('The handle slips free. The lift lowers so you can try again.');}
     else {let delta=angle-w.lastAngle;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;w.lastAngle=angle;
      if(Math.abs(delta)<.25){w.angle=angle;
       // Ignore the few centimetres of approach inertia before choosing a winding direction.
@@ -179,5 +224,5 @@ const m=G.movers.find(m=>m.prisonLift);if(m){for(const dx of [-135,135])for(cons
  }
 for(const n of G.storyNpcs){const pending=n.id==='walter'?!f['kd.walter.met']:!f['kd.sly.reward'];if(pending){bx(n.x,n.y+86,n.z,5,15,5,'#ddc185');bx(n.x,n.y+74,n.z,5,4,5,'#ddc185');}}
 }
-root.BFPrison={paths,drainJumpSegments,build,ready,quest,status,destination,available,sync,tick,actors,prisonerPath,shards,draw,moveLift,apply,grip,release,liftHeight,WINCH,pressState,PRESS_Z,SIGNS};if(typeof module!=='undefined')module.exports=root.BFPrison;
+root.BFPrison={paths,drainJumpSegments,build,ready,quest,status,destination,available,sync,tick,actors,prisonerPath,shards,draw,moveLift,apply,inReach,grip,release,liftHeight,WINCH,pressState,PRESS_Z,SIGNS};if(typeof module!=='undefined')module.exports=root.BFPrison;
 })(typeof window!=='undefined'?window:globalThis);

@@ -168,9 +168,9 @@ function valid(g){return g?.expedition?.scene===g?.enemies&&g?.expedition&&!g.vo
 // Follow the walkable lines to the next bend. The story target remains intact for
 // the journal. Keep the route graph out of save data and multiplayer snapshots.
 const networks=new WeakMap();
-function graph(r,bridge){
+function graph(r,bridge,yard){
  const nodes=[],connect=(a,b)=>{a.links.push(b);b.links.push(a)};
- const roads=r.lines.slice();
+ const roads=yard?root.BFLostCanyon.yardLanes:r.lines.slice();
  if(r.i===2&&bridge)roads.push({points:[[0,-2450,0],[0,-3050,0]]});
  if(r.i===14&&bridge)roads.push({points:r.paths.bridge});
  for(const line of roads){
@@ -189,7 +189,7 @@ function graph(r,bridge){
    }
   }
  }
- const g={bridge,nodes};networks.set(r,g);return g;
+ const g={bridge,nodes,yard};networks.set(r,g);return g;
 }
 function closest(nodes,o){
  let best,d=Infinity;
@@ -225,8 +225,11 @@ function guide(g,t){
  }
  if(r.i===15||t.journeyVia||gap(t,p)<310||t.clueId&&gap(p,t)<590)return t;
  const bridge=r.i===2?!!f['hp.bridge']:r.i===14?!!f['cg.bridge.open']:false;
+ // Above the first bracket use the authored signal point, not a road underneath it.
+ const yard=!!(r.i===3&&g.canyon&&f['lc.rescue']&&p.z< -1200&&root.BFLostCanyon?.yardLanes);
+ if(yard&&(p.y>=45||t.y>=45))return t;
  let net=networks.get(r);
- if(!net||bridge!==net.bridge)net=graph(r,bridge);
+ if(!net||bridge!==net.bridge||yard!==net.yard)net=graph(r,bridge,yard);
  const end=closest(net.nodes,t),start=closest(net.nodes,p);
  if(!start||!end||end===start)return t;
  if(end!==net.goal)trace(net,end);

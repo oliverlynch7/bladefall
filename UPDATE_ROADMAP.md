@@ -4792,3 +4792,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - In Hollow Canyon, Caleb’s replies stay in view beside his optional hunt on desktop. The refuge trader gives him room.
 - Follow the gold arrow and minimap around the bends to the cart. Both wait for the cart to stop and the bridge to finish lowering.
 - The lower road stays separate from the sloped Wreck spur. Moved obstructions out of the freight approach, high trestle and lookout turn.
+
+## 2026-12-30 · 2.501.0-yard
+- In Lost Canyon, follow the map and arrow to the records desk and back. Ward takes the shift orders when you return, even if you left his instructions early.
+- The south yard route leads to the foot of the scaffold. The north escort marker guides you around the holding pen and back to the group if you lose sight of them. The cover rock now stands clear of the prisoners.
+- New dispatches leave the middle of the desktop view clear. The old gate hint clears when you find the papers.

@@ -1104,7 +1104,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2500"></script>
+<script src="./expeditions.js?v=2501"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1119,7 +1119,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
-<script src="./campaign-siege.js?v=2495"></script>
+<script src="./campaign-siege.js?v=2501"></script>
 <script src="./siege-art.js?v=2489"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
@@ -1132,11 +1132,11 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toast,#inventoryDock,#aerthGift,#adventureSkills,#bLMB,#bSpace,#bDodge,#bAttack,#bGuard,#bJump,#bAuto,#bSk0,#bSk1,#bSk2,#bSk3){visibility:hidden!important}
 @media(max-width:640px){#spillwayHint{top:17%;width:max-content;padding:4px 10px}}
 </style>
-<script src="./fieldcraft.js?v=2491"></script>
+<script src="./fieldcraft.js?v=2501"></script>
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
-<script src="./aerth.js?v=2491"></script>
+<script src="./aerth.js?v=2501"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 </head>
 <body class="adventure-hud">
@@ -1262,7 +1262,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-interaction.js?v=2185"></script>
 <script src="./hollow-cliffs.js?v=2500"></script>
 <script src="./hanging-survey.js?v=2466"></script>
-<script src="./lost-canyon.js?v=2481"></script>
+<script src="./lost-canyon.js?v=2501"></script>
 <script src="./keep-siege.js?v=2467"></script>
 <script src="./broken-walls.js?v=2481"></script>
 <script src="./prison-dungeons.js?v=2481"></script>
@@ -1340,9 +1340,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2499"></script>
-<link rel="stylesheet" href="./first-play.css?v=2500">
+<link rel="stylesheet" href="./first-play.css?v=2501">
 <script src="./first-play.js?v=2481"></script>
-<script src="./guided-tutorial.js?v=2500"></script>
+<script src="./guided-tutorial.js?v=2501"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.500.0-cliffroad';
+const VERSION3D='2.501.0-yard';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3566,7 +3566,7 @@ function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:
 // Journal defaults to J and N. Only the previous default pair is migrated.
 // Live Briar opening. Authored actions are shared; inventory and reward receipts stay personal.
 let briarBook=null,briarPending=null,briarSequence=0;
-async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':['iron-halls','great-furnace'].includes(id)?'2469':id==='snowbound-peaks'?'2468':['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2479':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
+async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='lost-canyon'?'2501':id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':['iron-halls','great-furnace'].includes(id)?'2469':id==='snowbound-peaks'?'2468':['broken-walls','prison-dungeons'].includes(id)?'2467':id==='briar-foundation'?'2479':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
 const briarReady=Promise.all(['briar-foundation','rift-hall','hollow-cliffs','lost-canyon','broken-walls','prison-dungeons','snowbound-peaks','deep-ice-caves','iron-halls','great-furnace','shipwreck-shore','thunder-cliffs','palace-courtyard','sky-library','sunspire-orb','castle-gates','long-ascent','final-king','return-visits'].map(loadStoryBook)).then(books=>{briarBook={...books[0],npcs:Object.assign({},...books.map(b=>b.npcs)),nodes:Object.assign({},...books.map(b=>b.nodes)),events:Object.assign({},...books.map(b=>b.events))};return briarBook}).catch(e=>{console.warn(e);return null});
 function inBlackWoods(){return isCampaignAdventure()&&G.zone===0&&G.area===1;}
 function inLongAscent(){return isCampaignAdventure()&&G.zone===7&&G.area===1;}

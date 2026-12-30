@@ -394,7 +394,7 @@ function map(g,mode){
  }
  const objective=mentor||(g.frontier&&g.goalPos)||window.BFPartyNavigation?.target?.(g)||g.portal;
  // Follow the same bend as the gold arrow. Keep the distant quest target for the Journal.
- const pin=g.cliffs&&window.BFExpedition?window.BFExpedition.guide(g,objective):objective;
+ const pin=(g.cliffs||g.canyon)&&window.BFExpedition?window.BFExpedition.guide(g,objective):objective;
  marker(pin,mentor?'#6ff1c8':'#ffe047',mentor?9:7,true);
  if(mentor){let [x,y]=xy(mentor);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>138){x*=138/d;y*=138/d;}c.save();c.translate(x,y);c.rotate(-turn);c.font='bold 13px system-ui';const k=Math.min(1,138/Math.max(1,d)),labelY=ry*k< -115?19:-14;c.textAlign=rx*k< -110?'left':rx*k>110?'right':'center';c.lineWidth=4;c.strokeStyle='#101923';c.fillStyle='#6ff1c8';c.strokeText('Mentor',0,labelY);c.fillText('Mentor',0,labelY);c.restore();}
  c.restore();c.save();c.translate(mid,mid);c.rotate(mapHeading-(p.yaw||0));c.fillStyle='white';c.beginPath();c.moveTo(0,-11);c.lineTo(-7,7);c.lineTo(0,3);c.lineTo(7,7);c.fill();c.restore();

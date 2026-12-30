@@ -170,3 +170,14 @@ body:has(#overlay:not(.hide) .journal-card) #journalNotice{visibility:hidden}
  #hubDialogue .hub-dialogue-panel:has(.quest-facts)>*{flex-shrink:0}
  #hubDialogue .quest-facts-list{order:1}
 }
+
+/* Leave the action and the player visible when Road stories posts a new letter. */
+@media(min-width:960px){
+ body.adventure-hud #aerthGift.road-dispatch:not([hidden]){
+  top:clamp(12px,3vh,35px);width:min(460px,calc(100vw - 660px));box-sizing:border-box;
+  padding:9px 15px;gap:2px;background:linear-gradient(90deg,#081421cc,#081421f5,#081421cc);
+  border-block:1px solid color-mix(in srgb,var(--gift) 60%,transparent);border-radius:5px
+ }
+ #aerthGift.road-dispatch:before,#aerthGift.road-dispatch:after{display:none}
+ #aerthGift.road-dispatch strong{font-size:clamp(18px,1.5vw,23px)}
+}

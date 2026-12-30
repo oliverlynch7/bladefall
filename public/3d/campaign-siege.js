@@ -40,7 +40,7 @@ function install(g,party){
  switch(s.i){
   case 1: for(const q of [[-413,-1020],[-643,-1440],[-611,-1790],[-345,-2700],[2275,-1480]])prop('fern',...q);break;
   case 2: prop('crag',-1174,-1035);prop('crag',-832,-1500);prop('crag',-705,-3720);break;
-  case 3: prop('crag',-958,-1860);prop('crag',810,-3445);break;
+  case 3: prop('crag',-958,-1860);prop('crag',1050,-3650);break;
   case 4: prop('brazier',764,-959,160);prop('brazier',-416,-3640);break;
   case 5: prop('chain',-1070,-2050,180);prop('chain',-30,-3070,0);break;
   case 6: prop('shelter',-2010,-1372,220);prop('shelter',-18,-4520,740);break;

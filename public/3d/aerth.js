@@ -95,6 +95,7 @@ function drop(g,o,tier,col,x,y,z){
 }
 function mark(g,tag,title,note,color){
  const host=$('aerthGift');host.replaceChildren();
+ host.classList.toggle('road-dispatch',tag==='New dispatch'||(g.canyon&&title===g.expedition?.story?.[0]));
  for(const [t,txt] of [['small',tag],['strong',title],['span',note]])if(txt){const c=document.createElement(t);c.textContent=txt;host.append(c)}
  host.style.setProperty('--gift',color);host.hidden=false;
 }
@@ -293,6 +294,13 @@ function frame(g,live,mp,meta,zone){
   }
  }
  const gift=$('aerthGift');
+ // A queued first-visit hint may outlive Ward's request while other notices play.
+ const f=g?.storyState?.flags;
+ if(g?.canyon&&g.expedition?.story&&(f?.['lc.orders']||f?.['lc.entry']||f?.['lc.gate.fight'])){
+  const stale=q=>q?.g===g&&q.title===g.expedition.story[0];
+  if(queue.some(stale))queue=queue.filter(q=>!stale(q));
+  if(stale(gift._current)){giftUntil=0;gift.hidden=true;gift._current=null}
+ }
  const blocked=shot||root.BFFieldFocus?.busy(g)||root.BFProgressCelebration?.presenting;
  if(blocked){
   if(!gift.hidden&&time<giftUntil&&gift._current?.g===g)queue.unshift(gift._current);

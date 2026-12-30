@@ -14,6 +14,17 @@
   return:[[2400,-3420,0],[2500,-3980,100],[2050,-4360,220],[1250,-4500,180],[600,-4380,60],[0,-4400,0]],
   exit:[[0,-3900,0],[0,-4560,0],[-330,-4760,0],[-290,-5020,0],[0,-5180,0]]
 };
+ // Navigation follows the walkable edges of the pens. The cliff roads alone
+ // meet only at the shelter, so tracing them from the south lock sends the
+ // player around the entire ravine to reach the adjacent scaffold.
+ const yardLanes=[
+  [[-440,-1450],[-390,-1750],[-540,-1890],[-780,-1985],[-988,-1900]],
+  [[-390,-1750],[260,-1710],[640,-1810],[725,-2110],[980,-2220],[1040,-2320]],
+  [[-440,-1450],[-1070,-1720],[-988,-1900],[-1070,-2230],...paths.west.slice(3)],
+  [[1040,-2320],[1110,-2480],[875,-2710],[1110,-2980],[950,-3180],[665,-3250],[640,-3415]],
+  [[665,-3250],[850,-3350],[850,-3750],[600,-4050],[0,-3900]],
+  [[665,-3250],[425,-3330],[420,-3710],[0,-3900]]
+ ].map(points=>({points:points.map(([x,z])=>[x,z,0])}));
  const cages={south:{x:-780,z:-2120,y:0},north:{x:640,z:-3550,y:0},extra:{x:-2200,z:-2300,y:90}};
  const alarmJumps=[[990,-2320,0],[865,-2400,58],[750,-2490,116],[635,-2505,174],[525,-2440,180],[395,-2490,180],[280,-2580,180]];
  const signalPosts=[[-520,-1690],[-490,-2450],[-780,-2780],[1050,-2740],[910,-3300]];
@@ -53,6 +64,29 @@
  }
  function status(G){const c=G.canyon;return {northActive:!!c.northActive,northT:c.northT||0,northWave:c.northWave||0,northRetryT:c.northRetryT||0,northHp:[...(c.northHp||[NORTH_HP,NORTH_HP])],northHitT:c.northHitT||0,northWaiting:c.northWaiting||'',northPursuers:(G.enemies||[]).filter(e=>e.canyonEscortWave&&!e.dead&&e.hp>0).length};}
  function requestedOrders(s){return s.cursors?.ward?.trail?.includes('lc.ward.rules')}
+ // The open pen still has bars along both sides and the back. Go through
+ // the opening when inside, and keep a moving escort on the walk outside.
+ function northTurn(p,t){
+  if(!t||Math.abs(p.x-640)>390||Math.abs(p.z+3550)>445)return t;
+  // Allow 30 units beyond the bars for feet and for turning at speed.
+  const side=q=>q.x<505?-1:q.x>775?1:0;
+  const end=q=>q.z< -3675?-1:q.z> -3425?1:0;
+  const turn=(x,z)=>({x,z,y:0,journeyVia:true,navLabel:t.navLabel||t.label});
+  const a=side(p),b=end(p),c=side(t),d=end(t);
+  if(!a&&!b){
+   if(p.z< -3645)return turn(p.x,-3800);
+   if(Math.abs(p.x-640)>105)return turn(p.x<640?432:848,p.z);
+   return turn(640,-3300);
+  }
+  if(!c&&!d)return northTurn(p,turn(640,-3340));
+  if(a&&a===c||b&&b===d)return t;
+  // Turn well clear of the corner before following the next side.
+  if(a&&d)return turn(640+a*208,-3550+d*250);
+  if(b&&c)return turn(640+c*208,-3550+b*250);
+  const sx=a||c||Math.sign(p.x+t.x-1280)||1;
+  const sz=b||d||Math.sign(p.z+t.z+7100)||1;
+  return turn(640+sx*208,-3550+sz*250);
+ }
  function destination(G){
   const f=G.storyState?.flags||{},c=G.canyon?.remote||G.canyon,obj=k=>G.storyObjects.find(o=>o.key===k),npc=id=>G.storyNpcs.find(n=>n.id===id);
   const nearest=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-G.p.x,a.z-G.p.z)-Math.hypot(b.x-G.p.x,b.z-G.p.z))[0];
@@ -60,36 +94,45 @@
   const signal=()=>G.p.y<45?{x:990,z:-2320,y:0,navLabel:'Signal scaffold · climb here'}:obj('lc.alarm');
   // Ward and the records desk are opposite one another across a drop.
   // Guide both legs along the elevated walk, then through the open gate.
-  const {x,z}=G.p||{},west={x:-420,z:-380,y:180,navLabel:'West walk'},landing={x:-55,z:-310,y:220,navLabel:'Lift landing'};
+  const {x,z}=G.p||{},west={journeyVia:true,x:-420,z:-380,y:180,navLabel:'West walk'},landing={journeyVia:true,x:-55,z:-310,y:220,navLabel:'Lift landing'};
   if(!f['lc.entry']){
    const survey=root.BFSurvey?.guide(G);if(survey)return survey;
    if(f['lc.gate.fight'])return guarded('gate',obj('lc.gate'));
    if(!f['lc.orders']&&requestedOrders(G.storyState)){
     if(x> -205&&z< -430)return landing;
     if(x> -340)return west;
-    return obj('lc.orders');
+    return {...obj('lc.orders'),journeyVia:true};
    }
    if(f['lc.orders']&&x< -280&&z< -435)return west;
    if(f['lc.orders']&&x< -128)return landing;
-   return npc('ward');
+   const ward=npc('ward');
+   return f['lc.orders']&&ward?{...ward,journeyVia:true}:ward;
   }
   if(!f['lc.rescue']){
    if(Math.abs(x)<260&&z> -1240)return {x:0,z:-1370,y:10,navLabel:'Through the holding gate'};
    return npc('ruth');
   }
   if(f['lc.north.open']&&!f['lc.north']){
-   if(!c?.northActive)return obj('lc.cage.north');
+   if(!c?.northActive)return northTurn(G.p,{...obj('lc.cage.north'),navLabel:'Return to the north cage'});
    const n=nearest((G.canyonPrisoners||[]).filter(n=>n.group==='north'||n.follow==='north'));
    const enemy=nearest(enemies.filter(e=>e.canyonEscortWave));
-   return enemy&&n&&Math.hypot(n.x-G.p.x,n.z-G.p.z)<500?{x:enemy.x,z:enemy.z,y:enemy.y||0,navLabel:'Protect the prisoners'}:n;
+   const near=n&&Math.hypot(n.x-x,n.z-z)<500;
+   const aim=enemy&&near?{x:enemy.x,z:enemy.z,y:enemy.y||0,navLabel:'Protect the prisoners'}:
+    n&&{...n,navLabel:near?'Follow the prisoners':'Rejoin the prisoners'};
+   return northTurn(G.p,aim);
   }
   if(f['lc.alarm.called']&&!f['lc.alarm'])return signal();
   // The north cage is across a ravine. Return along the scaffold before turning north.
-  if(f['lc.alarm']&&f['lc.south']&&!f['lc.north']&&z< -2140&&z> -2930&&x> -280){
-   if(x<910&&z> -2770)return {x:980,z:-2410,y:0,navLabel:'Descend the signal scaffold'};
-   if(x>530&&z> -2840)return {x:1000,z:-2910,y:0,navLabel:'Follow the east ledge'};
+  if(G.p.y>=45&&f['lc.alarm']&&f['lc.south']&&!f['lc.north']&&z< -2140&&z> -2930&&x> -280){
+   if(x<910&&z> -2770)return {journeyVia:true,x:980,z:-2410,y:0,navLabel:'Descend the signal scaffold'};
+   if(x>530&&z> -2840)return {journeyVia:true,x:1000,z:-2910,y:0,navLabel:'Follow the east ledge'};
   }
-  if(!f['lc.south']||!f['lc.north']){const o=nearest(['south','north'].filter(k=>!f['lc.'+k]).map(k=>obj('lc.cage.'+k)));return o?guarded(o.guardGroup,o):null;}
+  if(!f['lc.south']||!f['lc.north']){
+   const o=nearest(['south','north'].filter(k=>!f['lc.'+k]).map(k=>obj('lc.cage.'+k)));
+   if(!o)return null;
+   const goal=guarded(o.guardGroup,o);
+   return o.guardGroup==='north'?northTurn(G.p,goal):goal;
+  }
   return !f['lc.alarm']?signal():!f['lc.escape']?obj('lc.escape'):G.portal||G.goalPos;
  }
  function escortLive(G){return G.enemies.some(e=>e.canyonEscortWave&&!e.dead&&e.hp>0);}
@@ -289,5 +332,5 @@
   if(!root.__CANYON_JOURNEY_ART)for(const [x,z]of signalPosts){const lit=f['lc.alarm.called']&&!f['lc.alarm'];bx(x,141,z,54,12,18,lit?'#ffb85e':f['lc.alarm']?'#91cbaa':'#9b876a');if(lit)bx(x,158+Math.sin(t*5+x)*5,z,20,22,20,'#ffe09a');}
   for(const n of G.storyNpcs){const on=n.id==='ruth'?!f['lc.rescue']||f['lc.extra']&&!f['lc.reward']:!f['lc.entry'];if(on){const c=n.id==='ruth'&&f['lc.extra']?'#ace0b5':'#e6c483';bx(n.x,n.y+84,n.z,5,13,5,c);bx(n.x,n.y+73,n.z,5,4,5,c);}}
  }
- const api={build,sync,tick,draw,guards,available,quest,destination,ready,shards,visualKey,paths,freightJumps,alarmJumps,signalPosts,signs,gatePosts,northSpacing,northRoute:NORTH_ROUTE,cartAt,northAt,status,actors,target,hitEscort};root.BFLostCanyon=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={build,sync,tick,draw,guards,available,quest,destination,ready,shards,visualKey,paths,yardLanes,freightJumps,alarmJumps,signalPosts,signs,gatePosts,northSpacing,northRoute:NORTH_ROUTE,cartAt,northAt,status,actors,target,hitEscort};root.BFLostCanyon=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

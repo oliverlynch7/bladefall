@@ -331,7 +331,13 @@ function scatter(g,floor){
   if(shape==='crate'&&list.length%6===2&&[0,1,5].includes(g.zone)&&
     ![...g.obstacles,...(g.walls||[])].some(o=>abs(o.x-x)<o.w/2+55&&abs(o.z-z)<o.d/2+44)&&
     [-45,45].every(i=>abs(floor(x+i,z,0,y+5)-y)<5))shape='stall';
-  list.push({x,y,z,kind,shape});
+  // Keep the rescue doorway and the prisoners' first turn free of breakables.
+  // Retain the same slot and material for the party's shatter event.
+  const cage=g.canyon?.cages?.north;
+  const inDoor=cage&&abs(x-cage.x)<140&&z>cage.z&&z<cage.z+335;
+  if(inDoor&&abs(floor(cage.x-160,cage.z,0,y+5)-y)<5){
+   list.push({x:cage.x-160,y,z:cage.z,kind,shape:'crate'});
+  }else list.push({x,y,z,kind,shape});
   if(list.length>=20)break;
  }
 }

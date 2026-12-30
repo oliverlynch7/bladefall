@@ -20,13 +20,50 @@ const latchReady=clock=>{let t=clock%5;if(t<0)t+=5;return t>.15&&t<2.25;};
 // One definition for the warning and the actual spawn, including its side and height.
 function waveEntry(wave,flank=-1){const time=[0,1.5,11,21][wave]||0,side=wave%2?flank:-flank,z=Math.max(-2900,Math.min(-1850,-1650-time/30*1250-250));return {side,z,x:side*430};}
 function warning(k){if(!k||k.retryT>0||k.away>.1)return null;const wave=(k.waves||0)+1,at=[0,1.5,11,21][wave];return at!=null&&k.elapsed>=at-1.5&&k.elapsed<at?{wave,...waveEntry(wave,k.flank)}:null;}
+// Read the local route from position. Choosing another entrance or helping a
+// co-op partner never records a separate objective or unlocks the gate.
+function kitchenRoute(g,f){
+ const {x,y,z}=g.p,via=(x,z,y,navLabel)=>({x,z,y,navLabel,journeyVia:true});
+ if(!f['rk.arrow']){
+  if(y>=315&&x< -292&&z> -1130&&z< -830&&(z<=-874||x> -645)){
+   const winch=g.storyObjects.find(o=>o.key==='rk.inside');
+   if(winch)return {...winch,navLabel:winch.label,journeyVia:true};
+  }
+  if(x< -505&&z< -330&&z> -970){
+   if(z> -485||z> -548&&x> -672)return via(-727,-511,3,'Go past the hearth to the stairs');
+   return via(-727,-908,333,'Climb the scullery stairs');
+  }
+ }else if(f['rk.gate']&&x< -68&&y>5&&z< -555&&z> -1284){
+  if(z> -850&&x< -640)return via(-727,-908,333,'Climb the scullery stairs');
+  if(z> -976&&(x< -396||z> -946))return via(-378,-963,333,'Cross to the inner stairs');
+  return via(-147,-1284,0,'Go down the stairs to the breach bell');
+ }
+}
+function gateRoute(g,f){
+ if(!g?.sortie||!f['rk.help']||f['rk.breach.start'])return;
+ const cart=g.sortie.cart;
+ if(!f['rk.arrow']&&!f['rk.ram']&&g.p.y<50){
+  const ram=g.storyObjects.find(o=>o.key==='rk.ram');
+  if(ram&&Math.hypot(g.p.x-ram.x,g.p.z-ram.z)<ram.range)
+   return {...ram,navLabel:ram.label,journeyVia:true};
+ }
+ // Once the ram stops, its wheels still block the shortest line to the bell.
+ if(cart&&f['rk.arrow']){
+  const {x,y,z}=g.p,dx=x-cart.x,dz=z-cart.z;
+  if(y<50&&Math.abs(dx)<200&&dz> -cart.d/2-20&&dz<400){
+   const behind=dz>cart.d/2&&Math.abs(dx)<cart.w/2+36;
+   return {x:cart.x+(dx>20?135:-135),y:0,z:cart.z+(behind?110:-107),
+    navLabel:'Go around the ram',journeyVia:true};
+  }
+ }
+ return kitchenRoute(g,f);
+}
 function destination(G){
  const f=G.storyState?.flags||{},k=G.keep?.remote||status(G),p=G.p,ob=key=>G.storyObjects.find(o=>o.key===key),near=a=>a.filter(Boolean).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
  const guards=group=>near(G.enemies.filter(e=>e.keepGuard===group&&!e.dead&&e.hp>0));
  if(!f['rk.help'])return G.storyNpcs.find(n=>n.id==='grant');
+ const via=gateRoute(G,f);if(via)return via;
  if(!f['rk.arrow']&&G.sortie){
-  if(p.x<-505&&p.z<-330&&p.z>-970&&p.y<315)return {x:-727,y:12,z:p.z>-550?-553:-862,navLabel:'Scullery stairs'};
-  if(p.x< -292&&p.y>=315&&p.z> -1130)return ob('rk.inside');
   if(f['rk.ram']&&p.x<345&&p.x>-280)return {x:44,z:root.BFKeepSiege.ramZ(G.sortie)+88,y:0,navLabel:'Push from behind the ram'};
  }
  if(!f['rk.arrow']){if(p.y<100&&p.z<=-870)return {x:267,z:p.z< -1030?-970:-730,y:0,navLabel:'Return around the arrow post'};
@@ -37,17 +74,21 @@ function destination(G){
  if(!f['rk.breach.done']){if(k.retryT>0||k.away>0)return {x:0,z:-1900,y:0,navLabel:'Return to protect the prisoners'};if(k.elapsed>=30){const e=guards('breach');if(e)return {x:e.x,z:e.z,y:e.y,navLabel:'Clear the remaining attackers'};}const z=-1650-Math.min(1,(k.elapsed||0)/30)*1250;return Math.hypot(p.x,p.z-z)>360?{x:0,z,y:0,navLabel:'Protect the escaping group'}:null;}
  if(!f['rk.cells']){
   const wheel=ob('rk.wheel');
-  // Lead the player around the east tower and up the stairs. The old
-  // approach marker stayed underfoot until the player climbed another 60.
-  if(p.x>600&&p.z<=-2590&&p.y>=32){
-   const stair=(x,z,y)=>({x,z,y,navLabel:'Battlement stairs to the gate wheel'});
+  // Follow the low entry and round the tower before turning east. The
+  // upper walk overlaps these stairs, so height alone flips the marker
+  // between the top landing and the wheel as the player moves across it.
+  const stair=(x,z,y)=>({x,z,y,journeyVia:true,navLabel:'Battlement stairs to the gate wheel'});
+  if(p.x>300&&p.x<670&&p.z<=-2400&&p.z> -2700)return stair(712,-2470,33);
+  if(p.x>600&&p.z<=-2400&&p.y>=32){
    if(p.z> -2740)return stair(786,-2780,72);
-   if(p.z> -2850||p.x<965&&p.y<120)return stair(1030,-2910,110);
-   if(p.z> -3140&&p.y<155)return stair(1120,-3180,144);
+   if(p.z> -2850||p.x<965&&p.y<120)return stair(1030,-3045,144);
+   if(p.z> -3140)return stair(1030,-3180,160);
   }
   if(p.y>120&&p.x>350)return wheel;
   const key=ob('rk.key'),approach={x:760,z:-2700,y:60,navLabel:'Battlement stairs · gate wheel'};
-  if(near([key,approach])===approach)return approach;
+  // The west road leads to the guards. The straight-line distance to the
+  // eastern stair foot used to advertise the wheel while walking west.
+  if(p.x>300&&near([key,approach])===approach)return approach;
   const e=guards('post');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Guard post · jail key'}:key;
  }
  return G.portal||G.goalPos;
@@ -56,7 +97,9 @@ const live=(G,group)=>(G.enemies||[]).filter(e=>e.keepGuard===group&&!e.dead&&e.
 function status(G){const k=G.keep||{};return {flank:k.flank,clock:k.clock,elapsed:k.elapsed,away:k.away,waves:k.waves,escortHp:[...(k.escortHp||[ESCORT_HP,ESCORT_HP,ESCORT_HP])],retryT:k.retryT||0,escortHitT:k.escortHitT||0,arrow:live(G,'arrow'),post:live(G,'post'),breach:live(G,'breach'),trial:live(G,'trial'),trialSpawned:k.trialSpawned,trialWarn:k.trialWarn||0};}
 function available(key,G,remote){const s=remote||status(G);if(key==='rk.arrow')return !s.arrow;if(key==='rk.key')return !s.post;if(key==='rk.timing')return latchReady(s.clock);return true;}
 function ready(s){return s.flags['rk.breach.done']&&s.flags['rk.cells'];}
-function quest(s,k){const f=s.flags;return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']&&f['rk.ram']?'Walk behind the ram · stay by the crossbar':!f['rk.arrow']&&f['rk.sapper']?'Choose a breach · ram, scullery stairs or arrow post':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'The group retreated. Return to the bell to try again':k?.away>.1?'Stay in the breach court to protect the group':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
+function quest(s,k,g){
+ const f=s.flags,via=gateRoute(g,f);if(via)return via.navLabel;
+ return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']&&f['rk.ram']?'Walk behind the ram · stay by the crossbar':!f['rk.arrow']&&f['rk.sapper']?'Choose a breach · ram, scullery stairs or arrow post':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'The group retreated. Return to the bell to try again':k?.away>.1?'Stay in the breach court to protect the group':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
 
 function target(G,e,fallback){
  if(!e.keepEscort||!G.storyState?.flags?.['rk.breach.start']||G.storyState.flags['rk.breach.done']||(G.keep?.remote||G.keep)?.retryT>0)return fallback;

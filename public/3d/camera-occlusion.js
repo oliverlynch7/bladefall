@@ -65,7 +65,10 @@ function overview(world,target,desired,last,dt=0){
   for(const o of group||[]){
    if((group===world.doors&&o.open)||o.disabled||o.cameraSolid===false||!(o.w>0&&o.d>0))continue;
    const top=(o.h??96)-target.y;
-   if(top<=-24||(o.y0||0)>target.y+7)continue;
+   if(top<=-24)continue;
+   // When looking back up a flight, the next planks are above the hero
+   // but connected to their feet. Lift over them like a continuous slope.
+   if((o.y0||0)>target.y+7&&(!o.deckProfile||target.y<window.BFWalkGrades.top(o,target.x,target.z)))continue;
    const front=o.z-o.d*.5-7-target.z;
    if(front>dz+110||front<=-o.d-14)continue;
    const side=Math.abs(o.x-target.x)-o.w*.5-7;

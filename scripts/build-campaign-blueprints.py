@@ -47,9 +47,9 @@ dict(title='Hollow Pass · Lost Canyon',module='lost-canyon.js',main=['arrival',
  review='Finishing pass implemented: signed service roads avoid cage footprints and return before the escape gate. Fitted cage sides are solid, the escort clears the doorway, and forced-entry guards approach from the accessible ramp. Detailed signal winch, cut cable and lanterns show the alarm state. Three entries, ground routes, both climbs, escort damage/retry, old save and local co-op checked; human pacing remains unverified.'),
 dict(title='Ruined Keep · Broken Walls',module='broken-walls.js',main=['arrival','arrow','west','east','exit'],
  idea='A real fortress: outer court, breach court and inner ward inside stepped curtain walls. The optional workshop and battlements have identifiable entrances.',
- steps=[('grant','Find Grant','Meet him in the outer court, below the arrow post.'),('rk.arrow','Silence the arrow post','Use the east climb; the retaining wall stops a ground-level shortcut.'),('rk.gate','Open the side gate','Return to the court and release Grant.'),('rk.breach','Hold the breach','Defend the escaping group across the damaged wall opening.'),('rk.key','Enter the prison','Take the guard key or climb the battlement to its wheel.'),('exit','Descend to the cells','The cell stair sits inside the inner ward.')],
+ steps=[('grant','Find Grant','Meet him in the outer court. Use the east stairs, push the ram or climb past the hearth to the west winch.'),('rk.arrow','Silence the arrow post','Use the east climb; the retaining wall stops a ground-level shortcut.'),('rk.gate','Open the side gate','Return to the court and release Grant.'),('rk.breach','Hold the breach','Defend the escaping group across the damaged wall opening.'),('rk.key','Enter the prison','Take the guard key or climb the battlement to its wheel.'),('exit','Descend to the cells','The cell stair sits inside the inner ward.')],
  branches=[('rk.wheel','Battlement alternative','An upper loop rejoins at the dungeon gate.'),('rk.tools','Seized workshop','Enter through the workshop door and recover tools inside a real room.'),('rk.wall','Old wall and sealed chamber','Climb the bell route, follow the old wall and unbar the chamber from the far side.')],
- protect='Side walls must meet the quest gates. The workshop has one purposeful entrance. Preserve the bell climb and upper wheel as real elevation choices.',
+ protect='Keep the western kitchen entrance and both flights clear. Cross the court between Grant and the eastern climb. Side walls must meet the quest gates. The workshop has one purposeful entrance. Preserve the bell climb and upper wheel as real elevation choices.',
  review='Broken Walls finishing pass verified: full-scale courts retain both prison routes and optional climbs. Bell moved beside the escape lane; six towers have collision, with the breach pair moved clear of the battlement stairs. Joined paving, six signs, visible mechanisms and exact latch timing guide the journey. Physical traversal, live prisoner damage/retry, local host/guest progression and a genuine previous-version save passed. Human pacing and new-player comprehension remain untested.'),
 dict(title='Ruined Keep · The Dungeons',module='prison-dungeons.js',main=['entry','west','hidden','ringWest','ringEast','exit'],
  idea='A cell block, hidden holding room, lift shaft, upper refuge and lower service works. Floor layers matter more than the overhead silhouette.',
@@ -332,6 +332,20 @@ def crossing_routes(m):
     ]
 
 
+def keep_approaches(m):
+    m['journey'] = ('Meet Grant in the outer court. Push the ram, cross the court to the arrow post or '
+                    'climb through the kitchens to the winch and follow the inner walk down to the bell. '
+                    'Protect the prisoners, then use the jail key or gate wheel.')
+    for path in [
+        [0,[-305,-430,0],[-529,-455,0],[-727,-525,3],[-727,-566,3],[-727,-852,333],[-727,-915,333],
+         [-369,-912,333],[-378,-976,333],[-147,-1284,0],[-210,-1850,0]],
+        [0,[-305,-430,0],[-300,-160,0],[-65,-165,0],[339,-170,20],[410,-220,23]],
+        [0,[455,-2550,3],[712,-2470,33],[786,-2780,72],[1030,-3045,144],[1030,-3180,160],[650,-3650,200]],
+        [0,[-305,-430,0],[-132,-523,0],[44,-565,0],[44,-717,0],[-91,-695,0],[-91,-912,0],[0,-1100,0]],
+    ]:
+        if path not in m['ways']:
+            m['ways'].append(path)
+
 def build_room_atlas(capture):
     """Refresh the standalone field atlas from a local capture. No server at review time."""
     pages = json.loads(Path(capture).read_text(encoding='utf-8'))
@@ -342,6 +356,8 @@ def build_room_atlas(capture):
         assert m['i'] == i // 2, m['title']
         m['journey'] = ROOM_TOPOLOGY[i] + ' ' + ROOM_JOURNEYS[i]
         m['protected'] = PLANS[i]['protect']
+        if i == 4:
+            keep_approaches(m)
     for i, m in enumerate(p for p in pages if p['kind'] == 'Side'):
         m['journey'] = SIDE_TOPOLOGY[i]
     # Keep the approaches and counterplay visible before walking the physical builds.

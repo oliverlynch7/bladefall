@@ -4805,3 +4805,8 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.503.0-crossing
 - In the Hollow Marksman fight, walk up either outer slope, take the diagonal path or circle the jump stones to the inner turn. The lower trail runs beneath the east perch. The high landing is clear of a decorative post.
 - Walkable ramps now follow the floor shown on screen. The broken span still needs a jump. The winch, cover and exit conditions are unchanged.
+
+## 2026-12-30 · 2.504.0-breach
+- In Ruined Keep, the kitchen entrance is visible and the timber stairs meet the parapet smoothly. The overhead camera lifts over the descent, and the marker takes you down to the bell.
+- The east approach now crosses the court. The ram route takes you around its wheels after the gate opens. Grant's Journal entry points to Nell's alternatives. The prison marker keeps the key on the west route and guides the east route around the tower to the wheel.
+- The original choices, rewards and save format remain intact. Muted browser checks used assisted combat and a separate older character.

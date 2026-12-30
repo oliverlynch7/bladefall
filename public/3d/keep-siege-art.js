@@ -4,9 +4,13 @@ let active;
 function siege(art,g,k){
  const {mesh,person}=art;
  mesh(({box,drum,rail,gem})=>{
-  for(const [i,{x,z,h,w,d}] of k.boards.entries()){
-   box(deep,x,h-10,z,w,10,d-1);box(i%2?ash:oak,x,h-3,z,w,6,d-1);
-   for(const side of [-1,1])box(honey,x+side*(w/2-8),h+.4,z,4,1,7);
+  for(const [i,{x,z,h,w,d,pitch}] of k.boards.entries()){
+   // Rotate around each plank's upper face so the tread meets the next one
+   // at the same height as the shared walk surface, even on the diagonal.
+   const angle=-Math.atan(pitch),cos=Math.cos(angle),sin=Math.sin(angle),span=d/cos;
+   box(deep,x,h-10*cos,z-10*sin,w,10,span,angle);
+   box(i%2?ash:oak,x,h-3*cos,z-3*sin,w,6,span-.6,angle);
+   for(const side of [-1,1])box(honey,x+side*(w/2-8),h+.4*cos,z+.4*sin,4,1,7,angle);
   }
   // Oven with glowing grate and staggered brickwork, copper pans on hooks.
   box(iron,-852,45,-568,74,90,118);
@@ -39,9 +43,9 @@ function siege(art,g,k){
    rail(oak,[x,55,-567],[x,380,-861],5);
    for(let j=0;j<5;j++)box(deep,x,37+j*75,-576-65*j,9,55,9);
   }
-  box(iron,-365,363,-925,20,61,40);
-  drum(honey,-365,398,-920,45,36,45,0,0,1.57);
-  for(const dx of [-17,17])drum(iron,dx-365,398,-920,56,6,56,0,0,1.57);
+  box(iron,-365,363,-875,20,61,40);
+  drum(honey,-365,398,-875,45,36,45,0,0,1.57);
+  for(const dx of [-17,17])drum(iron,dx-365,398,-875,56,6,56,0,0,1.57);
   // Bow slit atop the arrow post, paper plan at the fork.
   for(const z of [-910,-844])box(brick,556,178,z,38,65,40);
   box(band,555,220,-876,46,17,119);
@@ -49,7 +53,7 @@ function siege(art,g,k){
   for(let j=0;j<3;j++)box(oak,-118+j*9,45,-518,3,1,j===1?32:18);
   gem(red,-120,45,-536,9,6,9);
  });
- const chain=mesh(({rail})=>{rail(honey,[-353,397,-921],[-213,164,-930],4);rail(iron,[-340,406,-921],[-197,167,-930],3)});
+ const chain=mesh(({rail})=>{rail(honey,[-353,397,-876],[-213,164,-930],4);rail(iron,[-340,406,-876],[-197,167,-930],3)});
  const cart=mesh(({box,rail,drum,gem})=>{
   for(const side of [-1,1]){
    const x=side*49;

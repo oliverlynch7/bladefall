@@ -96,7 +96,8 @@ function install(g){
   landmark('winch',-1620,-2360,0,1.3);
   ride('Ride the empty cage','cage',[1190,-507,285],[924,-1740,0],155);
  }else if(i===4){
-  landmark('siege',-600,-445,0);landmark('siege',460,265,0);
+  // Leave the scullery door and its camera approach clear.
+  landmark('siege',460,265,0);
   // The west sally port opens with the existing gate.
   ride('Ambush the prison convoy','convoy',[-124,-2440,0],[-124,-3080,0],0,'rk.breach.done');
   ride('Grapple to the battlements','line',[610,-1990,0],[1120,-3180,144],200,'rk.breach.done');
@@ -172,6 +173,8 @@ function graph(r,bridge,yard){
  const nodes=[],connect=(a,b)=>{a.links.push(b);b.links.push(a)};
  const roads=yard?root.BFLostCanyon.yardLanes:r.lines.slice();
  if(r.i===2&&bridge)roads.push({points:[[0,-2450,0],[0,-3050,0]]});
+ // Grant and the arrow post share a court south of the locked gate.
+ if(r.i===4)roads.push({points:[[-300,-160,0],[-65,-165,0],[339,-170,20],[410,-220,23]]});
  if(r.i===14&&bridge)roads.push({points:r.paths.bridge});
  for(const line of roads){
   const ps=line.points;

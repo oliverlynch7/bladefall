@@ -9,9 +9,16 @@ const near=(p,x,z,y,r)=>alive(p)&&Math.abs(p.y-y)<65&&Math.hypot(p.x-x,p.z-z)<r;
 function install(g){
  const k=g.sortie={area:g.area,scene:g.enemies,age:0,push:0,bolt:0,volley:0,down:false,boards:[],posts:[],actors:[],seen:new Set(),march:0,defense:0,shelter:0,rescue:0};
  function add(key,label,x,z,y=0,range=93){g.storyObjects.push({key,label,x,y,z,range,kind:'sortie'})}
- function floor(x,z,h,w,d){
-  k.boards.push({x,z,h,w,d});
-  g.obstacles.push({kind:'plat',x,z,h,w,d,y0:h-15,slab:15,invisible:true,sortie:true});
+ // Both flights and the landing use a single longitudinal profile. A foot
+ // overlaps several planks at once, but they agree on its height at that Z.
+ function floor(x,z,h,w,d,deckProfile,pitch=0){
+  k.boards.push({x,z,h,w,d,pitch});
+  g.obstacles.push({kind:'plat',x,z,h,w,d,y0:h-15,slab:15,invisible:true,sortie:true,deckProfile});
+ }
+ function flight(profile,i,x,dx,width){
+  const [z0,h0]=profile[i],[z1,h1]=profile[i+1],n=22;
+  const dz=(z1-z0)/n,dh=(h1-h0)/n;
+  for(let j=0;j<n;j++)floor(x+j*dx,z0+(j+.5)*dz,h0+(j+.5)*dh,width,Math.abs(dz),profile,dh/dz);
  }
  function cover(x,z,y,w,d,h){
   k.posts.push({x,z,y,w,d,h});
@@ -29,10 +36,11 @@ function install(g){
   // A grounded hearth, rising service stair, level parapet and inner descent.
   cover(-851,-568,0,75,118,104);
   cover(-584,-586,0,63,146,57);
+  const profile=[[-566,3],[-852,333],[-976,333],[-1284,0]];
   floor(-728,-489,3,290,172);
-  for(let j=0;j<22;j++)floor(-727,-576-j*13,15*(j+1),141,14);
-  floor(-574,-914,333,468,124);
-  for(let j=0;j<22;j++)floor(-378+j*11,-983-j*14,316-j*15,130,16);
+  flight(profile,0,-727,0,141);
+  floor(-574,-914,333,468,124,profile);
+  flight(profile,2,-378,11,130);
  }else if(g.area===1){
   add('kd.signal.blue','Hoist the blue fork',-470,-2035,180,85);
   add('kd.signal.red','Hoist the red square',-310,-2035,180,78);

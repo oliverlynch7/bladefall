@@ -56,7 +56,7 @@ function tick(g,mode,hidden=false,at=now(),enabled=true){
   if(distance(g.p,e)<2000){queue('enemyrelease_'+e.type);queue('enemyhurt_'+e.type);const keys=e.bruteOrchard?['brute_charge','brute_slam']:e.marksmanCrossing?['marksman_volley']:e.fallenDuel?['fallen_thrust','fallen_sweep']:e.frostOfficer?['officer_'+e.frostOfficer]:e.furnaceColossus?['furnace_slam','furnace_sweep','furnace_vents']:e.marbleGuardian?['marble_hammer','marble_sweep','marble_fall']:e.finalKing?['king_sweep','king_line','king_burst','king_wave']:[];for(const key of keys)queue('bossrelease_'+key);}
   if(!continuing||!prev||!prev.active||!curr.active)continue;
   if(curr.key&&(curr.key!==prev.key||curr.seq!==prev.seq))emit('bossrelease_'+curr.key,e,g,at);
-  if(!e.boss&&!curr.key&&((curr.melee>0&&prev.melee<=0)||(curr.shot>prev.shot+.01)||(curr.charge>0&&prev.charge<=0)))emit('enemyrelease_'+e.type,e,g,at);
+  if(!e.boss&&!e.ceKind&&!curr.key&&((curr.melee>0&&prev.melee<=0)||(curr.shot>prev.shot+.01)||(curr.charge>0&&prev.charge<=0)))emit('enemyrelease_'+e.type,e,g,at);
   if(curr.hp<prev.hp&&at-prev.hurt>=2){if(emit('enemyhurt_'+e.type,e,g,at))curr.hurt=at;}
  }
  const waveTypes=new Set();for(const wave of g.shockwaves||[]){if(waves.has(wave)||wave.delay>0)continue;waves.add(wave);if(continuing&&wave.fxType&&!waveTypes.has(wave.fxType)){waveTypes.add(wave.fxType);emit('enemyrelease_'+wave.fxType,wave,g,at);}}

@@ -3,12 +3,12 @@
 <head><link rel="stylesheet" href="./portal-travel.css?v=2292"><script src="./portal-travel.js?v=2486"></script><link rel="stylesheet" href="./arena-setup.css?v=2274"><script src="./save-safety.js?v=2229"></script>
 <script src="./skill-sfx.js?v=2277"></script>
 <script src="./world-signature-sfx.js?v=2324"></script>
-<script src="./combat-detail-sfx.js?v=2281"></script>
+<script src="./combat-detail-sfx.js?v=2499"></script>
 <script src="./companion-sfx.js?v=2326"></script>
 <script src="./rich-sfx-data.js?v=2327"></script>
 <script src="./rich-sfx.js?v=2327"></script>
 <script src="./coop-audio.js?v=2444"></script>
-<script src="./enemy-warning-sfx.js?v=2277"></script>
+<script src="./enemy-warning-sfx.js?v=2499"></script>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="./narration.css?v=2287"><script src="./onboarding-script.js?v=2437"></script><script src="./narration.js?v=2437"></script>
 <script src="./menu-shortcuts.js?v=2420u"></script>
@@ -1339,7 +1339,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./homecoming.js?v=2487"></script>
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
-<script src="./company-lines.js?v=2464"></script>
+<script src="./company-lines.js?v=2499"></script>
 <link rel="stylesheet" href="./first-play.css?v=2493">
 <script src="./first-play.js?v=2481"></script>
 <script src="./guided-tutorial.js?v=2498"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.498.0-windward';
+const VERSION3D='2.499.0-clearcues';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -2101,11 +2101,15 @@ function pumpSkillFx(){while(_skillFxActive<3&&_skillFxQueue.length){const key=_
  }).catch(()=>_skillFxRetry.set(key,Date.now()+30000)).finally(()=>{_skillFxActive--;_skillFxJobs.delete(key);pumpSkillFx();});}}
 function warmSkillFx(){if(actx&&meta.secretSense)queueSkillFx('abyssal_pulse');if(!actx||typeof c2CurSkills!=='function')return;for(const kind of ['player','class']){const key=rewardSoundKey(kind);if(key)queueSkillFx(key);}try{for(const sk of c2CurSkills()||[])if(sk)queueSkillFx('skillcast_'+sk.id);}catch(_){}}
 const _fxLoop={};
-function playFx(key,volMul){
+function playFx(key,volMul,pan){
   if(meta.actionDetailAudio===false&&Object.hasOwn(window.BFRichSfx?.definitions||{},key))return null;
   if(meta.combatDetailAudio===false&&Object.hasOwn(window.BFCombatDetailSfx?.definitions||{},key))return null; if(window.BFSkillSfx?.blocksFile(key))return null; window.BFCoopAudio?.file(key,volMul);if(FXDEF[key]?.lazy&&!FXBUF[key])queueSkillFx(key);if(!sOn()) return null; const d=FXDEF[key],buf=FXBUF[key]; if(!d||!buf) return null;
   try{ const s=actx.createBufferSource(); s.buffer=buf; const g=actx.createGain(); g.gain.value=(d.v||0.4)*(d._norm||1)*(volMul==null?1:volMul)*(window.BFCoopAudio?.gain??1);
-    s.connect(g); g.connect(fxBus||master); s.start(); return {s,g}; }catch(e){ return null; } }
+    let out=fxBus||master;
+    if(Number.isFinite(pan)&&pan!==0&&actx.createStereoPanner){
+      try{const node=actx.createStereoPanner();node.pan.value=Math.max(-1,Math.min(1,pan));node.connect(out);out=node;}catch(_){} // Center on older audio devices.
+    }
+    s.connect(g); g.connect(out); s.start(); return {s,g}; }catch(e){ return null; } }
 function loopFx(key,volMul){ if(!sOn()||_fxLoop[key]) return; const d=FXDEF[key],buf=FXBUF[key]; if(!d||!buf) return;
   try{ const s=actx.createBufferSource(); s.buffer=buf; s.loop=true; const g=actx.createGain(); g.gain.value=(d.v||0.3)*(d._norm||1)*(volMul==null?1:volMul);
     s.connect(g); g.connect(fxBus||master); s.start(); _fxLoop[key]={s,g}; }catch(e){} }
@@ -9545,6 +9549,14 @@ function updatePrisonFoe(e,dt,p,eff){
  }
  if(e.boss)updateBossBar(e);
 }
+function campaignAttackSound(e){
+ if(document.hidden||window.BF_LOADING?.active||G._tutorialSafe)return;
+ window.BFEnemyWarnings?.campaign?.(e,G,{
+  shape:BFCampaignElites.shape(e),now:performance.now()/1000,play:playFx,buffers:FXBUF,view:VIEW,
+  detail:meta.combatDetailAudio!==false,
+  speaking:window.BFNarration?.speaking||window.BFHubDialogue?.speaking||window.BFAllyLines?.speaking
+ });
+}
 function updateCampaignElite(e,dt,p,eff){
  if(e.legendGuardian)BFHidden.phase(e);
  if(e.tideWarden)BFLostBell.phase(e);
@@ -9585,12 +9597,12 @@ function updateCampaignElite(e,dt,p,eff){
  // Use the existing body wind-up/release clips, without generic contact damage.
  e.meleeW=e.ceState==='wind'?e.ceClock:0;e.meleeActive=e.ceState==='strike'?e.ceClock:0;
  if(e.ceState==='wind'){
-  if(e._ceWarnSerial!==e.ceSerial){e._ceWarnSerial=e.ceSerial;e._ceSeen=0;playFx(e.campaignRole==='caster'?(e.ceKind==='ember_ring'?'cast1':e.ceKind==='frost_ring'?'cast2':e.ceKind==='dusk_curse'?'cast5':'cast4'):'atk2',.55);if(!e._ceHint&&!meta.tutOff&&(!G.rescue||G.rescue.escaped)){e._ceHint=true;G._combatHints=G._combatHints||{};if(!G._combatHints[e.ceKind]){G._combatHints[e.ceKind]=true;toast((e.label||foeName(e))+': '+kit.hint);}}}
+  if(e._ceWarnSerial!==e.ceSerial){e._ceWarnSerial=e.ceSerial;e._ceSeen=0;campaignAttackSound(e);if(!e._ceHint&&!meta.tutOff&&(!G.rescue||G.rescue.escaped)){e._ceHint=true;G._combatHints=G._combatHints||{};if(!G._combatHints[e.ceKind]){G._combatHints[e.ceKind]=true;toast((e.label||foeName(e))+': '+kit.hint);}}}
   e._ceSeen+=dt;
  }
  // A guest that missed the warning never gets an invisible catch-up hit.
  if(e.ceState==='strike'&&(!MP.guest()||(e._ceWarnSerial===e.ceSerial&&e._ceSeen>=.55))){
-  if(e._ceFx!==e.ceSerial){e._ceFx=e.ceSerial;playFx(e.campaignRole==='caster'?(BFCampaignElites.shape(e)==='ring'?'ma_stomp':'cast4'):e.ceKind==='shore'?'heavyhit':'ma_stomp',.65);}
+  if(e._ceFx!==e.ceSerial){e._ceFx=e.ceSerial;campaignAttackSound(e);}
   if(e._ceHit!==e.ceSerial&&BFCampaignElites.contains(e,p)&&(BFCampaignElites.shape(e)!=='circle'||!losBlocked(e.x,e.z,p.x,p.z))&&!losBlocked(e.ceX,e.ceZ,p.x,p.z)&&!BFCampaignElites.blocked(e,p,G.obstacles)){e._ceHit=e.ceSerial;if(!(G._siege&&window.BFSiege?.reflect(G,e)))hurtPlayer(e.dmg*kit.damage,e.ceX,e.ceZ,foeHit(e,kit.title.toLowerCase()));}
   if(BFAllies.ready(G.ally)&&e._ceAlly!==e.ceSerial&&BFCampaignElites.contains(e,G.ally)&&!losBlocked(e.ceX,e.ceZ,G.ally.x,G.ally.z)&&!BFCampaignElites.blocked(e,G.ally,G.obstacles)){e._ceAlly=e.ceSerial;hurtAlly(e.dmg*kit.damage,e)}
   if(G.pet&&!G.pet.dead&&e._cePetHit!==e.ceSerial&&BFCampaignElites.contains(e,G.pet)&&(BFCampaignElites.shape(e)!=='circle'||!losBlocked(e.x,e.z,G.pet.x,G.pet.z))&&!losBlocked(e.ceX,e.ceZ,G.pet.x,G.pet.z)&&!BFCampaignElites.blocked(e,G.pet,G.obstacles)){e._cePetHit=e.ceSerial;hurtPet(e.dmg*kit.damage,e.ceX,e.ceZ);}

@@ -4783,3 +4783,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-29 · 2.498.0-windward
 - The gold minimap line and street markers use the same turns in Bellbridge. The first route crosses the market and joins the blue flags to Hollow Canyon. With arrows off the welcome hint uses landmarks.
 - Rerouted the market watch, cart, sailor and upper guard around scenery. Passersby keep to one side while you cross their path.
+
+## 2026-12-29 · 2.499.0-clearcues
+- Campaign raiders now give a single warning and a single strike sound. The direction follows the camera. A spell aimed at the ground sounds from the caster first and then from the spot it hits.
+- During speech the strike is quieter and the warning keeps its normal level. Attack timings and damage are unchanged.

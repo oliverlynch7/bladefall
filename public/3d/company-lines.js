@@ -185,6 +185,11 @@ function tick(g,m,clear,now=performance.now()){
  }else s.t=wall-(s.lag||0);
  if(s.t>=s.until||wall>s.until+2.2)stop();
 }
-const api={clips,face,speak,where,meeting,returned,tick,stop};
+const api={clips,face,speak,where,meeting,returned,tick,stop,
+ get speaking(){
+  const clip=playing?.clip;
+  return !!clip&&!playing.failed&&!clip.paused&&!clip.ended&&!clip.muted&&clip.volume>0&&clip.currentTime>0;
+ }
+};
 if(typeof module!=='undefined')module.exports=api;else root.BFAllyLines=api;
 })(globalThis);

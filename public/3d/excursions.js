@@ -15,6 +15,8 @@ function make(g,m){
  w.stage=0;w.home=g.rescue?{x:-171,y:0,z:644}:{x:p.x+106,y:p.y,z:p.z};
  w.animal={x:x+78,y,z:z+42};
  w.trader=g.rescue?{id:'roadtrader',x:-198,y:0,z:553}:{id:'roadtrader',x:p.x-94,y:p.y,z:p.z-126};
+ // Keep the trader and her short walk on the other side of the refuge from Caleb.
+ if(g.zone===1&&g.cliffs)Object.assign(w.trader,{x:217,y:0,z:125});
  w.tradeX=w.trader.x;
  return w;
 }

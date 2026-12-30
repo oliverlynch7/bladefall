@@ -334,11 +334,11 @@
         {
           "name": "Central sandstone spine separating low road and high shelf",
           "model": "cliff",
-          "x": 0,
-          "z": -1370,
+          "x": -14,
+          "z": -1560,
           "y": 0,
-          "w": 520,
-          "d": 1030,
+          "w": 312,
+          "d": 284,
           "height": 260
         }
       ],

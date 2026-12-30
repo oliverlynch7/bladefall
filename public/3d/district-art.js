@@ -58,11 +58,17 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
    float u=dot(p,f)/max(1.,dot(f,f));
    if(u<.94&&length(p-f*u)<mix(110.,36.,clamp(u,0.,1.)))discard;`);
  };
- function put(k,c,x,y,z,a,b,d,rot=0,m=0){
+ function put(k,c,x,y,z,a,b,d,rot=0,m=0,board=null){
   if(!Number.isFinite(x+y+z+a+b+d)||Math.min(a,b,d)<=0)return;
   tmp.position.set(x,y,z);tmp.scale.set(a,b,d);
   if(rot.isQuaternion)tmp.quaternion.copy(rot);else if(Array.isArray(rot))tmp.rotation.set(...rot);else tmp.rotation.set(0,rot,0);
   tmp.updateMatrix();
+  // Sloped boards keep the horizontal footprint used by collision, including their trim.
+  if(board?.deckPitch){
+   const m=tmp.matrix.elements;
+   if(board.across)m[1]=a*board.deckPitch;else m[9]=d*board.deckPitch;
+   m[13]+=board.deckPitch*(board.across?x-board.x:z-board.z);
+  }
   const id=k+'/'+m+'/'+Math.floor((z+550)/1750);
   if(!batches.has(id))batches.set(id,{k,m,items:[]});
   batches.get(id).items.push([tmp.matrix.clone(),new T.Color(c)])
@@ -159,19 +165,20 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
  const deckColor=key==='ice'?'#8caac5':key==='sun'?'#e3c39c':key==='lava'?'#58454a':key==='castle'?'#70678b':['crypt','void'].includes(key)?'#615b75':'#9c6c48';
  for(const [i,o] of (route?.steps||[]).entries()){
   const {x,z,w:W,d:D,h,across}=o;
+  const plank=o.deckPitch?(c,x,y,z,w,h,d,angle,m)=>put('beam',c,x,y,z,w,h,d,angle,m,o):box;
   const top=h+.25;
-  box(i%2?deckColor:new T.Color(deckColor).multiplyScalar(.86),x,top-6.5,z,W-.5,13,D-.5,0,2);
+  plank(i%2?deckColor:new T.Color(deckColor).multiplyScalar(.86),x,top-6.5,z,W-.5,13,D-.5,0,2);
   if(['coast','woods','meadow','canyon'].includes(key)){
    // Board joints sit on the mesh, not on a second floating plane.
    for(let n=1;n<Math.ceil((across?W:D)/17);n++){
     const offset=(across?-W:-D)/2+n*17;
-    box(dark,x+(across?offset:0),top+.28,z+(across?0:offset),across?1:W-12,.5,across?D-12:1,0,2)
+    plank(dark,x+(across?offset:0),top+.28,z+(across?0:offset),across?1:W-12,.5,across?D-12:1,0,2)
    }
-  }else if(i%3===0)box(trim,x,top+.33,z,12,.56,12,.785,2);
+  }else if(i%3===0)plank(trim,x,top+.33,z,12,.56,12,.785,2);
   for(const side of [-1,1]){
    const X=x+(across?0:side*(W/2-6.5)),Z=z+(across?side*(D/2-6.5):0);
-   box(trim,X,top+.8,Z,across?W-2:8,1.6,across?8:D-2);
-   if(i%4===1)box('#92f6cc',X,top+2,Z,across?15:5,1,across?5:15,0,1);
+   plank(trim,X,top+.8,Z,across?W-2:8,1.6,across?8:D-2);
+   if(i%4===1)plank('#92f6cc',X,top+2,Z,across?15:5,1,across?5:15,0,1);
    if(i%8===3){
     // The pier is braced to the underside, never across the walking lane.
     put('tile',dark,X,h-35,Z,10,66,10);

@@ -3,7 +3,28 @@
 (function(root){
 'use strict';
 const plans=root.BFWorldPlan;
+// The Wreck spur is two straight timber ramps with square, level landings.
+// End the pitched boards at the landing faces so overlapping corners never double the rise.
+function spur(g,path,steps){
+ const add=(x,z,h,w,d,across,deckPitch)=>{
+  const o={x,z,h,y0:h-13,w,d,kind:'plat',slab:13,invisible:true,roadDeck:true,across,checkpoint:true,deckPitch};
+  steps.push(o);g.obstacles.push(o);
+ };
+ const points=path.points;
+ for(let i=0;i<points.length;i++){
+  const [x,z,y]=points[i],next=points[i+1],across=!!next&&next[0]!==x;
+  add(x,z,y+4,116,116,across,0);
+  if(!next)break;
+  const delta=across?next[0]-x:next[1]-z,dir=Math.sign(delta);
+  const run=Math.abs(delta)-116,rise=next[2]-y,n=Math.ceil(Math.max(run/42,Math.abs(rise)/10));
+  for(let k=0;k<n;k++){
+   const t=(k+.5)/n,at=dir*(58+t*run),span=run/n+1;
+   add(x+(across?at:0),z+(across?0:at),y+4+t*rise,across?span:116,across?116:span,across,rise/(dir*run));
+  }
+ }
+}
 function deck(g,path,steps){
+ if(g.cliffs&&path.title==='Wreck spur')return spur(g,path,steps);
  const points=path.points;
  for(let j=1;j<points.length;j++){
   const [x,z,y]=points[j-1],[X,Z,Y]=points[j],dx=X-x,dz=Z-z;

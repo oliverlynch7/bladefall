@@ -218,6 +218,11 @@ function guide(g,t){
  const r=g.expedition,p=g.p,f=g.storyState?.flags||{};
  // Authored short-range puzzle, jump and tower directions take precedence.
  if(r.active)return null;
+ // A moving mechanism is not a route. Wait for the same conditions as interaction and collision.
+ if(r.i===2&&g.cliffs){
+  if(f['hp.bridge']&&!g.cliffs.bridgeWalkable)return null;
+  if(!f['hp.bridge']&&f['hp.weight.open']&&root.BFHollowCliffs.cartProgress(g)<1)return null;
+ }
  if(r.i===15||t.journeyVia||gap(t,p)<310||t.clueId&&gap(p,t)<590)return t;
  const bridge=r.i===2?!!f['hp.bridge']:r.i===14?!!f['cg.bridge.open']:false;
  let net=networks.get(r);

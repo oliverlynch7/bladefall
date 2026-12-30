@@ -4787,3 +4787,8 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-29 · 2.499.0-clearcues
 - Campaign raiders now give a single warning and a single strike sound. The direction follows the camera. A spell aimed at the ground sounds from the caster first and then from the spot it hits.
 - During speech the strike is quieter and the warning keeps its normal level. Attack timings and damage are unchanged.
+
+## 2026-12-29 · 2.500.0-cliffroad
+- In Hollow Canyon, Caleb’s replies stay in view beside his optional hunt on desktop. The refuge trader gives him room.
+- Follow the gold arrow and minimap around the bends to the cart. Both wait for the cart to stop and the bridge to finish lowering.
+- The lower road stays separate from the sloped Wreck spur. Moved obstructions out of the freight approach, high trestle and lookout turn.

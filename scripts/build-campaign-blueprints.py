@@ -33,12 +33,12 @@ dict(title='Briar Town · Black Woods',module='index.html',main=['campTrail'],
  branches=[('woods.signal.cable','Canopy alternative','Climb separated perches and cut the cable from above; missing a jump returns to forest ground.'),('woods.tracks.release','Root hollow','Follow the tracks, climb the roots and open the lower hollow.'),('woods.rescue.release','Rescue ledge','Reach the rope above the stranded survivor and return along the camp trail.'),('rv.tracks.snare','Trapped dog clearing','Follow the west ground trail through the forest boundary opening; free the snared dog.'),('rv.tracks.cage','Hanging dog cage','Climb the short west ledges to lower the cage. Both rescues save the Beastkeeper turn-in immediately.')],
  protect='Preserve the gaps between canopy perches and the tower descent. Trees frame clearings, not invisible barriers across the walking lanes.',
  review='Briar journey pass implemented: signed ground and canopy approaches, ground-storey signal guards and joined forest trails. Physical traversal checks cover both signal routes and the loft shard, followed by the Brute encounter. Existing side rescues and perch gaps remain. This is not a human playtest.'),
-dict(title='Hollow Pass · Winding Cliffs',module='hollow-cliffs.js',main=['approach','lookout'],
- idea='An interrupted freight road across a canyon. Transport evidence, loaded cart, bridge and lookout share a believable trade route.',
+dict(title='Hollow Canyon · Winding Cliffs',module='hollow-cliffs.js',main=['approach','lookout'],
+ idea='Wreck spur climbs from the fork to a level 88-unit corner and descends to the wagon road. Keep the trestle between the two tracks clear of the tall columns. Cross the freight ravine only after the deck settles. Leave room west of the lookout turn for the cliff wall.',
  steps=[('caleb','Reach the refuge','Get bearings before leaving cover.'),('hp.orders','Follow the transport','The wreck and its papers point deeper into the canyon.'),('hp.cart.push','Load the bridge plate','Move the freight cart onto its plate.'),('hp.brake.right','Release the crossing','The winch controls the visible bridge over the ravine.'),('hp.lift','Descend into the canyon','Pass the lookout by combat or the quiet upper approach.')],
  branches=[('hp.quiet','Quiet approach','An elevated rope route bypasses the lookout fight.'),('hp.rope','Climber loop','Retrieve rope along a side ledge.'),('hp.code.release','Freight cache','Use the high cargo route to reach the release above the cache.')],
  protect='No ground across the freight ravine; the two land masses stay separate. Preserve upper-route gaps and access to the bridge controls.',
- review='Winding Cliffs finishing pass implemented: joined trade road, five destination boards, clear bridge approach, detailed wagon and correctly placed winch. Bridge collision waits for the deck. Tested both lookout approaches and optional climbs, saved states and a local two-client relay; human pacing remains unverified.'),
+ review='Trace the wagon road beside the high spur, then the cart siding, winch and west bend. The bridge must stay impassable until the deck settles. Keep the optional rope path and cargo steps separate.'),
 dict(title='Hollow Pass · Lost Canyon',module='lost-canyon.js',main=['arrival','west','east','northRescue','northEvac','exit'],
  idea='Occupied holding yards connected by service roads. Entry choice leads to two rescue locations, then a controlled escape.',
  steps=[('ward','Choose an entry','Use papers, force the gate, or take the roof and side ladder.'),('lc.cage.south','Free the south cage','This group is near the entry and guard yard.'),('lc.alarm','Cut the alarm','Cut it before a rescue to prevent reinforcements, or reach it under pressure.'),('lc.cage.north','Free the north cage','Protect two prisoners along the east road. Pursuers can hurt them; retry if either falls.'),('lc.escape','Open the way out','The north road leads to the next crossing.')],
@@ -222,7 +222,7 @@ def main():
     for r,plan in zip(after,PLANS):
         z,a=r['zone'],r['area'];assert z*2+a==len(maps)
         district=next((m for m in json.loads((OUT/'restructure-plan.json').read_text(encoding='utf-8'))['maps'] if m['zone']==z and m['area']==a),None)
-        if district:
+        if district and (z,a)!=(1,0):
             plan={**plan,'idea':district['intent'],'review':'District plan '+str(2357)+': '+district['title']+'. Captured geometry must be reviewed against the plan; authored intent does not prove traversal or fun.'}
         assert r['bounds']==old[z,a]['bounds'], 'Map scale changed'
         if z==0:r['paths']={**r['paths'],**briar_paths(r)}

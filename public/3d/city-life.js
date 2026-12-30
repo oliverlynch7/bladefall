@@ -35,11 +35,11 @@ export function streets(root,owned,c,k,label,at){
  walk(-252,-1520,-252,-1130,'woman',44,1,0,3);
  walk(181,-1615,181,-1140,'bundle',47,1,0,4);
  walk(1460,-32,868,-32,'bundle',41,1,0,5);
- walk(1660,-340,1660,276,'sailor',45,1.06,0,5);
+ walk(1830,-340,1830,276,'sailor',45,1.06,0,5);
  walk(1970,284,1970,-415,'cart',53,1,0,6);
  walk(2155,-72,1745,-72,'woman',45,1.02,0,6);
  walk(450,-1080,450,-1550,'guard',50,1.17,0,7);
- walk(388,-1080,388,-1550,'guard',50,1.11,0,7);
+ walk(212,-1080,212,-1550,'guard',50,1.11,0,7);
  walk(393,310,393,-188,'child',76,.69,0,8);
  walk(364,310,364,-188,'dog',76,1,.7,8);
  // The Lantern Market trades by daylight. Its round well doubles as the
@@ -87,9 +87,9 @@ export function streets(root,owned,c,k,label,at){
   box(x,30,z,124,10,44,oak);
   for(let n=0;n<16;n++)part('leaf',x+(n%8-3.5)*13,39,z+Math.floor(n/8)*11,13,13,13,n%3?brass:'#c24939');
   lamp(x+58,110,z);
-  walk(x,z+37,x,z+37,'seller',40);
+  walk(x,z+52,x,z+52,'seller',40);
  }
- walk(-3010,679,-3560,788,'cart',48);
+ walk(-3010,688,-3560,692,'cart',48);
  walk(-3780,943,-3620,1124,'woman',47);
  walk(-4210,655,-4150,943,'child',85,.73);
  walk(-4240,657,-4195,941,'dog',85,.8,.21);
@@ -102,7 +102,7 @@ export function streets(root,owned,c,k,label,at){
  walk(-1990,-1885,-1330,-2084,'watch',39,1.12,0,3);
  walk(1740,79,1740,316,'fish',45,1,0,5);
  walk(1722,222,1722,222,'angler',45,1,0,5);
- walk(-920,-259,-388,-259,'watch',59,1.12);
+ walk(-694,-459,-380,-459,'watch',59,1.12);
  walk(-450,669,400,669,'crowd',45);
  walk(-283,678,-283,678,'drum');
  // Freight at the point of use helps a player see which industries have recovered.
@@ -161,7 +161,8 @@ function animatePeople(root,owned,actors,stage){
   if(t>=last&&t-last<(low?.047:.027))return;
   last=t;
   for(const m of batches)m.count=0;
-  actors.forEach(({x,z,u,v,job,pace,scale,delay,unlock,dist,yaw},i)=>{
+  actors.forEach((actor,i)=>{
+   let {x,z,u,v,job,pace,scale,delay,unlock,dist,yaw}=actor;
    const dark=window.BFHomecoming.night>.4;
    if(window.__BF3.G?._bellWar||unlock>stage||((job==='watch'||job==='crowd'||job==='drum')&&!dark)||dark&&['angler','fish','cart','child','seller'].includes(job))return;
    if(job==='watch')job='guard';
@@ -170,13 +171,24 @@ function animatePeople(root,owned,actors,stage){
    const a=phase<period?f:1-f,turn=dist?yaw+(phase>=period?PI:0)+PI*Math.min(1,Math.max(0,(phase%period-span-.6)/1.4)):0;
    x+=(u-x)*a;z+=(v-z)*a;
    const range=hypot(x-p.x,z-p.z);
-   if(range>(low?865:1480))return;
-   if(job!=='host'&&range<76&&Math.abs(p.y-window.BFBellbridge.height(z))<42){
-    // Move to the player's side rather than blinking out of existence.
-    const cross=(p.x-x)*cos(turn)-(p.z-z)*sin(turn),ease=1-range/76;
-    const push=(cross>0?-1:1)*ease*43;
-    x+=push*cos(turn);z-=push*sin(turn);
-   }
+   if(range>(low?865:1480)){actor.passing=false;return}
+   // Pick one side on approach and keep it until the player passes.
+   // Recomputing the sign at the centerline could move a guard across
+   // the entire road in a frame. A crossing player needs room along it.
+   if(job!=='host'&&range<88&&Math.abs(p.y-window.BFBellbridge.height(z))<42){
+    if(!actor.passing){
+     const dx=p.x-x,dz=p.z-z;
+     if(dist&&range>1){
+      // Perpendicular to the approach, even for someone crossing the lane.
+      actor.passX=dz/range;actor.passZ=-dx/range;
+     }else{
+      actor.passX=dx>0?-1:1;actor.passZ=0;
+     }
+     actor.passing=true;
+    }
+    const fwd=1-range/88,push=43*fwd*fwd*(3-2*fwd);
+    x+=push*actor.passX;z+=push*actor.passZ;
+   }else actor.passing=false;
    const walk=f<1&&dist>0,step=walk?sin((phase%period)*pace*.119):0,bob=walk?Math.abs(step)*2:sin(t*2+i)*.5;
    temp.position.set(x,window.BFBellbridge.height(z)+2,z);temp.rotation.y=turn;temp.scale.setScalar(scale);temp.updateMatrix();
    if(job==='dog'){

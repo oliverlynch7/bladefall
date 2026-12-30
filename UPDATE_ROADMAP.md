@@ -4779,3 +4779,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-29 · 2.497.0-firstfind
 - Chest comparisons use the same estimate as the bag and identify the old gear even after a swap. Empty slots and faster or slower attacks are called out.
 - Tutorial tips wait for the chest. Auto-sold rewards no longer offer a misleading equip hint. Kept the loot tables, gold, controls and equip restrictions intact.
+
+## 2026-12-29 · 2.498.0-windward
+- The gold minimap line and street markers use the same turns in Bellbridge. The first route crosses the market and joins the blue flags to Hollow Canyon. With arrows off the welcome hint uses landmarks.
+- Rerouted the market watch, cart, sailor and upper guard around scenery. Passersby keep to one side while you cross their path.

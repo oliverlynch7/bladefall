@@ -103,4 +103,33 @@ for(let i=0;i<8;i++){
   }
  }
 }
+
 console.log('All '+starts.length*8+' paths from the outer wards led to the pinned gates.');
+
+// Use the same Market fixtures as the full city, including the ones
+// installed at the end of enterWaystation outside the parcel plan.
+{
+ const g={hubArt:{},hubNpcs:[{id:'drillmaster'}],p:{x:0,z:500},gates:zones.map((z,i)=>({zi:i,open:i<=1,done:i===0}))};
+ city.build(g,{zoneMax:1,bellbridge:true,zoneDone:{}});
+ for(const [x,z,w,d] of [[-445,-325,132,95],[-300,-315,12,12],[-765,-455,12,12],[-765,496,12,12],[-206,40,64,35],[0,30,76,76]])g.walls.push({x,z,w,d});
+ assert.equal(g.departure.zi,1);
+ const route=R.target(g);
+ assert(route.z<0&&route.x<0,'head through the market before turning west');
+ assert(!R.pin(g,2),'closed causeway cannot replace the active route');
+ const flags=[-1090,-1650,-2290,-2930,-3390];
+ for(let step=0;step<1000;step++){
+  const q=R.target(g),p=g.p,len=Math.hypot(q.x-p.x,q.z-p.z);
+  if(q.zi===1&&len<68)break;
+  assert(len>0&&step<999,'the signed walk must reach the correct gate');
+  p.x+=6*(q.x-p.x)/len;p.z+=6*(q.z-p.z)/len;
+  assert(!g.walls.some(o=>Math.abs(p.x-o.x)<o.w/2+14&&Math.abs(p.z-o.z)<o.d/2+14),'walkable arrow segment');
+  if(p.x<=flags[0]){
+   assert(Math.abs(p.z-g.departure.z)<93,'on Windward Road at '+flags[0]);
+   flags.shift();
+  }
+ }
+ assert.equal(flags.length,0);
+ Object.assign(g.p,{x:-1500,z:465});
+ assert(R.target(g).x<g.p.x,'keep the southern shortcut from the warehouse street');
+
+}

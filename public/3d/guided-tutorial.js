@@ -75,7 +75,9 @@ function fieldLesson(u,api){
   if(g.homecoming?.elapsed<9&&!g.homecoming.cut)return null;
   const gate=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
   if(!done.has('welcome')){
-   if(gate?.zi===1)return ['welcome',null,'Bellbridge is safe. Follow the gold arrows west past the mill to Hollow Canyon.'];
+   if(gate?.zi===1)return ['welcome',null,window.__BF3?.meta.objectiveArrows===false?
+    'Bellbridge is safe. Cross the market to the north, then follow the blue flags west to Hollow Canyon.':
+    'Bellbridge is safe. Follow the gold path through the market, then head west to Hollow Canyon.'];
    const road=window.BFDepartures?.routes[gate?.zi];
    return ['welcome',null,road?'Bellbridge is your base. '+road[1]:lessons.welcome[1]];
   }
@@ -302,7 +304,36 @@ function map(g,mode){
  if(g.hub&&!g.hubArt?.riftHall){
    const landmark=(o,color,glyph)=>{if(!o)return;let [x,y]=xy(o);const rx=x*Math.cos(turn)-y*Math.sin(turn),ry=x*Math.sin(turn)+y*Math.cos(turn),d=Math.max(Math.abs(rx),Math.abs(ry));if(d>136){x*=136/d;y*=136/d;}c.fillStyle='#111c24';c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fill();c.fillStyle=color;c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();c.fillStyle='#182126';c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(glyph,x,y+.5);};
    const route=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
-   if(route)landmark(route,'#ffda76',String(route.zi+1));
+   // Use the same corners as the chevrons. An off-map gate in a straight
+   // line can be on the other side of a building. End the line at the
+   // first map edge and keep the gate number upright there.
+   let pin=route;
+   if(g.hubArt?.city&&g.departure&&window.__BF3?.meta.objectiveArrows!==false&&window.BFDepartures?.target(g)){
+    const lead=g.cityGuide?.next;
+    if(lead){
+     const sn=Math.sin(turn),cs=Math.cos(turn);
+     let x=0,y=0;
+     c.save();c.beginPath();c.moveTo(0,0);
+     for(let to=lead;to;to=to.next){
+      const [u,v]=xy(to),rx=u*cs-v*sn,ry=u*sn+v*cs;
+      let f=1;
+      if(Math.abs(rx)>134){
+       const ax=x*cs-y*sn;
+       f=(Math.sign(rx)*134-ax)/(rx-ax);
+      }
+      if(Math.abs(ry)>134){
+       const ay=x*sn+y*cs;
+       f=Math.min(f,(Math.sign(ry)*134-ay)/(ry-ay));
+      }
+      x+=(u-x)*f;y+=(v-y)*f;c.lineTo(x,y);
+      if(f<1)break;
+     }
+     c.lineJoin=c.lineCap='round';
+     c.lineWidth=8;c.strokeStyle='#21180e';c.stroke();
+     c.lineWidth=4;c.strokeStyle='#ffda76';c.stroke();c.restore();
+     pin={x:p.x+x/scale,z:p.z+y/scale};
+    }
+   }
    landmark({x:-610,z:-110},'#e7af76','$');
    landmark({x:610,z:145},'#91c5da','★');
    landmark({x:0,z:g.hubArt?.city?1490:710},'#ba9bcf','C');
@@ -322,6 +353,8 @@ function map(g,mode){
    landmark({x:0,z:30},'#a4e8e8','◆');
    if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay)landmark(g.hubArt.eastQuay,'#81dfef','⚓');
+   // The Enter prompt takes over at the gate. Keep the player visible.
+   if(pin&&Math.hypot(pin.x-p.x,pin.z-p.z)>96)landmark(pin,'#ffda76',String(route.zi+1));
  }
  for(const e of g.enemies||[])if(!e.dead&&e.hp>0&&!e.dummy)marker(e,'#ff7470',e.boss?7:3);
  for(const q of nav.peers||[])marker(q,'#67baff',6,true);for(const m of g.marks||[])marker(m,'#72fff0',6,true);

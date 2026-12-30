@@ -7,7 +7,7 @@
  const roads=sites.slice(0,3).map(p=>p[1]);
  const routes=[
   ['Harvest Road','Cross Bell Bridge south of the market. Follow the sheaves home.','Open the city gate.'],
-  ['Windward Road','Take the avenue west past the mill. Follow blue swallowtails to Windward Gate.','Break the Brute’s blockade at the city gate.'],
+  ['Windward Road','Take the avenue west past the mill. Follow the blue flags to Windward Gate.','Break the Brute’s blockade at the city gate.'],
   ['Shield Causeway','Head west to the red shields. Cross the stone bridge and turn right.','Free the prisoners in Hollow Canyon to reopen the causeway.'],
   ['High lift','Take the stairs north. Turn left at the bell.','Free the masons in Ruined Keep to rebuild the high road.'],
   ['Freight siding','Climb the north stairs. Foreman Bram waits on the far side of the bell.','The mountain patrol must clear Frostfell for the freight crew.'],
@@ -56,6 +56,12 @@
   return true;
  }
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ // Windward Road is the signed way west. Favor that stretch over the
+ // warehouse alley when both are close. Keep the alley for nearby walkers.
+ function walkCost(gate,a,b,d=distance(a,b)){
+  const signed=gate.zi===1&&Math.abs(a.z-gate.z)<80&&Math.abs(b.z-gate.z)<80;
+  return signed ? d*.80 : d;
+ }
  function streetPlan(g,gate){
   const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
   const points=[{x:gate.x,z:gate.z+(gate.road?0:81),left:0}];
@@ -66,6 +72,12 @@
    sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
   }
   if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2440],[-2320,-2760],[-3110,-2370],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
+  // Clear the market flowerbed, supply table and west lamp before
+  // turning along the paved side of the Quartermaster's forecourt.
+  if(gate.zi===1){
+   sign(-140,135,market);sign(-140,-148,market);
+   sign(-207,-425,market);sign(-557,-426,'Windward Road');sign(-888,-304,'Windward Road');
+  }
   sign(-756,-304,'Windward Road');
   for(const z of [-451,-258,4,301,608])sign(-346,z,market);
   sign(-668,-308,market);sign(-665,-510,market);sign(-645,576,market);
@@ -93,7 +105,7 @@
    if(!best)break;
    open.delete(best);reachable.push(best);
    for(const a of open){
-    const length=best.left+distance(a,best);
+    const length=best.left+walkCost(gate,a,best);
     if(length<a.left&&visible(g,a,best)){a.left=length;a.next=best}
    }
   }
@@ -110,8 +122,9 @@
     if(a.left>=cost)break;
     const d=distance(p,a);
     if(a.left&&d<9)continue;
-    if(d+a.left>=cost||!visible(g,p,a,padding))continue;
-    next=a;cost=d+a.left;
+    const length=walkCost(q,p,a,d)+a.left;
+    if(length>=cost||!visible(g,p,a,padding))continue;
+    next=a;cost=length;
    }
    if(next)break;
   }

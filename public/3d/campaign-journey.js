@@ -36,6 +36,11 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
  }
  // Keep the compass on the mountain switchbacks and off the drops between floors.
  if(g.zone===3&&p&&g.area===0&&g.peaks){
+  // The cave prompt is directly under the lip. Lead past the edge before
+  // aiming back at the doorway, or the compass stops on the high shelf.
+  if(f['ff.reflect.open']&&t.key==='ff.cave'&&p.y>900&&p.z>t.z-35){
+   return {...t,z:t.z-70,y:g.peaks.corniceRidge?.at(-1)?.y??p.y,navLabel:'Step down to the cave',journeyVia:true};
+  }
   const roads=root.BFSnowbound?.paths;
   const ascent=!f['ff.part']&&p.y<361,upper=f['ff.heater']&&!f['ff.reflect.open']&&p.y<726;
   if(roads&&(ascent||upper)){
@@ -44,7 +49,11 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
    if(n.d<675&&n.index<path.length-1){
     const next=path[n.index+1],here=path[n.index];
     const projected=(p.x-here[0])*(next[0]-here[0])+(p.z-here[1])*(next[1]-here[1]);
-    const [x,z,y]=n.d>160&&projected<0?here:next;return {...t,x,z,y,navLabel:ascent?'Climb the western switchback':'Follow the eastern ridge'};
+    // Height selects the correct road. On that road use horizontal distance
+    // so climbing a sloped corner cannot send the compass back a step.
+    const [x,z,y]=Math.hypot(p.x-here[0],p.z-here[1])>160&&projected<0?here:next;
+    const navLabel=ascent?'Climb to Heath’s shelter':p.z> -2510?'Cross the bridge':'Follow the ridge to the summit';
+    return {...t,x,z,y,navLabel};
    }
   }
  }

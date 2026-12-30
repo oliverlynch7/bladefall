@@ -37,7 +37,10 @@ window.BFWalkGrades=(()=>{
  // A steeper connecting face keeps the apron off the next lower storey.
  const stepLimit=50;
  function road(o){
-  return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&o.w>=82&&o.d>=82&&
+  // Snowbound rooms have tapered ends built from thin adjacent slices.
+  // They are part of the landing, even when narrower than a normal road.
+  const landing=o.mountainPath&&o.roomPlan!=null;
+  return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&(landing||o.w>=82&&o.d>=82)&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
      o.freightClimb||o.alarmClimb||o.shelfJump||o.shelfCatch||o.cargoBracket||o.canyonCliff||
      o.roofShard||o.campRidge||o.corniceRidge||o.tideRock||o.tideThreshold||o.thunderCatch||

@@ -12,12 +12,15 @@ function blocks(world,o,bottom,top,mode,pad=4){
  if(Math.max(e.x,p.x)<minX||Math.min(e.x,p.x)>maxX||Math.max(e.z,p.z)<minZ||Math.min(e.z,p.z)>maxZ)return false;
  return entry(e.x,e.y??60,e.z,p.x,(p.y||0)+30,p.z,minX,maxX,bottom,top,minZ,maxZ,.02,.97,.0001)!==Infinity;
 }
-function constrain(world,target,desired){
+function constrain(world,target,desired,overhead=false){
  let nearest=1;const pad=7,ax=target.x,ay=target.y,az=target.z,bx=desired.x,by=desired.y,bz=desired.z;
  const rayMinX=Math.min(ax,bx),rayMaxX=Math.max(ax,bx),rayMinZ=Math.min(az,bz),rayMaxZ=Math.max(az,bz);
  const groups=[world.walls,world.obstacles,world.doors,world.cameraSolids];
  for(let group=0;group<groups.length;group++)for(const o of groups[group]||[]){
   if(group===2&&o.open||o.cameraSolid===false||o.disabled||!(o.w>0)||!(o.d>0))continue;
+  // Snowbound already cuts away these overhangs when walking below.
+  // A hidden slab must not shorten the boom at the winch or cave.
+  if(overhead&&(o.roofShard||o.overCave)&&world.p?.y<o.h-50)continue;
   const bottom=o.y0||0,top=o.h??96;if(top<=ay-24)continue;
   const minX=o.x-o.w/2-pad,maxX=o.x+o.w/2+pad,minY=bottom-pad,maxY=top+pad,minZ=o.z-o.d/2-pad,maxZ=o.z+o.d/2+pad;
   if(rayMaxX<minX||rayMinX>maxX||rayMaxZ<minZ||rayMinZ>maxZ)continue;
@@ -100,12 +103,12 @@ function overview(world,target,desired,last,dt=0){
   if(lift<minimum){lift=minimum;speed=0;}
   else if(up?lift>want:lift<want){lift=want;speed=0;}
  }
- if(lift<.0005)return {...constrain(world,target,desired),steep:false,lift:0,speed};
+ if(lift<.0005)return {...constrain(world,target,desired,true),steep:false,lift:0,speed};
  const reach=Math.max(0,Math.tan(Math.PI/2-base-lift));
  const y=radius/Math.hypot(1,reach,reach*dx/dz),scale=y*reach/dz;
  const ray={x:target.x+dx*scale,y:target.y+y,z:target.z+dz*scale};
  // The final solid sweep remains authoritative for overhangs and moving objects.
- const safe=constrain(world,target,ray);
+ const safe=constrain(world,target,ray,true);
  return {...safe,steep:true,lift,speed,ray,look:{x:safe.x,y:desired.y-270,z:target.z-4+(dz-330)*scale}};
 }
 

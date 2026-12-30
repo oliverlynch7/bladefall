@@ -105,7 +105,9 @@ function install(g){
   landmark('winch',-609,-3080,180);
   ride('Descend in the chain bucket','cage',[415,-3020,180],[0,-3160,0],45,null,true);
  }else if(i===6){
-  landmark('summit',-785,-5430,735,1.4);landmark('summit',780,-5250,735,1);
+  // Backdrop only. Keep even the broad bases of the outer spires
+  // behind the cave landing and its walk-through exit.
+  landmark('summit',-785,-6040,735,1.4);landmark('summit',780,-5940,735,1);
   run.slide={time:0,phase:'quiet',hit:false};
  }else if(i===7){
   for(const q of [[-1150,-970,295],[340,-1110,200],[-2200,-3140,170],[870,-2030,114]])landmark('crystal',...q);

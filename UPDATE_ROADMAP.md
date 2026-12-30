@@ -4820,3 +4820,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - The Fallen can pursue through both side aisles. Baiting a thrust into a pillar still creates the full opening. He can step around the pillar on the next approach.
 - The overhead view keeps the opening wind-up below the health bar. Pillar trim now lines up with cover, and the beam no longer hides the hero. Winning clears the entry advice so the trail north can appear.
 - Checked keyboard sidesteps, assisted Mage victories, the return to Bellbridge, Frostfell access and an older character. No changes to stats, parry timing or save format.
+
+## 2026-12-30 · 2.507.0-snowbound
+- Snowbound Peaks. Smoothed the Trail Shelter and Snow Bowl landings. Fixed the reversed compass turn, the shelter camera and completed notices. Guidance now follows the repaired bridge to the summit, over the lip and into the exposed ice cave. Moved a background mountain out of the walk-through exit.
+- Verified both directions with a disposable Mage, the blocked and open entrance, all six cornice jumps and arrival in Deep Ice Caves. Movement and camera checks used assisted play with combat isolated.

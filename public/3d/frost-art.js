@@ -58,12 +58,11 @@ export function buildFrost(scene,w){
     if(outdoor&&o.corniceRidge){
       // Faceted native Frostfell stone breaks up the square silhouette of the
       // playable collision top. Keep the snow lip aligned to that top.
-      source=null;
+      // Hide the rock skirt and snow lip together with their landing.
       add('peakRock',o.x,top-39,o.z,o.w*1.25,83,o.d*1.22,'#677f8e',hash(o.z,o.x)*1.8);
       for(let j=0;j<5;j++){const a=j*2.4+hash(o.x,o.z)*3,dx=Math.cos(a)*o.w*.36,dz=Math.sin(a)*o.d*.34;
         add('drift',o.x+dx,top+3,o.z+dz,Math.min(51,o.w*.31),9+hash(dx,dz)*5,Math.min(47,o.d*.34),j%2?'#eef3ee':'#d1e3e8',a);
       }
-      source=authored?o:null;
     }
     if(outdoor&&(o.terrain||(o.mountainPath&&hash(o.x,o.z)<.13))){const peakKey=[o.x,o.z,o.w,o.d,top].join(',');if(peakBodies.has(peakKey))continue;peakBodies.add(peakKey);const h=Math.max(100,top+120);add('peakRock',o.x,top-h*.5-4,o.z,o.w*1.35,h,o.d*1.35,'#6e8490',hash(o.x,o.z)*2);}
   }source=null;
@@ -133,14 +132,18 @@ export function buildFrost(scene,w){
 }
 export function updateFrost(w){
   if(!active||!w.p)return;const a=active,p=w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
-  if(a.snowCover){const released=!!w.storyState?.flags?.['ff.reflect.open'],at=w.peaks?.corniceReleaseAt,slide=released?(at===undefined?1:Math.max(0,Math.min(1,((w.time||0)-at)/.9))):0;
-    a.snowCover.visible=slide<1;a.snowCover.position.set(-260+slide*205,795-slide*128,-5245+slide*25);
+  if(a.snowCover){const released=!!w.storyState?.flags?.['ff.reflect.open'],at=w.peaks?.corniceReleaseAt,slide=released?(at===undefined?1:Math.max(0,Math.min(1,((w.peaksTime??w.time??0)-at)/.9))):0;
+    a.snowCover.visible=slide<1&&!window.BFSnowbound.snowBlocksView(w);a.snowCover.position.set(-260+slide*205,795-slide*128,-5245+slide*25);
   }
   for(const [cell,g] of a.groups){const roof=g.userData.roof,[cx,cz]=roof?[roof.x,roof.z]:cell.split(',').map(n=>(+n+.5)*CHUNK);g.visible=Math.hypot(cx-p.x,cz-p.z)<range+CHUNK*.72;
     if(g.visible&&roof&&!fps&&w.eye&&w.eye.y>roof.y0-30&&(!roof.underPlayerOnly||p.y<roof.y0-10)&&Math.abs(p.x-roof.x)<roof.w/2+180&&Math.abs(p.z-roof.z)<roof.d/2+230)g.visible=false;
     if(g.visible)for(const m of g.children){tris+=m.userData.tri;calls++}
   }
-  for(const f of a.fade){const o=f.o;const underShard=o.roofShard&&p.y<o.h-50&&Math.abs(p.x-o.x)<o.w/2+90&&Math.abs(p.z-o.z)<o.d/2+130;const hidden=underShard||window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
+  const below=w.peaks&&window.BFSnowbound?.underAnchor(p);
+  for(const f of a.fade){
+    const o=f.o;
+    const underRoof=o.roofShard&&p.y<o.h-50&&Math.abs(p.x-o.x)<o.w/2+90&&Math.abs(p.z-o.z)<o.d/2+230;
+    const hidden=!!(below&&o.overCave)||underRoof||window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;
   updateLocalLights(a,a.glows,p,300,800,low,false);
   const x=Math.round(p.x/250)*250,z=Math.round(p.z/250)*250,y=Math.round(p.y/200)*200,key=x+','+z+','+low+','+y;if(a.shadow!==key){a.sun.position.set(x-450,y+1200,z+500);a.sun.target.position.set(x,y,z);a.sun.target.updateMatrixWorld();a.shadow=key;window.__FROST_SHADOW_DIRTY=true;}

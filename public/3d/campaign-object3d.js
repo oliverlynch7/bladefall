@@ -257,7 +257,8 @@ export function syncCampaignObjects(scene,dt=1/60){
   }
   node.position.y=a.seat;
   const external=spec.owner==='prison-cache'?!!(g.prison&&window.__PRISON_JOURNEY_ART?.root?.parent&&window.__PRISON_JOURNEY_ART.objects?.has('kd.cache')):!!(spec.owner&&window.BFCampaignCraft?.has(spec.owner));
-  node.visible=!external&&Math.hypot(o.x-g.p.x,o.z-g.p.z)<1050&&Math.abs((o.y||0)-g.p.y)<650;
+  const overhead=o.key==='ff.reflect.3'&&window.BFSnowbound?.underAnchor(g.p);
+  node.visible=!external&&!overhead&&Math.hypot(o.x-g.p.x,o.z-g.p.z)<1050&&Math.abs((o.y||0)-g.p.y)<650;
   for(const alias of a.aliases)drawn.add(alias);
   if(!node.visible)continue; // A culled owned model must not resurrect its old placeholder.
   const opened=!!g.storyState?.flags?.['event.'+(spec.openKey||o.key)];

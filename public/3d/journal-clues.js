@@ -19,7 +19,9 @@ function related(g,target){
  // Keep discovered notes in the Journal, but do not pin a completed
  // step as the next hint simply because the player is still beside it.
  const flags=g.storyState?.flags;
- const relevant=id=>id&&notes[id]&&!((id==='kd.marks'||id==='kd.roster')&&flags?.['kd.hidden']||id==='kd.lift'&&flags?.['kd.lift.open']);
+ const relevant=id=>id&&notes[id]&&!((id==='kd.marks'||id==='kd.roster')&&flags?.['kd.hidden']||
+  id==='kd.lift'&&flags?.['kd.lift.open']||id==='ff.part'&&flags?.['ff.heater']||
+  id==='ff.reflect'&&flags?.['ff.reflect.open']);
  const candidates=[];for(const o of g.storyObjects||[]){const pair=puzzles.find(([prefix])=>o.key===prefix||o.key.startsWith(prefix+'.'));const id=pair?.[1]||[o.key,o.key.replace(/\.(?:note|clue)$/,'')].find(k=>notes[k]);if(!relevant(id))continue;const distance=Math.hypot(o.x-p.x,o.z-p.z),height=Math.abs((o.y||0)-p.y);if(distance<400&&height<90)candidates.push({id,distance});}
  if(candidates.length)return candidates.sort((a,b)=>a.distance-b.distance)[0].id;
  const clue=target?.clueId;if(relevant(clue))return clue;

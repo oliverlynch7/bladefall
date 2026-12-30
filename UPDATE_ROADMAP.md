@@ -4815,3 +4815,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - Old arrival directions no longer follow you into another room. The Dungeons now point west at the foot of the stairs and retire the service door hint when you open it.
 - The lift offers a grip within working reach. Walk around the drum in either direction, then take the center aisle past the shelters once the reserve is clear.
 - Checked the transfer to The Fallen with assisted travel and combat, release and retry with keyboard input, both winding directions, alarm gating and a returning character. No changes to the optional routes, locks or save format.
+
+## 2026-12-30 · 2.506.0-release-hall
+- The Fallen can pursue through both side aisles. Baiting a thrust into a pillar still creates the full opening. He can step around the pillar on the next approach.
+- The overhead view keeps the opening wind-up below the health bar. Pillar trim now lines up with cover, and the beam no longer hides the hero. Winning clears the entry advice so the trail north can appear.
+- Checked keyboard sidesteps, assisted Mage victories, the return to Bellbridge, Frostfell access and an older character. No changes to stats, parry timing or save format.

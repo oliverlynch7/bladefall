@@ -120,6 +120,14 @@ export function buildKeep(scene,w){
     if(o.kind==='col'&&top>90&&o.w<180&&o.d<180){target='s'+structures.length;structures.push({cell:target,o});}
     if(crate){add('crate',o.x,base,o.z,o.w,top-base,o.d);cap(o,top,true);}
     else surface(o,base,top,!!o.bridge);
+    if(w.keepScene==='fallen'&&target){
+      // Keep the dressed plinth, cap and inlay on the pillar that stops
+      // the blade, in the same visibility group as its masonry.
+      block(o.x,base+7,o.z,o.w+6,14,o.d+6,'#9b927a');
+      block(o.x,top+7,o.z,o.w+14,12,o.d+14,'#a99b80');
+      for(const side of [-1,1])for(const dz of [-1,1])
+        block(o.x+side*(o.w/2-8),base+(top-base)/2,o.z+dz*(o.d/2+2),6,top-base-28,3,'#a89b7c');
+    }
     obstacles.add(o);target=null;
     // Existing column silhouettes receive inset arrow slits without occupying extra floor.
     if(o.kind==='col'&&o.w>=70&&o.d>=60&&top>100){for(const side of [-1,1]){block(o.x,base+(top-base)*.61,o.z+side*(o.d/2+.35),12,28,1.2,'#151f1d');block(o.x,base+(top-base)*.58,o.z+side*(o.d/2+1),3,16,.5,'#bb7939');}}
@@ -197,10 +205,19 @@ export function buildKeep(scene,w){
   }
   if(w.keepScene==='fallen'){
     // Recessed cells and high wall arches surround a clear, flat duel floor.
-    for(const x of [-220,220])for(const z of [-230,220]){block(x,9,z,112,18,112,'#9b927a');block(x,242,z,112,12,112,'#a99b80');for(const dz of [-42,42])block(x,123,z+dz,8,218,5,'#a89b7c');}
     for(const x of [-510,510])for(const z of [-570,0,570]){brazier(x,0,z,18);add('banner',x,175,z,32,94,6);}
-    for(const z of [-640,640]){for(const x of [-460,460])block(x,250,z,35,45,40,'#a49677');block(0,278,z,950,16,40,'#827764');}
-    for(const x of [-665,665]){add('crate',x,0,-125,65,45,50);for(let i=0;i<3;i++)block(x-35+i*35,18,125,24,36,12,'#a4926e');}
+    // The lintels sit on the end walls, outside the fighting lanes.
+    for(const o of solids)if(o.kind==='col'&&o.w>900){
+      source={...o,y0:0,h:o.h+18};
+      for(const x of [-460,460])block(x,o.h-7,o.z,35,32,40,'#a49677');
+      if(o.z<0)block(o.x,o.h+10,o.z,950,16,40,'#827764');
+    }
+    source=null;
+    for(const side of [-1,1]){
+      const x=side>0?693:-837,z=-side*285;
+      add('crate',x,0,z,65,45,50);
+      for(let i=-1;i<=1;i++)block(x+i*35,18,z+side*68,24,36,12,'#a4926e');
+    }
     for(const x of [-90,90])block(x,1.2,0,5,1.4,1330,'#8f846e');
   }
   const groups=new Map();let triangles=0,instances=0;

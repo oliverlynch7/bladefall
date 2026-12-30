@@ -7,3 +7,50 @@ e={...fresh(),yaw:Math.PI,x:-220,z:0,fallDX:0,fallDZ:-1,fallState:'thrust',fallC
 e={...fresh(),fallAttack:.3,fallSeq:1,fallKind:'sweep',fallX:0,fallZ:0,fallDX:0,fallDZ:1};assert(F.inAttack(e,{...p,x:0,z:150}));assert(!F.inAttack(e,{...p,x:0,z:-150}));assert(!F.inAttack(e,{...p,x:0,z:150,downed:true}));assert(!F.inAttack(e,{...p,x:0,z:150,y:110}));e.dead=true;const before=JSON.stringify(e);tick(20);assert.equal(JSON.stringify(e),before);assert(!F.inAttack(e,{...p,x:0,z:150}));
 e=fresh();Object.assign(p,{x:100,z:500});const states=new Set();for(let i=0;i<2000;i++){F.step(e,.05,p,a);states.add(e.fallState);assert(Math.abs(e.x)<=490&&Math.abs(e.z)<=650);}assert(states.has('feint')&&states.has('thrust')&&states.has('sweep'));assert(F.fields.every(k=>Object.hasOwn(F.snapshot(e),k)));
 console.log('Fallen: aim lock, delayed feint follow-up, swept thrust motion, pillar collision/recovery, directional damage, vertical/downed/dead safety, bounded pursuit and snapshots passed.');
+
+
+// The first pillar catch still buys a full opening. Remaining behind
+// that pillar should not bait a series of stationary thrusts.
+function pursuit(fps,x,z,ex=0,ez=-440){
+ const boss={...fresh(),x:ex,z:ez,yaw:0},target={...p,x,z,r:13};
+ const dt=1/fps,attacks=[];
+ let stagger=0;
+ for(let frame=0;frame<fps*28;frame++){
+  const {x:ox,z:oz,fallState:state,fallDX:dx,fallDZ:dz}=boss;
+  F.step(boss,dt,target,{speed:139.2});
+  assert(!F.blocked(ox,oz,boss.x,boss.z,19.99),'no cutting across cover');
+  if(state==='hunt')assert(Math.hypot(boss.x-ox,boss.z-oz)<=139.2*dt+1e-6,'flank at walking speed');
+  if(['thrust','sweep','feint','strike'].includes(state)){
+   assert.equal(boss.fallDX,dx);assert.equal(boss.fallDZ,dz);
+  }
+  if(state!==boss.fallState){
+   if(boss.fallState==='stagger'){
+    assert.equal(boss.fallClock,2.2);stagger++;
+   }
+   if(boss.fallState==='strike'){
+    assert(boss.fallRange>0,'no repeat thrust in place');
+    attacks.push(boss.fallKind);
+   }
+  }
+  if(F.inAttack(boss,target)){
+   assert.equal(boss.fallState,'strike');
+   assert.equal(F.snapshot(boss)._fallCatch,undefined,'path is host-local');
+   return {stagger,attacks};
+  }
+ }
+ assert.fail('unreachable stationary target '+JSON.stringify({fps,x,z,ex,ez,attacks}));
+}
+for(const fps of [20,30,60,120]){
+ const cover=pursuit(fps,-343,400);
+ assert(cover.stagger>0&&cover.attacks.length>1,'pillar still catches the blade');
+ pursuit(fps,-783,190);
+ pursuit(fps,678,-190);
+ pursuit(fps,-480,-440,-770,180);
+ pursuit(fps,-280,600,672,-195);
+ pursuit(fps,360,-240,-432,280);
+}
+assert(F.blocked(-470,-35,-700,35),'west return wall stops the sword');
+assert(!F.blocked(-470,190,-800,190),'open side aisle');
+assert(!F.blocked(470,-190,688,-190),'open east aisle');
+assert(F.blocked(470,35,700,-35),'east return wall stops the sword');
+console.log('Fallen: pursuit around cover, both alcoves, exit routes and actual wall protection passed at four frame rates.');

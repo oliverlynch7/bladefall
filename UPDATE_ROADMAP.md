@@ -4824,3 +4824,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.507.0-snowbound
 - Snowbound Peaks. Smoothed the Trail Shelter and Snow Bowl landings. Fixed the reversed compass turn, the shelter camera and completed notices. Guidance now follows the repaired bridge to the summit, over the lip and into the exposed ice cave. Moved a background mountain out of the walk-through exit.
 - Verified both directions with a disposable Mage, the blocked and open entrance, all six cornice jumps and arrival in Deep Ice Caves. Movement and camera checks used assisted play with combat isolated.
+
+## 2026-12-30 · 2.508.0-waterworks
+- Deep Ice Caves. The compass leads from the pack down the lower tunnel to the pump, then guides a standing jump to the floating valve. Old quest cards clear when their task is complete. Players who solve the crossing first can cross back to rescue Ellis. Previous clearances still count.
+- Checked both routes, overflow, fall recovery, the physical jump and the exit to the Hollowed Officers with a disposable Mage. Traversal was assisted and combat isolated.

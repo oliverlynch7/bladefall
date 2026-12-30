@@ -17,17 +17,37 @@ const paths={
 };
 // The side-channel reward is reached by climbing around the spill mouth, not toggling pipe switches.
 const serviceLedges=[[-1600,-4290,95,190],[-1760,-4405,125,132],[-1680,-4530,155,118],[-1540,-4620,185,138],[-1360,-4555,215,160]];
-const flag=(s,k)=>!!s.flags[k],ready=s=>flag(s,'ic.ellis.lead')&&flag(s,'ic.lock.open');
-function quest(s){
- if(!flag(s,'ic.free'))return 'Reach the hidden laboratory and release Ellis';
- if(!flag(s,'ic.ellis.met'))return 'Speak to Professor Ellis in the laboratory';
- if(!flag(s,'ic.notes'))return 'Recover Ellis’s sealed notes from the fallen research pack';
- if(!flag(s,'ic.ellis.lead'))return 'Bring the sealed notes back to Ellis';
- if(flag(s,'ic.lock.open'))return 'Reach the north cavern — three Legion officers guard the exit';
+const flag=(s,k)=>!!s.flags[k];
+// The pack can be recovered on the west trail before reaching the guards.
+// Keep old cleared checkpoints open. A new rescue must actually free Ellis.
+const ready=(s,g)=>flag(s,'ic.ellis.lead')&&flag(s,'ic.lock.open')&&(flag(s,'ic.free')||!!g?.qs?.['ic.caves']);
+// If someone starts pumping on a detour, help them finish the crossing
+// before pointing back to the rescue. Leaving the controls restores the quest.
+function atControls(s,p){
+ return !!(s.items?.['ic.lock.level']&&p&&Math.abs(p.x)<320&&p.z< -3570&&p.z> -4650&&!flag(s,'ic.lock.open'));
+}
+function quest(s,g){
+ const p=g?.p;
+ if(ready(s,g))return 'Reach the north cavern — three Legion officers guard the exit';
+ if(!atControls(s,p)){
+  if(!flag(s,'ic.free')){
+   if(p&&Math.hypot(p.x+1330,p.z+2230)<625){
+    const guards=(g.iceCaves?.remote||status(g)).guards;
+    return guards?'Defeat the guards holding Ellis · '+guards+' left':'Open the lock beside Professor Ellis';
+   }
+   return 'Reach the hidden laboratory and release Ellis';
+  }
+  if(!flag(s,'ic.ellis.met')&&!flag(s,'ic.notes'))return 'Speak to Professor Ellis in the laboratory';
+  if(!flag(s,'ic.notes'))return 'Recover Ellis’s sealed notes from the fallen research pack';
+  if(!flag(s,'ic.ellis.lead'))return 'Bring the sealed notes back to Ellis';
+ }
  const level=s.items['ic.lock.level']||0,frozen=flag(s,'ic.lock.frozen');
+ if(p&&(p.z> -3240||p.x< -780))return 'Follow the tunnel down to the waterworks';
  if(level>=3||frozen&&level!==2)return 'Release excess water at the near sluice';
  if(frozen)return 'Cross the frozen sheet and open the far drain';
- return level<2?'Raise the floating platform to the middle bank marks':'Jump to the float and freeze the channel';
+ if(level===0)return 'Use the pump to raise the float to the middle marks';
+ if(level===1)return 'Pump again to reach the middle marks';
+ return p&&p.z< -3985&&p.y>130?'Turn the freeze valve on the float':'Jump to the float and freeze the channel';
 }
 function status(G){return {guards:G.enemies.filter(e=>e.iceGuard&&!e.dead&&e.hp>0).length,rescueT:G.iceCaves.rescueT};}
 function available(key,G,remote){
@@ -70,11 +90,22 @@ function build({G,seg,plat,solid,spawn}){
 }
 function actors(G,s){const h=G.storyNpcs.find(n=>n.id==='hugo');if(!h)return;if(!flag(s,'ic.hugo.free')){Object.assign(h,{x:1450,z:-2680,y:100,walking:false});return;}const p=[[1450,-2680,100],...paths.rope],lengths=p.slice(1).map((q,i)=>Math.hypot(q[0]-p[i][0],q[1]-p[i][1])),total=lengths.reduce((a,b)=>a+b,0);let distance=Math.min(total,G.iceCaves.rescueT*155);for(let i=0;i<lengths.length;i++){if(distance<=lengths[i]){const t=distance/lengths[i],a=p[i],b=p[i+1];Object.assign(h,{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,y:a[2]+(b[2]-a[2])*t,walking:G.iceCaves.rescueT*155<total,_yaw:Math.atan2(b[0]-a[0],b[1]-a[1])});break;}distance-=lengths[i];}}
 function sync({G,state:s,plat,openWay,toast,sound}){const k=G.iceCaves,f=s.flags;if(!k)return;
+ // Retire instructions as their job ends. The original notes stay in the Journal.
+ const dismiss=id=>root.BFJournalNotice?.queue.dismiss(id);
+ if(f['ic.free']&&!k['ic.free.seen']){dismiss('ic.pages');dismiss('inspect.ic.free')}
+ if(f['ic.notes']&&!k['ic.notes.seen'])dismiss('ic.notes.quest');
+ if(!k.pumping&&(s.items['ic.lock.level']||f['ic.lock.open'])){
+  k.pumping=true;dismiss('ic.emberdeep');dismiss('ic.lock');
+ }
+ if(f['ic.lock.open']){
+  if(!k['ic.lock.open.seen'])dismiss('ic.lock');
+  else if((f['ic.free']&&!k['ic.free.seen'])||(f['ic.notes']&&!k['ic.notes.seen']))dismiss('ic.lock.open');
+ }
  if(!k.channelKnown){k.channelKnown=true;k.channelDrop=f['ic.channel.open']?1:0;}
  if(s.notes['ic.lock'])s.notes['ic.lock'].text="The middle marks meet both banks. Pump until the float reaches them, jump aboard, freeze the water, then cross to the drain on the far bank. Draining at the wrong height clears the channel safely.";if(s.notes['ic.channel']){s.notes['ic.channel'].title='The hanging spill plug';s.notes['ic.channel'].text='Spring water is spilling into the basin. Climb the service ledges along the west wall and release the stone plug above the spill. The water will reach the chiller and freeze a path to the side chamber.';}
  for(const [id,x,z,y,w,d]of [['ic.lock.open',0,-4180,180,270,730],['ic.channel.open',-1350,-4680,80,250,680]])if(f[id]&&!k[id]){k[id]=true;plat(x,z,y,w,d,{slab:26,checkpoint:true,iceBridge:true});}
- for(const [id,msg]of [['ic.pages','The page names Ellis’s laboratory to the west. A boot print cuts across the writing. Clue added to your journal.'],['ic.free','Ellis is free. Speak to him before leaving the laboratory.'],['ic.notes',f['ic.ellis.lead']?'The notes reveal Emberdeep’s weapon shipments. The waterworks are ahead; Ellis can explain more if you return.':'Sealed notes recovered. Show them to Ellis for the next lead.'],['ic.lock.clue','Pump until the float meets the middle marks, then cross it to reach the freeze valve. The drain is on the far bank.'],['ic.channel.clue','The spring drains through an open spill. Climb the west service ledges to release the hanging stone plug.'],['ic.hugo.brace','Rescue frame secured. Find rope before lowering it.'],['ic.rope','Spare rope recovered. Return to the broken ice shelf.'],['ic.hugo.free','Hugo is climbing out. He will meet you at the waterworks junction.'],['ic.lock.open','The main ice crossing is stable. The north cavern is open.'],['ic.channel.open','The plug diverts the spring to the chiller. The side channel freezes into a path.']])if(f[id]&&!k[id+'.seen']){k[id+'.seen']=true;toast?.(msg);}
- actors(G,s);if(ready(s)){G.qs['ic.caves']=1;openWay();}
+ for(const [id,msg]of [['ic.pages','The page names Ellis’s laboratory to the west. A boot print cuts across the writing. Clue added to your journal.'],['ic.free',f['ic.notes']?'Ellis is safe. You have his sealed notes.':'Ellis is free. Speak to him before leaving the laboratory.'],['ic.notes',!f['ic.free']?'Notes recovered. The Legion still has Ellis in the laboratory.':f['ic.ellis.lead']?'The notes reveal Emberdeep’s weapon shipments. The waterworks are ahead; Ellis can explain more if you return.':'Sealed notes recovered. Show them to Ellis for the next lead.'],['ic.lock.clue','Pump until the float meets the middle marks, then cross it to reach the freeze valve. The drain is on the far bank.'],['ic.channel.clue','The spring drains through an open spill. Climb the west service ledges to release the hanging stone plug.'],['ic.hugo.brace','Rescue frame secured. Find rope before lowering it.'],['ic.rope','Spare rope recovered. Return to the broken ice shelf.'],['ic.hugo.free','Hugo is climbing out. He will meet you at the waterworks junction.'],['ic.lock.open',!f['ic.free']?'The bridge holds. Free Ellis in the laboratory.':!f['ic.ellis.lead']?'The bridge holds. Recover Ellis’s notes before leaving.':'The main ice crossing is stable. The north cavern is open.'],['ic.channel.open','The plug diverts the spring to the chiller. The side channel freezes into a path.']])if(f[id]&&!k[id+'.seen']){k[id+'.seen']=true;toast?.(msg);}
+ actors(G,s);if(ready(s,G)){G.qs['ic.caves']=1;openWay();}
 }
 function tick({G,state:s,host,toast},dt){const k=G.iceCaves;if(flag(s,'ic.hugo.free'))k.rescueT=Math.min(30,k.rescueT+dt);actors(G,s);
  const level=s.items['ic.lock.level']||0,main=flag(s,'ic.lock.open')?0:level*88,side=flag(s,'ic.channel.open')?0:52;k.water+=(main-k.water)*Math.min(1,dt*2);k.sideWater+=(side-k.sideWater)*Math.min(1,dt*2);if(flag(s,'ic.channel.open'))k.channelDrop=Math.min(1,k.channelDrop+dt*1.25);k.float.h=flag(s,'ic.lock.open')?180:k.water+8;k.sheet.h=flag(s,'ic.lock.open')?180:flag(s,'ic.lock.frozen')?level*88+8:-80;
@@ -99,7 +130,7 @@ function draw({G,state:s,bx},t){const k=G.iceCaves;if(!k)return;const f=s.flags;
  bx(-1350,plugY,plugZ,104,54,88,'#81949e');bx(-1350,plugY+29,plugZ,90,8,80,'#c9dce0');
  for(const dx of [-65,65])bx(-1350+dx,324,plugZ,14,70,16,'#5e7280');bx(-1350,363,plugZ,160,11,24,'#a9bdbe');
  if(!diverted)for(let i=0;i<5;i++)bx(-1350,287+i*13,plugZ,7,9,7,'#c6b788');
- for(const o of G.storyObjects){if(root.BFCampaignObjects?.drawn(o))continue;if(['fill','freeze','drain'].includes(o.kind)&&root.BFCampaignCraft?.has('waterworks-base-'+G.storyObjects.filter(q=>['fill','freeze','drain'].includes(q.kind)).indexOf(o)))continue;const y=o.y;
+ for(const o of G.storyObjects){if(root.BFCampaignObjects?.drawn(o))continue;if(['fill','freeze','drain'].includes(o.kind)&&root.BFCampaignCraft?.has('waterworks-base-'+G.storyObjects.filter(q=>['fill','freeze','drain'].includes(q.kind)).indexOf(o)))continue;const y=o.kind==='freeze'?(k.float?.h??o.y):o.y;
   if(o.kind==='plugPin'){if(diverted)continue;bx(o.x,y+22,o.z,38,44,38,'#637987');bx(o.x,y+49,o.z,50,8,44,'#c6ab72');bx(o.x,y+61,o.z,9,20,8,'#e3ca8c');bx(o.x+14,y+68,o.z,38,6,7,'#efd99e');}
   else if(['fill','freeze','drain'].includes(o.kind)&&!root.BFCampaignCraft?.has('waterworks-base-'+G.storyObjects.filter(q=>['fill','freeze','drain'].includes(q.kind)).indexOf(o))){bx(o.x,y+26,o.z,52,52,48,'#596f75');bx(o.x,y+59,o.z,56,10,54,'#bab79a');const count=['fill','freeze','drain'].indexOf(o.kind)+1;for(let i=0;i<count;i++)bx(o.x-12+i*12,y+31,o.z+26,5,25,3,'#efe4b9');bx(o.x,y+78,o.z,8,30,8,'#a8864d');if(o.kind==='fill'){bx(o.x-38,y+36,o.z,15,72,15,'#8b9c9e');bx(o.x-24,y+76,o.z,43,12,15,'#8b9c9e');bx(o.x-2,y+66,o.z,12,20,12,'#629fb5');}else if(o.kind==='freeze'){for(const dx of [-14,0,14])bx(o.x+dx,y+86-Math.abs(dx)*.6,o.z,8,40-Math.abs(dx),8,'#c5e8f0');}else{bx(o.x,y+86,o.z,62,7,12,'#a8864d');for(const dx of [-27,27])bx(o.x+dx,y+78,o.z,7,23,12,'#a8864d');}}
   else if(o.kind==='paper'||o.kind==='plate'){bx(o.x,y+30,o.z,14,60,14,'#665644');bx(o.x,y+65,o.z,92,48,8,'#c9c1a2');for(let i=0;i<3;i++)bx(o.x,y+53+i*10,o.z+6,61-i*10,3,2,'#4b5660');}
@@ -115,5 +146,5 @@ function draw({G,state:s,bx},t){const k=G.iceCaves;if(!k)return;const f=s.flags;
  for(const [x,z,y]of [[-20,-650,290],[-560,-1680,270],[-1000,-2120,300]])for(let j=0;j<3;j++)bx(x+j*15,y+3,z+j*22,14,2,20,'#d4cfb8');
  for(const n of G.storyNpcs){if(n.id==='ellis'?!f['ic.ellis.lead']:(f['ic.hugo.found']&&!f['ic.hugo.reward'])){bx(n.x,n.y+83+Math.sin(t*2)*2,n.z,5,13,5,f['ic.notes']||f['ic.hugo.free']?'#b8e2b2':'#e3cb8b');bx(n.x,n.y+72,n.z,5,4,5,'#e3cb8b');}}
 }
-const api={build,paths,serviceLedges,ready,quest,status,available,sync,tick,actors,apply,shards,draw};root.BFIceCaves=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={build,paths,serviceLedges,ready,atControls,quest,status,available,sync,tick,actors,apply,shards,draw};root.BFIceCaves=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

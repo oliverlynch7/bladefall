@@ -59,10 +59,17 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
  }
  if(g.zone===3&&g.area===1&&g.iceCaves){
   if(!f['ic.free']&&p.z> -1190&&p.x> -600)return {...t,x:0,z:-1390,y:240,navLabel:'Descend through the ice gallery'};
-  if(f['ic.ellis.lead']&&!f['ic.lock.open']){
-   if(p.x< -690&&p.z> -2900)return {...t,x:-820,z:-2620,y:300,navLabel:'Service slope to the pumps'};
-   if(p.z> -3130&&p.x< -200)return {...t,x:-400,z:-3190,y:180,navLabel:'Down to the channel'};
-   if(!f['ic.lock.frozen']&&g.storyState?.items?.['ic.lock.level']===2&&p.z> -3920)return {...t,x:0,z:-3890,y:180,navLabel:'Jump from the edge to the float'};
+  // The road graph joins both the lower pack trail and the lab descent.
+  // Meet it on the dry side of the hoist, then pass the gap beside the pump.
+  if(t.key==='ic.lock.1'){
+   if(p.z> -3440||p.x< -230||(p.x< -115&&p.z> -3715))return {...t,x:-60,z:-3510,y:180,navLabel:'Follow the tunnel to the waterworks'};
+   if(p.z> -3790)return {...t,x:-60,z:-3810,y:180,navLabel:'Approach the pump'};
+  }
+  if(t.key==='ic.lock.2'&&p.z> -3985){
+   // The first part of a standing jump accelerates slowly. Point across
+   // only when there is enough range to land, even from a dead stop.
+   if(p.z> -3895||Math.abs(p.x)>40)return {...t,x:0,z:-3906,y:180,navLabel:'Move to the edge'};
+   return {...t,navLabel:'Jump to the float'};
   }
  }
  // Do not point straight through two revolutions of the tower. Each landing

@@ -34,7 +34,12 @@ function target(g){
  case '2:0':t=root.BFBrokenWalls?.destination(g);break;
  case '2:1':t=root.BFPrison?.destination(g);break;
  case '3:0':t=first([['ff.part','ff.part'],['ff.heater','ff.heater'],['ff.reflect.open','ff.reflect.clue'],['ff.cave','ff.cave']]);break;
- case '3:1':t=first([['ic.free','ic.free'],['ic.ellis.met','@ellis'],['ic.notes','ic.notes'],['ic.ellis.lead','@ellis'],['ic.lock.open','ic.lock.clue']]);break;
+ case '3:1':
+  if(g.portal&&g.qs?.['ic.caves'])t=g.portal;
+  else if(!f['ic.free'])t=obj('ic.free');
+  else if(!f['ic.ellis.met']&&!f['ic.notes'])t=npc('ellis');
+  else t=first([['ic.notes','ic.notes'],['ic.ellis.lead','@ellis'],['ic.lock.open','ic.lock.clue']]);
+  break;
  case '4:0':t=first([['ih.flint.met','@flint'],['ih.workers.safe','ih.workers'],['ih.handles','ih.handles'],['ih.cart','ih.cart'],['ih.line.open','ih.plate']]);break;
  case '4:1':t=!f['gf.access']?(f['gf.alarm']?obj('gf.gate'):npc('pike')):!f['gf.martin.met']?npc('martin'):!f['gf.evacuated']?(!f['gf.passage']?obj('gf.passage'):f['gf.quiet']&&!f['gf.transport']?obj('gf.transport'):(g.furnace?.remote||g.furnace)?.escortActive?nearest((g.ironWorkers||[]).filter(n=>n.hp>0))||obj('gf.evac.call'):obj('gf.evac.call')):!f['gf.cool.open']?{x:0,z:-5150,y:120,navLabel:'Hold the cooling pedal'}:first([['gf.writings','gf.writings'],['gf.route','@martin']]);break;
  case '5:0':t=f['sc.line']&&!f['sc.pilot']?obj('sc.refuge'):!f['sc.met']?npc('otto'):!f['sc.boat.ready']?(['rudder','sail','rope'].some(k=>i['sc.'+k]>0&&!f['sc.installed.'+k])?obj('sc.fit'):nearest(['rudder','sail','rope'].filter(k=>!f['sc.installed.'+k]).map(k=>k==='rope'&&!f['sc.drain']?obj('sc.drain'):k==='rope'&&!f['sc.latch']?obj('sc.latch'):obj('sc.'+k)))):obj('sc.board');break;
@@ -96,7 +101,7 @@ function target(g){
  const puzzle=t&&puzzles[t.key];if(puzzle){const key=t.key;t=bank(...puzzle)||t;t={...t,clueId:({'hp.bridge.clue':'hp.bridge','kd.lift.note':'kd.lift','ff.reflect.clue':'ff.reflect','ic.lock.clue':'ic.lock','ih.plate':'ih.order','pc.mirror.note':'pc.mirrors'})[key]};}
  if(g.zone===0&&g.area===0&&g.briarMill?.owner&&!f['briar.water'])t={...BFBriarJourney.PLATE,y:0,navLabel:'Mill pressure plate'};
  if(g.zone===1&&g.area===0&&!f['hp.bridge']&&f['hp.weight.open'])t=obj('hp.brake.right')||t;
- if(g.zone===3&&g.area===1&&f['ic.ellis.lead']&&!f['ic.lock.open']){
+ if(g.zone===3&&g.area===1&&!f['ic.lock.open']&&((f['ic.free']&&f['ic.ellis.lead'])||root.BFIceCaves?.atControls?.(s,g.p))){
   const level=i['ic.lock.level']||0,key=level>=3||f['ic.lock.frozen']&&level!==2?'ic.lock.reset':f['ic.lock.frozen']?'ic.lock.3':level<2?'ic.lock.1':'ic.lock.2',o=obj(key);
   if(o)t={...o,clueId:'ic.lock',navLabel:key==='ic.lock.1'?'Spring pump':key==='ic.lock.2'?'Floating platform':key==='ic.lock.reset'?'Overflow sluice':'Far drain'};
  }

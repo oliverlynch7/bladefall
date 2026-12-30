@@ -148,8 +148,14 @@ export function attachCampaignCraft(parent,w,counts){
    add('ice-entrance','cave-mouth',0,200,200,{w:1050,h:720,d:90});
    const valves=(g?.storyObjects||[]).filter(o=>['fill','freeze','drain'].includes(o.kind));
    for(const [i,o]of valves.entries()){
-    add('waterworks-valve-'+i,'valve',o.x,(o.y||0)+49,o.z,{w:48,h:48,d:15},0,1,(n,world,game)=>{n.rotation.z=(game.iceCaves?.water||0)/88*Math.PI*.4;});
-    add('waterworks-base-'+i,'pipe',o.x,(o.y||0),o.z-13,{w:29,h:55,d:29});
+    // Only the freeze valve rides the float. Bank controls stay on land.
+    const floating=o.kind==='freeze';
+    const height=game=>game.iceCaves?.float?.h??o.y;
+    add('waterworks-valve-'+i,'valve',o.x,(o.y||0)+49,o.z,{w:48,h:48,d:15},0,1,(n,world,game)=>{
+     if(floating)n.position.y=height(game)+49;
+     n.rotation.z=(game.iceCaves?.water||0)/88*Math.PI*.4;
+    });
+    add('waterworks-base-'+i,'pipe',o.x,(o.y||0),o.z-13,{w:29,h:55,d:29},0,1,floating?(n,world,game)=>{n.position.y=height(game)}:null);
    }
    for(const [i,d]of w.deco.entries())if(d.kind==='iceResearch'&&d.h<90)add('lab-light-'+i,'lantern',d.x-d.w*.36,d.y0+d.h+1,d.z,{},0,.55);
   }

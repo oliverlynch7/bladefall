@@ -4801,3 +4801,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.502.0-clearview
 - Objective arrows and captions stay together at low graphics quality and move clear of the map, Journal and boss bar. An off-screen Hollow Marksman is named on the marker.
 - Roof trim now disappears with the roof when it blocks the player at the south cage.
+
+## 2026-12-30 · 2.503.0-crossing
+- In the Hollow Marksman fight, walk up either outer slope, take the diagonal path or circle the jump stones to the inner turn. The lower trail runs beneath the east perch. The high landing is clear of a decorative post.
+- Walkable ramps now follow the floor shown on screen. The broken span still needs a jump. The winch, cover and exit conditions are unchanged.

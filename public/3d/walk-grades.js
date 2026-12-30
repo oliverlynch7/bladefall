@@ -35,7 +35,7 @@ window.BFWalkGrades=(()=>{
  // Continue its top down over the lower deck, never beyond its footprint.
  // The run for the largest supported step must fit on the approach deck.
  // A steeper connecting face keeps the apron off the next lower storey.
- const pitch=.36,stepLimit=50,reach=stepLimit/pitch;
+ const stepLimit=50;
  function road(o){
   return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&o.w>=82&&o.d>=82&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
@@ -66,7 +66,7 @@ window.BFWalkGrades=(()=>{
   return out
  }
  function surface(b,x,z){
-  return b.h-pitch*Math.max(0,b.x0-x,x-b.x1,b.z0-z,z-b.z1)
+  return b.h-b.pitch*Math.max(0,b.x0-x,x-b.x1,b.z0-z,z-b.z1)
  }
  function under(a,x,z){
   if(x<a.minX||x>a.maxX||z<a.left||z>a.right)return false;
@@ -99,11 +99,13 @@ window.BFWalkGrades=(()=>{
   }
   return polys
  }
- function roads(g){
-  const obs=g.obstacles,ramps=[],decks=obs.filter(road).map(bounds);
+ function roads(g,eligible,pitch){
+  const reach=stepLimit/pitch;
+  const obs=g.obstacles,ramps=[],decks=obs.filter(eligible).map(bounds);
   const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
   const seen=new Map();
   for(const b of decks){
+   b.pitch=pitch;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
    if(seen.has(key)){
     const a=seen.get(key);
@@ -145,10 +147,17 @@ window.BFWalkGrades=(()=>{
   if((!g.side&&!g.geography)||g.hub||g.trial)return;
   const ramps=[];
   for(const o of g.obstacles)byHigh.delete(o);
-  const joined=g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15;
+  // The Crossing has two high landings and diagonal approaches over a
+  // lower trail. Only the fixed walkways join. Skip the jumping stones,
+  // counterweight, temporary planks, supports and breakable cover.
+  const crossing=arena&&g.marksmanArena;
+  const joined=crossing||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
+  const deck=crossing?o=>o.kind==='plat'&&o.arenaWalk:road;
   if(joined){
-   for(const o of g.obstacles)if(road(o))roadWorld.set(o,g);
-   ramps.push(...roads(g))
+   for(const o of g.obstacles)if(deck(o))roadWorld.set(o,g);
+   // The steepest switchback rises 14 in a run of 34. Meet each
+   // tread within that run instead of extending across the lower trail.
+   ramps.push(...roads(g,deck,crossing ? .5 : .36))
   }
   // Keep the original straight strips on the narrow watch, orchard and
   // granary stairs as well as areas outside the main network.

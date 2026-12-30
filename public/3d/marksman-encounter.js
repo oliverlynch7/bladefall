@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
 const nests=[{x:-700,z:-450,y:140},{x:680,z:-1550,y:220}];
-const paths={blind:[[-1190,-1170,0],[-810,-870,70],[-700,-450,140]],switchback:[[550,-1120,0],[285,-1620,110],[450,-1800,170],[680,-1550,220]],west:[[0,650,0],[-485,510,0],[-1060,400,0],[-1050,150,0],[-1180,-185,70],[-1050,-450,140],[-700,-450,140]],east:[[0,650,0],[550,565,0],[890,388,0],[996,30,0],[790,-345,0],[1180,-850,0],[1210,-1200,116],[1030,-1535,220],[680,-1550,220]],lower:[[-1050,150,0],[-1490,10,0],[-1410,-610,0],[-1190,-1170,0],[-350,-1200,0],[120,-1380,0],[550,-1120,0],[1180,-850,0]],rear:[[1180,-850,0],[1450,-950,0],[1450,-1800,0],[900,-1920,0],[680,-1670,0]],exit:[[680,-1550,220],[470,-1840,220],[0,-1900,220]]};
+const paths={blind:[[-1190,-1170,0],[-810,-870,70],[-700,-450,140]],switchback:[[550,-1120,0],[378,-1450,76],[285,-1620,145],[450,-1800,200],[680,-1550,220]],west:[[0,650,0],[-485,510,0],[-1060,400,0],[-1050,150,0],[-1180,-185,70],[-1050,-450,140],[-700,-450,140]],east:[[0,650,0],[550,565,0],[890,388,0],[996,30,0],[790,-345,0],[1180,-850,0],[1210,-1200,116],[1030,-1535,220],[680,-1550,220]],lower:[[-1050,150,0],[-1490,10,0],[-1410,-610,0],[-1190,-1170,0],[-350,-1200,0],[120,-1380,0],[550,-1120,0],[1180,-850,0]],rear:[[1180,-850,0],[1450,-950,0],[1450,-1800,0],[900,-1920,0],[680,-1670,0]],exit:[[680,-1550,220],[470,-1840,220],[0,-1900,220]]};
 const fields=['marksmanCrossing','markRider','markWinch','markRoll','markState','markClock','markMoved','markFromX','markFromZ','markFromY','markX','markZ','markY','markH','markTurns','markAttack','markExposed','markTacticDone','markCoverSeq','markScatter','markPierce','markBreaks','phase','y','yaw','untargetable'];
 function enter(e,s,t){e.markState=s;e.markClock=t;}
 // Flank on the usable part of each deck. Compare actual sight lines from both edges.
@@ -84,9 +84,15 @@ function step(e,dt,p,a){
 function snapshot(e){return Object.fromEntries(fields.map(k=>[k,e[k]??0]));}
 function build(a){const {G,seg,plat,col,spawn}=a;G._scapeTable='MARKSMAN_CROSSING';G.vertical=true;G.haz=null;G.spireRY=null;G.marksmanArena={walks:{},cover:[],supports:[],seen:false};
  const deck=(x,z,y,w,d,arenaWalk=false)=>{if(y)plat(x,z,y,w,d,{checkpoint:true,bridge:true,slab:16,arenaWalk});else seg(x,z,w,d);};
- for(const [x,z,y,w,d]of [[0,752,0,720,342],[-56,534,0,1130,210],[-700,-450,140,600,480],[680,-1550,220,650,520],[0,-1900,220,440,380],[-450,-1250,0,757,292],[-330,-1020,0,434,176],[680,-1670,0,300,450]])deck(x,z,y,w,d);
+ for(const [x,z,y,w,d]of [[0,752,0,720,342],[-56,534,0,1130,210],[-700,-450,140,600,480],[680,-1550,220,650,520],[0,-1900,220,440,380],[-450,-1250,0,757,292],[-330,-1020,0,434,176],[680,-1670,0,300,450]])deck(x,z,y,w,d,true);
  for(const [id,p]of Object.entries(paths)){const out=[];for(let j=1;j<p.length;j++){const u=p[j-1],v=p[j],n=Math.ceil(Math.max(Math.hypot(v[0]-u[0],v[1]-u[1])/90,Math.abs(v[2]-u[2])/15));for(let k=0;k<=n;k++){const q=u.map((x,i)=>x+(v[i]-x)*k/n);deck(q[0],q[1],q[2],id==='rear'?210:280,id==='rear'?210:280,true);out.push(q);}}G.marksmanArena.walks[id]=out;}
  for(const n of nests)for(const dx of [-250,250])for(const dz of [-180,180]){const o=col(n.x+dx,n.z+dz,20,20,n.y);o.y0=-300;o.autoCol=true;G.marksmanArena.supports.push(o);}
+ // Leave a lower walking lane outside the first east jump stone.
+ // The inner corner alongside it is blocked by the overhead switchback.
+ seg(212,-1140,260,156);
+ // Step down from the east incline onto the lower trail beneath
+ // the nest. This landing stays entirely over the existing trail.
+ deck(1381,-924,38,146,148,true);
  // Optional broken-span jumps; the outside paths always provide a continuous alternative.
  for(const [x,z,y]of [[-490,220,40],[-500,40,70],[-530,-150,110],[250,-1200,65],[430,-1330,130]])deck(x,z,y,110,110);
  for(const [x,z,y,w,d,h]of [[-780,210,0,110,70,120],[800,200,0,110,70,125],[-1490,-760,0,85,110,125],[-350,-1080,0,140,70,135],[1080,-728,0,85,110,140],[-820,-330,140,100,65,90],[870,-1410,220,100,65,95],[-960,-834,70,92,76,132],[360,-1520,100,84,84,152]]){const o=col(x,z,w,d,y+h);o.y0=y;G.marksmanArena.cover.push(o);}
@@ -148,7 +154,10 @@ function rig(g,bx,bar,t){
 function draw(a,t){const {G,bx}=a;if(!G.marksmanArena)return;const e=G.boss;
  rig(G,bx,a.bar,t);
  for(const q of G.marksmanArena.supports)bx(q.x,(q.h-300)/2,q.z,20,q.h+300,20,'#69533b');
- for(const n of nests){for(const x of [-270,270]){bx(n.x+x,n.y+60,n.z-170,18,120,18,'#6c5138');bx(n.x+x,n.y+120,n.z-170,28,10,28,'#bd9965');}for(const z of [-120,-65,0,65,120])bx(n.x,n.y+2,n.z+z,460,3,5,'#8d704d');}
+ for(const n of nests){
+  // The second nest shares its left corner with the exit walkway.
+  for(const x of n===nests[1]?[270]:[-270,270]){bx(n.x+x,n.y+60,n.z-170,18,120,18,'#6c5138');bx(n.x+x,n.y+120,n.z-170,28,10,28,'#bd9965');}
+  for(const z of [-120,-65,0,65,120])bx(n.x,n.y+2,n.z+z,460,3,5,'#8d704d');}
  // The intact rear stair is overhead here; the shard is tucked under its back edge.
  for(const x of [550,810])bx(x,102,-1660,18,204,18,'#765b3e');
  for(const q of G.marksmanArena.cover){

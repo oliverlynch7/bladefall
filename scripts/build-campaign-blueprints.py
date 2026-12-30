@@ -311,6 +311,27 @@ SIDE_TOPOLOGY = [
 ]
 
 
+def crossing_routes(m):
+    """Show the two elevations separately. Only the winch crosses the gap."""
+    m['journey'] = (
+        'Pass behind the quarry load. Climb the west ridge or double back from the low ravine '
+        'to the first perch at 140. When the Marksman crosses, jump at the gold winch or walk '
+        'the long east trail to 220. On the inner path skirt the jump stones and take the outside '
+        'of the bend around cover. At the east fork, the lower trail descends beneath the perch. The gap stays open. The high exit opens after the fight.')
+    m['ways'] = [
+        [1,[0,780,0],[0,650,0],[-485,610,0],[-715,559,0],[-1060,400,0],
+         [-1050,150,28],[-1180,-185,103],[-1050,-450,140],[-700,-450,140],[-486,-575,140]],
+        [0,[-1050,150,28],[-1490,10,0],[-1410,-610,0],[-1190,-1170,23],[-810,-870,84],[-700,-450,140]],
+        [0,[0,650,0],[550,590,0],[890,388,0],[996,30,0],[790,-345,0],
+         [1180,-850,44],[1210,-1200,159],[1030,-1535,220],[680,-1550,220]],
+        [0,[-1190,-1170,23],[-350,-1200,0],[120,-1380,0],[140,-1172,0],
+         [190,-1090,0],[350,-1080,20],[530,-1100,25],[350,-1215,51],[288,-1390,106],
+         [251,-1530,159],[280,-1680,204],[460,-1740,220],[680,-1550,220]],
+        [0,[1180,-850,44],[1450,-950,38],[1450,-1800,0],[900,-1920,0],[680,-1670,0]],
+        [1,[482,-1406,220],[680,-1550,220],[470,-1840,220],[0,-1900,220],[0,-2000,220]]
+    ]
+
+
 def build_room_atlas(capture):
     """Refresh the standalone field atlas from a local capture. No server at review time."""
     pages = json.loads(Path(capture).read_text(encoding='utf-8'))
@@ -327,8 +348,7 @@ def build_room_atlas(capture):
     arenas = [
         ('Lead a rush across the orchard into a cart. Once the cart breaks, cut through it or turn the bull into a standing stone.',
          [[0,850,0],[-270,414,0],[-530,70,0],[-310,-292,0],[0,-850,0]], [[0,850,0],[486,388,0],[540,-364,0],[0,-850,0]]),
-        ('Draw a shot from the ravine, then double back up the blind stair to the first nest. Follow the high cable or climb under the east parapet.',
-         [[0,650,0],[-485,610,0],[-715,559,0],[-1060,400,0],[-1050,150,0],[-1180,-185,70],[-1050,-450,140],[-700,-450,140]], [[-1050,150,0],[-1490,10,0],[-1410,-610,0],[-1190,-1170,0],[-810,-870,70],[-700,-450,140]]),
+        None,  # The Last Crossing has a separate cable and two walking approaches.
         ('Weave between the tilted ranks of columns. Step out of a thrust into the west bay or break away through the eastern recess.',
          [[0,650,0],[-78,250,0],[80,-110,0],[0,-660,0]], [[0,500,0],[-478,329,0],[-735,195,0],[-471,92,0],[-456,-142,0],[0,-660,0]]),
         ('Split the officers at the fork. The inside ridge lets you reach the caster while the shield takes the long way around.',
@@ -343,6 +363,9 @@ def build_room_atlas(capture):
          [[0,850,0],[-850,690,0],[-1084,495,130],[-1062,160,130],[-655,160,0],[0,0,0]], [[0,850,0],[850,690,0],[1084,495,130],[1062,-360,130],[655,-360,0],[0,0,0]])
     ]
     for m in (p for p in pages if p['kind'] == 'Boss'):
+        if m['i'] == 1:
+            crossing_routes(m)
+            continue
         m['journey'], primary, flank = arenas[m['i']]
         m['ways'] = [[1, *primary], [0, *flank]]
     for kind, count in [('Campaign', 167), ('Side', 63), ('Trial', 142)]:

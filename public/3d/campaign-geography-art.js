@@ -11,7 +11,7 @@ function addGrades(parent,w){
  const finishes={outskirts:['soil','#a48e65'],hollow:['stone','#ce9656'],keep:['flagstone','#928779'],
   frost:w.area?['ice','#a2c8dd']:['snow','#e1e6df'],ember:['metal','#7e7065'],
   abyss:w.area?['stone','#918b82']:['wood','#a27b53'],palace:['marble','#cbb89a'],castle:['flagstone','#575268']};
- const [finish,tint]=finishes[zone]||['stone','#a88a72'];
+ const [finish,tint]=w.marksmanCrossing?['wood','#9a8058']:finishes[zone]||['stone','#a88a72'];
  const base=new T.Color(road?tint:({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
  for(const r of strips){
   const draw=(p,q,v,light)=>{

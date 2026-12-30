@@ -4775,3 +4775,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-29 · 2.496.0-sightlines
 - Ordinary hex and volley casters can step sideways to see past a post or crate. They still commit to the same wind-up. Kept the opening raiders and attack stats unchanged.
 - Added cast light near the hands and replaced the Three.js cube trails for those spells. Volley streaks stop at cover.
+
+## 2026-12-29 · 2.497.0-firstfind
+- Chest comparisons use the same estimate as the bag and identify the old gear even after a swap. Empty slots and faster or slower attacks are called out.
+- Tutorial tips wait for the chest. Auto-sold rewards no longer offer a misleading equip hint. Kept the loot tables, gold, controls and equip restrictions intact.

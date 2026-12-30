@@ -134,7 +134,7 @@ function fieldLesson(u,api){
   return null;
  }
  if(g.interact||u.age<u.clearAt+2)return null;
- if(!done.has('gear')&&(api.itemCount?.()||0)>u.items)return ['gear','bag','New gear in your bag. Compare it with what you’re wearing or use Equip Best.'];
+ if(!window.BFChestReveal?.pending&&!done.has('gear')&&(api.itemCount?.()||0)>u.items)return ['gear','bag','New gear in your bag. Compare it with what you’re wearing or use Equip Best.'];
  if(!done.has('tracking'))return ['tracking','journal','The gold arrow points to your task. Open the Journal for clues and controls.'];
  return null;
 }
@@ -237,6 +237,9 @@ function tick(g,mode,dt,input,api){
  if(!u)return false;
  if(g!==u.g||window.__BF3?.meta.tutOff||g.trialCompleted){stop();return false}
  if(mode!=='play'||window.BF_LOADING?.active||window.BFPortalTravel?.blocking){suspend();return false}
+ // The reel and the result own the top of the screen. Preserve reading
+ // time and still credit actions the player takes while the lesson waits.
+ if(window.BFChestReveal?.active){observe(u,input);suspend();return false}
  u.age+=dt;u.elapsed+=dt;
  observe(u,input);
  if(g.rescue||u.only==='way'){fieldTick(u,api,dt);return false}

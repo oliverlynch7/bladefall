@@ -14,4 +14,19 @@ check('Repeated notices for a queued item collapse into its latest outcome',()=>
 check('Journal retains priority on a short screen without consuming the pending notice',()=>{element('journalNotice').hidden=false;hud.tick(20,true,g);assert(panel.hidden);element('journalNotice').hidden=true;hud.tick(.1,true,g);assert(!panel.hidden);assert.equal(panel.querySelector('.loot-name').textContent,'Shield');});
 check('Current rebound bag key is reflected in the notice',()=>assert.equal(panel.querySelector('[data-loot-bag]').textContent,'I · Bag'));
 check('Changing scenes clears prior loot and queued outcomes',()=>{hud.tick(.1,true,{});assert(panel.hidden);});
+check('Chest uses previous and new effects without claiming the old weapon is still equipped',()=>{
+ const found={kind:'weapon',item:{...a,el:'arcane'},equipped:{name:'Fire & Ash <Staff>',el:'fire',dmg:21,cd:.45}};
+ const detail=hud.comparison({...found,chest:true});
+ assert.match(detail,/Before · Fire &amp; Ash &lt;Staff&gt; · fire element/);
+ assert.match(detail,/New · arcane element/);
+ assert.match(detail,/0.5s slower/);
+ assert.doesNotMatch(detail,/Equipped:|Base DPS/);
+ const standard=hud.comparison(found);
+ assert.match(standard,/Equipped: fire element/);
+ assert.match(standard,/Base DPS/);
+});
+check('New slots are empty, not tier-one items with zero defense',()=>{
+ const detail=hud.comparison({chest:true,field:true,kind:'armor',item:{defense:5,fieldGrade:2}});
+ assert.match(detail,/Empty slot/);assert.doesNotMatch(detail,/→|None/);
+});
 console.log(JSON.stringify({checks,passed:true,scope:'Presentation logic only; visual and live browser checks required.'}));

@@ -109,3 +109,55 @@
  #chest-reveal.settled .cr-summary>.find-model{width:82px;height:82px}
 }
 @media(max-height:550px){.cr-stats .find-history{display:none}}
+
+/* Read the change first. The two actions remain in reach while moving. */
+#chest-reveal.settled .cr-equip kbd[hidden]{display:none}
+#chest-reveal.settled .cr-stats :is(.bagbonus,.bagcost){
+ flex-basis:100%;margin:0;font:700 13px/1.32 system-ui;white-space:normal;
+}
+#chest-reveal.settled .bagbonus{color:#a8eab1}
+#chest-reveal.settled .bagcost{color:#ffafa5}
+#chest-reveal.settled .loot-effects{color:#d4deea;gap:2px 12px}
+#chest-reveal.settled .loot-stat{white-space:normal;flex-wrap:wrap;gap:1px 6px}
+#chest-reveal.settled .loot-stat span:last-child{white-space:nowrap}
+@media(min-width:1101px) and (min-height:620px){
+ #chest-reveal.settled{width:min(700px,calc(100vw - 756px));padding:12px 15px}
+ #chest-reveal.settled .cr-title{font-size:16px}
+ #chest-reveal.settled .cr-stats{column-gap:16px;row-gap:5px}
+ #chest-reveal.settled .cr-stats :is(.bagbonus,.bagcost){font-size:15px}
+ #chest-reveal.settled .loot-stat,#chest-reveal.settled .cr-summary b,
+ #chest-reveal.settled .cr-result{font-size:13px}
+ #chest-reveal.settled .loot-effects{font-size:12px}
+ #chest-reveal.settled .cr-actions button{font-size:14px}
+}
+/* Keep the reading area between the hero and map on smaller PC screens. */
+@media(min-width:900px) and (max-width:1499px){
+ #chest-reveal,#chest-reveal.settled{left:calc(50% + 48px)}
+ #chest-reveal.settled{top:calc(env(safe-area-inset-top) + 12px);width:min(700px,calc(100vw - 706px))}
+}
+@media(min-width:900px) and (max-width:1100px){
+ #chest-reveal,#chest-reveal.settled{left:calc(50% + 34px);width:calc(100vw - 606px)}
+}
+@media(max-width:899px){
+ /* Borrow the task panel's space only while the reward is visible. */
+ body.adventure-hud:has(#chest-reveal:not([aria-hidden=true])) #questbox{visibility:hidden}
+ #chest-reveal.settled .cr-actions button{min-height:34px;padding:4px 6px}
+ #chest-reveal.settled .cr-actions img{display:none}
+}
+@media(max-width:899px) and (orientation:portrait){
+ body.adventure-hud:has(#chest-reveal.settled:not([aria-hidden=true])) #mapCaption{visibility:hidden}
+}
+@media(max-width:899px) and (orientation:landscape){
+ #chest-reveal,#chest-reveal.settled{
+  left:12px;transform:none;top:calc(var(--hud-identity-bottom,118px) + 6px);
+  width:min(520px,max(260px,calc(100vw - 340px)));max-width:none
+ }
+ #chest-reveal.settled{padding:5px 8px}
+ #chest-reveal.settled .cr-actions{margin-top:4px}
+ #chest-reveal.settled .cr-stats{row-gap:1px;column-gap:10px;margin-top:1px}
+ #chest-reveal.settled .cr-stats :is(.bagbonus,.bagcost){font-size:12px;flex-basis:auto}
+ #chest-reveal.settled .cr-summary>img{width:32px;height:32px}
+ #chest-reveal.settled{grid-template-columns:32px minmax(0,1fr);column-gap:6px}
+ #chest-reveal.settled .cr-actions button{min-height:30px;padding:2px 4px}
+ #chest-reveal.settled .cr-result{padding:1px 0 0}
+}

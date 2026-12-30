@@ -30,4 +30,15 @@ f=fixture();a=f.api;let equipped=0;const equipData={...f.data,bagged:true,equipS
  f=fixture();f.ctx.window.__BF3.controlKey=id=>id==='lootEquip'?'H':'I';f.api.show({...f.data,bagged:true,reduceMotion:true,equipState:()=>({allowed:true}),onEquip:()=>false});ok(find(f.root,'cr-equip').children.some(n=>n.tagName==='kbd'&&n.textContent==='H'),'equip uses rebound action key');ok(find(f.root,'cr-open-bag').children.some(n=>n.tagName==='kbd'&&n.textContent==='I'),'bag remains independently rebound');f.api.quickEquip();ok(!f.root.classList.contains('cr-equipped'),'failed transaction cannot show success');
  f=fixture();f.api.show({...equipData,bagged:false,reduceMotion:true});ok(!find(f.root,'cr-equip')&&!find(f.root,'cr-open-bag'),'auto-sold or unbagged rewards have no false actions');
 f=fixture();let comparisons=0;f.api.show({...f.data,summary:()=>{comparisons++;return 'Current equipment comparison';}});ok(comparisons===0,'queued comparison is not frozen when chest starts rolling');advance(f,4000);ok(comparisons===1,'comparison uses current equipped gear when the result is actually shown');
+f=fixture();a=f.api;let suspensions=0;
+f.ctx.window.BFGuidedTutorial={suspend(){suspensions++}};
+a.show({...equipData,reduceMotion:true});
+const shortcut=find(f.root,'cr-equip').children.find(n=>n.tagName==='kbd');
+ok(a.pending&&a.active&&suspensions===1&&!shortcut.hidden,'new reward immediately gets the hint area');
+f.ctx.window.__BF3.mode='menu';advance(f,8800);
+ok(a.pending&&!a.active&&f.root.style.visibility==='hidden','menu keeps the claim pending without consuming its result');
+f.ctx.window.__BF3.mode='play';advance(f,40);
+ok(a.active&&suspensions===2,'returning reward reclaims the hint area');
+a.quickEquip();ok(shortcut.hidden,'equipped reward retires its input prompt');
+advance(f,2600);ok(!a.pending&&!a.active,'hints may resume when the confirmation ends');
 console.log(checks+' chest motion preference, real reel lifecycle, sound, skip, hidden-tab and queue checks passed.');

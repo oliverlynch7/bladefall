@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {createRequire,registerHooks} from 'node:module';import fs from 'node:fs';import vm from 'node:vm';
 registerHooks({resolve(s,c,n){return s==='three'?{url:new URL('../public/3d/three.module.js',import.meta.url).href,shortCircuit:true}:n(s,c)}});
-const require=createRequire(import.meta.url);globalThis.window={HERO3D:{on:true},__BF3:{G:null}};const D=require('../public/3d/campaign-objects.js');window.BFCampaignObjects=D;
+const require=createRequire(import.meta.url);globalThis.window={HERO3D:{on:true},__BF3:{G:null,meta:{},floorAt:()=>0}};const D=require('../public/3d/campaign-objects.js');window.BFCampaignObjects=D;
 const T=await import('../public/3d/three.module.js'),{syncCampaignObjects}=await import('../public/3d/campaign-object3d.js');let checks=0;const ok=(n,v)=>{assert(v,n);checks++;};
 const expected={'home.bell.cache':'coin','home.grain.cache':'coin','home.orchard.cache':'coin','lc.cache':'coin','hp.code.claim':'uncommon','kd.cache':'rare','ff.cache':'common','gf.cache.release':'common','sc.code.note':'rare','sc.code.claim':'rare','rv.pattern.take':'common'};
 for(const [key,type]of Object.entries(expected)){

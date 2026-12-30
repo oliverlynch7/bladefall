@@ -1086,7 +1086,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <link rel="stylesheet" href="./adventure-hud.css?v=2485">
 <script src="./treasure.js?v=2489"></script>
 <script src="./weapon-portraits.js?v=2479"></script>
-<script src="./adventure-hud.js?v=2489"></script>
+<script src="./adventure-hud.js?v=2497"></script>
 <link rel="stylesheet" href="./aerth.css?v=2485">
 <script src="../design/campaign-geography/excursions.js?v=2418f"></script>
 <script src="./excursions.js?v=2436"></script>
@@ -1310,9 +1310,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
 <script src="./hostile-art.js?v=2496"></script>
-<link rel="stylesheet" href="./chest-reveal.css?v=2438">
+<link rel="stylesheet" href="./chest-reveal.css?v=2497">
 <script src="./chest-rules.js?v=2311"></script>
-<script src="./chest-reveal.js?v=2481"></script>
+<script src="./chest-reveal.js?v=2497"></script>
 <script src="./hub-upgrade-layout.js?v=2121"></script>
 <script src="./field-art.js?v=2415c"></script>
 <link rel="stylesheet" href="./guided-tutorial.css?v=2437">
@@ -1342,7 +1342,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./company-lines.js?v=2464"></script>
 <link rel="stylesheet" href="./first-play.css?v=2493">
 <script src="./first-play.js?v=2481"></script>
-<script src="./guided-tutorial.js?v=2495"></script>
+<script src="./guided-tutorial.js?v=2497"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.496.0-sightlines';
+const VERSION3D='2.497.0-firstfind';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -15830,10 +15830,19 @@ function quickEquipChestItem(entry,world){
 function revealChestReward(ch,item,result,gold=0,soldGold=0){
  const describe=box=>{const o=box.weapon||box.armor||box.trinket;return {name:o.name,rarity:o.rarity,color:RARITY[o.rarity].color,icon:itemStaticAv(o)};};
  const rewardWorld=G,kind=item.weapon?'weapon':item.armor?'armor':'trinket',gear=item[kind],equipped=checkpointClone((kind==='weapon'?G.p.weapon:G.p.gear?.[gear.slot])||null);
-  const summary=()=>BFAdventureHud.comparison({kind,item:gear,field:BFFieldGear.eligible(gear),equipped:G===rewardWorld?(kind==='weapon'?G.p.weapon:G.p.gear?.[gear.slot]):equipped});
+  const summary=()=>{
+   // Resolve the comparison when this card comes up. A previous reward may
+   // already have been equipped while this one waited in the queue.
+   const actor=G===rewardWorld?G.p:null;
+   const old=actor?(kind==='weapon'?actor.weapon:actor.gear?.[gear.slot]):equipped;
+   const available=result==='Added to bag'&&actor&&meta.stash?.includes(item)&&
+    (actor.level||1)>=rarityReq(gear.rarity)&&(!item.weapon||classFamilyOk(gear)&&!monkBlocksWeapons(gear));
+   const gain=available&&old?bagGain(item,old,actor):'';
+   return gain+BFAdventureHud.comparison({kind,item:gear,field:BFFieldGear.eligible(gear),equipped:old,chest:true});
+  };
   const cards=[];for(let i=0;i<24;i++)cards.push(describe(i===20?item:randomLoot(BFChestRules.reward(ch.rarity,ch.challenge,Math.random()))));
  const rewardRoom=G.enemies;
- BFChestReveal.show({gear,shop:!!ch.shop,grade:RARITY[ch.rarity].name,name:describe(item).name+fieldLabel(gear),summary,rarity:RARITY[gear.rarity].name,color:RARITY[gear.rarity].color,icon:itemStaticAv(gear),usability:!canWield(gear)?'Requires character level '+rarityReq(gear.rarity):kind==='weapon'&&!classFamilyOk(gear)?'For another class':'Ready to equip',result:result+(gold>0?' · Chest +'+gold+'g':''),bagged:result==='Added to bag',equipState:()=>chestEquipState(item,rewardWorld),onEquip:()=>quickEquipChestItem(item,rewardWorld),onOpenBag:()=>{if(G!==rewardWorld||!['play','pause','menu'].includes(mode))return;releaseKeyboard();openBag(resumePlay);},cards,winner:20,onTick:()=>SFX.lootTick(),onReveal:()=>{SFX.achieve();
+ BFChestReveal.show({gear,shop:!!ch.shop,grade:RARITY[ch.rarity].name,name:describe(item).name+fieldLabel(gear),summary,rarity:RARITY[gear.rarity].name,color:RARITY[gear.rarity].color,icon:itemStaticAv(gear),result:result+(gold>0?' · Chest +'+gold+'g':''),bagged:result==='Added to bag',equipState:()=>chestEquipState(item,rewardWorld),onEquip:()=>quickEquipChestItem(item,rewardWorld),onOpenBag:()=>{if(G!==rewardWorld||!['play','pause','menu'].includes(mode))return;releaseKeyboard();openBag(resumePlay);},cards,winner:20,onTick:()=>SFX.lootTick(),onReveal:()=>{SFX.achieve();
  if(G===rewardWorld&&G.enemies===rewardRoom&&Number.isFinite(ch.x)&&Number.isFinite(ch.z)&&!ch.mimic)window.__bfFoundTreasure?.(G,ch,item,gear.rarity);
  if(G===rewardWorld)equipmentNotice(kind,gear,result.startsWith('Auto-sold'),soldGold,false,true);},reduceMotion:BFChestReveal.motionReduced(meta.reduceMotion,matchMedia('(prefers-reduced-motion: reduce)').matches)});
 }

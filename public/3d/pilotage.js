@@ -80,6 +80,24 @@ function tick(g,dt){
  }else if(Math.hypot(p.x-2327,p.z+1784)<331&&p.y<75)hint(g,'crew','A stranded pilot! Cast the line by the rope and lead the crew home.',5);
  else l.last='';
 }
+// Stop at the last plank before turning. At the seaward corner the
+// narrow landing is offset from the sandy center of the room.
+function arrival(g){
+ const k=g?.thunder?.landing,p=g?.p;
+ if(!k||!p||p.z<300||p.y>125||g.area!==1)return null;
+ const a=k.side*p.x;
+ if(a<80)return null;
+ const marker=(x,z,y,navLabel)=>({x,z,y,navLabel,journeyVia:true});
+ if(a>310){
+  for(let i=k.planks.length-1;i>=0;i--){
+   const q=k.planks[i];
+   if(a-k.side*q.x>60)return marker(q.x,q.z,q.h,k.side===1?'Follow the red flags':'Follow the blue flags');
+  }
+ }
+ if(a>238||a>155&&p.z>426)return marker(k.side*218,405,40,k.side===1?'End of the pier':'Cave mouth');
+ if(p.z>334)return marker(k.side*55,352,40,'Abe’s landing');
+ return null;
+}
 function land(g,spawn){
  const n=g.qs?.['sc.landing'];
  if(n!==1&&n!==2)return;
@@ -89,8 +107,14 @@ function land(g,spawn){
  // rejoin the landing at the foot of Abe's climb, clear of the lift dock.
  for(let j=0;j<=13;j++){
   const x=side*(228+j*76),z=441+Math.sin(j*.54)*144,h=40+(side>0?Math.round(Math.sin(j*Math.PI/13)*54):0);
-  const o={x,z,h,w:104,d:252,y0:h-23,slab:23,kind:'plat',invisible:true};
+  const o={x,z,h,w:104,d:252,y0:h-23,slab:23,kind:'plat',invisible:true,pilotDeck:true};
   g.obstacles.push(o);k.planks.push(o);
+ }
+ // One height profile runs across the full widths of the overlapping
+ // boards. The top under the player's center matches the drawn slope.
+ if(side>0){
+  const deckProfile=k.planks.map(o=>[o.x,o.h]).reverse();
+  for(const o of k.planks)Object.assign(o,{deckProfile,across:true});
  }
  for(const [i,offset] of (side===1?[[6,-83]]:[[3,91],[6,-86],[9,80]])){
   const p=k.planks[i],o={x:p.x,z:p.z+offset,y0:p.h,h:p.h+(side===1?68:121),w:83,d:75,kind:'col',invisible:true};
@@ -103,9 +127,10 @@ function land(g,spawn){
  const end=k.planks.at(-1);
  g.startPos={x:end.x,y:end.h,z:end.z};
  g.lastSafe={...g.startPos};Object.assign(g.p,g.startPos,{vx:0,vz:0,vy:0});
- g.camYaw=-side*Math.PI/2;g._obsDirty=true;
+ const ahead=k.planks.at(-3);
+ g.camYaw=g.p.yaw=Math.atan2(ahead.x-end.x,ahead.z-end.z);g._obsDirty=true;
 }
-const api={install,sweep,tick,show,valid,land,light,range,path,clock};
+const api={install,sweep,tick,show,valid,land,arrival,light,range,path,clock};
 root.BFPilotage=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

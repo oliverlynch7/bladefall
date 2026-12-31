@@ -93,33 +93,75 @@ function signal(a,g,l){
   }
  };
 }
+// Lay each board on the actual deck profile. The two adjacent
+// footprints overlap for 28 units at a bend. Give that part one top.
+function landingDeck({box,drum},k){
+ const cave=k.side<0,boards=k.planks;
+ const span=(a,b,lo,hi,z,depth,index)=>{
+  const pitch=b?(b.h-a.h)/(b.x-a.x):0;
+  const mid=(lo+hi)*.5,x=a.x+mid*k.side,h=a.h+(x-a.x)*pitch;
+  const angle=Math.atan(pitch),width=(hi-lo)/Math.cos(angle);
+  const wood=['#a87649','#a97852','#905d3e','#b78859'];
+  const slate=['#516a72','#587583','#53717b','#526878'];
+  const part=(c,y,w,t,d)=>box(c,x,h+y,z,w,t,d,0,0,angle);
+  part(cave?'#344c5a':iron,-14,width,20,depth);
+  part((cave?slate:wood)[index%4],-2,width-1,6,depth-2);
+  if(!cave)for(const s of [-1,1]){
+   box(brass,x,h+2,z+s*(depth/2-13),width-1,2,5,0,0,angle);
+   drum(iron,x,h+3,z+s*(depth/2-19),4,2,4);
+  }
+ };
+ for(const [i,a] of boards.entries()){
+  const b=boards[i+1];
+  if(!i)span(a,null,-a.w/2,0,a.z,a.d,0);
+  if(!b){span(a,null,0,a.w/2,a.z,a.d,1);break}
+  const run=Math.abs(b.x-a.x),edge=run-b.w/2;
+  span(a,b,0,edge,a.z,a.d,3*i+1);
+  span(a,b,edge,a.w/2,(a.z+b.z)/2,a.d+Math.abs(b.z-a.z),3*i+2);
+  span(a,b,a.w/2,run,b.z,b.d,3*i+3);
+ }
+}
+// Aim the swallowtail inland. The gold edging remains legible against
+// both pale water and dark stone, including when viewed down the lane.
+function landingFlag({drum,box,rail},p,cave){
+ const x=p.x,y=p.h,z=p.z-112,dir=cave?1:-1,c=cave?'#25aaff':'#f44932';
+ drum(iron,x,y+11,z,17,24,17);drum(oak,x,y+76,z,6,147,6);
+ drum(brass,x,y+145,z,12,14,12);drum(gold,x,y+154,z,8,7,8);
+ for(let j=0;j<8;j++){
+  const dx=dir*(6+j*9),u=x+dx,v=y+106+Math.sin(.94*j)*3,w=z+Math.sin(.86*j)*5+Math.abs(dx)*.36;
+  const h=j<6?48:48-12*(j-5);
+  box(j===1?linen:c,u,v,w,10,h,6,0,-dir*.38);
+  for(const s of [-1,1])box(gold,u,v+s*h/2,w,10,3,7,0,-dir*.38);
+ }
+ for(const side of [-1,1])for(const d of [-1,1])
+  rail(linen,[x+dir*29,y+106+d*13,z+15+side*5],[x+dir*45,y+103,z+14+side*5],3.3);
+}
 function arrival(a,g,k){
  const {mesh}=a,cave=k.side===-1;
  const shelters=[];
  mesh(api=>{
-  const {drum,box,rail,gem}=api;
+  const {drum,rail,gem}=api;
+  landingDeck(api,k);
   for(const [i,p] of k.planks.entries()){
    const {x,h,z}=p;
-   box(iron,x,h-14,z,99,23,250);
-   for(let j=-1;j<=1;j++){
-    box(cave?j?'#556e73':'#5c7476':j?'#a07851':'#956445',x+j*26,h-2,z,25,7,247);
-   }
    if(cave){
+    // Keep the rock face behind the path. A low near lip leaves
+    // the walking surface and the patrol visible from above.
     for(const s of [-1,1]){
-     const u=z+s*158;
-     gem(i%2?'#395574':'#345462',x,3,u,195,182+i%3*53,107);
-
+     const u=z+s*182;
+     gem(i%2?'#395574':'#345462',x,s>0?-25:11,u,121,s>0?146:219,99);
      if(i%3===1){
-      gem('#497581',x,70,u,92,201,91);
-      for(let j=0;j<4;j++)gem(j%2?'#71c4c7':'#7ee2c3',x+16*j-32,h+14+9*j,u-39*s,24,66,21);
+      const y=s>0?24:65;
+      gem('#497581',x,y-8,u,92,s>0?61:170,91);
+      for(let j=0;j<4;j++)gem(j%2?'#71c4c7':'#7ee2c3',x+16*j-32,y+17+7*j,u-22*s,20,45,18);
      }
     }
    }else for(const s of [-1,1]){
-    if(i%2)drum(oak,x,h*.5-23,z+s*113,16,h+129,16);
-    box(brass,x,h+2,z+s*107,68,3,6);
-    if(i%2&&i>1){
-     const prev=k.planks[i-2];
-     rail(linen,[x,h+32,z+s*113],[prev.x,prev.h+32,prev.z+s*113],2.2);
+    drum(oak,x,h*.5-23,z+s*116,12,h+129,12);
+    drum(brass,x,h+36,z+s*116,14,6,14);
+    if(i>0){
+     const prev=k.planks[i-1];
+     rail(linen,[x,h+32,z+s*116],[prev.x,prev.h+32,prev.z+s*116],2.2);
     }
    }
   }
@@ -127,41 +169,40 @@ function arrival(a,g,k){
  if(cave)for(let j=4;j<=10;j++){
   const p=k.planks[j];
   const m=mesh(({gem})=>{
-   for(const s of [-1,1])gem('#314458',p.x,157,p.z+193*s,196,462,112);
+   for(const s of [-1,1])gem('#314458',p.x,157,p.z+224*s,132,462,103);
    gem('#405a68',p.x,364,p.z,243,189,555);
    for(const s of [-1,1])gem(j%2?'#4b7174':'#35556c',p.x,292,p.z+s*135,82,152,67);
   });
   shelters.push({m,p});
  }
  mesh(api=>{
-  const {box,gem,drum,rail}=api;
+  const {box,gem}=api;
   for(const b of k.boulders){
-   if(cave)gem('#3c6470',b.x,b.y0+42,b.z,110,161,93);
+   if(cave)gem('#3c6470',b.x,b.y0+42,b.z,96,161,85);
    else{box(oak,b.x,b.y0+33,b.z,83,66,74);for(const dx of [-30,30])box(iron,b.x+dx,b.y0+35,b.z,8,66,78)}
   }
+  for(const i of [1,5,9,12])landingFlag(api,k.planks[i],cave);
  });
- for(const i of [1,7,12]){
+ if(cave)for(const i of [1,7,12]){
   const p=k.planks[i];
-  const m=mesh(api=>{
-   const {rail,drum}=api;
-   flag(api,p.x,p.h,p.z-118,cave?blue:'#a43a25');
-   if(cave){
-    for(const s of [-1,1])rail(iron,[p.x,p.h,p.z+s*132],[p.x,p.h+221,p.z+s*132],11);
-    rail(iron,[p.x,p.h+220,p.z-152],[p.x,p.h+220,p.z+152],13);
-    drum(brass,p.x,p.h+191,p.z+104,17,21,17);drum(gold,p.x,p.h+174,p.z+104,21,24,21);
-   }
+  const m=mesh(({rail,drum})=>{
+   for(const s of [-1,1])rail(iron,[p.x,p.h,p.z+s*146],[p.x,p.h+221,p.z+s*146],11);
+   rail(iron,[p.x,p.h+220,p.z-152],[p.x,p.h+220,p.z+152],13);
+   drum(brass,p.x,p.h+191,p.z+104,17,21,17);drum(gold,p.x,p.h+174,p.z+104,21,24,21);
   });
-  if(cave)shelters.push({m,p});
+  shelters.push({m,p});
  }
  const berth=k.planks.at(-1);
  const vessel=mesh(api=>launch(api,true),berth.x+k.side*48,4,berth.z+229);
  vessel.rotation.y=Math.PI*.5*k.side;
  return ()=>{
-  // Keep the rocks on the far side of the player. Cut away only the
-  // overhead span between the higher camera and the walking lane.
   const elevated=!['shoulder','fps'].includes(window.__BF3.meta.camMode);
   vessel.visible=!elevated||Math.abs(g.p.x-berth.x)>300;
-  for(const {m,p} of shelters)m.visible=!elevated||Math.abs(g.p.x-p.x)>415;
+  for(const {m,p} of shelters){
+   const eye=g.eye;
+   const inside=eye&&Math.abs(eye.x-p.x)<120&&Math.abs(eye.z-p.z)>92;
+   m.visible=elevated?Math.abs(g.p.x-p.x)>550:!inside;
+  }
  };
 }
 export function syncPilotage(scene,g,dt){

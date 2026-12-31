@@ -190,6 +190,9 @@ function graph(r,bridge,yard){
   const ps=line.points;
   let prev;
   for(let j=1;j<ps.length;j++){
+   // The west stones are a jump route above a lower catch. Keep both
+   // ends connected to the walking graph via the eastern switchback.
+   if(r.i===11&&line.id==='upper'&&j===2){prev=null;continue}
    const a=ps[j-1],b=ps[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/88));
    for(let k=prev?1:0;k<=n;k++){
     const p=point(a.map((x,i)=>mix(x,b[i],k/n)));

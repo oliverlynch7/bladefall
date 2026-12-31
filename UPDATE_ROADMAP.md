@@ -4852,3 +4852,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.514.0-tide
 - Storm Coast. Match the quest to the active repair, lead players around the diving current and jump timbers, smooth the walk over Tide pier and up to the lookout, align shore characters and the bench, and point rescued crew to the blue flag. Surfacing at Otto’s no longer sends the player straight back underwater.
 - Tested the shore and crossing with a returning Mage in a muted, assisted run. Covered the optional dive, rescue and cliff checkpoint. 148 selected regressions passed.
+
+## 2026-12-31 · 2.515.0-landfall
+- Thunder Cliffs. Kept the flags in view and the guide on the last plank at both landings. Smoothed the exposed pier, carried riders over the cargo lift lip and routed walkers around the optional jump. Preserved both approaches and every shortcut.
+- Checked both landings to the Chained Sea Hydra with an assisted level 8 Mage, both lift directions, recovery, a boss checkpoint reload, simulated co-op, Test Mode and an older save. 150 selected regression scripts passed.

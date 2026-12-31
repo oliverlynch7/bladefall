@@ -399,6 +399,51 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def thunder_plan():
+    """Show both alternate arrivals on the same sheet. Only one is present per voyage."""
+    from math import sin, pi
+    source = (ROOT / 'public/3d/thunder-cliffs.js').read_text(encoding='utf-8')
+    paths = {name: json.loads(points) for name, points in
+             re.findall(r'^  (\w+):(\[\[.+?\]\])', source, re.M)}
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 790" font-family="system-ui" fill="#e9efe8">',
+           '<rect width="1180" height="790" fill="#102333"/>',
+           '<text x="40" y="54" font-size="30" font-weight="700">Thunder Cliffs</text>',
+           '<text x="40" y="85" fill="#a7c9d7">Storm Coast   /   Ship to summit   /   Heights in game units</text>']
+    def route(points, color, width, landing=False):
+        x0, y0, s = (865, 116, .20) if landing else (326, 645, .11)
+        coords = ' '.join(f'{x0+x*s:.1f},{y0+z*s:.1f}' for x,z,*_ in points)
+        svg.append(f'<polyline points="{coords}" stroke="{color}" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="{width}"/>')
+    for name in ['arch', 'cave', 'wind', 'return', 'tide', 'grotto', 'upper']:
+        route(paths[name], '#49758d', 7)
+    route(paths['ascent'][11:], '#73c8c3', 6)
+    route(paths['ascent'][:12] + paths['squall'][1:] + paths['upper'][4:], '#ffc36e', 10)
+    for side, color in [(-1, '#54c8fb'), (1, '#f47e67')]:
+        approach = [[side*(228+76*i),441+144*sin(i*.54),40+(54*sin(pi*i/13) if side==1 else 0)] for i in range(13,-1,-1)]
+        approach.extend([[side*218,405,40],[side*60,360,40],[0,180,40]])
+        route(approach, color, 7)
+        route(approach, color, 8, True)
+    for x,y,text in [(380,125,'Upper barrier · 850'),(30,126,'Tide door · 300'),(465,161,'Wind · 950'),
+                     (40,310,'Dash · 450'),(94,435,'Middle ledge · 340'),(38,564,'Optional lift · 40–340'),
+                     (190,745,'Abe’s landing · 40'),(625,148,'Sea cave · 40'),(934,148,'Pier · 40–94–40')]:
+        svg.append(f'<text x="{x}" y="{y}" font-size="16">{text}</text>')
+    for i,text in enumerate([
+            'Choose one arrival at the shelter',
+            'Blue flags guide the sheltered cave. Red flags mark',
+            'the exposed pier. Finish the last plank before turning',
+            'toward Abe. Keep the rocks and patrols in place.',
+            '', 'Eastern steps and the upper barrier',
+            'Gold follows the dry climb past the middle ledge.',
+            'From the lift, head east to rejoin the switchback.',
+            'The upper jumping stones remain a separate route.',
+            '', 'Keep optional routes open',
+            'Preserve the shackle clue, race, tide door, wind climb',
+            'and their catch ledges. Only the upper barrier opens',
+            'the route to the Hydra.']):
+        style = 'font-size="21" font-weight="700" fill="#ffcb83"' if i in (0,5,10) else 'font-size="17"'
+        svg.append(f'<text x="632" y="{332+29*i}" {style}>{text}</text>')
+    (OUT / 'thunder-landings.svg').write_bytes(('\n'.join(svg) + '\n</svg>\n').encode())
+
+
 def south_plan():
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="-940 340 1880 1570">
 <rect x="-940" y="340" width="1880" height="1570" fill="#112d3d"/>
@@ -472,10 +517,14 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--thunder']:
+        thunder_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--approaches']:
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    thunder_plan()
     if sys.argv[1:2] == ['--south']:
         sys.exit(0)
     if sys.argv[1:2] == ['--rooms']:

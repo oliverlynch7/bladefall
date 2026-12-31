@@ -74,10 +74,12 @@ function target(g,aimYaw){
  case '7:1':t=root.BFLastHall?.guide(g)||first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
  }
  if(g.library?.dial&&g.p.z>650){const way=root.BFGallery.guide(g);if(way)return way;}
- if(g.thunder?.landing&&Math.abs(g.p.x)>315&&g.p.z>115){
-  const k=g.thunder.landing;
-  const p=k.planks.slice().reverse().find(q=>(g.p.x-q.x)*k.side>60);
-  if(p)return {x:p.x,z:p.z,y:p.h,journeyVia:true,navLabel:k.side>0?'Follow the pier to Abe':'Follow the blue flags out of the cave'};
+ if(g.zone===5&&g.area===1&&g.thunder){
+  if(g.thunder.ride)return null;
+  const landing=root.BFPilotage.arrival(g);
+  if(landing)return landing;
+  if(t?.key==='tc.approach'&&g.p.y<270)t={...t,navLabel:'Eastern steps'};
+  if(t===g.portal&&t)t={...t,navLabel:'Hydra ledges'};
  }
  if(g.hydraArena&&!g.hydraArena.freed&&g.area<0){
   const h=g.hydraArena,chains=(g.enemies||[]).filter(e=>e.hydraChain&&!e.dead&&e.hp>0);

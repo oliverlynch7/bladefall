@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 790" font-family="system-ui" fill="#e9efe8">
+<rect width="1180" height="790" fill="#102333"/>
+<text x="40" y="54" font-size="30" font-weight="700">Thunder Cliffs</text>
+<text x="40" y="85" fill="#a7c9d7">Storm Coast   /   Ship to summit   /   Heights in game units</text>
+<polyline points="293.0,449.2 239.1,483.3 189.6,482.2 150.0,448.1 139.0,397.5 95.0,339.2" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="95.0,339.2 56.5,305.1 73.0,271.0 95.0,218.2" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="375.5,272.1 487.7,298.5 560.3,245.7 525.1,197.3 498.7,142.3 464.6,146.7" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="464.6,146.7 597.7,148.9 616.4,273.2 583.4,330.4 487.7,298.5" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="271.0,315.0 227.0,274.3 205.0,208.3 261.1,166.5 326.0,195.1 326.0,221.5 298.5,260.0 271.0,282.0 271.0,315.0" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="261.1,166.5 220.4,152.2 206.1,139.0 212.2,126.4 198.4,117.0 159.9,122.5" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="293.0,449.2 209.4,405.2 271.0,315.0 340.3,329.3 375.5,272.1 444.8,241.3 425.0,194.0 366.1,178.6 359.0,128.0" stroke="#49758d" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="397.5,444.8 293.0,449.2 293.0,573.5" stroke="#73c8c3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="6"/>
+<polyline points="326.0,705.5 326.0,590.0 390.9,601.5 426.1,585.6 464.6,613.8 502.0,620.8 528.4,603.8 540.5,565.7 517.4,529.5 470.1,492.1 418.4,508.6 397.5,444.8 444.8,432.7 463.5,385.4 405.2,359.0 340.3,329.3 375.5,272.1 444.8,241.3 425.0,194.0 366.1,178.6 359.0,128.0" stroke="#ffc36e" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="10"/>
+<polyline points="192.2,704.2 200.6,696.6 209.0,688.2 217.3,681.3 225.7,677.8 234.0,678.9 242.4,684.1 250.8,692.0 259.1,700.3 267.5,706.7 275.8,709.3 284.2,707.5 292.6,701.7 300.9,693.5 302.0,689.5 319.4,684.6 326.0,664.8" stroke="#54c8fb" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="621.8,223.6 637.0,209.8 652.2,194.5 667.4,181.9 682.6,175.7 697.8,177.6 713.0,187.0 728.2,201.4 743.4,216.5 758.6,228.1 773.8,233.0 789.0,229.6 804.2,219.0 819.4,204.2 821.4,197.0 853.0,188.0 865.0,152.0" stroke="#54c8fb" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="8"/>
+<polyline points="459.8,704.2 451.4,696.6 443.0,688.2 434.7,681.3 426.3,677.8 418.0,678.9 409.6,684.1 401.2,692.0 392.9,700.3 384.5,706.7 376.2,709.3 367.8,707.5 359.4,701.7 351.1,693.5 350.0,689.5 332.6,684.6 326.0,664.8" stroke="#f47e67" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"/>
+<polyline points="1108.2,223.6 1093.0,209.8 1077.8,194.5 1062.6,181.9 1047.4,175.7 1032.2,177.6 1017.0,187.0 1001.8,201.4 986.6,216.5 971.4,228.1 956.2,233.0 941.0,229.6 925.8,219.0 910.6,204.2 908.6,197.0 877.0,188.0 865.0,152.0" stroke="#f47e67" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="8"/>
+<text x="380" y="125" font-size="16">Upper barrier · 850</text>
+<text x="30" y="126" font-size="16">Tide door · 300</text>
+<text x="465" y="161" font-size="16">Wind · 950</text>
+<text x="40" y="310" font-size="16">Dash · 450</text>
+<text x="94" y="435" font-size="16">Middle ledge · 340</text>
+<text x="38" y="564" font-size="16">Optional lift · 40–340</text>
+<text x="190" y="745" font-size="16">Abe’s landing · 40</text>
+<text x="625" y="148" font-size="16">Sea cave · 40</text>
+<text x="934" y="148" font-size="16">Pier · 40–94–40</text>
+<text x="632" y="332" font-size="21" font-weight="700" fill="#ffcb83">Choose one arrival at the shelter</text>
+<text x="632" y="361" font-size="17">Blue flags guide the sheltered cave. Red flags mark</text>
+<text x="632" y="390" font-size="17">the exposed pier. Finish the last plank before turning</text>
+<text x="632" y="419" font-size="17">toward Abe. Keep the rocks and patrols in place.</text>
+<text x="632" y="448" font-size="17"></text>
+<text x="632" y="477" font-size="21" font-weight="700" fill="#ffcb83">Eastern steps and the upper barrier</text>
+<text x="632" y="506" font-size="17">Gold follows the dry climb past the middle ledge.</text>
+<text x="632" y="535" font-size="17">From the lift, head east to rejoin the switchback.</text>
+<text x="632" y="564" font-size="17">The upper jumping stones remain a separate route.</text>
+<text x="632" y="593" font-size="17"></text>
+<text x="632" y="622" font-size="21" font-weight="700" fill="#ffcb83">Keep optional routes open</text>
+<text x="632" y="651" font-size="17">Preserve the shackle clue, race, tide door, wind climb</text>
+<text x="632" y="680" font-size="17">and their catch ledges. Only the upper barrier opens</text>
+<text x="632" y="709" font-size="17">the route to the Hydra.</text>
+</svg>

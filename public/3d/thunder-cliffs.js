@@ -14,7 +14,14 @@ const paths={
   squall:[[650,-1820,340],[1080,-1930,420],[1250,-2360,480],[720,-2600,540],[130,-2870,593]]
 };
 function ready(s){return f(s,'approach');}
-function quest(s){return !f(s,'approach')?'Climb to the upper barrier and open the path':'Enter the hydra ledges when you are ready';}
+function quest(s,g){
+ if(f(s,'approach'))return 'Enter the Hydra ledges when you are ready';
+ const via=root.BFPilotage?.arrival(g);
+ if(via)return via.navLabel.startsWith('Follow')?via.navLabel+' to the landing':'Step onto the shore by Abe';
+ if(g?.thunder?.ride)return 'Ride the cargo lift';
+ if(g?.p?.y<270)return 'Take the eastern steps up the cliff';
+ return 'Climb to the upper barrier and open the path';
+}
 function build({G,plat,spawn}){
  for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
  Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[]});
@@ -65,9 +72,18 @@ function tick(G,dt,toast,hurt){const t=G.thunder;t.clock+=dt;const p=G.p;t.fallT
  const narrow=t.tideRocks?.slice(0,3).some(([x,z,y,w])=>Math.abs(p.x-x)<w/2+8&&Math.abs(p.z-z)<w/2+8&&Math.abs(p.y-y)<12);
  const surge=Math.floor(t.clock/16);
  if(inBasin&&narrow&&p.onGround&&tidePhase(t.clock)==='surge'&&t.tideHitCycle!==surge){t.tideHitCycle=surge;hurt?.(Math.max(3,(p.maxHp||p.hp||100)*.05),{x:-1080,z:-4650,name:'rising tide'});toast?.('The surge reaches the narrow stones. Wait on a wide landing next time.');}
- if(t.ride){const r=t.ride;r.t=Math.min(1,r.t+dt/2.2);const u=r.t*r.t*(3-2*r.t);Object.assign(p,{x:-300,z:-650,y:r.from+(r.to-r.from)*u,vy:0,vx:0,vz:0,onGround:true});if(r.t===1){p.z=-590;t.ride=null;G.lastSafe={x:p.x,y:p.y,z:p.z};}}
+ if(t.ride){
+  const r=t.ride;
+  r.t=Math.min(1,r.t+dt/2.2);
+  const ease=v=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u);};
+  const board=ease(r.t/.23),exit=ease((r.t-.80)/.20);
+  // Carry the rider across the lip without applying the ordinary slab resolver mid-trip.
+  Object.assign(p,{x:r.x+(-300-r.x)*board,z:r.z+(-650-r.z)*board+60*exit,
+   y:r.from+(r.to-r.from)*ease(r.t),vy:0,vx:0,vz:0,onGround:true});
+  if(r.t===1){t.ride=null;G.lastSafe={x:p.x,y:p.y,z:p.z};}
+ }
 }
-function ride(G,up){if(!G.thunder.lift)return;G.thunder.ride={from:up?40:340,to:up?340:40,t:0};}
+function ride(G,up){if(!G.thunder.lift||G.thunder.ride)return;G.thunder.ride={x:G.p.x,z:G.p.z,from:up?40:340,to:up?340:40,t:0};}
 function shards(s){return [...(f(s,'cave.open')?[{id:'SC-03',x:-2260,z:-3870,y:340}]:[]),{id:'SC-04',x:1220,z:-4620,y:950},...(f(s,'tide.open')?[{id:'SC-05',x:-1640,z:-4790,y:300}]:[])];}
 function draw({G,state:s,bx,ring},t){const phase=tidePhase(G.thunder.clock),surge=phase==='surge',warning=phase==='warning';
  // Water remains below the opaque, standable rock caps in every phase. Foam signals

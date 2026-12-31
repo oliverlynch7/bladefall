@@ -41,7 +41,8 @@ window.BFWalkGrades=(()=>{
   // They are part of the landing, even when narrower than a normal road.
   // The siding has its own rail art. Grade the apron but leave the separate moving machinery alone.
   if(o.shiftApron)return true;
-  const landing=o.mountainPath&&o.roomPlan!=null;
+  // The last three slices of the library threshold are only 46–81 units deep.
+  const landing=o.roomPlan!=null&&(o.mountainPath||o.district==='Library door');
   return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&(landing||o.w>=82&&o.d>=82)&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
      o.freightClimb||o.alarmClimb||o.shelfJump||o.shelfCatch||o.cargoBracket||o.canyonCliff||
@@ -104,7 +105,7 @@ window.BFWalkGrades=(()=>{
   }
   return polys
  }
- function roads(g,eligible,pitch,ice=false){
+ function roads(g,eligible,defaultPitch,ice=false){
   // In the officers' cavern and the forge, short treads end at the same
   // corner. Finish the sloping face over solid ground, never over a void.
   const defaultJoin=ice?96:stepLimit;
@@ -117,7 +118,13 @@ window.BFWalkGrades=(()=>{
    // supports without raising the player's step or spanning empty space.
    const coast=g.expedition?.i===10&&g.shore&&
     (b.o.shoreTimber&&b.h<=130||b.o.district==='Occupied lookout');
-   const join=b.o.chainReturn||coast?75:defaultJoin,reach=join/pitch;
+   // On the west return a second support starts under the sloping face.
+   // End the steeper patrol and library joins before the next floor boundary.
+   // These are maximum support differences, never player step allowances.
+   const seam=b.o.courtJoin;
+   const join=seam==='garden'?85:seam==='patrol'||b.o.chainReturn||coast?75:defaultJoin;
+   const pitch=seam==='patrol'?0.65:b.o.district==='Library door'?0.56:defaultPitch;
+   const reach=join/pitch;
    b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
    if(seen.has(key)){

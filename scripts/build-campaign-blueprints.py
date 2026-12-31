@@ -95,7 +95,7 @@ dict(title='Storm Coast · Thunder Cliffs',module='thunder-cliffs.js',main=['asc
  review='Finishing pass: Signed eastern ascent and optional lift; preserve tide and cliff routes. The lift and eastern steps share a destination, so the lift is an optional shortcut in the current quest logic. Keep that choice clear instead of implying a mandatory repair.'),
 dict(title='Sunspire · Palace Courtyard',module='palace-courtyard.js',main=['entry','water','westGarden','eastGarden','westBalcony','eastBalcony','mirror'],
  idea='A monumental ascent through gardens to the library facade. Waterworks occupy a lower side court; balconies and mirrors converge on the palace door.',
- steps=[('grace','Reach the fountain court','The central axis frames the palace above.'),('pc.clamp','Restore the waterworks','Descend into the west service garden, remove the clamp and run the wheel.'),('pc.west.upper','Raise a balcony route','Use either west or east lock-and-balcony approach.'),('pc.mirror.note','Understand the light path','Read the sun marks on the upper terrace.'),('pc.enter','Open the library door','Aim the mirrors; the facade’s side wings close off bypasses.')],
+ steps=[('grace','Reach the fountain court','The central axis frames the palace above.'),('pc.clamp','Restore the waterworks','Descend into the west service garden, remove the clamp and run the wheel.'),('pc.west.upper','Raise a balcony route','Use either west or east lock-and-balcony approach.'),('pc.mirror.note','Understand the light path','Follow the light across the terrace. The sun marks are optional.'),('pc.enter','Open the library door','Aim the mirrors; the facade’s side wings close off bypasses.')],
  branches=[('pc.east.upper','East balcony alternative','A second ascent returns to the same mirror terrace.'),('pc.garden.water','Greenhouse','Restore a small garden channel and recover seeds.'),('pc.memorial','Memorial roof','A separate roof route overlooks the main gardens.')],
  protect='The palace seal spans the full approach. Preserve balcony gates and route alternatives. Lower garden ground catches ordinary falls without removing the required ascent.',
  review='Finishing pass: Signed lower gardens versus upper balconies; preserve the beam and library seal. The entry now follows one clear axis. Verify sightlines to the distant facade and that the two balcony approaches feel meaningfully different.'),
@@ -399,6 +399,51 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def courtyard_plan():
+    """Keep lower drains distinct from patrols. Extend only on solid decking at the west return and seal."""
+    import subprocess
+    code = """const a=require('./public/3d/palace-courtyard.js'),G={p:{}},floors=[];
+    a.build({G,plat(x,z,y,w,d){floors.push([x,z,y,w,d])},spawn(){const e={};G.enemies.push(e);return e}});
+    console.log(JSON.stringify([floors,a.paths,G.walls,G.storyObjects,G.court.jumps]))"""
+    floors, paths, walls, objects, jumps = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    gold, green, sky, red = '#ffcf73', '#72deb0', '#8cceff', '#ff907d'
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 885" fill="#eff1e7" font-family="system-ui">',
+           '<rect width="1110" height="885" fill="#0d2030"/>',
+           '<text x="42" y="51" font-size="28" font-weight="bold">Sunspire  /  The gardens and the seal</text>',
+           '<g transform="translate(388 768) scale(.14)">']
+    for x,z,y,w,d in sorted(floors,key=lambda r:r[2]):
+        svg.append(f'<rect x="{x-w/2:g}" y="{z-d/2:g}" width="{w:g}" height="{d:g}" fill="hsl(204,32%,{16+y//21}%)"/>')
+    # These are independent routes on different storeys. The bridge overhead is not a garden shortcut.
+    for keys,col,dash in [('roof catchReturn',sky,'24 28'),('westGarden eastGarden eastReturn',green,'none'),
+                          ('westBalcony eastBalcony viaduct',sky,'none'),('entry water mirror',gold,'none')]:
+        for key in keys.split():
+            pts=' '.join(f'{x},{z}' for x,z,_ in paths[key])
+            svg.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-dasharray="{dash}" stroke-width="23" stroke-linejoin="round"/>')
+    for x,z,_ in jumps:
+        svg.append(f'<circle cx="{x}" cy="{z}" r="35" fill="{sky}"/>')
+    for wall in walls:
+        x,z,w,d=(wall[k] for k in ('x','z','w','d'))
+        col=red if wall.get('courtTag') else '#0d2030'
+        svg.append(f'<rect x="{x-w/2:g}" y="{z-d/2:g}" width="{w}" height="{d}" fill="{col}"/>')
+    for o in objects:
+        svg.append(f'<circle cx="{o["x"]}" cy="{o["z"]}" r="33" fill="#fff9d4"/>')
+    svg.append('</g>')
+    for x,z,k in [(0,520,1),(-1200,-1070,2),(-1390,-2370,3),(770,-2280,3),(-967,-3017,4),(-330,-3890,5),(0,-4240,6)]:
+        u,v=388+x*.14,768+z*.14
+        svg.append(f'<circle cx="{u:g}" cy="{v:g}" r="13" fill="#102233" stroke="{gold}" stroke-width="2"/><text x="{u:g}" y="{v+5:g}" text-anchor="middle" font-size="15">{k}</text>')
+    for j,(col,head,a,b) in enumerate([
+        (gold,'1   Arrival  ·  120 → 200','Enter from the south and find Grace','on the fountain court.'),
+        (gold,'2   West waterworks  ·  80 → 100','Free the clamp and turn the wheel.','Return uphill to the garden fork.'),
+        (green,'3   Choose one balcony','Drain either lock below or beat its','patrol for the upper release at 340.'),
+        (sky,'4   West return  ·  280 → 340','Ease the garden and patrol joins.','Keep the roof jumps separate.'),
+        (gold,'5   Mirror terrace  ·  420','Follow the light to the seal.','The inscription remains optional.'),
+        (red,'6   Library threshold  ·  420 → 460','Meet the narrow landing smoothly.','Keep the door shut until solved.')]):
+        y=119+j*112
+        svg.extend(f'<text x="735" y="{y+dy}" font-size="{sz}" fill="{c}">{s}</text>' for dy,sz,c,s in [(0,19,col,head),(31,16,'#d0dce6',a),(54,16,'#d0dce6',b)])
+    svg.append('<text x="735" y="801" font-size="14" fill="#a5bccc">Blue runs above green at crossings.</text><text x="735" y="826" font-size="14" fill="#a5bccc">Red bars mark gates. Dots mark controls.</text></svg>')
+    (OUT/'courtyard.svg').write_bytes(('\n'.join(svg)+'\n').encode())
+
+
 def hydra_plan():
     """Map the rescue and the two existing climbs. Never draw a crossing over the central gap."""
     import subprocess
@@ -559,6 +604,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--courtyard']:
+        courtyard_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--hydra']:
         hydra_plan()
         sys.exit(0)
@@ -569,6 +617,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    courtyard_plan()
     hydra_plan()
     thunder_plan()
     if sys.argv[1:2] == ['--south']:

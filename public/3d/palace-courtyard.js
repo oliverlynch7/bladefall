@@ -23,7 +23,7 @@ const paths={
   viaduct:[[-1000,-2530,340],[-620,-2190,387],[0,-2090,430],[590,-2110,383],[1090,-2150,340]]
 };
 function ready(s){return f(s,'ready');}
-function quest(s){return !f(s,'met')?'Speak to Sister Grace at the fountain court':!f(s,'clamp')?'Remove the iron clamp at the west waterworks':!f(s,'court')?'Open the waterworks wheel':!f(s,'west')&&!f(s,'east')?'Open either balcony route: fight the patrol or drain a lower lock':!f(s,'light.open')?'Guide the sunbeam through the mirrors to the library seal':!f(s,'ready')?'Open the library door':'Enter the Sky Library when you are ready';}
+function quest(s){return !f(s,'met')?'Speak to Sister Grace at the fountain court':!f(s,'clamp')?'Remove the iron clamp at the west waterworks':!f(s,'court')?'Open the waterworks wheel':!f(s,'west')&&!f(s,'east')?'Open either balcony route: fight the patrol or drain a lower lock':!f(s,'light.open')?'Follow the sunbeam. Turn mirrors to light the library seal':!f(s,'ready')?'Open the library door':'Enter the Sky Library when you are ready';}
 function status(G){return Object.fromEntries(['west','east'].map(k=>[k,G.enemies.filter(e=>e.courtGuard===k&&!e.dead&&e.hp>0).length]));}
 function available(key,G,remote){const m=key.match(/^pc\.(west|east)\.upper$/);return !m||!(remote||status(G))[m[1]];}
 function visualKey(s){return ['court','west','east','garden.water','garden.done','light.open'].map(k=>+f(s,k)).join('')+':'+(s.items['pc.light.mask']||0);}
@@ -31,7 +31,13 @@ function build({G,plat,spawn}){
  for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
  Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[]});G.court={walks:{},roofAscent:[]};
  const floor=(x,z,y,w,d,extra={})=>plat(x,z,y,w,d,{slab:34,checkpoint:true,...extra});
- const route=(ps,width=240,id='')=>{for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],jump=id==='roof'&&j===2,n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/(jump?160:100),Math.abs(b[2]-a[2])/(jump?50:10)));for(let i=0;i<=n;i++){const q=a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n);floor(...q,jump?90:width,jump?90:width);if(jump){G.court.roofAscent.push(q);floor(q[0],q[1],q[2]-85,185,185,{courtCatch:true});}}}};
+ const route=(ps,width=240,id='')=>{for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],jump=id==='roof'&&j===2,n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/(jump?160:100),Math.abs(b[2]-a[2])/(jump?50:10)));for(let i=0;i<=n;i++){const q=a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n);
+   // Only the ends of these two branches meet the west paths below.
+   // Leave the high crossing, roof jumps and their catch floors independent.
+   const join=id==='westBalcony'&&q[1]<=-2800&&q[2]===340?'garden':
+    id==='viaduct'&&q[0]<-720&&q[2]>340?'patrol':null;
+   floor(...q,jump?90:width,jump?90:width,join?{courtJoin:join}:{});
+   if(jump){G.court.roofAscent.push(q);floor(q[0],q[1],q[2]-85,185,185,{courtCatch:true});}}}};
  for(const [id,ps]of Object.entries(paths)){route(ps,id==='roof'||id==='catchReturn'?150:260,id);G.court.walks[id]=ps;}
  const rooms=[['Entry terrace',0,70,120,1100,1300],['Fountain court',0,-1400,200,1000,750],['West waterworks',-1260,-900,80,520,800],['Greenhouse',1670,-1190,160,750,900],['West garden',-1400,-2140,180,500,570],['East lock garden',740,-2250,200,520,400],['West balcony',-1050,-2450,340,680,450],['East balcony',1050,-2070,340,680,500],['Mirror terrace',0,-3850,420,1160,920],['Library door',0,-4500,460,800,480],['Memorial roof',-1820,-3030,540,390,340]];
  for(const [name,x,z,y,w,d]of rooms){floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,encounter:false,cleared:true,monsters:[]});}
@@ -75,6 +81,13 @@ function build({G,plat,spawn}){
  for(const [type,x,z,y,guard]of [['grunt',-920,-2380,340,'west'],['caster',-1160,-2520,340,'west'],['grunt',960,-1930,340,'east'],['caster',1200,-2170,340,'east'],['grunt',600,-1050,160],['grunt',-1330,-1900,180],['caster',1200,-2730,260],['slime',1630,-1470,160],['grunt',-1730,-1730,270],['caster',-200,-3410,390]]){const e=spawn(type,x,z,false);Object.assign(e,{y,sx:x,sz:z,courtGuard:guard||null});}
  for(const wall of G.walls)wall.courtWall=true;
  G.bounds={minX:-2570,maxX:2290,minZ:-4880,maxZ:850};G.progressEnd=-4600;G.startPos={x:0,z:520,y:120};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-4520,y:460};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
+}
+// Resolve against the finished walk, limiting the probe to the same storey.
+function settle(g,floor){
+ for(const o of [...g.storyObjects,...g.storyNpcs,...g.healpads]){
+  const h=floor(o.x,o.z,0,o.y+28);
+  if(Number.isFinite(h)&&h>=o.y-12&&h<=o.y+30)o.y=h;
+ }
 }
 function sync({G,state:s,openWay}){const c=G.court;if((f(s,'west')||f(s,'east'))&&!f(s,'route.open'))s.flags['pc.route.open']=true;if(s.notes['pc.mirrors'])s.notes['pc.mirrors'].text="One sunbeam feeds the library seal. Follow the light from the tall source to the first mirror, then guide it through the other mirrors toward the sun-shaped receiver. Only mirrors reached by the beam will shine. Each handle switches its mirror between two angles.";if(s.notes['pc.defenses'])s.notes['pc.defenses'].text='Open either balcony to reach the mirror terrace. Fight its upper patrol and pull the release, or drain its lock from the lower garden. The other balcony is an optional route.';if(s.notes['pc.court.open'])s.notes['pc.court.open'].text='Water runs again and the large healing pad works without running out. Open either balcony route to reach the mirrors.';for(const side of ['west','east'])if(s.notes['pc.'+side])s.notes['pc.'+side].text='The '+side+' barrier is down. Follow this route to the mirror terrace. The other balcony is optional.';for(const [flag,tag]of [['west','west'],['east','east'],['light.open','library']])if(f(s,flag))G.walls=G.walls.filter(w=>w.courtTag!==tag);const pad=G.healpads.find(p=>p.courtPad);if(pad)pad.locked=!f(s,'court');
  if(f(s,'court')&&!c.restored){c.restored=true;if(!s.conversation)s.cursors.grace={npc:'grace',node:'pc.grace.restored',lastChoice:''};}
@@ -126,5 +139,5 @@ function draw({G,state:s,bx,ring,pushM,popM,mv,rotY,rotZ,box},t){
  if(litSeal){bx(0,435,-4220,15,6,185,'#fff4b6','#ffe6a1',.8);ring(0,435,-4280,42,'#fff1b4',.9);}
  if(f(s,'court')){for(let i=0;i<10;i++){const a=i*.628;bx(Math.cos(a)*76,239+Math.sin(t*3+i)*4,-1470+Math.sin(a)*76,6,5,6,'#bbded7');}bx(0,205,-1470,150,5,140,'#a4c9c5');}
 }
-const api={lightPath,mirrorPoints,sunSource,sunReceiver,paths,build,quest,ready,status,available,visualKey,sync,shards,draw};root.BFPalaceCourtyard=api;if(typeof module!=='undefined')module.exports=api;
+const api={lightPath,mirrorPoints,sunSource,sunReceiver,paths,build,settle,quest,ready,status,available,visualKey,sync,shards,draw};root.BFPalaceCourtyard=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

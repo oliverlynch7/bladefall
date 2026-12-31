@@ -15,7 +15,7 @@ const maps=[
  ['The last shift','Choose your way into the works. Look for the pressure stacks above the cooling floor.'],
  ['The sunken fleet','Meet Otto on the sand. Dive at the blue buoy to reach the wreck or the rope cave.'],
  ['In the eye of the storm','The headland splits at the shackle. Follow the rising wind toward the palace.'],
- ['City of hanging gardens','Find Grace above the market. The aqueduct connects the upper gardens.'],
+ ['City of hanging gardens','Sister Grace shelters survivors at the fountain court.'],
  ['The turning stacks','Hugh guards the nave. The eastern stacks overlook the reading floor.'],
  ['The last drawbridge','Find Roland at the camp. The roof walk crosses between the two yards.'],
  ['The broken crown','Climb around the belfry. The two stair catches guard the way to the throne.']
@@ -185,6 +185,11 @@ function graph(r,bridge,yard){
  if(r.i===4)roads.push({points:[[-300,-160,0],[-65,-165,0],[339,-170,20],[410,-220,23]]});
  if(r.i===7&&bridge)roads.push({points:[[0,-3780,180],[0,-4450,180]]});
  if(r.i===8&&bridge)roads.push({points:[[0,-4550,100],[0,-5060,100]]});
+ // Keep the other palace paths out of the main-road decorations,
+ // but give the guide a way back from all four balcony controls.
+ if(r.i===12)for(const id of ['eastGarden','eastReturn','westBalcony']){
+  if(r.paths?.[id])roads.push({id,points:r.paths[id]});
+ }
  if(r.i===14&&bridge)roads.push({points:r.paths.bridge});
  for(const line of roads){
   const ps=line.points;
@@ -251,7 +256,10 @@ function guide(g,t){
  if(end!==net.goal)trace(net,end);
  if(!start.next)return t;
  let next=start,walked=0;
- const sight=r.i===10&&start.line.id==='beach'?172:305;
+ // See the bend before crossing from the east return to the mirror stairs.
+ // Looking two slabs ahead here cuts the corner below the raised terrace.
+ const bend=r.i===12&&p.z< -3050&&p.x> -150&&t.clueId==='pc.mirrors';
+ const sight=bend?165:r.i===10&&start.line.id==='beach'?172:305;
  while(next.next&&walked<sight){
   const a=next.next,d=walked+gap(a,next);
   if(walked>98&&gap(start,a)<d*.92)break;

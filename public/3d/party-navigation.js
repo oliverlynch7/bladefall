@@ -147,10 +147,18 @@ function target(g,aimYaw){
   'hp.bridge.clue':[/^hp\.cart\.push$/,'Loaded cart'],
   'ff.reflect.clue':[/^ff\.reflect\.3$/,'Cornice ledges'],
   'ic.lock.clue':[/^ic\.lock\.\d+$/,'Water controls'],
-  'ih.plate':[/^ih\.line\.\d+$/,'Machine controls'],
-  'pc.mirror.note':[/^pc\.mirror\.\d+$/,'Sun mirrors']
+  'ih.plate':[/^ih\.line\.\d+$/,'Machine controls']
  };
- const puzzle=t&&puzzles[t.key];if(puzzle){const key=t.key;t=bank(...puzzle)||t;t={...t,clueId:({'hp.bridge.clue':'hp.bridge','kd.lift.note':'kd.lift','ff.reflect.clue':'ff.reflect','ic.lock.clue':'ic.lock','ih.plate':'ih.order','pc.mirror.note':'pc.mirrors'})[key]};}
+ // The centre of the triangle is empty. Lead to the incoming beam,
+ // then leave the terrace clear. Never chase the next correct handle.
+ if(t?.key==='pc.mirror.note'){
+  const start=obj('pc.mirror.0'),p=g.p;
+  if(start){
+   if(p&&Math.abs(p.y-start.y)<42&&p.z<=start.z+86&&Math.abs(p.x)<=Math.abs(start.x)+150)return null;
+   t={x:start.x-54,z:start.z+28,y:start.y,clueId:'pc.mirrors',navLabel:'Follow the sunbeam'};
+  }
+ }
+ const puzzle=t&&puzzles[t.key];if(puzzle){const key=t.key;t=bank(...puzzle)||t;t={...t,clueId:({'hp.bridge.clue':'hp.bridge','kd.lift.note':'kd.lift','ff.reflect.clue':'ff.reflect','ic.lock.clue':'ic.lock','ih.plate':'ih.order'})[key]};}
  if(g.zone===0&&g.area===0&&g.briarMill?.owner&&!f['briar.water'])t={...BFBriarJourney.PLATE,y:0,navLabel:'Mill pressure plate'};
  if(g.zone===1&&g.area===0&&!f['hp.bridge']&&f['hp.weight.open'])t=obj('hp.brake.right')||t;
  if(g.zone===3&&g.area===1&&!f['ic.lock.open']&&((f['ic.free']&&f['ic.ellis.lead'])||root.BFIceCaves?.atControls?.(s,g.p))){

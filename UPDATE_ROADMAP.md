@@ -4860,3 +4860,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.516.0-unchained
 - Chained Sea Hydra. Moved the sea mist beyond the fight and put a visible link on each hit point. Kept the second bite warning visible and matched the marker to the most vulnerable chain. Follow either graded side climb to leave the reef after the rescue.
 - Checked the assisted Mage rescue, retry, return and saved Sunspire unlock, 44 staged walks, a prior save, Test Mode and simulated co-op. 151 selected local regression scripts passed.
+
+## 2026-12-31 · 2.517.0-sunbeam
+- In Palace Courtyard the guide follows the garden paths from either balcony to the light. It steps aside at the mirrors and points to the library when the seal opens.
+- Smoothed the west garden, patrol approach and library landing. Raised sunken controls onto their decks. The tracker drops completed wheel and mirror hints.

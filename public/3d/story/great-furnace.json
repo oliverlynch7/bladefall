@@ -388,6 +388,7 @@
         },
         {
           "id": "pages",
+          "turnIn": true,
           "text": "These writings mention Sunspire Palace.",
           "next": "gf.martin.pages",
           "effects": [

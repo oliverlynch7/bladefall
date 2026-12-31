@@ -4840,3 +4840,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.511.0-furnace
 - Emberdeep. Smooth the return from the transport brake and the Smelter switchback. Keep workers on the passage and direct players to remaining attackers, then the cooling pedal and command office. Clear the player's view on the pedal.
 - 145 selected local tests passed. Checked both directions, current and earlier story states, a failed rescue with a retry and all three cooling waves in an isolated browser.
+
+## 2026-12-30 · 2.512.0-junction
+- Emberdeep. Show when the command office is clear and let Martin take the writings on the first conversation back. Follow the walkways to the cooled bridge. Mark each jump and smooth the plates between them.
+- Fill the gap under the conveyor, keep the camera clear on a missed jump and show the remaining defense time. Both switches are optional. The horn, reverse belt and no-switch routes all lead to the Ember Colossus.

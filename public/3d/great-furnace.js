@@ -17,6 +17,36 @@ const paths={
 const coolingSafe=heat=>Number.isFinite(heat)&&heat<=20;
 const COOL_PEDAL={x:0,z:-5150,y:120,r:145},COOL_HOLD_SECONDS=12;
 const bridgeSteps=Array.from({length:11},(_,i)=>[0,-5370-i*68,120+i*10]).filter((_,i)=>i!==3&&i!==7);
+// Three runs on the original cooled slabs. Stop each plate at the
+// physical lip. The short final incline meets the existing conveyor landing.
+const spans=[
+ [[-5370,120],[-5484,140],[-5543.5,140]],
+ [[-5604.5,160],[-5756,180],[-5815.5,180]],
+ [[-5876.5,200],[-5904,220],[-5910,220]]
+];
+function drawCrossing(G,bx,plate){
+ if(!G.furnace.cooled||!plate)return;
+ const p=G.p;
+ for(const [i,span] of spans.entries()){
+  // Cut away the overhead deck while the safety grate returns a fallen player.
+  if(p.y<94&&p.z< -5460&&p.z> -6200&&Math.abs(p.x)<260&&span[0][0]>p.z-66)continue;
+  for(let j=1;j<span.length;j++){
+   const [z,y]=span[j-1],[end,h]=span[j],d=z-end;
+   plate((z+end)/2,(y+h)/2,d,h-y,()=>{
+    bx(0,-15,0,300,30,d,'#414451');
+    bx(0,-2,0,284,5,d-.4,'#74625b');
+    for(const side of [-1,1]){
+     bx(side*141,1,0,14,4,d-.5,'#b58047');
+     bx(side*128,1,0,4,2,d-.5,'#83c7c6');
+    }
+    if(i<2&&j===span.length-1){
+     bx(0,1,-d/2+8,254,2,13,'#efb755');
+     for(let x=-108;x<=108;x+=36)bx(x,2.5,-d/2+8,15,1.5,13,'#4c392d');
+    }
+   });
+  }
+ }
+}
 const cachePistons=[[690,-5350,165,108,88,32,.72,0],[830,-5250,210,96,84,35,.94,1.6],[970,-5360,250,92,82,42,.78,3.2],[930,-5520,280,92,82,35,.87,4.1]];
 const ESCORT_HP=90,ESCORT_SECONDS=22;
 // This route stays on the existing worker-floor, main-walkway and break-room platforms.
@@ -43,9 +73,17 @@ function quest(s,G){
   const action=k.pedalHeld?'Defend the pedal':k.heat<100?'Return to the pedal':'Stand on the blue cooling pedal';
   return action+' · '+Math.floor(100-(k.heat??100))+'% cooled';
  }
- if(!f(s,'writings'))return 'Search the command office for the seized writings';
+ if(!f(s,'writings')){
+  const left=k.office??(G?.enemies||[]).filter(e=>e.furnaceOffice&&!e.dead&&e.hp>0).length;
+  return left?'Defeat the command office guards · '+left+' left':'Take the Sunspire writings from the office';
+ }
  if(!f(s,'route'))return 'Show Martin the writings about Sunspire';
- if(G?.shift&&!f(s,'junction'))return f(s,'counter')?'Hold the junction · break the horn or reverse the belt':'Cross the cooled bridge to the conveyor junction';
+ if(G?.shift&&!f(s,'junction')){
+  if(!f(s,'counter'))return 'Jump the two gaps on the cooled bridge to the conveyor';
+  const left=Math.max(0,Math.ceil(root.BFShift.holdSeconds-G.shift.t));
+  if(!G.shift.holding)return 'Return to the conveyor · '+left+' s left';
+  return 'Hold the junction · '+left+' s left'+(!f(s,'order')?' · Horn or belt optional':'');
+ }
  return 'Cross the cooled bridge to the Colossus';
 }
 function status(G){const k=G.furnace;return {office:G.enemies.filter(e=>e.furnaceOffice&&!e.dead&&e.hp>0).length,guards:G.enemies.filter(e=>e.furnaceGate&&!e.dead&&e.hp>0).length,coolingGuards:G.enemies.filter(e=>e.furnaceCooling&&!e.dead&&e.hp>0).length,cageGuards:G.enemies.filter(e=>e.furnaceCage&&!e.dead&&e.hp>0).length,heat:k.heat??100,pedalHeld:!!k.pedalHeld,holdSeconds:k.holdSeconds||0,coolWave:k.coolWave||0,clock:k.clock,workersT:k.workersT,escortT:k.escortT||0,escortActive:!!k.escortActive,escortRetryT:k.escortRetryT||0,escortHp:[...(k.escortHp||[ESCORT_HP,ESCORT_HP,ESCORT_HP])],escortHitT:k.escortHitT||0,escortWave:k.escortWave||0};}
@@ -124,7 +162,12 @@ function sync({G,state:s,plat,spawn,host=true,openWay,toast}){const k=G.furnace;
  if(f(s,'passage'))queue?.dismiss('gf.workers');
  if(f(s,'transport')||calls||f(s,'evacuated'))queue?.dismiss('gf.passage');
  if(f(s,'cool.open'))for(const id of ['gf.safe','gf.pipes','gf.cool'])queue?.dismiss(id);
- if(f(s,'writings'))queue?.dismiss('gf.cool.safe');
+ if(f(s,'writings')){
+  queue?.dismiss('gf.cool.safe');
+  queue?.dismiss('inspect.gf.writings');
+ }
+ if(f(s,'route'))queue?.dismiss('gf.sunspire');
+ if(f(s,'counter'))queue?.dismiss('gf.route');
  if(k.escortCallSeen===null)k.escortCallSeen=calls;
  else if(calls>k.escortCallSeen){k.escortCallSeen=calls;if(host&&!f(s,'evacuated')){for(const e of G.enemies)if(e.furnaceEscortWave)e.dead=true;k.escortActive=true;k.escortT=0;k.escortWave=0;k.escortRetryT=0;k.escortHp.fill(ESCORT_HP);k.escortHitT=0;toast?.('The workers are moving. Stay near them and keep the Legion off each person.');}}
  if(f(s,'alarm')&&!k.alarm){k.alarm=true;for(const e of G.enemies.filter(e=>e.furnaceGate))e.stunT=0;}
@@ -138,7 +181,9 @@ function sync({G,state:s,plat,spawn,host=true,openWay,toast}){const k=G.furnace;
   toast?.('Transport stopped. The patrols turn back toward the brake.');
  }
  if(f(s,'evacuated')&&!k.evacuated){k.evacuated=true;k.escortActive=false;k.escortT=ESCORT_SECONDS;k.escortHp.fill(ESCORT_HP);for(let i=0;i<=14;i++)plat(-1040+i*68,-2520,120,150,220,{slab:25,checkpoint:true});toast?.('All three workers reached shelter. They restore the service lift and open a direct crossing.');}
- if(f(s,'cool.open')&&!k.cooled){k.cooled=true;k.heat=0;for(const q of bridgeSteps)plat(...q,300,75,{slab:30,checkpoint:true});plat(0,-5750,45,460,850,{slab:20});toast?.('The bridge is cool. Safety steps below it lead back to the controls.');}
+ if(f(s,'cool.open')&&!k.cooled){k.cooled=true;k.heat=0;for(const [i,q] of bridgeSteps.entries()){
+   plat(...q,300,75,{slab:30,checkpoint:true,invisible:true,cameraSolid:false,deckProfile:spans[Math.floor(i/3)]});
+  }plat(0,-5750,45,460,850,{slab:20});toast?.('The bridge is cool. Safety steps below it lead back to the controls.');}
  if(f(s,'cool.open')&&!k.cachePistonsLive){k.cachePistonsLive=true;toast?.('Cold water starts the counterweights east of the cooling room.');}
  if(f(s,'pressure')&&!k.pressure){k.pressure=true;for(let i=0;i<=7;i++)plat(-850+i*95,-5690,45+i*10,170,200,{slab:25,checkpoint:true});toast?.('Pressure released. A maintenance passage opens below the high walkway.');}
  if(f(s,'cache.open')&&!k.cacheOpened){k.cacheOpened=true;toast?.('The cooling box opens. ED-04 is inside.');}
@@ -154,6 +199,10 @@ function onCoolingPedal(p){
  return !!p&&p.hp>0&&!p.downed&&Math.hypot(p.x-COOL_PEDAL.x,p.z-COOL_PEDAL.z)<=COOL_PEDAL.r&&Math.abs((p.y??COOL_PEDAL.y)-COOL_PEDAL.y)<85;
 }
 function tick({G,state:s,host=true,spawn,complete,players,toast,hurt},dt){const k=G.furnace;k.clock+=dt;
+ if(!k.officeClear&&f(s,'access')&&(k.remote?.office===0||(!k.remote&&!G.enemies.some(e=>e.furnaceOffice&&!e.dead&&e.hp>0)))){
+  k.officeClear=true;
+  root.BFJournalNotice?.queue.dismiss('inspect.gf.writings');
+ }
  if(host&&!f(s,'cool.open')){
   const onPedal=(players||[G.p]).some(onCoolingPedal);
   const held=f(s,'evacuated')&&onPedal;
@@ -170,7 +219,7 @@ function tick({G,state:s,host=true,spawn,complete,players,toast,hurt},dt){const 
   }
   if(k.heat<=0&&k.coolWave>=3)complete?.('gf.cool.complete');
  }else if(f(s,'cool.open')){k.heat=0;k.pedalHeld=false;}
- const fallen=k.cooled&&G.p.hp>0&&!G.p.downed&&G.p.y<65&&Math.abs(G.p.x)<260&&G.p.z<-5460&&G.p.z>-6200;k.bridgeFall=fallen?(k.bridgeFall||0)+dt:0;if(k.bridgeFall>1){Object.assign(G.p,{x:0,z:-5330,y:120,vy:0,vx:0,vz:0,onGround:true});k.bridgeFall=0;toast?.('The safety steps return you to the cooled crossing.');}
+ const fallen=k.cooled&&G.p.hp>0&&!G.p.downed&&G.p.y<65&&Math.abs(G.p.x)<260&&G.p.z<-5460&&G.p.z>-6200;k.bridgeFall=fallen?(k.bridgeFall||0)+dt:0;if(k.bridgeFall>1){Object.assign(G.p,{x:0,z:-5330,y:120,vy:0,vx:0,vz:0,onGround:true});k.bridgeFall=0;toast?.('Back at the bridge. Run and jump at each striped edge.');}
  if(host&&!f(s,'evacuated')){
   k.escortHitT=Math.max(0,k.escortHitT-dt);
   if(k.escortActive&&k.escortHp.some(h=>h<=0)){
@@ -193,7 +242,8 @@ function tick({G,state:s,host=true,spawn,complete,players,toast,hurt},dt){const 
  if(f(s,'evacuated'))k.workersT=Math.min(7,k.workersT+dt);actors(G,s,host?null:k.remote);const p=G.p,h=phase(k.clock),seq=Math.floor(k.clock/6);if(!f(s,'pressure')&&h.hit&&Math.abs(p.x+1610)<105&&Math.abs(p.z+4960)<85&&p.y>360&&k.hit!==seq){k.hit=seq;hurt?.(Math.max(5,p.maxHp*.08),{x:-1610,z:-4960,name:'pressure vent'});}}
 function apply(G,p,s){G.furnace.remote=p;G.furnace.clock=p.clock;G.furnace.workersT=p.workersT;G.furnace.heat=Number.isFinite(p.heat)?p.heat:100;G.furnace.pedalHeld=!!p.pedalHeld;G.furnace.holdSeconds=p.holdSeconds||0;G.furnace.coolWave=p.coolWave||0;const m=G.movers.find(m=>m.furnaceLift);if(m)moveLift(G,m);for(const deck of G.movers)if(deck.furnaceCache)moveCache(G,deck);actors(G,s,p);}
 function shards(s){return [...(f(s,'pressure')?[{id:'ED-03',x:-850,z:-5690,y:45}]:[]),...(f(s,'cache.open')?[{id:'ED-04',x:790,z:-5580,y:305}]:[])];}
-function draw({G,state:s,bx},t){const k=G.furnace,h=phase(k.clock);
+function draw({G,state:s,bx,plate},t){const k=G.furnace,h=phase(k.clock);
+ drawCrossing(G,bx,plate);
  // Gridded molten core is clearly below the routes, with a dark rim rather than a floor overlay.
  bx(160,-30,-3470,710,12,1020,'#c54e17','#ff7a21',.7);for(const x of [-210,530])bx(x,170,-3470,35,40,1100,'#514941');
  for(const o of G.storyObjects){if(o.kind==='shift'||root.BFCampaignObjects?.drawn(o))continue;const y=o.y;if(o.kind==='paper'||o.kind==='book'){bx(o.x,y+35,o.z,85,68,55,'#514236');bx(o.x,y+71,o.z,75,5,45,'#d4c49d');for(let i=0;i<3;i++)bx(o.x,y+75,o.z-12+i*11,45-i*8,2,2,'#504a41');}

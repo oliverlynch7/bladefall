@@ -26,6 +26,9 @@ function install(g){
    k.boards.push(plank);
   }
  }else{
+  // The visible belt crosses a notch between two landings. Give it a
+  // single walkable top and grade its edges only over adjoining floor.
+  g.obstacles.push({x:0,z:-6464,h:260,w:202,d:645,kind:'plat',y0:241,slab:19,shift:true,shiftApron:true,invisible:true});
   add('gf.horn','Break the speaking horn · cut reinforcements',-200,-6320,260);
   add('gf.reverse','Reverse the belt · scatter their shields',171,-6380,260);
  }
@@ -93,14 +96,16 @@ function mill(g,k,f,a,dt){
  if(a.party.some(p=>near(p,-1630,-1880,160,325)||near(p,-1480,-1520,160,165)))a.finish(slipped?'ih.passed':'ih.muster');
  else if(slipped&&first(k,'time'+Math.ceil(k.signal)))notice(g,'Crossing clear · '+Math.ceil(10-k.signal)+' s',1.25);
 }
+const onBelt=p=>alive(p)&&p.y>=208&&p.z<=-6030&&p.z>=-7080;
+const holdSeconds=18;
 function belt(g,k,f,a,dt){
  if(!f['gf.route']||f['gf.junction'])return;
- const holding=a.party.some(p=>alive(p)&&p.y>=208&&p.z<=-6030&&p.z>=-7080);
+ const holding=k.holding=a.party.some(onBelt);
  if(!f['gf.counter']){
   if(a.host&&holding)a.finish('gf.counter');
   return;
  }
- if(holding)k.t=Math.min(18,k.t+dt);
+ if(holding)k.t=Math.min(holdSeconds,k.t+dt);
  if(first(k,'counter'))a.whistle(1);
  if(f['gf.reverse']&&first(k,'gear'))a.whistle(2);
  // Ranks behind the working line have no collision or loot. Small groups
@@ -112,7 +117,7 @@ function belt(g,k,f,a,dt){
  }
  if(!a.host)return;
  const enemies=g.enemies.filter(e=>e.shift==='line'&&alive(e));
- if(k.t>=18){
+ if(k.t>=holdSeconds){
   for(const e of enemies){e.dead=true;e.active=false}
   a.finish('gf.junction');notice(g,'The junction is ours. The crew lowered the slag gantry.',4);return;
  }
@@ -134,8 +139,13 @@ function belt(g,k,f,a,dt){
   e.z=Math.max(-6770,e.z-250*dt);
   if(e.shove===1)a.burst(e.x,e.y+31,e.z,'#ffaa55',6);
  }
- const left=Math.ceil(18-k.t);
- if(first(k,'t'+left))notice(g,!holding?'Return to the belt to secure it.':'Hold '+left+' s · '+(f['gf.horn']?'Horn broken':f['gf.reverse']?'Belt reversed':'Horn left or belt right'),1.5);
+ // The quest tracker carries the countdown. Give each decision one
+ // immediate acknowledgement instead of covering combat every second.
+ if(first(k,'orders'))notice(g,'Hold the junction. The horn and belt can help.',3);
+ if(f['gf.horn']&&first(k,'quiet'))notice(g,'Horn broken. No more reinforcements after the first wave.',3);
+ if(f['gf.reverse']&&first(k,'scatter'))notice(g,'Belt reversed. The conveyor pushes the guards back.',3);
+ if(!holding&&k.wasHolding)notice(g,'Return to the conveyor to resume the defense.',2);
+ k.wasHolding=holding;
 }
 function tick(g,dt,a){
  const k=g.shift;
@@ -147,7 +157,7 @@ function wire(g){
  const {age,t,waves,signal}=g.shift;return {age,t,waves,signal};
 }
 function apply(g,q){if(g.shift&&q)for(const key of Object.keys(wire(g)))if(Number.isFinite(q[key]))g.shift[key]=q[key]}
-const api={install,show,tick,wire,apply,track};
+const api={install,show,tick,wire,apply,track,onBelt,holdSeconds};
 root.BFShift=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

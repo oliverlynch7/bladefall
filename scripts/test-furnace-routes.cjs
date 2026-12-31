@@ -113,3 +113,83 @@ assert.equal(target().navLabel,'Hold the cooling pedal','a distant teammate stil
 k.pedalHeld=false;assert.match(F.quest(s,g),/Return.*40%/);
 assert(!F.ready(s));
 console.log('Great Furnace access, positions, escort footing, last attacker, retry and cooling passed.');
+
+const K=require('../public/3d/shift-change.js');
+const S=require('../public/3d/story-state.js');
+const book=require('../public/3d/story/great-furnace.json');
+scope.window.BFShift=K;
+K.install(g);
+for(const x of [-95,-20,0,95])for(let z=-6180;z>=-6740;z-=10)
+ assert.equal(floor(x,z,0,270),260,'continuous belt at '+[x,z]);
+flags['gf.cool.open']=true;
+sync();
+assert(!F.available('gf.writings',g));
+assert.match(F.quest(s,g),/2 left/);
+const office=g.enemies.filter(e=>e.furnaceOffice);
+office[0].hp=0;assert.match(F.quest(s,g),/1 left/);
+office[1].dead=true;
+assert.match(F.quest(s,g),/^Take/);
+assert(F.available('gf.writings',g));
+assert(!F.available('gf.writings',g,{office:1}));
+for(const node of ['gf.martin.quiet','gf.martin.early','gf.martin.wait']){
+ const st=S.create();
+ st.flags={...flags};st.cursors.martin={npc:'martin',node};
+ const open=(id)=>S.transact(st,book,{type:'open',npc:'martin',id}).state;
+ assert.notEqual(open('before').conversation.node,'gf.martin.pages');
+ st.flags['gf.writings']=true;
+ const ready=open('after');
+ assert.equal(ready.conversation.node,'gf.martin.wait');
+ assert.deepEqual(S.view(ready,book).choices.map(c=>c.id),['pages']);
+ assert(!ready.flags['gf.route'],'a turn-in still needs the player');
+ const result=S.transact(ready,book,{type:'choose',line:'gf.martin.wait',choice:'pages',id:'pages'});
+ assert(result.changed&&result.state.flags['gf.route']);
+}
+flags['gf.writings']=true;
+assert.equal(target().id,'martin');
+flags['gf.route']=true;
+Object.assign(g.p,{x:297,z:-2109,y:168});
+const via=()=>BFExpedition.guide(g,target());
+assert.equal(via().navLabel,'Cooled bridge');
+assert(Math.abs(via().x)<180&&via().z>-2500,'leave the break room with a turn');
+const planks=g.obstacles.filter(o=>o.deckProfile&&!o.roadDeck);
+assert.equal(planks.length,9);
+for(const x of [-80,0,80]){
+ for(const z of [-5574,-5846])assert.equal(floor(x,z,0,260),45,'both gaps have a low catch floor');
+ for(const [a,b] of [[5370,5543],[5605,5815],[5877,5903]]){
+  let previous=floor(x,-a,0,260);
+  for(let i=a+1;i<=b;i++){
+   const h=floor(x,-i,0,260);
+   assert(h>=previous&&h-previous<1,'walkable grade at '+i);
+   previous=h;
+  }
+ }
+}
+for(const [z,y,label] of [[-5430,130,'Jump the first gap'],[-5700,170,'Jump the second gap'],[-5960,226,'Reach the conveyor']]){
+ Object.assign(g.p,{x:0,z,y});
+ assert.equal(via().navLabel,label);
+ assert(via().journeyVia&&via().z<z);
+}
+Object.assign(g.p,{z:-5590,y:45});
+assert.equal(target(),null);
+const shift=g.shift;
+flags['gf.counter']=true;
+Object.assign(g.p,{x:0,z:-6150,y:260});
+shift.holding=true;shift.t=2.1;
+assert.match(F.quest(s,g),/16 s left.*optional/);
+assert.equal(target().key,'gf.horn');
+flags['gf.order']=flags['gf.horn']=true;
+assert.doesNotMatch(F.quest(s,g),/horn|belt/i);
+assert.equal(target(),null);
+g.p.z=-5960;
+shift.holding=false;
+assert.match(F.quest(s,g),/Return.*16 s/);
+assert.equal(via().navLabel,'Reach the conveyor');
+assert(!K.onBelt({...g.p,z:-6100,downed:true}));
+assert(K.onBelt({...g.p,z:-6100}));
+flags['gf.junction']=true;
+g.portal={...g.portalPos};
+Object.assign(g.p,{x:-190,z:-6320,y:260});
+assert.equal(target().z,-6464);
+g.p.z=-6464;
+assert.equal(target().z,g.portal.z);
+console.log('Great Furnace office, turn-ins, route, both gaps, defense and return passed.');

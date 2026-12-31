@@ -79,9 +79,25 @@ function target(g,aimYaw){
   const joint=chains.find(e=>e.hydraIndex===h.head)||nearest(chains);
   if(joint)t={x:joint.x,z:joint.z,y:joint.y,navLabel:'Break the neck restraints'};
  }
- if(g.shift&&g.zone===4&&g.area===1&&f['gf.route']&&!f['gf.junction']&&g.p.z<-6000){
-  if(!f['gf.order'])return nearest([obj('gf.horn'),obj('gf.reverse')].filter(Boolean))||exit();
-  return {x:0,z:-6440,y:260,navLabel:'Hold the conveyor'};
+ if(g.shift&&g.zone===4&&g.area===1&&f['gf.route']&&f['gf.evacuated']&&f['gf.cool.open']){
+  const p=g.p;
+  // The works and the conveyor have separate walk graphs until the
+  // crossing rises. Route across the factory first, then aim over each gap.
+  if(p.z> -5000||p.z> -6000&&Math.abs(p.x)>465)return {x:0,z:-5360,y:120,navLabel:'Cooled bridge'};
+  const via=(z,y,navLabel)=>({x:0,z,y,navLabel,journeyVia:true});
+  if(p.z> -5310||p.z> -5450&&Math.abs(p.x)>140)return via(-5390,120,'Cooled bridge');
+  if(p.y<80&&p.z> -6200)return null;
+  if(p.z> -5604)return via(-5690,164,'Jump the first gap');
+  if(p.z> -5876)return via(-5950,220,'Jump the second gap');
+  if(p.z> -6030)return via(-6190,260,'Reach the conveyor');
+  if(!f['gf.junction']){
+   if(!f['gf.counter'])return via(-6340,260,'Reach the conveyor');
+   if(!f['gf.order'])return nearest([obj('gf.horn'),obj('gf.reverse')].filter(Boolean))||via(-6440,260,'Hold the junction');
+   return root.BFShift.onBelt(p)?null:via(-6440,260,'Return to the conveyor');
+  }
+  // The raised path is the center of the belt, not the old side walk.
+  if(p.z> -6360)return via(-6464,260,'Ember Colossus');
+  if(g.portal)return {...g.portal,navLabel:'Ember Colossus',journeyVia:true};
  }
  // Match the officer shown by the combat HUD, even after the original
  // boss object (the sorcerer) has been defeated. Keep the exit separate.

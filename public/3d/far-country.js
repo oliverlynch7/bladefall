@@ -70,7 +70,7 @@ export function weather(scene,root,key,p,seed,sky,hills,city){
  const meta=()=>window.__BF3.meta;
  function tick(t,player,g,air,state){
   const settings=meta(),still=settings.reduceMotion===true,low=settings.quality==='low',effects=settings.particles!==false;
-  const boss=!!(g.boss&&!g.boss.dead),skyTime=window.BFHomecoming?.phase||0;
+  const boss=g.hydraArena?!g.hydraArena.freed:!!(g.boss&&!g.boss.dead),skyTime=window.BFHomecoming?.phase||0;
   const night=open?(window.BFHomecoming?.night||0):0;
   const dusk=open?Math.pow(sin(skyTime*PI*2),8):0;
   const squall=.5+.5*cos(t*.076+seed%23);
@@ -83,7 +83,12 @@ export function weather(scene,root,key,p,seed,sky,hills,city){
   if(hills)hills.shade.copy(shade);
   if(open&&!city&&scene.fog&&scene.fog.isFog&&!g.voyage){
    scene.fog.color.copy(noon).lerp(warm,dusk*.32).lerp(cool,night*.48).multiplyScalar(1+flash);
-   scene.fog.far=2600*(1-mist*(boss?.4:1));
+   // The overhead Hydra camera starts a full arena length behind
+   // the rear ledge. Keep the sea haze beyond the three necks.
+   if(g.hydraArena){
+    scene.fog.near=1720;
+    scene.fog.far=4750*(1-mist*.4);
+   }else scene.fog.far=2600*(1-mist*(boss?.4:1));
   }
   if(rain)rain.tick(player,t,!still&&effects&&!g.transit?storm*(boss?.47:1):0,low);
   if(air){

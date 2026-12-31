@@ -4856,3 +4856,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.515.0-landfall
 - Thunder Cliffs. Kept the flags in view and the guide on the last plank at both landings. Smoothed the exposed pier, carried riders over the cargo lift lip and routed walkers around the optional jump. Preserved both approaches and every shortcut.
 - Checked both landings to the Chained Sea Hydra with an assisted level 8 Mage, both lift directions, recovery, a boss checkpoint reload, simulated co-op, Test Mode and an older save. 150 selected regression scripts passed.
+
+## 2026-12-31 · 2.516.0-unchained
+- Chained Sea Hydra. Moved the sea mist beyond the fight and put a visible link on each hit point. Kept the second bite warning visible and matched the marker to the most vulnerable chain. Follow either graded side climb to leave the reef after the rescue.
+- Checked the assisted Mage rescue, retry, return and saved Sunspire unlock, 44 staged walks, a prior save, Test Mode and simulated co-op. 151 selected local regression scripts passed.

@@ -82,6 +82,21 @@ export function createHydra(parent){
  }
  fuse(root);
  const linkGeo=new T.TorusGeometry(15,4,5,8),linkPose=new T.Object3D();geos.add(linkGeo);
+ const upright=new T.Vector3(0,1,0),tangent=new T.Vector3();
+ const bronze=mat('#b2733c'),gunmetal=mat('#27343b');
+ function shackle(g){
+  const base=new T.Group();g.add(base);
+  const bright=mat('#eec071');
+  const foot=make(new T.CylinderGeometry(41,51,17,8),gunmetal,base);foot.position.y=9;
+  const band=make(new T.CylinderGeometry(43,46,6,8),bronze,base);band.position.y=14;
+  const eye=make(new T.TorusGeometry(26,9,7,16),bright,base);
+  eye.scale.y=1.25;eye.position.y=41;eye.rotation.x=-.28;
+  const pin=make(new T.CylinderGeometry(9,9,81,10),gunmetal,base);
+  pin.rotation.z=Math.PI/2;pin.position.y=39;
+  for(const side of [-1,1])ell(side*38,39,0,8,13,13,bronze,base);
+  base.remove(eye);fuse(base);base.add(eye);base.name='Chain anchor';
+  return {base,bright};
+ }
  for(let i=0;i<3;i++){
  const g=new T.Group();root.add(g);const segs=spine(g);
  const head=new T.Group();head.name='Hydra head '+i;g.add(head);
@@ -130,14 +145,20 @@ export function createHydra(parent){
   fin.position.set(0,54+height*.323,-67+j*29);fin.rotation.x=-.48
  }
  fuse(head);fuse(jaw);
- const cuff=make(new T.TorusGeometry(59,10,6,12),iron,g);cuff.material=iron.clone();mats.push(cuff.material);cuff.rotation.x=Math.PI/2;const links=new T.InstancedMesh(linkGeo,iron,10);g.add(links);
+ const cuff=make(new T.TorusGeometry(59,10,6,12),iron,g);cuff.material=iron.clone();mats.push(cuff.material);cuff.rotation.x=Math.PI/2;const links=new T.InstancedMesh(linkGeo,iron,88);g.add(links);
  links.frustumCulled=false;links.instanceMatrix.setUsage(T.DynamicDrawUsage);
- necks.push({g,segs,head,jaw,cuff,links,pose:null,previousTime:null});}
+ necks.push({g,segs,head,jaw,cuff,links,lock:shackle(g),pose:null,previousTime:null});}
  const jet=make(new T.CylinderGeometry(1,1,1,8),new T.MeshBasicMaterial({color:0x9adee9,transparent:true,opacity:.78,depthWrite:false}));mats.push(jet.material);jet.name='Hydra water jet';jet.visible=false;
  function update(G){const h=G.hydraArena;if(!h)return;const t=h.elapsed;jet.visible=h.state==='strike'&&h.kind==='blast'&&!h.freed;
  root.position.z=-h.retreat*2100;root.position.y=-h.retreat*370;
+ const focus=window.BFHydra.focus(G);
  necks.forEach((n,i)=>{const anchor=window.BFHydra.heads[i],broken=(h.broken||[]).includes(i);
  const target=hydraAttackPose(h,i,anchor);let {x,y,z}=target;const active=h.head===i&&!h.freed;
+ const chain=G.enemies.find(e=>e.hydraChain&&e.hydraIndex===i&&!e.dead&&e.hp>0);
+ // Leave the stationary link visible under a resting jaw. A lunging
+ // neck still reaches its actual bite or sweep position.
+ const moving=active&&h.state!=='recover'||h.second?.head===i;
+ if(chain&&!moving){z-=162;y+=63}
  // The combat target moves instantly, but the visible neck must follow an arc.
  // A short, time-corrected settle keeps a bite from teleporting across the arena.
  const elapsed=n.previousTime==null ? .05 : Math.max(0,Math.min(.05,t-n.previousTime));n.previousTime=t;
@@ -150,12 +171,26 @@ export function createHydra(parent){
  const sway=window.__BF3?.meta?.reduceMotion?0:Math.sin(t*1.76+i*2.14);
  n.head.rotation.z=.039*sway+(active?.075*target.open:0);
  n.segs(x,y,z,i,t,target.open);
- n.cuff.position.set(x,y-65,z-12);n.cuff.visible=!broken;n.cuff.material.color.set(window.BFHydra.exposed(G,G.enemies.find(e=>e.hydraIndex===i))?'#f0efc8':'#829997');n.links.visible=!broken;
+ n.cuff.position.set(x,y-65,z-12);n.cuff.visible=n.links.visible=!broken;
+ n.lock.base.visible=!!chain&&!h.freed;
  if(!broken){
-  for(let j=0;j<10;j++){
-   const u=j/9;
-   linkPose.position.set(x+(anchor.x+(i-1)*55-x)*u,y-65+(125-y+65)*u,z-12+(anchor.z+65-z+12)*u+35*Math.sin(u*Math.PI));
-   linkPose.rotation.y=j%2*Math.PI/2;linkPose.updateMatrix();n.links.setMatrixAt(j,linkPose.matrix)
+  const rule=chain&&window.BFBossTactics?.rule(G,chain,G.p);
+  const weak=rule?.factor>2,lit=chain&&chain===focus&&rule?.factor>1;
+  const hue=weak?'#fff9c0':lit?'#ffc260':'#ba8247';
+  n.lock.bright.color.set(hue);n.lock.bright.emissive.set(weak?'#fff399':lit?'#ef8010':'#291405');
+  n.lock.bright.emissiveIntensity=lit?1.16+.15*sway:.38;
+  n.cuff.material.color.set(weak?'#f0efc8':'#829997');
+  const a=chain||anchor;n.lock.base.position.set(a.x,a.y,a.z);
+  const dx=a.x-x,dy=a.y+39-(y-65),dz=a.z-z+12;
+  const distance=Math.hypot(dx,dy,dz),sag=Math.min(46,distance*.14);
+  const count=n.links.count=Math.min(88,Math.max(2,Math.round(distance/23)));
+  for(let j=0;j<count;j++){
+   const u=(j+.5)/count;
+   linkPose.position.set(x+dx*u,y-65+dy*u-sag*Math.sin(u*Math.PI),z-12+dz*u);
+   tangent.set(dx,dy-sag*Math.PI*Math.cos(u*Math.PI),dz).normalize();
+   linkPose.quaternion.setFromUnitVectors(upright,tangent);
+   if(j%2)linkPose.rotateY(Math.PI/2);
+   linkPose.updateMatrix();n.links.setMatrixAt(j,linkPose.matrix)
   }
   n.links.instanceMatrix.needsUpdate=true
  }

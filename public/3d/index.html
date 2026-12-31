@@ -1230,7 +1230,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./camera-occlusion.js?v=2509"></script>
 <script src="./field-gear.js?v=2423"></script>
 <script src="./campaign-threat.js?v=2337"></script>
-<script src="./boss-tactics.js?v=2513"></script>
+<script src="./boss-tactics.js?v=2516"></script>
 <script src="./starter-practice.js?v=2340"></script>
 <script src="./enemy-health.js?v=2217"></script>
 <script src="./rift-welcome.js?v=2234"></script>
@@ -1287,7 +1287,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./sky-library.js?v=2481"></script>
 <script src="./marble-climb.js?v=2471"></script>
 <script src="./marble-guardian.js?v=2483"></script>
-<script src="./hydra.js?v=2483"></script>
+<script src="./hydra.js?v=2516"></script>
 <script src="./pilotage.js?v=2515"></script>
 <script src="./shipwreck-shore.js?v=2514"></script>
 <script src="./ship-crossing.js?v=2470"></script>
@@ -1305,7 +1305,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2510"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2515"></script>
+<script src="./party-navigation.js?v=2516"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.515.0-landfall';
+const VERSION3D='2.516.0-unchained';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4922,7 +4922,11 @@ function questUpdate(){
     applyQuest(el,`${eventIcon('event-secret-rift')} ${Z.side.name} · Trial Chamber`,rows,`side${Z.side.id}|${done?'done':'hunt'}`,done); return; }
   let rows,sig;
   if(G.area<0&&G.marbleArena){rows=qrow(!!adventureStoryState().flags['mc.answer'],eventIcon('event-boss-skull'),BFMarbleGuardian.quest(G,adventureStoryState()));sig='marble'+!!G.boss.mcBrace+!!G.marbleArena?.nave?.rider+(G.p.z>1650)+G.boss.mcState+G.boss.mcKind+!!G.boss.mcExposed+!!G.boss.dead+!!adventureStoryState().flags['mc.answer'];}
-  else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'&&h.seq>0?'Strike pale neck joint '+(h.head+1):'Free the Hydra by cutting its three restraints');sig='hydra'+h.freed+h.state+h.kind+h.head;}
+  else if(G.area<0&&G.hydraArena){
+   const h=G.hydraArena;
+   const text=h.freed?'Take an outer path up to the high pass':'Break the three chains to free the Hydra';
+   rows=qrow(false,eventIcon('event-boss-skull'),text);sig='hydra'+h.freed;
+  }
   else if(G.area<0&&G.colossusArena){
     const task=BFFurnaceColossus.quest(G);
     rows=qrow(false,eventIcon('event-boss-skull'),task);sig='colossus:'+task;
@@ -9709,10 +9713,14 @@ function updateHydra(dt){
   if(other&&!other.dead)hurtPlayer((h.attackDamage||other.dmg||20)*.55,h.second.x,h.second.z,foeHit(other,'a second bite'));
  }
  if(BFHydra.inAttack(G,p)&&G._hydraHit!==h.seq){G._hydraHit=h.seq;const e=G.enemies.find(e=>e.hydraIndex===h.head);hurtPlayer(h.attackDamage||scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8,h.x,h.z,foeHit(e,'the hydra’s '+h.kind));}
- const cue=BFBossTactics.cue(G,BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss,{jump:controlHint('jump'),dodge:controlHint('dodge')}),cueNode=document.getElementById('bosscue');cueNode.hidden=!cue;if(cue){cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}
- updateBossTactic(BFHydra.live(G).find(e=>e.hydraIndex===h.head)||BFHydra.live(G)[0]||G.boss);const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);document.getElementById('bossnametx').textContent='Free the Sea Hydra · '+BFHydra.live(G).length+' chains';const es=G.enemies.filter(e=>e.hydraChain);setBossHealth(es.reduce((n,e)=>n+(e.dead?0:Math.max(0,e.hp)),0),h.totalHp);
+ const focus=BFHydra.focus(G)||G.boss;
+ const cue=BFBossTactics.cue(G,focus,{jump:controlHint('jump'),dodge:controlHint('dodge')}),cueNode=document.getElementById('bosscue');cueNode.hidden=!cue;if(cue){cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}
+ updateBossTactic(focus);
+ // A second bite can wind up during a genuine opening. Its warning takes priority.
+ if(cue&&!cue.safe)cueNode.hidden=false;
+ const bar=document.getElementById('bosshpwrap');bar.classList.add('officer-team');bar.classList.toggle('on',!h.freed);const count=BFHydra.live(G).length;document.getElementById('bossnametx').textContent='Sea Hydra · '+count+(count===1?' chain':' chains');const es=G.enemies.filter(e=>e.hydraChain);setBossHealth(es.reduce((n,e)=>n+(e.dead?0:Math.max(0,e.hp)),0),h.totalHp);
  if(h.freed&&!G._hydraPaid){G._hydraPaid=true;gainXp(480);awardGold(700);adventureStoryState().notes['tc.hydra.free']={region:'storm',title:'The sea is its own again',text:'All three restraints are broken. The hydra returned to the sea. The stone climb beyond its ledges leads toward Sunspire.'};musicCue('hydra_release');toast('The hydra is free. The climb to Sunspire is open.');openWay();journalNoticeSync();}
- if(!G._hydraIntro){G._hydraIntro=true;toast('Cut the slack chains while another head attacks. Resting heads expose a weaker joint.');}questUpdate();
+ questUpdate();
 }
 function finalCrew(){return campaignParty(true);}
 function finalCommand(actor,c){if(!G?.kingFinal||MP.guest()||!campaignWorldLive()||!campaignActor(actor)||c?.epoch!==briarEpoch()||G.boss.akStage!=='charge')return false;return BFFinalKing.command(G.boss.akCharge,actor,c,finalCrew());}
@@ -18845,6 +18853,7 @@ function updateWorld(dt){
   const floor=p.sitting?p.y:floorAt(p.x,p.z,p.r, stepped?p.y:yPrev);
   if(p.onGround&&p.vy<=0&&floor>-1e8){
     if((G.hubArt?.city||G.devBriar?.terrain||G.frontierId==='isles')&&Math.abs(yPrev-floor)<12)p.y=floor;
+    else if(G.hydraArena&&floor>=yPrev-3&&floor<=yPrev+3)p.y=floor;
     else if(G.obstacles?.grades?.length&&floor>=yPrev-18&&floor<=yPrev+5)p.y=floor;
   }
   if(!p.onGround && p.vy<=0 && floor>-1e8 && p.y<=floor){ if(p.vy<-640) playFx('bigland'); p.y=floor; p.vy=0; burst(p.x,p.y+2,p.z,'#888',4); SFX.land(); p.onGround=true; p.jumps=0; }
@@ -26679,7 +26688,16 @@ function render(t){
   }
   if(G?.kingFinal&&['charge','cut'].includes(G.boss.akStage)&&!talkFocus){PROJ=mPersp(50*Math.PI/180,VW/VH,3,7000);VIEW=mLookAt([430,330,740],[40,180,-60],[0,1,0]);G.eye={x:430,y:330,z:740};}
   if(inThunderCliffs()&&meta.camMode==='far'&&!talkFocus){PROJ=mPersp(54*Math.PI/180,VW/VH,30,8000);VIEW=mLookAt([cx,560+cyy,cz+680],[cx,40+cyy,cz-110],[0,1,0]);G.eye={x:cx,y:560+cyy,z:cz+680};gl.uniform2f(U.uFogNF,1800,6500);}
-  if(G?.hydraArena&&meta.camMode==='far'){PROJ=mPersp(54*Math.PI/180,VW/VH,35,7000);VIEW=mLookAt([cx*.45,1120,cz*.3+1300],[cx*.4,100,-300],[0,1,0]);G.eye={x:cx*.45,y:1120,z:cz*.3+1300};gl.uniform2f(U.uFogNF,1800,6500);}
+  if(G?.hydraArena&&meta.camMode==='far'){
+    // As the animal swims away, bring the camera in behind the player
+    // so the lower ledge and the turn onto the ramp stay in view.
+    const u=Math.min(1,(G.hydraArena.retreat||0)*1.8),s=u*u*(3-2*u);
+    const blend=(a,b)=>a+(b-a)*s;
+    const eye=[blend(cx*.45,cx),blend(1120,cyy+645),blend(cz*.34+1250,cz+690)];
+    PROJ=mPersp(54*Math.PI/180,VW/VH,35,7000);
+    VIEW=mLookAt(eye,[blend(cx*.4,cx),blend(100,cyy+30),blend(Math.min(-228,cz*.52-205),cz-105)],[0,1,0]);
+    G.eye={x:eye[0],y:eye[1],z:eye[2]};gl.uniform2f(U.uFogNF,1800,6500);
+  }
   if(G?.voyage&&(meta.camMode==='far'||BFShipCrossing.current(G.voyage).kind==='steer')){const sailing=BFShipCrossing.current(G.voyage).kind==='steer',ey=sailing?2100:650,ez=sailing?1700:850,tz=sailing?-750:-30;PROJ=mPersp(58*Math.PI/180,VW/VH,30,24000);VIEW=mLookAt([0,ey,ez],[0,0,tz],[0,1,0]);G.eye={x:0,y:ey,z:ez};gl.uniform2f(U.uFogNF,4000,16000);}
   const tourCamera=window.BFHubTour?.camera();
   if(tourCamera&&G?.hub){const c=tourCamera;PROJ=mPersp(50*Math.PI/180,VW/VH,10,12000);PROJ[9]=innerWidth<650?-.6:-.35;VIEW=mLookAt([c.x,c.y,c.z],[c.tx,c.ty,c.tz],[0,1,0]);G.eye={x:c.x,y:c.y,z:c.z};gl.uniform2f(U.uFogNF,6000,12000);}
@@ -28256,7 +28274,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2515","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

@@ -86,9 +86,9 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   const active=h.head===e.hydraIndex;
   const snag=h.state==='recover'&&h.seq>0&&h.kind==='bite'&&Math.abs(h.y-e.y)<90&&Math.hypot(h.x-e.x,h.z-e.z)<155;
   if(snag)armor(2.85,'JAMMED CHAIN','The jaw caught the shackle. Strike now',h.clock);
-  else if(active&&h.state==='recover'&&h.seq>0)armor(2.5,'PALE JOINT','Break this restraint while the neck rests',h.clock);
-  else if(!active&&h.second?.head!==e.hydraIndex)armor(1.1,'SLACK CHAIN','Cut this restraint while another head attacks');
-  else armor(.34,'TAUT CHAIN','Move to a different chain as this neck pulls');
+  else if(active&&h.state==='recover'&&h.seq>0)armor(2.5,'PALE JOINT','Strike the pale link while the neck rests',h.clock);
+  else if(!active&&h.second?.head!==e.hydraIndex)armor(1.1,'SLACK CHAIN','Strike the gold link');
+  else armor(.34,'TAUT CHAIN','Dodge, then strike when the link turns pale');
  }
  else if(e.finalKing){
   if(e.phase===2&&!e.akSummoned)r.floor=.55;
@@ -169,7 +169,7 @@ function cue(G,e,keys={}){
   return out('Turn a valve or bait a slam onto it');
  }
  if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
- if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}
+ if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second bite — dodge sideways');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Strike the gold link',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}
  if(e.finalKing){
   if(!['fight1','fight2'].includes(e.akStage))return null;
   if(e.akState==='adds')return out('Royal guards — draw them across his blade');

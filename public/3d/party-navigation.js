@@ -81,10 +81,10 @@ function target(g,aimYaw){
   if(t?.key==='tc.approach'&&g.p.y<270)t={...t,navLabel:'Eastern steps'};
   if(t===g.portal&&t)t={...t,navLabel:'Hydra ledges'};
  }
- if(g.hydraArena&&!g.hydraArena.freed&&g.area<0){
-  const h=g.hydraArena,chains=(g.enemies||[]).filter(e=>e.hydraChain&&!e.dead&&e.hp>0);
-  const joint=chains.find(e=>e.hydraIndex===h.head)||nearest(chains);
-  if(joint)t={x:joint.x,z:joint.z,y:joint.y,navLabel:'Break the neck restraints'};
+ if(g.hydraArena&&g.area<0){
+  if(g.hydraArena.freed&&g.portal)return root.BFHydra.climb(g);
+  const joint=root.BFHydra.focus(g);
+  if(joint)t={x:joint.x,z:joint.z,y:joint.y,navLabel:'Break the chain'};
  }
  if(g.shift&&g.zone===4&&g.area===1&&f['gf.route']&&f['gf.evacuated']&&f['gf.cool.open']){
   const p=g.p;

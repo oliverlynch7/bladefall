@@ -399,6 +399,48 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def hydra_plan():
+    """Map the rescue and the two existing climbs. Never draw a crossing over the central gap."""
+    import subprocess
+    code = """const h=require('./public/3d/hydra.js'),G={p:{}},floors=[];
+    h.build({G,plat(x,z,y,w,d){floors.push([x,z,y,w,d])},spawn(){const e={maxHp:1};G.enemies.push(e);return e}});
+    console.log(JSON.stringify([floors,h.heads,h.covers]))"""
+    floors, heads, cover = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 850" font-family="system-ui" fill="#e9efe8">',
+           '<rect width="1130" height="850" fill="#0e2130"/>',
+           '<text x="40" y="56" font-size="31" font-weight="bold">Chained Sea Hydra</text>',
+           '<text x="40" y="88" fill="#a7c9d7">Storm Coast   /   From the trident reef to the high pass</text>',
+           '<g transform="translate(335 506) scale(.295)">']
+    for x,z,y,w,d in floors:
+        c = '#ae96c2' if w==75 else '#4d7882' if y==120 else '#689593'
+        svg.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="{c}"/>')
+    for p in cover:
+        svg.append(f'<rect x="{p["x"]-65}" y="{p["z"]-70}" width="130" height="140" fill="#243545" stroke="#adc6d5" stroke-width="6"/>')
+    for p in heads:
+        svg.append(f'<circle cx="{p["x"]}" cy="{p["z"]}" r="42" fill="#fce6ba" stroke="#743d25" stroke-width="14"/>')
+    for sign in [-1,1]:
+        route = [(0,-410),(547,-394),(613,-115),(846,-151),(845,-210),(365,-1030),(0,-1140)]
+        # The stepped rear crescent had short airborne drops even without a jump.
+        # Trace the descent inside its footprint, separate from the violet stones.
+        back = [(0,790),(514,743),(511,643),(745,465),(612,-119)]
+        lower = ' '.join(f'{sign*x},{z}' for x,z in back)
+        svg.append(f'<polyline points="{lower}" fill="none" stroke="#ffca67" stroke-width="11" stroke-dasharray="29 16"/>')
+        pts = ' '.join(f'{sign*x},{z}' for x,z in route)
+        svg.append(f'<polyline points="{pts}" fill="none" stroke="#ffca67" stroke-linejoin="round" stroke-width="16"/>')
+    svg += ['<path d="M0 510V-395" stroke="#87dfff" fill="none" stroke-width="16"/></g>',
+            '<text x="335" y="112" text-anchor="middle">High pass · 340</text>',
+            '<text x="335" y="687" text-anchor="middle">Start · 120</text>',
+            '<text x="335" y="823" text-anchor="middle">High crescent · 240</text>']
+    for y,title,lines in [
+        (174,'Reach the three chains',['Blue follows the center walk. The low reef','connects all three restraints above the water.','Break the chains to free the Hydra.']),
+        (383,'Keep the escape routes open',['The two blocks stop the water jet. The high','crescent clears the sweep. Violet marks the','separate jumping stones above each flank.']),
+        (593,'Climb after the rescue',['Gold follows either outer slope to the pass.','Dashes trace the two rear descents. The','middle ends over water. The pass opens','when all three restraints break.'])]:
+        svg.append(f'<text x="668" y="{y}" font-size="22" font-weight="bold" fill="#ffca67">{title}</text>')
+        for i,line in enumerate(lines):
+            svg.append(f'<text x="668" y="{y+42+i*30}" font-size="18">{line}</text>')
+    (OUT / 'hydra-ledges.svg').write_bytes(('\n'.join(svg)+'\n</svg>\n').encode())
+
+
 def thunder_plan():
     """Show both alternate arrivals on the same sheet. Only one is present per voyage."""
     from math import sin, pi
@@ -517,6 +559,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--hydra']:
+        hydra_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--thunder']:
         thunder_plan()
         sys.exit(0)
@@ -524,6 +569,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    hydra_plan()
     thunder_plan()
     if sys.argv[1:2] == ['--south']:
         sys.exit(0)

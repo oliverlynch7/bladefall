@@ -17,13 +17,21 @@ function install(g){
  function add(key,label,x,z,y=H){
   g.storyObjects.push({key,label,x,z,y,kind:'observatory',range:95});
  }
- // Connect both stairs to the court on the axis of the engraved sun.
+ // Abutting sloped sections share one height line per flight. DeckProfile
+ // runs from positive to negative Z, including on the library side.
+ function flight(x0,x1,z0,z1,y0,y1,w,n,group){
+  const profile=[[z0,y0],[z1,y1]],d=(z0-z1)/n;
+  for(let i=0;i<n;i++){
+   const a=y0+(y1-y0)*i/n,b=y0+(y1-y0)*(i+1)/n;
+   const o=floor(x0+(x1-x0)*(i+.5)/n,z0-(i+.5)*d,Math.max(a,b),w,d,group);
+   o.deckProfile=profile;
+   o.y0=Math.min(a,b)-14;
+  }
+ }
  g.bounds.maxZ=Math.max(g.bounds.maxZ,2670);
  floor(0,2460,120,597,347,'stair');
- for(let i=0;i<9;i++){
-  floor(0,2260-i*58,120+i*12,237,72,'stair');
-  floor(0,553+i*46,120+i*12,231,59,'stair');
- }
+ flight(0,0,2286.5,1873.5,120,H,237,9,'stair');
+ flight(0,0,905,553,H,120,231,9,'stair');
  floor(0,970,H,240,130);
  floor(0,1743,H,216,261);
  // A fixed core inside the turning drum is the only stationary walk.
@@ -35,7 +43,9 @@ function install(g){
   }
   floor(side*666,Z,H,253,308,'moon');
   // Two moon staircases meet behind the open chart under the south walk.
-  for(let i=1;i<=10;i++)floor(side*(711-i*27),1611+i*54,H-i*16,179,82,'study');
+  // Centre the upper end on the recall pedestal. Leave a shoulder
+  // of paving on the inside of the bend in both travel directions.
+  flight(side*447,side*655,2088.5,1674,56,H,179,10,'study');
   floor(side*286,2186,56,475,195,'study');
   add(side<0?'sl.call.west':'sl.call.east','Recall the moon gallery',side*647,Z);
  }
@@ -43,6 +53,7 @@ function install(g){
  add('sl.atlas','Read the hidden atlas',0,2206,56);
  add('sl.rotate','Turn the gallery toward the sun',0,Z);
  add('sl.call.north','Recall the sun gallery',0,928);
+ k.entrance=k.stones.filter(o=>o.dial==='stair'&&o.z>Z);
  // A missed jump is caught below and returned to the near bank.
  floor(0,Z,12,1770,1480,'net');
  g._obsDirty=true;
@@ -72,9 +83,16 @@ function tick(g,dt){
  if(!k)return;
  const p=g.p,n=count(g);
  k.age+=dt;
+ // The study has a low ceiling. Fade the upper walk and keep an invisible
+ // ceiling from forcing the shoulder camera into the book. Footing stays solid.
+ const alpha=p.y<106&&p.z>1900?clamp((Math.abs(p.x)-230)/185):1;
+ if(alpha!==k.entranceAlpha){
+  k.entranceAlpha=alpha;
+  for(const o of k.entrance)o.cameraSolid=alpha===1;
+ }
  if(n!==k.n){
   k.from=k.angle;k.n=n;k.t=1.95;
-  hint(g,'turn'+n,n%2?'The shadow points to the library. Cross under the sun.':'Both moons lead to my study beneath the stairs.');
+  hint(g,'turn'+n,n%2?'When the bridge stops, cross toward the sun door.':'Both moons lead to my study beneath the stairs.');
  }
  if(k.t>0){
   k.t=Math.max(0,k.t-dt);
@@ -91,24 +109,28 @@ function tick(g,dt){
  if(p.z>703&&p.onGround&&p.y<20){
   const q=p.z<1060?{x:0,z:960,y:H}:{x:0,z:1580,y:H};
   Object.assign(p,q,{vy:0,vx:0,vz:0});Object.assign(g.cam,q);
-  hint(g,'caught','The catch net holds. Call the gallery again.');
+  hint(g,'caught','The net caught you. Check the bridge before crossing.');
  }
  if(p.z>1600&&p.z<2110&&p.y>125)hint(g,'entry','The moons lead down to my study. Turn the dial to reach the sun door.');
  if(g.storyState.flags['sl.atlas']&&p.z>1900)hint(g,'atlas','The giant bears its crown on a broken seal. Climb from the left hand, or turn its hammer back.');
 }
 function guide(g){
  const k=g.library?.dial,p=g.p;
- if(!k||p.z<650)return null;
+ if(!k||p.z<650||k.t)return null;
  const target=(x,z,y,label)=>({x,z,y,navLabel:label,journeyVia:true});
- if(p.y<=85&&p.z>1940||Math.abs(p.x)>383&&p.z>1630){
+ if((p.y<=85&&p.z>1940)||(Math.abs(p.x)>383&&p.z>1630)){
   const side=p.x<0?-1:1;
   if(Math.abs(p.x)<399)return target(side*448,2150,56,'Moon stairs');
   return target(side*680,1540,H,'Moon balcony');
  }
  const obj=key=>g.storyObjects.find(o=>o.key===key);
  if(p.z<=1040)return target(0,510,120,'Sky Library');
- if(Math.abs(p.x)>=521&&k.n%2&&!k.t)return obj(p.x<0?'sl.call.west':'sl.call.east');
- if(k.t)return target(0,Z,H,'Turning gallery');
+ // Line up on the balcony before crossing. A diagonal from the
+ // stairs clips the edge of the narrow span and drops onto the net.
+ if(Math.abs(p.x)>=521){
+  if(k.n%2)return obj(p.x<0?'sl.call.west':'sl.call.east');
+  if(Math.abs(p.z-Z)>24)return target(Math.sign(p.x)*647,Z,H,'Moon bridge');
+ }
  if(Math.abs(p.x)>148||p.z>1790)return target(0,Z,H,'The astronomer’s dial');
  if(!(k.n%2))return obj('sl.rotate');
  return target(0,936,H,'Cross beneath the sun');

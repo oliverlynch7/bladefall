@@ -288,7 +288,12 @@ function map(g,mode){
   }
   c.restore();
  }
- for(const o of g.obstacles||[]){c.fillStyle=o.kind==='plat'?'#819488':'#56636a';const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);}
+ for(const o of g.obstacles||[]){
+  // Never paint the catch net as walkable space over the moving bridge.
+  if(o.dial==='net')continue;
+  c.fillStyle=o.dial==='wing'?'#ecc478':o.dial==='study'?'#6986a3':o.kind==='plat'?'#819488':'#56636a';
+  const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);
+ }
  window.BFCrossroads?.map(g,c,scale);
  c.fillStyle='#26302d';for(const o of g.walls||[]){const [x,y]=xy(o);c.fillRect(x-o.w*scale/2,y-o.d*scale/2,o.w*scale,o.d*scale);}
  window.BFAerth?.landmarks(g,c,xy,turn);

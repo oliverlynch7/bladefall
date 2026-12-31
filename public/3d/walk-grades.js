@@ -41,8 +41,8 @@ window.BFWalkGrades=(()=>{
   // They are part of the landing, even when narrower than a normal road.
   // The siding has its own rail art. Grade the apron but leave the separate moving machinery alone.
   if(o.shiftApron)return true;
-  // The last three slices of the library threshold are only 46–81 units deep.
-  const landing=o.roomPlan!=null&&(o.mountainPath||o.district==='Library door');
+  // Both library landings include narrow slices at the foot of the grade.
+  const landing=o.roomPlan!=null&&(o.mountainPath||o.district==='Library door'||o.district==='Keeper desk');
   return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&(landing||o.w>=82&&o.d>=82)&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
      o.freightClimb||o.alarmClimb||o.shelfJump||o.shelfCatch||o.cargoBracket||o.canyonCliff||
@@ -122,8 +122,10 @@ window.BFWalkGrades=(()=>{
    // End the steeper patrol and library joins before the next floor boundary.
    // These are maximum support differences, never player step allowances.
    const seam=b.o.courtJoin;
-   const join=seam==='garden'?85:seam==='patrol'||b.o.chainReturn||coast?75:defaultJoin;
-   const pitch=seam==='patrol'?0.65:b.o.district==='Library door'?0.56:defaultPitch;
+   const service=b.o.libraryService;
+   const join=service?80:seam==='garden'?85:seam==='patrol'||b.o.chainReturn||coast?75:defaultJoin;
+   // The short drop beside the vestibule must finish on the first service landing.
+   const pitch=service||b.o.geography==='vestibule-floor'?0.5:seam==='patrol'?0.65:b.o.district==='Library door'?0.56:defaultPitch;
    const reach=join/pitch;
    b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');

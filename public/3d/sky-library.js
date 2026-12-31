@@ -16,7 +16,27 @@ const paths={
   balustrade:[[1140,-2220,320],[1640,-2370,360],[1760,-3040,360],[1450,-3650,360]]
 };
 function ready(s){return f(s,'ready');}
-function quest(s,g){const dial=g?.library?.dial;if(dial&&g.p.z>660)return dial.t?'Wait for the sun gallery to settle':dial.n%2?'Follow the sun to the Sky Library':'Turn the brass dial to face the sun door';return !f(s,'access')?'Reach the reading halls: speak to Hugh or explore the lower passage':!f(s,'ready')?'Release the reading hall seal and reach the guardian door':'Enter the guardian hall when you are ready';}
+function quest(s,g){
+ const dial=g?.library?.dial;
+ if(dial&&g.p.z>650){
+  if(dial.t)return 'Wait for the gallery to stop turning';
+  if(g.p.y<100&&g.p.z>1900)return 'Climb the moon stairs to return to the dial';
+  if(Math.abs(g.p.x)>520&&g.p.z<1690&&dial.n%2)return 'Recall the bridge from the moon balcony';
+  return dial.n%2?'Cross the bridge toward the sun door':'Turn the brass dial to face the sun door';
+ }
+ if(!f(s,'access'))return 'Reach the reading halls: speak to Hugh or explore the lower passage';
+ if(f(s,'ready'))return 'Enter the guardian hall when you are ready';
+ const guards=g?.library?.remote?.guards??g?.enemies?.some(e=>e.libraryGuard==='main'&&!e.dead&&e.hp>0);
+ return guards?'Defeat the reading hall patrol to free the seal':'Release the reading hall seal and reach the guardian door';
+}
+function settle(g,floor){
+ // Only fixed props. The crank over the catch shelves has no floor until unfolded.
+ for(const o of g.storyObjects){
+  if(!['sl.maintenance','sl.orders','sl.history','dr.clue'].includes(o.key))continue;
+  const h=floor(o.x,o.z,0,o.y+36);
+  if(Number.isFinite(h)&&h>=o.y-8&&h<=o.y+38)o.y=h;
+ }
+}
 function status(G){return {nest:BFDragonRescue.guards(G),guards:G.enemies.filter(e=>e.libraryGuard==='main'&&!e.dead&&e.hp>0).length,active:G.library.active??-1,left:Math.max(0,G.library.left||0),vow:G.enemies.filter(e=>e.libraryGuard==='vow'&&!e.dead&&e.hp>0).length,lensX:G.library.lensX,gripOwner:G.library.gripOwner||null,lightCharge:G.library.lightCharge||0};}
 function available(key,G,remote){const a=remote||status(G);if(!BFDragonRescue.available(key,G,G.storyState,a))return false;if(key==='sl.release')return !a.guards;if(key==='sl.display.grip')return !f(G.storyState,'display.open');if(key==='sl.shelf.0')return !f(G.storyState,'shelf.stage1')&&!f(G.storyState,'shelf.open');if(key==='sl.shelf.1')return f(G.storyState,'shelf.stage1')&&!f(G.storyState,'shelf.open');if(key.startsWith('sl.vow.'))return a.active<0||a.left<=0;if(key.startsWith('sl.seal.'))return a.active===+key.split('.').pop()&&a.left>0&&!a.vow;return true;}
 function grip(G,actor){const l=G.library;if(f(G.storyState,'display.open')||l.gripOwner&&l.gripOwner!==actor)return false;l.gripOwner=l.gripOwner?null:actor;l.lightCharge=0;return true;}
@@ -25,7 +45,7 @@ function build({G,plat,spawn}){
 for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
 Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[]});G.library={active:-1,left:0,attempts:{},lensX:display.start,gripOwner:null,lightCharge:0};
 const floor=(x,z,y,w,d,extra={})=>plat(x,z,y,w,d,{slab:32,checkpoint:true,...extra});
-for(const [id,ps]of Object.entries(paths))for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/100,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(...a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),id==='maintenance'?210:270,id==='maintenance'?210:270);}
+for(const [id,ps]of Object.entries(paths))for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/100,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(...a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),id==='maintenance'?210:270,id==='maintenance'?210:270,id==='maintenance'?{libraryService:true}:{});}
 const rooms=[['Quiet entrance',0,50,120,950,1050],['Keeper desk',0,-1200,200,850,620],['Lower passage',-1130,-1400,60,400,550],['Damaged records',1120,-1870,320,620,740],['Reading hall',0,-2800,300,1050,1050],['Shelf controls',1490,-3640,360,580,660],['Restricted shelf',2400,-4400,420,380,380],['Empty displays',-1330,-4000,440,930,660],['Hidden room',-1520,-4600,480,560,520],['Guardian approach',0,-4810,400,950,1000],['Archive stands',1320,-4600,400,1080,1000]];
 for(const [name,x,z,y,w,d]of rooms){floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,encounter:false,cleared:true,monsters:[]});}
 const wall=(x,z,y,w,d,h,tag)=>G.walls.push({x,z,y0:y,w,d,h,c:'#bdb49b',courtWall:true,libraryTag:tag});
@@ -107,5 +127,5 @@ function drawDisplay({G,state:s,bx},t){const l=G.library,x=l.lensX,open=f(s,'dis
   for(let i=0;i<5;i++)bx(-1540+i*22,458,-4250,15,5,20,i/5<(l.lightCharge||0)/.55?'#fff0a0':'#655c71');
  }else{for(let i=0;i<6;i++)bx(-1610+i*44,606,-4315,10,10,10,'#f0d58c');bx(-1500,460,-4410,290,7,65,'#e7d39c');}
 }
-const api={shelfJumps,paths,display,build,quest,ready,status,available,visualKey,sync,grip,tick,shards,draw};root.BFSkyLibrary=api;if(typeof module!=='undefined')module.exports=api;
+const api={shelfJumps,paths,display,build,settle,quest,ready,status,available,visualKey,sync,grip,tick,shards,draw};root.BFSkyLibrary=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

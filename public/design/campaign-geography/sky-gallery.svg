@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 815" font-family="system-ui" fill="#ecf1fa">
+<rect width="1100" height="815" fill="#101f30"/>
+<text x="45" y="57" font-size="30" font-weight="bold">Sky Library  /  Two crossings, one dial</text>
+<text x="45" y="120" fill="#ffd07e" font-size="21">01   The observatory</text>
+<g transform="translate(265 20) scale(.228)">
+<rect x="-298.5" y="2286.5" width="597" height="347" fill="#535473"/>
+<rect x="-118.5" y="2224" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="523.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="2166" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="569.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="2108" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="615.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="2050" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="661.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="1992" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="707.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="1934" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="753.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="1876" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="799.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="1818" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="845.5" width="231" height="59" fill="#535473"/>
+<rect x="-118.5" y="1760" width="237" height="72" fill="#535473"/>
+<rect x="-115.5" y="891.5" width="231" height="59" fill="#535473"/>
+<rect x="-120" y="905" width="240" height="130" fill="#535473"/>
+<rect x="-108" y="1612.5" width="216" height="261" fill="#535473"/>
+<rect x="-161" y="1359" width="322" height="322" fill="#535473"/>
+<rect x="-792.5" y="1366" width="253" height="308" fill="#535473"/>
+<rect x="-773.5" y="1624" width="179" height="82" fill="#34526a"/>
+<rect x="-746.5" y="1678" width="179" height="82" fill="#34526a"/>
+<rect x="-719.5" y="1732" width="179" height="82" fill="#34526a"/>
+<rect x="-692.5" y="1786" width="179" height="82" fill="#34526a"/>
+<rect x="-665.5" y="1840" width="179" height="82" fill="#34526a"/>
+<rect x="-638.5" y="1894" width="179" height="82" fill="#34526a"/>
+<rect x="-611.5" y="1948" width="179" height="82" fill="#34526a"/>
+<rect x="-584.5" y="2002" width="179" height="82" fill="#34526a"/>
+<rect x="-557.5" y="2056" width="179" height="82" fill="#34526a"/>
+<rect x="-530.5" y="2110" width="179" height="82" fill="#34526a"/>
+<rect x="-523.5" y="2088.5" width="475" height="195" fill="#34526a"/>
+<rect x="539.5" y="1366" width="253" height="308" fill="#535473"/>
+<rect x="594.5" y="1624" width="179" height="82" fill="#34526a"/>
+<rect x="567.5" y="1678" width="179" height="82" fill="#34526a"/>
+<rect x="540.5" y="1732" width="179" height="82" fill="#34526a"/>
+<rect x="513.5" y="1786" width="179" height="82" fill="#34526a"/>
+<rect x="486.5" y="1840" width="179" height="82" fill="#34526a"/>
+<rect x="459.5" y="1894" width="179" height="82" fill="#34526a"/>
+<rect x="432.5" y="1948" width="179" height="82" fill="#34526a"/>
+<rect x="405.5" y="2002" width="179" height="82" fill="#34526a"/>
+<rect x="378.5" y="2056" width="179" height="82" fill="#34526a"/>
+<rect x="351.5" y="2110" width="179" height="82" fill="#34526a"/>
+<rect x="48.5" y="2088.5" width="475" height="195" fill="#34526a"/>
+<rect x="-155.5" y="2046" width="311" height="280" fill="#34526a"/>
+<polyline points="0,2206 -448,2150 -647,1520" stroke="#8dcdf7" stroke-width="19" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="-647,1520 0,1520" stroke="#8dcdf7" stroke-width="17" fill="none" stroke-linecap="round" stroke-dasharray="32 30"/>
+<polyline points="0,2206 448,2150 647,1520" stroke="#8dcdf7" stroke-width="19" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="647,1520 0,1520" stroke="#8dcdf7" stroke-width="17" fill="none" stroke-linecap="round" stroke-dasharray="32 30"/>
+<polyline points="0,2531 0,1520" stroke="#ffd07e" stroke-width="20" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,1520 0,940" stroke="#ffd07e" stroke-width="20" fill="none" stroke-linecap="round" stroke-dasharray="32 30"/>
+<polyline points="0,940 0,553" stroke="#ffd07e" stroke-width="20" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="0" cy="1520" r="75" fill="#162d40" stroke="#ffd07e" stroke-width="13"/></g>
+<text x="303" y="177" fill="#ffd07e" font-size="16">Sun door · 120</text>
+<text x="302" y="323" fill="#ffd07e" font-size="16">Dial · 216</text>
+<text x="305" y="569" fill="#8dcdf7" font-size="16">Study below · 56</text>
+<text x="360" y="608" fill="#ffd07e" font-size="16">Arrival · 120</text>
+<text x="45" y="681" fill="#ffd07e" font-size="16">Turn north to reach the library.</text>
+<text x="45" y="711" fill="#8dcdf7" font-size="16">Align east–west for the two moon balconies.</text>
+<text x="45" y="741" fill="#8dcdf7" font-size="16">Return along the centre of the moving span.</text>
+<text x="45" y="771" fill="#b6c4d8" font-size="15">Dashes show alternate spans. The net is a catch only.</text>
+<text x="560" y="120" fill="#ffd07e" font-size="21">02   From the keeper to the guardian</text>
+<g transform="translate(794 606) scale(.082)">
+<polyline points="0,-600 -630,-620 -1080,-930 -1110,-1600 -1040,-1960 -800,-2400 -515,-2500 0,-2500" stroke="#7be4c1" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,-1250 810,-1200 1130,-1480 1130,-1850 1140,-2220 1130,-2560 720,-2495 0,-2500" stroke="#8dcdf7" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,380 226,125 290,-39 153,-245 -31,-359 0,-600 -320,-920 0,-1250 0,-1900 -330,-2220 0,-2500 0,-3250 -215,-3510 0,-3900 0,-4700 0,-5200" stroke="#ffd07e" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,-3250 620,-2850 1080,-3050 1450,-3650" stroke="#8dcdf7" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,-3900 -570,-3730 -1110,-4080 -1450,-3900 -1500,-4450" stroke="#8dcdf7" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="0,-4700 690,-4800 1250,-4500" stroke="#8dcdf7" stroke-width="47" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="-340,-1650 340,-1650" stroke="#ff9c8b" stroke-width="74" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="-340,-5060 340,-5060" stroke="#ff9c8b" stroke-width="74" fill="none" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="838" y="187" fill="#ff9c8b" font-size="16">Guardian seal · 400</text>
+<text x="570" y="284" fill="#8dcdf7" font-size="16">Reflector</text>
+<text x="932" y="324" fill="#8dcdf7" font-size="16">Shelf jumps</text>
+<text x="689" y="368" fill="#ffd07e" font-size="16">Patrol</text>
+<text x="838" y="473" fill="#ff9c8b" font-size="16">Keeper gate</text>
+<text x="553" y="498" fill="#7be4c1" font-size="16">Service latch · 70</text>
+<text x="903" y="449" fill="#8dcdf7" font-size="16">Records · 320</text>
+<text x="831" y="543" fill="#ffd07e" font-size="16">Hugh · 200</text>
+<text x="832" y="644" fill="#ffd07e" font-size="16">From the sun door</text>
+<text x="560" y="708" fill="#7be4c1" font-size="16">Enter with Hugh’s help or take the lower passage.</text>
+<text x="560" y="738" fill="#ffd07e" font-size="16">Clear the patrol before releasing the final seal.</text>
+<text x="560" y="768" fill="#8dcdf7" font-size="16">Preserve the shelf gaps and optional side rooms.</text></svg>

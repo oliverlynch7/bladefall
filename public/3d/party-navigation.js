@@ -73,7 +73,9 @@ function target(g,aimYaw){
  case '7:0':t=f['cg.entry']?root.BFColumn?.target(g)||exit():f['cg.alarm']?obj('cg.release'):!f['cg.met']?npc('roland'):!f['cg.bridge.open']?obj(f['cg.catch.west']?'cg.bridge':'cg.catch.west'):!f['cg.disguise']?nearest(['coat','helmet','papers'].filter(k=>!(i['cg.'+k]>0)).map(k=>obj('cg.'+k)))||npc('roland'):npc('cross');break;
  case '7:1':t=root.BFLastHall?.guide(g)||first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
  }
- if(g.library?.dial&&g.p.z>650){const way=root.BFGallery.guide(g);if(way)return way;}
+ // While the bridge turns the tracker says to wait. An arrow across
+ // open air would send the player off the moving platform.
+ if(g.library?.dial&&g.p.z>650)return root.BFGallery.guide(g);
  if(g.zone===5&&g.area===1&&g.thunder){
   if(g.thunder.ride)return null;
   const landing=root.BFPilotage.arrival(g);

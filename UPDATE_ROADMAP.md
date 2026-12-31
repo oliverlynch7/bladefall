@@ -4864,3 +4864,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.517.0-sunbeam
 - In Palace Courtyard the guide follows the garden paths from either balcony to the light. It steps aside at the mirrors and points to the library when the seal opens.
 - Smoothed the west garden, patrol approach and library landing. Raised sunken controls onto their decks. The tracker drops completed wheel and mirror hints.
+
+## 2026-12-31 · 2.518.0-starlight
+- In the Sky Library, the arrow waits while the gallery turns and lines you up with the moon bridge on the way back from the hidden study. The map shows which way the bridge points. Turning the dial no longer announces a quest item.
+- Smoothed the sun and moon stairs and the approaches to Hugh and the service latch. The walk above the atlas fades when you go underneath. The tracker now tells you when the patrol still guards the seal.

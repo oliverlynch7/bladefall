@@ -100,8 +100,8 @@ dict(title='Sunspire · Palace Courtyard',module='palace-courtyard.js',main=['en
  protect='The palace seal spans the full approach. Preserve balcony gates and route alternatives. Lower garden ground catches ordinary falls without removing the required ascent.',
  review='Finishing pass: Signed lower gardens versus upper balconies; preserve the beam and library seal. The entry now follows one clear axis. Verify sightlines to the distant facade and that the two balcony approaches feel meaningfully different.'),
 dict(title='Sunspire · Sky Library',module='sky-library.js',main=['main'],
- idea='A connected library building: vestibule, keeper desk, records wing, reading nave and guardian sanctum. Optional galleries open off that spine.',
- steps=[('hugh','Enter at the keeper desk','Speak with Hugh or use the lower maintenance approach.'),('sl.orders','Read the Legion orders','The evidence belongs inside the main reading hall.'),('sl.release','Open the sanctum seal','The gate closes the full guardian approach.'),('exit','Meet the guardian','Proceed into the guardian hall; the sacred orb follows that encounter.')],
+ idea='The south dial turns between the sun door and two moon balconies. Grade the four fixed flights and the keeper approach. Preserve the lower study, moving spans and independent reading hall entrances.',
+ steps=[('hugh','Enter at the keeper desk','Speak with Hugh or use the lower maintenance approach.'),('sl.orders','Clear the reading hall patrol','The orders are optional. Keep the guards on the main route.'),('sl.release','Open the sanctum seal','The gate closes the full guardian approach.'),('exit','Meet the guardian','Proceed into the guardian hall; the sacred orb follows that encounter.')],
  branches=[('sl.records','Damaged-records wing','Rescue the records in a side room that returns directly to the reading nave.'),('sl.maintenance','Lower service entry','A distinct lower passage rejoins the nave.'),('sl.shelf.1','Folding-shelf gallery','Real movable shelves cross an open gallery; the far crank requires traversal.'),('sl.display.grip','Reflector room','Move the light fixture to reveal a hidden room.'),('dr.winch','Exterior nesting terraces','Follow exposed palace ledges for the dragon rescue.')],
  protect='Keep shelf gaps, lower maintenance clearance and exterior terraces. The guardian seal must meet its side walls. Door openings follow the actual records path.',
  review='Finishing pass: Signed reading/maintenance/terrace routes with floor-aware guidance. The records bookshelf was moved after a physical walk found it blocking the route. Use room walls and doorways to check future bookcase placement, then inspect the camera inside.'),
@@ -399,6 +399,62 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def gallery_plan():
+    """Map the two heights separately. Dotted spans only exist when the dial faces them."""
+    import subprocess
+    code = """require('./public/3d/dragon-rescue.js');
+    const lib=require('./public/3d/sky-library.js'),dial=require('./public/3d/turning-gallery.js');
+    const g={library:{},storyState:{flags:{}},p:{},bounds:{},obstacles:[],storyObjects:[]};
+    dial.install(g);
+    console.log(JSON.stringify([lib.paths,g.library.dial.stones,dial.Z]))"""
+    paths, stones, pivot = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    gold, moon, jade, red = '#ffd07e','#8dcdf7','#7be4c1','#ff9c8b'
+    page=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 815" font-family="system-ui" fill="#ecf1fa">',
+          '<rect width="1100" height="815" fill="#101f30"/>',
+          '<text x="45" y="57" font-size="30" font-weight="bold">Sky Library  /  Two crossings, one dial</text>']
+    def note(x,y,c,s,size=16):
+        page.append(f'<text x="{x}" y="{y}" fill="{c}" font-size="{size}">{s}</text>')
+    def line(points,c,w,dash='none'):
+        xy=' '.join(f'{x},{z}' for x,z,*_ in points)
+        page.append(f'<polyline points="{xy}" stroke="{c}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-dasharray="{dash}"/>')
+    note(45,120,gold,'01   The observatory',21)
+    page.append('<g transform="translate(265 20) scale(.228)">')
+    for p in stones:
+        if p['dial'] in ['net','wing']:
+            continue
+        x,z,w,d=p['x'],p['z'],p['w'],p['d']
+        fill='#34526a' if p['dial']=='study' else '#535473'
+        page.append(f'<rect x="{x-w/2:g}" y="{z-d/2:g}" width="{w:g}" height="{d:g}" fill="{fill}"/>')
+    for side in [-1,1]:
+        line([(0,2206),(side*448,2150),(side*647,pivot)],moon,19)
+        line([(side*647,pivot),(0,pivot)],moon,17,'32 30')
+    line([(0,2531),(0,pivot)],gold,20)
+    line([(0,pivot),(0,940)],gold,20,'32 30')
+    line([(0,940),(0,553)],gold,20)
+    page.append(f'<circle cx="0" cy="{pivot}" r="75" fill="#162d40" stroke="{gold}" stroke-width="13"/></g>')
+    note(303,177,gold,'Sun door · 120')
+    note(302,323,gold,'Dial · 216')
+    note(305,569,moon,'Study below · 56')
+    note(360,608,gold,'Arrival · 120')
+    note(45,681,gold,'Turn north to reach the library.')
+    note(45,711,moon,'Align east–west for the two moon balconies.')
+    note(45,741,moon,'Return along the centre of the moving span.')
+    note(45,771,'#b6c4d8','Dashes show alternate spans. The net is a catch only.',15)
+    note(560,120,gold,'02   From the keeper to the guardian',21)
+    page.append('<g transform="translate(794 606) scale(.082)">')
+    for k,col in [('maintenance',jade),('records',moon),('main',gold),('shelves',moon),('display',moon),('archive',moon)]:
+        line(paths[k],col,47)
+    for z in [-1650,-5060]:
+        line([(-340,z),(340,z)],red,74)
+    page.append('</g>')
+    for x,y,c,s in [(838,187,red,'Guardian seal · 400'),(570,284,moon,'Reflector'),(932,324,moon,'Shelf jumps'),(689,368,gold,'Patrol'),(838,473,red,'Keeper gate'),(553,498,jade,'Service latch · 70'),(903,449,moon,'Records · 320'),(831,543,gold,'Hugh · 200'),(832,644,gold,'From the sun door')]:
+        note(x,y,c,s)
+    note(560,708,jade,'Enter with Hugh’s help or take the lower passage.')
+    note(560,738,gold,'Clear the patrol before releasing the final seal.')
+    note(560,768,moon,'Preserve the shelf gaps and optional side rooms.')
+    (OUT/'sky-gallery.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
+
 def courtyard_plan():
     """Keep lower drains distinct from patrols. Extend only on solid decking at the west return and seal."""
     import subprocess
@@ -604,6 +660,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--gallery']:
+        gallery_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--courtyard']:
         courtyard_plan()
         sys.exit(0)
@@ -617,6 +676,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    gallery_plan()
     courtyard_plan()
     hydra_plan()
     thunder_plan()

@@ -24,34 +24,71 @@ function moon({rail,gem},x,y,z){
 function build(a,g,k){
  const {mesh,person}=a,{H,Z}=window.BFGallery;
  const steps=k.stones.filter(p=>p.dial!=='core'&&p.dial!=='wing');
- const stonework=mesh(api=>{
-  const {box,drum,rail,gem}=api;
-  for(const p of steps){
-   const {x,h,z,w,d,dial}=p;
-   if(dial==='net'){
-    for(let i=-9;i<=9;i++){
-     rail('#685556',[x+i*95,h,z-735],[x+i*95,h,z+735],3);
-     rail('#a99773',[x-882,h,z+i*81],[x+882,h,z+i*81],3);
-    }
-    continue;
+ // Split the upper walk from the study so the overhead camera can
+ // see the player and the book when they pass underneath.
+ const upper=p=>p.dial==='stair'&&p.z>Z;
+ function paving(p,{box,rail,gem}){
+  const {x,z,h,w,d,dial}=p;
+  if(dial==='net'){
+   for(let i=-9;i<=9;i++){
+    rail('#685556',[x+i*95,h,z-735],[x+i*95,h,z+735],3);
+    rail('#a99773',[x-882,h,z+i*81],[x+882,h,z+i*81],3);
    }
+   return;
+  }
+  if(!p.deckProfile){
    box(ink,x,h-12,z,w,15,d);box(dial==='study'?silver:stone,x,h-3,z,w-3,6,d-2);
    box(gold,x,h,z+d/2-6,w*.96,3,6);
-   if(dial==='stair'&&d<120)for(const s of [-1,1]){
-    box(ink,x+s*(w*.5-13),h+1,z,15,4,d-5);
-    box(gold,x+s*(w*.5-12),h+5,z,6,5,7);
-   }
+   return;
   }
-  // The library facade stands on the north abutment. The near terrace
-  // carries a map of the fork in the route, repeated on the real dial.
-  box('#524d69',0,-138,424,1235,505,277);
-  box(gold,0,108,562,1218,19,38);
+  const [[z0,y0],[z1,y1]]=p.deckProfile;
+  const pitch=(y1-y0)/(z1-z0),y=y0+pitch*(z-z0),angle=-Math.atan(pitch);
+  const c=Math.cos(angle),s=Math.sin(angle);
+  // Project each trim band on the same plane sampled by player collision.
+  function band(color,dx,width,depth,thick,level){
+   const r=level-thick/2;
+   box(color,x+dx,y+c*r,z+s*r,width,thick,depth/c,angle);
+  }
+  const study=dial==='study';
+  band(ink,0,w,d,14,0);
+  band(study?silver:stone,0,w-13,d,4,.55);
+  for(const side of [-1,1]){
+   band(gold,side*(w/2-10),5,d,3,1.3);
+   band(study?ink:'#86603e',side*(w/2-19),3,d,2,1.1);
+  }
+  band(study?'#8496ad':'#c8b588',0,w-44,2,1,.9);
+ }
+ const entrance=mesh(api=>{
+  const {drum,box,rail,gem}=api;
+  for(const p of steps)if(upper(p))paving(p,api);
   drum(ink,0,122,2434,179,7,179);
   drum(gold,0,127,2434,115,7,115);
   for(let j=0;j<12;j++){
    const t=j*Math.PI/6;
    box(gold,87*Math.sin(t),128,2434+87*Math.cos(t),8,4,44,0,t);
   }
+  for(const s of [-1,1]){
+   rail(gold,[s*135,184,2260],[s*135,278,1795],3);
+   for(let j=0;j<7;j++){
+    const v=1798+j*77,t=H-j*15;
+    drum(ink,s*136,t+20,v,18,77,18);
+    gem(tide,s*136,t+69,v,22,36,22);
+   }
+  }
+ });
+ // One independent material for the overhead cutaway. Keep its lifetime
+ // tied to the district, including repeated loads of the same room.
+ const shadeMaterial=entrance.material.clone();
+ entrance.material.addEventListener('dispose',()=>shadeMaterial.dispose());
+ entrance.material=shadeMaterial;
+ shadeMaterial.transparent=true;
+ const stonework=mesh(api=>{
+  const {box,drum,rail,gem}=api;
+  for(const p of steps)if(!upper(p))paving(p,api);
+  // The library facade stands on the north abutment. The near terrace
+  // carries a map of the fork in the route, repeated on the real dial.
+  box('#524d69',0,-138,424,1235,505,277);
+  box(gold,0,108,562,1218,19,38);
   for(const s of [-1,1]){
    for(let j=0;j<3;j++){
     const x=s*(221+143*j);
@@ -66,12 +103,6 @@ function build(a,g,k){
    for(const [x,z,y] of [[261,2384,120],[168,1807,216],[225,903,216]]){
     drum(ink,s*x,y-48,z,48,228,48);drum(gold,s*x,y+50,z,63,15,63);
     gem(amber,s*x,y+87,z,34,61,34);
-   }
-   rail(gold,[s*135,184,2260],[s*135,278,1795],3);
-   for(let j=0;j<7;j++){
-    const v=1798+j*77,t=H-j*15;
-    drum(ink,s*136,t+20,v,18,77,18);
-    gem(tide,s*136,t+69,v,22,36,22);
    }
   }
   drum(ink,0,H-28,Z,358,48,358);
@@ -109,15 +140,23 @@ function build(a,g,k){
   }
   sun(api,0,493,836);
   for(const s of [-1,1]){
-   drum(ink,65*s,79,2190,23,46,23);
-   gem(tide,65*s,112,2190,20,27,20);
+   drum(ink,83*s,73,2142,17,32,17);
+   gem(tide,83*s,98,2142,16,22,16);
   }
   for(const s of [-1,1]){
    box(ink,106*s,85,2283,66,56,25);
    for(let i=0;i<7;i++)box(i%3?gold:'#407491',106*s-24+i*8,101,2269,6,28+i,13);
   }
-  box('#81482b',0,72,2180,65,34,42);
-  for(let j=0;j<4;j++)box(j%2?ink:gold,j*3,93+j*5,2180,46,5,32,0,j*.11);
+  // The atlas lies open to a star chart, facing the walk beneath the bridge.
+  box('#714835',0,65,2138,72,18,41);
+  box(gold,0,76,2138,79,5,48);
+  box(ink,0,79,2138,77,3,46);
+  for(const s of [-1,1]){
+   box('#f3dfa9',s*17,83,2138,34,5,41,0,0,s*.09);
+   for(let i=0;i<4;i++)box('#ac8355',s*17,86.1,2126+i*7,19,1,1,0,0,s*.09);
+   gem(tide,22*s,88,2142,7,4,8);
+  }
+  box('#a6382f',0,85,2146,3,2,34);
  });
  const wheel=mesh(({box,drum,rail,gem})=>{
   drum(ink,0,-4,0,381,19,381);drum(gold,0,4,0,357,5,357);
@@ -143,9 +182,15 @@ function build(a,g,k){
     }
    }
   }
-  drum(shade,0,21,0,44,22,44);drum(gold,0,37,0,52,10,52);
-  box(gold,0,50,0,75,8,12);gem(amber,0,61,0,23,40,23);
-  rail(gold,[0,44,0],[24,82,0],4);
+  // Flush compass rose. A standing spindle hid the hero at the interact point.
+  drum(shade,0,10,0,70,4,70);
+  drum(gold,0,12,0,46,3,46);
+  drum(ink,0,14,0,35,3,35);
+  gem(amber,0,16,0,24,5,24);
+  for(let i=0;i<8;i++){
+   const t=i*Math.PI/4;
+   gem(i%2?silver:gold,Math.sin(t)*30,13,Math.cos(t)*30,6,3,11,0,t);
+  }
  },0,H-5,Z);
  const pointer=mesh(({box,gem})=>{
   box('#121d3d',80,0,0,117,2,10);
@@ -155,6 +200,9 @@ function build(a,g,k){
   wheel.rotation.y=k.angle;
   pointer.rotation.y=k.angle+(reduce?0:Math.sin(k.age*.87)*.095);
   stonework.visible=g.p.z> -560;wheel.visible=pointer.visible=stonework.visible;
+  const fade=k.entranceAlpha??1;
+  shadeMaterial.opacity=fade*fade*(3-2*fade);
+  entrance.visible=stonework.visible&&fade>0;
   person('ione','grace',{x:81,y:H,z:1756,yaw:.93+Math.cos(k.age*.7)*.59},dt,
    {work:k.t?.87:.11,expression:'h'},{cloth:'#314999',coat:'robe',hat:'hood',prop:'book'});
  };

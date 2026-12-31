@@ -174,6 +174,12 @@ const networks=new WeakMap();
 function graph(r,bridge,yard){
  const nodes=[],connect=(a,b)=>{a.links.push(b);b.links.push(a)};
  const roads=yard?root.BFLostCanyon.yardLanes:r.lines.slice();
+ // The lower sand goes around the diving current. Cross Tide pier on
+ // its flat east side, clear of the last timber of the jumping shortcut.
+ if(r.i===10){
+  const i=roads.findIndex(l=>l.id==='beach');
+  if(i!==-1)roads[i]={...roads[i],points:[[0,500,30],[0,-350,30],[-48,-770,30],[-365,-1090,30],[-520,-1470,30],[-475,-1620,30],[-350,-1790,38],[-340,-1900,59],[-340,-2140,60],[0,-2550,30]]};
+ }
  if(r.i===2&&bridge)roads.push({points:[[0,-2450,0],[0,-3050,0]]});
  // Grant and the arrow post share a court south of the locked gate.
  if(r.i===4)roads.push({points:[[-300,-160,0],[-65,-165,0],[339,-170,20],[410,-220,23]]});
@@ -242,7 +248,8 @@ function guide(g,t){
  if(end!==net.goal)trace(net,end);
  if(!start.next)return t;
  let next=start,walked=0;
- while(next.next&&walked<305){
+ const sight=r.i===10&&start.line.id==='beach'?172:305;
+ while(next.next&&walked<sight){
   const a=next.next,d=walked+gap(a,next);
   if(walked>98&&gap(start,a)<d*.92)break;
   next=a;walked=d;

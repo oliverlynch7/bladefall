@@ -1104,7 +1104,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2510"></script>
+<script src="./expeditions.js?v=2514"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1119,7 +1119,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-life.js?v=2438"></script>
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
-<script src="./campaign-siege.js?v=2501"></script>
+<script src="./campaign-siege.js?v=2514"></script>
 <script src="./siege-art.js?v=2510"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
@@ -1244,7 +1244,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./walk-grades.js?v=2513"></script>
+<script src="./walk-grades.js?v=2514"></script>
 <script src="./campaign-geography.js?v=2483"></script>
 <script src="./campaign-district-data.js?v=2500"></script>
 <script src="./campaign-districts.js?v=2357"></script>
@@ -1288,8 +1288,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./marble-climb.js?v=2471"></script>
 <script src="./marble-guardian.js?v=2483"></script>
 <script src="./hydra.js?v=2483"></script>
-<script src="./pilotage.js?v=2470"></script>
-<script src="./shipwreck-shore.js?v=2494"></script>
+<script src="./pilotage.js?v=2514"></script>
+<script src="./shipwreck-shore.js?v=2514"></script>
 <script src="./ship-crossing.js?v=2470"></script>
 <script src="./great-furnace.js?v=2512"></script>
 <script src="./furnace-colossus.js?v=2513"></script>
@@ -1305,7 +1305,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2510"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2513"></script>
+<script src="./party-navigation.js?v=2514"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.513.0-colossus';
+const VERSION3D='2.514.0-tide';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3560,7 +3560,7 @@ function zoneTier(){ return (G&&G.zoneTier)||curZone().tier; }
 function rarityCap(bonus){ return Math.min(4,(TIERBAND[zoneTier()-1]||1)+(bonus||0)); }
 function bandedRarity(bonus){ let rid=rollRarity(); const cap=rarityCap(bonus);
   while(RARITY[rid].tier>cap) rid=RORDER[RARITY[rid].tier-1]; return rid; }   // rarity is banded by zone tier: no legendaries in the shallows
-function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.combat(G.boss)?(G.boss.phase===1?"Defeat the half-infused King":"Defeat the fully infused King"):G.boss.akStage==="intro"?"Face the Abyss King":"Break the binding and free the souls"}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLastHall.quest(G)||BFLongAscent.quest(adventureStoryState())}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFColumn.quest(G)||BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState(),G)}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState())}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState())}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState(),G)}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState(),G.p)}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G),G)}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal at the crank or upper cable':'Reach the north shelter on the Bellbridge road'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
+function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.combat(G.boss)?(G.boss.phase===1?"Defeat the half-infused King":"Defeat the fully infused King"):G.boss.akStage==="intro"?"Face the Abyss King":"Break the binding and free the souls"}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLastHall.quest(G)||BFLongAscent.quest(adventureStoryState())}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFColumn.quest(G)||BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState(),G)}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState())}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState(),G)}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState(),G)}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState(),G.p)}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G),G)}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal at the crank or upper cable':'Reach the north shelter on the Bellbridge road'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
   const Z=curZone(); const a=Z.areas[ai==null?G.area:ai]; return (a&&a.quests)?a.quests:[]; }
 // Relevant current-region notes and quest items are checkpointed with the route.
 // Journal defaults to J and N. Only the previous default pair is migrated.
@@ -6626,7 +6626,12 @@ function loadArea(){
     BFWalkGrades.build(G);
     if(G.colossusArena)BFFurnaceColossus.settle(G,floorAt);
   }
-  if(isCampaignAdventure()&&G.area>=0){BFWalkGrades.build(G);if(inGreatFurnace())BFGreatFurnace.settle(G,floorAt);BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);window.BFFieldLife?.install(G,floorAt);}
+  if(isCampaignAdventure()&&G.area>=0){
+    // The tide pier crosses the walking beach and needs the same grade as its approaches.
+    if(inShipwreck())BFCrossroads.install(G);
+    BFWalkGrades.build(G);
+    if(inShipwreck())BFShipwreckShore.settle(G,floorAt);
+    if(inGreatFurnace())BFGreatFurnace.settle(G,floorAt);BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});if(!inShipwreck())BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);window.BFFieldLife?.install(G,floorAt);}
   G.croftRepairs=inBriar()&&meta.zoneDone?.outskirts&&!MP.active?(meta.zoneDone.castle?4:meta.zoneDone.ember?3:meta.zoneDone.keep?2:1):0;
   if(G.croftRepairs){
    if(G.croftRepairs>=3)for(const k of [-1,1])G.walls.push({x:-969,z:800+k*72,w:13,d:63,h:260,invisible:true,cameraSolid:false});
@@ -22088,6 +22093,7 @@ function visitTides(type){
  const g=G,sea=type==='reef',kit=window.__deepRoom;
  if(!kit||!g||MP.active||mode!=='play'||g.p.dead||g.p.downed||document.querySelector('#deepRoom'))return;
  if(sea?!inShipwreck()||(!testActive&&!g.expedition?.dive)||g.voyage:!inReturnHub()||(!testActive&&!BFExpedition.cleared(meta)))return;
+ if(sea)BFSiege.finishBreaker(g);
  beginPause();mode='inspection';showGameUI(false);document.exitPointerLock?.();
  const record=BFRoad.book(meta);
  let message='';
@@ -28250,7 +28256,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2508","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

@@ -18,7 +18,46 @@ const TARGET_YAW=Math.atan2(BALLISTA.target.x-BALLISTA.eye.x,BALLISTA.target.z-B
 const TARGET_PITCH=Math.atan2(BALLISTA.target.y-BALLISTA.eye.y,Math.hypot(BALLISTA.target.x-BALLISTA.eye.x,BALLISTA.target.z-BALLISTA.eye.z));
 function aimHit(yaw,pitch){return Math.abs(yaw-TARGET_YAW)<.056&&Math.abs(pitch-TARGET_PITCH)<.05;}
 let aimUI=null;
-function quest(s){return f(s,'line')&&!f(s,'pilot')&&!f(s,'depart')?'Lead the crew to the blue flag below the lookout':!f(s,'met')?'Speak to Otto beside the boat':!f(s,'boat.ready')?(['rudder','sail','rope'].some(k=>(s.items['sc.'+k]||0)>0)?'Fit recovered parts at Otto’s workbench':!f(s,'installed.rudder')?'Find a rudder in the tilted wreck':!f(s,'installed.sail')?'Take sailcloth from the occupied lookout':'Find dry rope in the storage cave'):!f(s,'depart')?'Board the repaired boat beside Otto':'Survive the crossing to Thunder Cliffs';}
+// Keep the tracker and marker on one unfinished repair even on the boundary
+// between two jobs. Choosing a different shore remains a valid way to start.
+const tasks={
+ otto:'Speak to Otto beside the boat',refuge:'Lead the crew to the blue flag below the lookout',
+ fit:'Fit recovered parts at Otto’s workbench',rudder:'Find the rudder on the tilted wreck',
+ sail:'Take the sailcloth at the lookout',drain:'Open the drain outside the rope cave',
+ latch:'Lift the latch inside the rope cave',rope:'Take the dry rope inside the cave',
+ board:'Board the repaired boat beside Otto',depart:'Survive the crossing to Thunder Cliffs'
+};
+function objective(s,g){
+ if(f(s,'depart'))return 'depart';
+ if(f(s,'line')&&!f(s,'pilot'))return 'refuge';
+ if(!f(s,'met'))return 'otto';
+ if(f(s,'boat.ready'))return 'board';
+ const remaining=['rudder','sail','rope'].filter(k=>!f(s,'installed.'+k));
+ if(remaining.some(k=>s.items?.['sc.'+k]>0))return 'fit';
+ const jobs=remaining.map(k=>k!=='rope'?k:!f(s,'drain')?'drain':!f(s,'latch')?'latch':'rope');
+ if(!g?.p||!g.shore||!g.storyObjects)return jobs[0]||'fit';
+ let best=Infinity,task=jobs[0]||'fit';
+ for(const k of jobs){
+  const o=g.storyObjects.find(q=>q.key==='sc.'+k);
+  if(!o)continue;
+  const d=Math.hypot(o.x-g.p.x,o.z-g.p.z)-(g.shore.focus===k?84:0);
+  if(d<best){task=k;best=d;}
+ }
+ return g.shore.focus=task;
+}
+function quest(s,g){
+ const task=objective(s,g);
+ if(task==='sail'&&(g?.shore?.remote?.guards??g?.enemies?.some(e=>e.shoreLookout&&!e.dead&&e.hp>0)))return 'Defeat the lookout guards for the sailcloth';
+ return tasks[task];
+}
+function settle(g,floor){
+ // Both the craft model and the interaction should rest on the graded shore.
+ for(const o of [...g.storyNpcs,...g.storyObjects]){
+  if(o.y>70)continue;
+  const h=floor(o.x,o.z,0,o.y+42);
+  if(Number.isFinite(h)&&h>=o.y)o.y=h;
+ }
+}
 function status(G){return {guards:G.enemies.filter(e=>e.shoreLookout&&!e.dead&&e.hp>0).length,clock:G.shore.clock};}
 function available(key,G,remote){return (!G.shore?.lamp||root.BFPilotage.valid(key,G))&&(key!=='sc.sail'||!(remote||status(G)).guards)&&(!['sc.ballista','sc.code.fire'].includes(key)||!G.storyState?.flags['sc.code.open'])&&(key!=='sc.code.claim'||!!G.storyState?.flags['sc.code.open'])&&(key!=='sc.hull.release'||!G.storyState?.flags['sc.hull.open']&&hullReady(G,remote));}
 function build({G,plat,spawn}){
@@ -60,7 +99,7 @@ function sync({G,state:s,plat}){if(s.notes['sc.hull'])s.notes['sc.hull'].text='T
  if(s.notes['sc.code'])s.notes['sc.code'].text='The chest is held by an iron clasp above its lid. A ship ballista on Rose’s Wreck points across the gap. Aim at the bright clasp and fire; a miss can be retried.';
  if(f(s,'code.open')&&aimUI?.G===G){const msg=aimUI.node?.querySelector('[data-aim-result]');if(msg)msg.textContent='The iron binding broke. Cross back to the chest.';}
  if(f(s,'hull.open')&&!G.shore.hatchOpen){G.shore.openAt=Number.isFinite(G.shore.releaseAt)?G.shore.releaseAt:-100;G.shore.hatchOpen=true;G.walls=G.walls.filter(w=>!w.shoreHatch);G.storyObjects=G.storyObjects.filter(o=>o.key!=='sc.hull.release');G.shore.hatchRamp=[];for(let i=0;i<=6;i++){const q=[-1860,-1600+i*45,40+i*3];plat(...q,145,150,{slab:18,checkpoint:true,shoreTimber:true});G.shore.hatchRamp.push(q);}}
- for(const [part,x,z,y]of [['rudder',-600,-1350,45],['sail',650,-1300,45],['rope',1500,-700,70]])if(s.items['sc.'+part]&&!G.shore[part+'return']){G.shore[part+'return']=true;for(let i=0;i<=6;i++)plat(x*(1-i/6),z+(i/6)*(-850-z),y+(30-y)*i/6,170,190,{slab:28,checkpoint:true});}
+ for(const [part,x,z,y]of [['rudder',-600,-1350,30],['sail',650,-1300,45],['rope',1500,-700,70]])if(s.items['sc.'+part]&&!G.shore[part+'return']){G.shore[part+'return']=true;for(let i=0;i<=6;i++)plat(x*(1-i/6),z+(i/6)*(-850-z),y+(30-y)*i/6,170,190,{slab:28,checkpoint:true});}
  G.shore.parts=['rudder','sail','rope'].map(k=>f(s,'installed.'+k));
 }
 function shards(s){return f(s,'hull.open')?[{id:'SC-01',x:-1930,z:-1230,y:40}]:[];}
@@ -121,5 +160,5 @@ function openAim(G,ctx){if(!G.shore||!root.document||f(ctx.getState(),'code.open
  pad.addEventListener('pointerdown',e=>{last={x:e.clientX,y:e.clientY,id:e.pointerId};pad.setPointerCapture?.(e.pointerId);e.preventDefault();});pad.addEventListener('pointermove',e=>{if(!last||e.pointerId!==last.id)return;steer(e.clientX-last.x,e.clientY-last.y);last={x:e.clientX,y:e.clientY,id:e.pointerId};});pad.addEventListener('pointerup',()=>{last=null;});node.querySelector('[data-aim-fire]').onclick=fire;node.querySelector('[data-aim-exit]').onclick=closeAim;
  const keys=e=>{if(!aimUI||aimUI.G!==G)return;if((root.__BF3?.keyAction(e.code)==='interact'||['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Escape'].includes(e.code))){e.preventDefault();e.stopImmediatePropagation();if(e.code==='ArrowLeft')steer(-14,0);else if(e.code==='ArrowRight')steer(14,0);else if(e.code==='ArrowUp')steer(0,-14);else if(e.code==='ArrowDown')steer(0,14);else if(e.code==='Escape')closeAim();else fire();}};aimUI.keys=keys;root.addEventListener('keydown',keys,true);return true;}
 function control(p,dt){if(!aimUI||!p)return false;const c=root.BFController?.config||{};aimUI.steer(p.rx*(c.invertX?-1:1)*dt*650,p.ry*(c.invertY===false?1:-1)*dt*650);if(p.edge('dodge')||p.edge('pause'))closeAim();else if(p.edge('attack')||p.edge('interact')||p.edge('jump'))aimUI.fire();return true;}
-const api={build,sync,status,available,quest,shards,paths,draw,hullPhase,hullReady,hullMiss,openAim,closeAim,camera,aimHit,control,aiming:()=>!!aimUI,ballista:BALLISTA,targetYaw:TARGET_YAW,targetPitch:TARGET_PITCH};root.BFShipwreckShore=api;if(typeof module!=='undefined')module.exports=api;
+const api={build,sync,status,available,objective,settle,quest,shards,paths,draw,hullPhase,hullReady,hullMiss,openAim,closeAim,camera,aimHit,control,aiming:()=>!!aimUI,ballista:BALLISTA,targetYaw:TARGET_YAW,targetPitch:TARGET_PITCH};root.BFShipwreckShore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

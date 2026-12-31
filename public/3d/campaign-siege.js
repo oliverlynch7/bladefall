@@ -347,12 +347,20 @@ function forge(g,s,api){
  }
  if(s.i===9&&p.z<-4050&&once(s,'orders'))projection(g,s,g.storyState?.flags?.['gf.evacuated']?'You saved my workers. Who is guarding Briar Town?':'The western forge has fallen. Send the reserve to Briar Town.',api);
 }
+// Both riding the breaker and diving from the buoy enter the same
+// adventure. Retire the live wave before the shore simulation pauses.
+function finishBreaker(g){
+ const s=g._siege,w=s?.wave;
+ if(s?.i!==10||!w||w.hit||w.t>=w.life)return;
+ w.hit=true;w.t=w.life;
+ if(s.cue?.who==='Storm Coast')s.cue=null;
+}
 function storm(g,s,api){
  const p=g.p;
  if(s.i===10){
   // A wave intersects the optional dive lane, away from Otto and the quest ship.
   // Only wading into the current opts into the existing, immediately escapable dive.
-  if(!s.wave&&near(p,point(-255,-539,30),260,68)&&p.x< -48&&!g.voyage&&g.expedition.dive){
+  if(!s.wave&&near(p,point(-255,-539,30),260,68)&&p.x< -158&&!g.voyage&&g.expedition.dive){
    s.wave=fx(s,'wave',point(-252,-1020,30),5.6);
    cue(s,'Jump the wave to stay ashore. Ride it to dive.','Storm Coast',3.7);
    api.fx('heavyhit',.46);
@@ -365,7 +373,7 @@ function storm(g,s,api){
    if(p.dodgeTimer>0||!p.onGround||abs(p.y-w.y)>37){
     w.hit=true;cue(s,'Clear of the breaker!','',1.25);return;
    }
-   w.hit=true;s.cue=null;w.t=w.life;api.burst(p.x,p.y+36,p.z,ice,20);api.dive();
+   finishBreaker(g);api.burst(p.x,p.y+36,p.z,ice,20);api.dive();
   }
  }else{
   for(const [j,q]of [point(586,-1630,338),point(-967,-2325,439),point(454,-3355,661),point(786,-4020,761)].entries()){
@@ -552,6 +560,6 @@ function warning(g,title,msg){
  if(!inScene(g,s)||s.party||!['Avalanche','The tower is breaking','The pass is coming down','Under attack'].includes(title))return false;
  cue(s,msg,title,3);return true;
 }
-const api={install,step,order,strike,hidden,emerge,warning,reflect,intercept,drift,present,actors,leaf,segment};
+const api={install,step,finishBreaker,order,strike,hidden,emerge,warning,reflect,intercept,drift,present,actors,leaf,segment};
 root.BFSiege=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -183,7 +183,7 @@ export function attachCampaignCraft(parent,w,counts){
    add('salvage-winch','winch',-1560,302,-2170,{},0,.8);
    add('shore-ballista','ballista',-1510,130,-3310,{},Math.PI/2,1.8);
    for(const [i,[x,z,y]]of [[-420,-70,30],[-70,-120,30],[330,-60,30],[-1830,-3400,130]].entries())add('dock-rope-'+i,'bollard',x,y,z);
-   add('otto-workbench','workbench',300,30,-320,{w:150,h:50,d:75});
+   add('otto-workbench','workbench',300,g?.storyObjects?.find(o=>o.key==='sc.fit')?.y??30,-320,{w:150,h:50,d:75});
   }
  }
  if(theme==='palace'){

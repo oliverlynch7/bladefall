@@ -4848,3 +4848,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.513.0-colossus
 - Emberdeep. Guide players to the cooling valves and up the raised walkway after victory. Seat the controls on the ramps, keep the hero visible at the entrance and rear valve, and show the repairs and wind-ups during attack windows.
 - Return the fifth Rift Shard to solid ground behind the cooled pipe on the upper west landing. Keep its existing victory lock and banking rules. Clear the Watchtower roof from the view on the way back from the freight siding.
+
+## 2026-12-31 · 2.514.0-tide
+- Storm Coast. Match the quest to the active repair, lead players around the diving current and jump timbers, smooth the walk over Tide pier and up to the lookout, align shore characters and the bench, and point rescued crew to the blue flag. Surfacing at Otto’s no longer sends the player straight back underwater.
+- Tested the shore and crossing with a returning Mage in a muted, assisted run. Covered the optional dive, rescue and cliff checkpoint. 148 selected regressions passed.

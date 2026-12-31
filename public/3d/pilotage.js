@@ -27,7 +27,7 @@ function install(g){
  post('sc.outer','Flash the tall reef marker',1812,-2180,410);
  post('sc.inner','Flash the forked marker',1812,-2180,410);
  post('sc.line','Cast the lifeline · guide the pilot on foot',2327,-1784,0,94);
- post('sc.refuge','Bring the pilot to the repair bench',472,-444,70,119);
+ post('sc.refuge','Meet the pilot at the blue flag',472,-444,70,119);
  g._obsDirty=true;
 }
 function show(g,o){

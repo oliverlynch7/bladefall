@@ -112,9 +112,12 @@ window.BFWalkGrades=(()=>{
   const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
   const seen=new Map();
   for(const b of decks){
-   // Where the chain walk overlaps the worker landing, multiple short
-   // treads end together. Continue only onto solid, overlapping supports.
-   const join=b.o.chainReturn?75:defaultJoin,reach=join/pitch;
+   // At the chain walk, Tide pier and lookout the supporting deck
+   // changes halfway up the slope. Finish the face on overlapping
+   // supports without raising the player's step or spanning empty space.
+   const coast=g.expedition?.i===10&&g.shore&&
+    (b.o.shoreTimber&&b.h<=130||b.o.district==='Occupied lookout');
+   const join=b.o.chainReturn||coast?75:defaultJoin,reach=join/pitch;
    b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
    if(seen.has(key)){
@@ -167,7 +170,11 @@ window.BFWalkGrades=(()=>{
   const crossing=arena&&g.marksmanArena;
   const forge=arena&&!!g.colossusArena;
   const joined=ice||crossing||forge||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
-  const deck=(ice||crossing||forge)?o=>o.kind==='plat'&&o.arenaWalk:road;
+  // The lookout landing includes 71-unit slices. Include these and
+  // only the low part of Tide pier that crosses the walking beach.
+  const shore=g.expedition?.i===10&&g.shore&&!arena&&!g.side;
+  const deck=(ice||crossing||forge)?o=>o.kind==='plat'&&o.arenaWalk:
+   shore?o=>road(o)||o.kind==='plat'&&(o.roomPlan!=null||o.roadDeck&&o.h<=85):road;
   if(joined){
    for(const o of g.obstacles)if(deck(o))roadWorld.set(o,g);
    // The steepest switchback rises 14 in a run of 34. Meet each

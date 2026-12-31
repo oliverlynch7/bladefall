@@ -62,7 +62,11 @@ function target(g,aimYaw){
   }
   break;
  }
- case '5:0':t=f['sc.line']&&!f['sc.pilot']?obj('sc.refuge'):!f['sc.met']?npc('otto'):!f['sc.boat.ready']?(['rudder','sail','rope'].some(k=>i['sc.'+k]>0&&!f['sc.installed.'+k])?obj('sc.fit'):nearest(['rudder','sail','rope'].filter(k=>!f['sc.installed.'+k]).map(k=>k==='rope'&&!f['sc.drain']?obj('sc.drain'):k==='rope'&&!f['sc.latch']?obj('sc.latch'):obj('sc.'+k)))):obj('sc.board');break;
+ case '5:0':{
+  const task=root.BFShipwreckShore.objective(s,g);
+  t=task==='otto'?npc('otto'):obj('sc.'+task);
+  break;
+ }
  case '5:1':t=first([['tc.approach','tc.approach']]);break;
  case '6:0':t=!f['pc.met']?npc('grace'):!f['pc.clamp']?obj('pc.clamp'):!f['pc.court']?obj('pc.water'):!f['pc.west']&&!f['pc.east']?nearest(['west','east'].flatMap(k=>['lower','upper'].map(route=>obj('pc.'+k+'.'+route)))):first([['pc.light.open','pc.mirror.note'],['pc.ready','pc.enter']]);break;
  case '6:1':t=first([['sl.access','@hugh'],['sl.ready','sl.release']]);break;

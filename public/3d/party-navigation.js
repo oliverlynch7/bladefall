@@ -7,7 +7,7 @@ function trialMentor(g){
  return n?{...n,navLabel:'Speak to your mentor'}:null;
 }
 const tracked=new WeakMap();
-function target(g){
+function target(g,aimYaw){
  if(g?.rescue&&!g.rescue.escaped)return window.BFHomeRescue.target(g.rescue);
  if(g?.trial)return trialMentor(g);
  if(g?.devBriar)return window.BFBriarBeta?.navigation()||null;
@@ -64,16 +64,26 @@ function target(g){
   if(!f['gf.order'])return nearest([obj('gf.horn'),obj('gf.reverse')].filter(Boolean))||exit();
   return {x:0,z:-6440,y:260,navLabel:'Hold the conveyor'};
  }
+ // Match the officer shown by the combat HUD, even after the original
+ // boss object (the sorcerer) has been defeated. Keep the exit separate.
+ if(g.frostOfficers&&g.area<0&&!g.portal){
+  const live=(g.enemies||[]).filter(e=>e.frostOfficer&&!e.dead&&e.hp>0);
+  if(!live.length)return null;
+  const current=live.find(q=>q.frostOfficer===g.frostOfficers.hudRole);
+  const e=current||root.BFBossTactics?.focus(g,live[0],aimYaw)||nearest(live);
+  return {x:e.x,y:e.y,z:e.z,frostOfficer:e.frostOfficer,navLabel:e.label};
+ }
  // A player on the ice under the officers' bridge must reach the foot
  // of the central ramp before following the marker to the upper exit.
  if(g.frostOfficers&&g.area<0&&g.portal&&g.p.y<128){
   const p=g.p;
-  if(p.y<66&&p.z< -282)return {...g.portal,y:0,navLabel:'Use the lower gate under the bridge'};
+  if(root.BFFrostOfficers.underBridge(p))return {...g.portal,y:0,navLabel:'Lower gate'};
   if(p.y<24&&(p.z< -90||Math.abs(p.x)>150))return {x:0,z:205,y:0,navLabel:'Climb the center ramp'};
   if(Math.abs(p.x)<165&&p.z> -428)return {x:0,z:-488,y:160,navLabel:'Follow the ridge up'};
  }
- // Continuing waves block these three exits until the final hostile falls.
- if(g.area<0&&g.boss?.dead&&!g.portal&&(g.bruteArena||g.marksmanArena||g.frostOfficers)){
+ if(g.frostOfficers&&g.area<0&&g.portal)return {...g.portal,navLabel:'North gate'};
+ // Continuing waves block these exits until the final hostile falls.
+ if(g.area<0&&g.boss?.dead&&!g.portal&&(g.bruteArena||g.marksmanArena)){
   const a=nearest((g.enemies||[]).filter(o=>!o.dead&&o.hp>0));
   if(a)return {x:a.x,z:a.z,y:a.y||0,navLabel:'Clear the last guards'};
  }

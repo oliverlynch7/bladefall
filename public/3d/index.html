@@ -1227,10 +1227,10 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./class-looks.js?v=2475"></script>
 <link rel="stylesheet" href="./character-creator.css?v=2408c"><script src="./character-creator.js?v=2435"></script>
 <script src="./emotes.js?v=2225"></script>
-<script src="./camera-occlusion.js?v=2507"></script>
+<script src="./camera-occlusion.js?v=2509"></script>
 <script src="./field-gear.js?v=2423"></script>
 <script src="./campaign-threat.js?v=2337"></script>
-<script src="./boss-tactics.js?v=2483"></script>
+<script src="./boss-tactics.js?v=2509"></script>
 <script src="./starter-practice.js?v=2340"></script>
 <script src="./enemy-health.js?v=2217"></script>
 <script src="./rift-welcome.js?v=2234"></script>
@@ -1244,7 +1244,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./walk-grades.js?v=2507"></script>
+<script src="./walk-grades.js?v=2509"></script>
 <script src="./campaign-geography.js?v=2483"></script>
 <script src="./campaign-district-data.js?v=2500"></script>
 <script src="./campaign-districts.js?v=2357"></script>
@@ -1299,13 +1299,13 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./journal-clues.js?v=2508"></script>
 <script src="./music-score.js?v=2293"></script>
 <script src="./fallen-encounter.js?v=2506"></script>
-<script src="./frost-officers.js?v=2491"></script>
+<script src="./frost-officers.js?v=2509"></script>
 <script src="./story-authority.js?v=2325"></script>
 <script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2444"></script>
 <script src="./campaign-journey.js?v=2508"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2508"></script>
+<script src="./party-navigation.js?v=2509"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.508.0-waterworks';
+const VERSION3D='2.509.0-officers';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4918,7 +4918,7 @@ function questUpdate(){
   if(G.area<0&&G.marbleArena){rows=qrow(!!adventureStoryState().flags['mc.answer'],eventIcon('event-boss-skull'),BFMarbleGuardian.quest(G,adventureStoryState()));sig='marble'+!!G.boss.mcBrace+!!G.marbleArena?.nave?.rider+(G.p.z>1650)+G.boss.mcState+G.boss.mcKind+!!G.boss.mcExposed+!!G.boss.dead+!!adventureStoryState().flags['mc.answer'];}
   else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'&&h.seq>0?'Strike pale neck joint '+(h.head+1):'Free the Hydra by cutting its three restraints');sig='hydra'+h.freed+h.state+h.kind+h.head;}
   else if(G.area<0&&G.colossusArena){const e=G.boss;rows=qrow(!!e?.dead,eventIcon('event-boss-skull'),e?.dead?'The furnace is silent. Take the upper exit.':e?.fcExposed>0?'Armor cooled — strike its joints':e?.fcHot>0?'Hot elbow · hit from the glowing side':'Turn a cooling valve to expose the Colossus');sig='colossus'+!!e?.dead+':'+!!(e?.fcExposed>0);}
-  else if(G.area<0&&G.frostOfficers){const left=G.enemies.filter(e=>e.frostOfficer&&!e.dead&&e.hp>0).length;rows=qrow(!left,eventIcon('event-boss-skull'),left?'Defeat the three Hollowed officers':'Take the path to Emberdeep',left?left+' remaining':null);sig='officers'+left;}
+  else if(G.area<0&&G.frostOfficers){const left=G.enemies.filter(e=>e.frostOfficer&&!e.dead&&e.hp>0).length;rows=qrow(false,eventIcon(left?'event-boss-skull':'event-secret-rift'),left?'Defeat the Hollowed officers':'Return to Bellbridge through the north gate',left?left+' remaining':null);sig='officers'+left;}
   else if(G.area<0){const left=G.bruteArena||G.marksmanArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:G.bruteArena?'Defeat the Brute at Bellbridge Gate':`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?(G.marksmanArena?'Defeat the remaining guards at the east nest':'Defeat the remaining handlers'):G.bruteArena?'Go through Bellbridge Gate':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
   else { const qs=areaQuests();
     const secret=(!inBriarStory() && G.secret && !G.secret.spent && Z.side && !meta.sideFound[Z.side.id]) ? G.secret : null;   // an unfound purple secret hides in this area
@@ -9837,7 +9837,7 @@ function updateFurnaceColossus(e,dt,p){
  if(BFFurnaceColossus.inAttack(e,p)&&e._fcHit!==e.fcSeq){e._fcHit=e.fcSeq;hurtPlayer(e.dmg,e.fcX,e.fcZ,foeHit(e,e.fcKind==='sweep'?'a low furnace sweep':e.fcKind==='slam'?'a marked hammer strike':'a marked heat vent'));}
 }
 function updateFrostOfficer(e,dt,p,target,eff){
- updateBossBar(e);if(!G.frostOfficers.intro){G.frostOfficers.intro=true;toast('Three officers block the exit. Keep moving when the caster lifts her hands, jump the shield wave, and dodge the spear line. Ramps reach both shelves.');}
+ if(!G.frostOfficers.intro){G.frostOfficers.intro=true;toast('Three officers block the exit. Keep moving when the caster lifts her hands, jump the shield wave, and dodge the spear line. Ramps reach both shelves.');}
  if(!MP.guest()&&target){BFFrostOfficers.step(e,dt,target,{enemies:G.enemies,arena:G.frostOfficers,speed:eff,cue:kind=>{if(kind!=='wind'||!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx(kind==='wind'?'atk2':'heavyhit',.55);}});}
  if(BFFrostOfficers.inAttack(e,p)&&e._offHit!==e.offSeq){e._offHit=e.offSeq;hurtPlayer(e.dmg,e.offX,e.offZ,foeHit(e,{caster:'a marked ice burst',shield:'a shield wave',spear:'a locked spear thrust'}[e.frostOfficer]));}
 }
@@ -13527,7 +13527,11 @@ function updateBossTactic(e){
  const wrap=document.getElementById('bosshpwrap');let tip=document.getElementById('bossTactic');
  if(!tip){tip=document.createElement('div');tip.id='bossTactic';tip.style.cssText='font-size:13px;line-height:1.35;text-align:center;margin-top:5px;color:#ebcf8a;text-shadow:0 2px 3px #000';wrap.appendChild(tip);}
  const view=isCampaignAdventure()?BFBossTactics.view(G,e,G.p):null;
- if(view&&e.frostOfficer)view.label=e.frostOfficer.toUpperCase()+' · '+view.label;
+ if(view&&e.frostOfficer){
+  const role=e.frostOfficer.toUpperCase();
+  if(view.label===role)view.label=role+' OFFICER';
+  else if(!view.label.startsWith(role+' '))view.label=role+' · '+view.label;
+ }
  let state=document.getElementById('bossOpening');if(!state){state=document.createElement('div');state.id='bossOpening';state.className='boss-opening';state.innerHTML='<span class="boss-opening-icon" aria-hidden="true"></span><strong></strong><span class="boss-opening-time"></span>';state.setAttribute('role','status');wrap.insertBefore(state,tip);}
  state.hidden=!view;
  if(view){state.dataset.state=view.state;const label=state.querySelector('strong'),clock=state.querySelector('.boss-opening-time'),icon=state.querySelector('.boss-opening-icon');if(label.textContent!==view.label){label.textContent=view.label;icon.textContent=view.state==='open'?'✦':view.state==='transition'?'↗':'◆';}const time=view.seconds>0?Math.ceil(view.seconds)+'s':'';if(clock.textContent!==time)clock.textContent=time;}
@@ -18796,7 +18800,9 @@ function updateWorld(dt){
     for(const ob of G.obstacles){ if(within(ob.h)&&near(ob,ob.w,ob.d)) st=Math.max(st,G.obstacles?.grades?BFWalkGrades.top(ob,p.x,p.z,p.r):ob.h); }
     for(const wl of (G.walls||[])){ if(wl.stand&&within(wl.h)&&near(wl,wl.w,wl.d)) st=Math.max(st,wl.h); }
     for(const cr of (G.crumbles||[])){ if(cr.state!==2&&within(cr.h||0)&&near(cr,cr.w,cr.d)) st=Math.max(st,cr.h||0); }
-    if(st>-1e8){ p.y=st; if(p.vy<0)p.vy=0; p.onGround=true; p.jumps=0; stepped=true; }
+    // A sloping edge can be lower than our feet even though the flat
+    // top passed the step test. Never step down through the current floor.
+    if(st>yPrev){ p.y=st; if(p.vy<0)p.vy=0; p.onGround=true; p.jumps=0; stepped=true; }
   }
   if(!p.sitting){
     const foot=stepped?p.y:yPrev,walk=p.onGround&&!stepped&&!p.downed&&!(p.dodgeTimer>0||p._slipT>0||p.slide>0||p.hurtFlash>0)&&Math.hypot(mx,mz)>.5?{dt}:null;
@@ -19161,6 +19167,8 @@ function updateWorld(dt){
       else if(petClose&&enemyMeleeClear(e,G.pet)&&BFEnemyFacing.contact(e,G.pet)) hurtPet((e.boss&&e.lunge>0)?e.dmg*1.6:(e.chargeT>0?e.dmg*1.5:e.dmg),e.x,e.z);
       else if(dXZ(e.x,e.z,p.x,p.z)<(e.r+p.r+(e.meleeReach||0)) && vOverlap(e,p)&&enemyMeleeClear(e,p)&&BFEnemyFacing.contact(e,p)) hurtPlayer((e.boss&&e.lunge>0)?e.dmg*1.6:(e.chargeT>0?e.dmg*1.5:e.dmg),e.x,e.z, foeHit(e, e.boss&&e.lunge>0?'a crushing lunge':e.chargeT>0?'a charging ram':'a melee blow')); }
   }
+  // Read the team once after movement. Disabled officers skip their own AI ticks.
+  if(G.frostOfficers&&G.boss?.frostOfficer&&!G.portal)updateBossBar(G.boss);
   // corpse culling: dead enemies aren't drawn or updated, so drop them so they can't pile up over a long Descent (keep a dead boss for its win/defeat sequence)
   for(let i=G.enemies.length-1;i>=0;i--){ const e=G.enemies[i]; if(e.dead && !e.boss) G.enemies.splice(i,1); }
   // Capture even short-lived shots before their first collision/removal.
@@ -19358,7 +19366,13 @@ function setBossHealth(now,max){
   }
 }
 function updateBossBar(e){
- if(e.frostOfficer)e=BFBossTactics.focus(G,e,playerAimYaw(G.p));
+ if(e.frostOfficer){
+  // Reuse the actual basic attack selection (including line of sight).
+  // Only the display falls back to facing when nobody is in reach.
+  const p=G.p,aimed=p.weapon&&autoAtkTarget(p,p.weapon);
+  e=aimed?.frostOfficer?aimed:BFBossTactics.focus(G,e,playerAimYaw(p));
+  if(G.frostOfficers)G.frostOfficers.hudRole=e.frostOfficer;
+ }
  if(G?.escape?.layoutVersion>=12)document.getElementById('bossnametx').textContent=BFPrisonDungeon.boss(G.floor)?.name||e.label;
  updateBossTactic(e);
  const cueNode=document.getElementById('bosscue'),cue=e.captain?BFIsles.cue(e):e.choir?BFMarsh.cue(e):e.gear&&G.frontierId==='abbey'?BFSpringfall.cue(e):e.hook?BFFrontier.cue(e):isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
@@ -26309,6 +26323,9 @@ function drawNavigation(c){
   let dx,dy;if(sp){dx=sp[0]-cx;dy=sp[1]-cy;}else{const rel=Math.atan2(o.x-G.p.x,o.z-G.p.z)-(G.camYaw??Math.PI);dx=-Math.sin(rel);dy=-Math.cos(rel);}
   const inside=sp&&Math.abs(dx)<mx&&Math.abs(dy)<my,scale=inside?1:Math.min(mx/Math.max(.001,Math.abs(dx)),my/Math.max(.001,Math.abs(dy)));
   if(inside&&G.briarDistrict&&!friend&&G.storyNpcs.some(n=>n.id===o.id&&n.x===o.x&&n.z===o.z)&&Math.hypot(o.x-G.p.x,o.z-G.p.z)<330)continue;
+  // A visible officer already has a name and health bar. Do not pin
+  // the off-screen marker on their body near the edge of the HUD.
+  if(!friend&&o.frostOfficer&&sp&&sp[0]>36&&sp[0]<VW-36&&sp[1]>95&&sp[1]<VH-95)continue;
   if(inside&&!friend&&G.boss?.active&&!G.boss.dead&&(o===G.boss||Math.hypot(o.x-G.boss.x,o.z-G.boss.z)<80))continue;
   if(friend&&inside)continue; // Visible allies already have a name and health bar.
   const x=cx+dx*scale,y=cy+dy*scale,ang=inside?Math.PI/2:Math.atan2(dy,dx);
@@ -26689,6 +26706,7 @@ function render(t){
        bx(0,113,0,144,15,27,frame);bx(0,113,13,19,19,5,trim,trim,.9);
        popM();
       }
+      if(!(G.frostOfficers&&meta.camMode==='far'&&BFFrostOfficers.underBridge(G.p))){
       pushM();mv(x,y,z);if(zone===7&&G.area===1)rotY(Math.PI);
       for(const side of [-1,1]){
        const h=fort?124:sea?54:82;
@@ -26706,6 +26724,7 @@ function render(t){
        pushM();mv(side*8,5,12+j*18);rotY(-side*.64);bx(0,0,0,21,2,5,trim,trim,.84);popM();
       }
       popM();
+      }
     }else drawPortal3(G.portal,t);
   }
   hpBars=[]; statPips=[];
@@ -28201,7 +28220,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2503","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2491","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2508","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2507","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2491","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2508","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

@@ -58,7 +58,7 @@ function rule(G,e,src,kind='direct',guardSrc=src){
    else armor(e.offState==='wind'?1.75:1.1,'ISOLATED','Strike the caster as the ice rises');
   }else if(e.frostOfficer==='shield'){
    if(rear)armor(1.75,'BLIND SIDE','Hold this angle to bypass the shield');
-   else armor(.17,'SHIELD FRONT','Get behind the shield as it turns');
+   else armor(.17,'SHIELD FRONT','Wait for the shield to turn, then flank it');
   }else if(e.offState==='recover'&&e.offSeq)armor(1.75,'OVEREXTENDED','Chase down the spear',e.offClock);
   else armor(.86,'SPEAR','Sidestep the rush and follow through');
  }
@@ -113,7 +113,9 @@ function focus(G,e,yaw){
  if(!e?.frostOfficer||!G?.p)return e;
  let best=e,score=Infinity;const p=G.p,angle=Number.isFinite(yaw)?yaw:p.yaw||0;
  for(const q of G.enemies||[]){if(!q.frostOfficer||!live(q))continue;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),dot=d>1?(dx*Math.sin(angle)+dz*Math.cos(angle))/d:1;
-  const value=d*.35+Math.acos(Math.max(-1,Math.min(1,dot)))*180;if(value<score){score=value;best=q;}
+  // Beyond the close fighting range, distance should not keep the
+  // nearest officer selected when looking directly at another one.
+  const value=Math.min(d,340)*.35+Math.acos(Math.max(-1,Math.min(1,dot)))*180;if(value<score){score=value;best=q;}
  }return best;
 }
 // This view reads the damage rule; it never starts, extends or resets an opening.
@@ -151,7 +153,13 @@ function cue(G,e,keys={}){
   return null;
  }
  if(e.fallenDuel){if(e.fallState==='feint')return out('Feint — wait for the real sweep');if(e.fallState==='thrust')return out('Sidestep or strike as his arm snaps forward');if(e.fallState==='sweep')return out('Sweep — '+dodge+' to move behind the blade');if(e.fallState==='stagger')return out('Blade caught — attack now',true);if(e.fallState==='recover')return out('Advance before he regains his footing');}
- if(e.frostOfficer){const threats=(G.enemies||[]).filter(q=>q.frostOfficer&&live(q)&&['wind','strike'].includes(q.offState));const t=threats.find(q=>q.offState==='strike')||threats[0];if(t)return out(t.frostOfficer==='shield'?'Shield wave — '+jump+' to jump':t.frostOfficer==='spear'?'Spear rush — sidestep the lane':'Ice rising — keep moving');return out('Use the ramps to split the officers; flank the shield');}
+ if(e.frostOfficer){
+  const team=(G.enemies||[]).filter(q=>q.frostOfficer&&live(q));
+  const attack=team.find(q=>q.offState==='strike')||team.find(q=>q.offState==='wind');
+  if(attack)return out(attack.frostOfficer==='shield'?'Shield wave — '+jump+' to jump':attack.frostOfficer==='spear'?'Spear rush — sidestep the lane':'Ice rising — keep moving');
+  if(team.length>1)return out(team.some(q=>q.frostOfficer==='shield')?'Split the officers on the ramps and flank the shield':'Use the ramps to separate the officers');
+  return out(r.hint,true);
+ }
  if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Turn a valve or bait a slam onto it');}
  if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
  if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}

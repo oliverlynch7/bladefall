@@ -20,6 +20,7 @@ function constrain(world,target,desired,overhead=false){
   if(group===2&&o.open||o.cameraSolid===false||o.disabled||!(o.w>0)||!(o.d>0))continue;
   // Snowbound already cuts away these overhangs when walking below.
   // A hidden slab must not shorten the boom at the winch or cave.
+  if(overhead&&world.frostOfficers&&o.arenaWalk&&o.y0>ay+7&&window.BFFrostOfficers.underBridge(world.p))continue;
   if(overhead&&(o.roofShard||o.overCave)&&world.p?.y<o.h-50)continue;
   const bottom=o.y0||0,top=o.h??96;if(top<=ay-24)continue;
   const minX=o.x-o.w/2-pad,maxX=o.x+o.w/2+pad,minY=bottom-pad,maxY=top+pad,minZ=o.z-o.d/2-pad,maxZ=o.z+o.d/2+pad;

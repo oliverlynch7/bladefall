@@ -4828,3 +4828,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.508.0-waterworks
 - Deep Ice Caves. The compass leads from the pack down the lower tunnel to the pump, then guides a standing jump to the floating valve. Old quest cards clear when their task is complete. Players who solve the crossing first can cross back to rescue Ellis. Previous clearances still count.
 - Checked both routes, overflow, fall recovery, the physical jump and the exit to the Hollowed Officers with a disposable Mage. Traversal was assisted and combat isolated.
+
+## 2026-12-30 · 2.509.0-officers
+- Frostfell. Smoothed the paths and the transitions onto both shelves in the Hollowed Officers arena. Kept the overhead camera clear under the bridge. The compass and tactical display follow the same living officer, and the exit points back to Bellbridge.
+- 138 local checks passed. Tested movement in both directions, focus changes, normal damage with the player protected, the locked and open exits, the Emberdeep unlock and an earlier save.

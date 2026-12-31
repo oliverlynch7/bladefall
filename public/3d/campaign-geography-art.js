@@ -2,16 +2,16 @@ import * as T from './three.module.js';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
 // Navigation inlay follows the authored primary route and the real floor below.
 // It stops at gaps; it never implies a bridge or changes collision.
-let active=null;
+let active=null,iceGrades=null;
 function addGrades(parent,w){
  const strips=w.obstacles?.grades;if(!strips?.length||w.hub||w.trial)return;
  const positions=[],colors=[],uv=[];
  const arena=strips.some(r=>r.lo.arenaWalk),zone=w.geography?.zone||w.zone;
- const road=strips.some(r=>r.box);
+ const road=strips.some(r=>r.box),ice=w.frostScene==='officers';
  const finishes={outskirts:['soil','#a48e65'],hollow:['stone','#ce9656'],keep:['flagstone','#928779'],
   frost:w.area?['ice','#a2c8dd']:['snow','#e1e6df'],ember:['metal','#7e7065'],
   abyss:w.area?['stone','#918b82']:['wood','#a27b53'],palace:['marble','#cbb89a'],castle:['flagstone','#575268']};
- const [finish,tint]=w.marksmanCrossing?['wood','#9a8058']:finishes[zone]||['stone','#a88a72'];
+ const [finish,tint]=ice?['snow','#91b5c4']:w.marksmanCrossing?['wood','#9a8058']:finishes[zone]||['stone','#a88a72'];
  const base=new T.Color(road?tint:({outskirts:'#968663',hollow:'#bd8657',keep:'#8d8782',frost:'#a5c7d9',ember:'#75655b',abyss:'#928877',palace:'#cfb48b',castle:'#76717c'})[w.geography?.zone||w.zone]||'#a88a72');
  for(const r of strips){
   const draw=(p,q,v,light)=>{
@@ -34,11 +34,19 @@ function addGrades(parent,w){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+ // The short sloping faces share the frost cap finish. Soften the
+ // repeating hard normal breaks where the slope meets a flat tread.
+ if(ice){
+  const n=geo.getAttribute('normal'),v=new T.Vector3();
+  for(let i=0;i<n.count;i++){
+   v.fromBufferAttribute(n,i);v.y+=2;v.normalize();n.setXYZ(i,v.x,v.y,v.z);
+  }
+ }
  const opts={vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1};
- const mat=road?campaignMaterial(finish,{...opts,emissive:base,emissiveIntensity:.04,detailStrength:.85}):arena?campaignMaterial(({frost:'ice',ember:'metal',palace:'marble',hollow:'wood',castle:'flagstone'})[zone]||'stone',
+ const mat=ice?campaignMaterial(finish,opts):road?campaignMaterial(finish,{...opts,emissive:base,emissiveIntensity:.04,detailStrength:.85}):arena?campaignMaterial(({frost:'ice',ember:'metal',palace:'marble',hollow:'wood',castle:'flagstone'})[zone]||'stone',
   {...opts,emissive:base,emissiveIntensity:.24,detailStrength:.67}):new T.MeshLambertMaterial(opts);
- const mesh=new T.Mesh(geo,mat);mesh.name='Walkable grades';mesh.receiveShadow=true;parent.add(mesh);
- const dispose=parent.userData.dispose;parent.userData.dispose=()=>{dispose?.();geo.dispose();mat.dispose()}
+ const mesh=new T.Mesh(geo,mat);if(ice)iceGrades=mesh;mesh.name='Walkable grades';mesh.receiveShadow=true;parent.add(mesh);
+ const dispose=parent.userData.dispose;parent.userData.dispose=()=>{dispose?.();if(iceGrades===mesh)iceGrades=null;geo.dispose();mat.dispose()}
 }
 export function attachGeographyArt(parent,w){
  addGrades(parent,w);
@@ -70,4 +78,6 @@ export function attachGeographyArt(parent,w){
  for(const [cell,matrices]of bins){const mesh=new T.InstancedMesh(geometry,material,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();mesh.receiveShadow=true;mesh.name='Inlaid route';root.add(mesh);groups.push({cell,mesh});}
  const prior=parent.userData.dispose;parent.userData.dispose=()=>{prior?.();geometry.dispose();material.dispose();for(const q of groups)q.mesh.dispose();if(active?.root===root)active=null;};active={root,groups};window.__CAMPAIGN_GEOGRAPHY_ART={samples,drawCalls:groups.length};updateGeographyArt(w);
 }
-export function updateGeographyArt(w){if(!active||!w.p)return;for(const q of active.groups){const [x,z]=q.cell.split(',').map(v=>(+v+.5)*500);q.mesh.visible=Math.hypot(x-w.p.x,z-w.p.z)<1250;}}
+export function updateGeographyArt(w){
+ if(iceGrades)iceGrades.visible=window.__BF_META?.().camMode!=='far'||!window.BFFrostOfficers.underBridge(w.p);
+ if(!active||!w.p)return;for(const q of active.groups){const [x,z]=q.cell.split(',').map(v=>(+v+.5)*500);q.mesh.visible=Math.hypot(x-w.p.x,z-w.p.z)<1250;}}

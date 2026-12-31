@@ -102,13 +102,15 @@ window.BFWalkGrades=(()=>{
   }
   return polys
  }
- function roads(g,eligible,pitch){
-  const reach=stepLimit/pitch;
+ function roads(g,eligible,pitch,ice=false){
+  // In the officers' cavern, several short treads can end at the same
+  // corner. Finish the sloping face over adjoining ice, never over a void.
+  const join=ice?96:stepLimit,reach=join/pitch;
   const obs=g.obstacles,ramps=[],decks=obs.filter(eligible).map(bounds);
   const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
   const seen=new Map();
   for(const b of decks){
-   b.pitch=pitch;
+   b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
    if(seen.has(key)){
     const a=seen.get(key);
@@ -118,7 +120,10 @@ window.BFWalkGrades=(()=>{
    const blocked=[b],lower=[];
    for(const s of supports){
     const rise=b.h-s.h;
-    if(s===b||rise>stepLimit||rise< -stepLimit)continue;
+    if(s===b||rise>join||rise< -join)continue;
+    // Only the lowest part of a ramp meets the lake. Leave the passage
+    // beneath the high shelf and the two cliff faces untouched.
+    if(ice&&s.h===0&&rise>60)continue;
     if(rise<=0){
      if(s.x0<b.x1+reach&&s.x1>b.x0-reach&&s.z0<b.z1+reach&&s.z1>b.z0-reach)blocked.push(s);
      continue
@@ -153,14 +158,16 @@ window.BFWalkGrades=(()=>{
   // The Crossing has two high landings and diagonal approaches over a
   // lower trail. Only the fixed walkways join. Skip the jumping stones,
   // counterweight, temporary planks, supports and breakable cover.
+  const ice=arena&&!!g.frostOfficers;
   const crossing=arena&&g.marksmanArena;
-  const joined=crossing||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
-  const deck=crossing?o=>o.kind==='plat'&&o.arenaWalk:road;
+  const joined=ice||crossing||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
+  const deck=(ice||crossing)?o=>o.kind==='plat'&&o.arenaWalk:road;
   if(joined){
    for(const o of g.obstacles)if(deck(o))roadWorld.set(o,g);
    // The steepest switchback rises 14 in a run of 34. Meet each
    // tread within that run instead of extending across the lower trail.
-   ramps.push(...roads(g,deck,crossing ? .5 : .36))
+   ramps.push(...roads(g,deck,ice ? .85 : crossing ? .5 : .36,ice));
+   if(ice)g.frostOfficers.rampHeight=(x,z)=>sample(g,x,z,Infinity);
   }
   // Keep the original straight strips on the narrow watch, orchard and
   // granary stairs as well as areas outside the main network.
@@ -198,7 +205,9 @@ window.BFWalkGrades=(()=>{
    return o.h+o.deckPitch*Math.max(-extent,Math.min(extent,at));
   }
   const a=byHigh.get(o);if(!a)return o.h;
-  if(a.box)return under(a,x,z)?surface(a.box,x,z):o.h;
+  // In the footprint margin the capsule touches the sloping side before
+  // the center reaches the slab. Do not pull it straight up to the flat top.
+  if(a.box)return a.box.ice||under(a,x,z)?surface(a.box,x,z):o.h;
   const side=a.side==='z'?z:x;
   if(side<a.left||side>a.right)return o.h;
   const travel=a.sign*((a.axis==='x'?x:z)-a.start);

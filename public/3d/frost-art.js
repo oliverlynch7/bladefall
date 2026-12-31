@@ -139,11 +139,13 @@ export function updateFrost(w){
     if(g.visible&&roof&&!fps&&w.eye&&w.eye.y>roof.y0-30&&(!roof.underPlayerOnly||p.y<roof.y0-10)&&Math.abs(p.x-roof.x)<roof.w/2+180&&Math.abs(p.z-roof.z)<roof.d/2+230)g.visible=false;
     if(g.visible)for(const m of g.children){tris+=m.userData.tri;calls++}
   }
+  const tunnel=w.frostScene==='officers'&&meta?.camMode==='far'&&window.BFFrostOfficers.underBridge(p);
   const below=w.peaks&&window.BFSnowbound?.underAnchor(p);
   for(const f of a.fade){
     const o=f.o;
     const underRoof=o.roofShard&&p.y<o.h-50&&Math.abs(p.x-o.x)<o.w/2+90&&Math.abs(p.z-o.z)<o.d/2+230;
-    const hidden=!!(below&&o.overCave)||underRoof||window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
+    const deck=tunnel&&o.arenaWalk&&o.y0>p.y+41&&Math.abs(o.x-p.x)<o.w/2+238&&o.z-o.d/2<p.z+315;
+    const hidden=deck||!!(below&&o.overCave)||underRoof||window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;
   updateLocalLights(a,a.glows,p,300,800,low,false);
   const x=Math.round(p.x/250)*250,z=Math.round(p.z/250)*250,y=Math.round(p.y/200)*200,key=x+','+z+','+low+','+y;if(a.shadow!==key){a.sun.position.set(x-450,y+1200,z+500);a.sun.target.position.set(x,y,z);a.sun.target.updateMatrixWorld();a.shadow=key;window.__FROST_SHADOW_DIRTY=true;}

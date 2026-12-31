@@ -4,7 +4,7 @@ const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-f
 const paths={ridge:[[0,100,0],[235,52,58],[408,-133,120],[472,-301,180]],west:[[-600,520,0],[-356,285,40],[-600,0,100],[-600,-500,100],[-472,-685,130],[0,-740,160]],east:[[600,520,0],[715,231,67],[600,-80,180],[472,-301,180],[600,-520,180],[276,-587,160],[0,-740,160]],south:[[-600,520,0],[0,520,0],[600,520,0]],center:[[0,520,0],[0,100,0],[0,-180,76],[0,-488,160],[0,-740,160]],saddle:[[-600,-500,100],[-308,-375,138],[0,-488,160],[284,-444,174],[472,-301,180]]};
 const fields=['frostOfficer','offState','offClock','offSeq','offX','offZ','offY','offDX','offDZ','offRange','offTravel','offTwin','offAttack','offTurn','offFlankedSeq','yaw','y','h','r','boss','kind','label'];
 const alive=e=>!e.dead&&e.hp>0,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),busy=e=>alive(e)&&['wind','strike'].includes(e.offState);
-function floor(x,z,arena){let y=0;for(const p of arena.surfaces)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.y);return y;}
+function floor(x,z,arena){let y=Math.max(0,arena.rampHeight?.(x,z)??0);for(const p of arena.surfaces)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.y);return y;}
 function nav(arena,e,p){const nodes=arena.nodes,nearest=q=>nodes.reduce((best,n,i)=>Math.hypot(q.x-n[0],q.z-n[1])+Math.abs(q.y-n[2])*6<best.d?{i,d:Math.hypot(q.x-n[0],q.z-n[1])+Math.abs(q.y-n[2])*6}:best,{i:0,d:Infinity}).i;
  const start=nearest(e),end=nearest(p),dist=nodes.map(()=>Infinity),prev=[],used=new Set();dist[start]=0;for(let j=0;j<nodes.length;j++){let u=-1;for(let i=0;i<nodes.length;i++)if(!used.has(i)&&(u<0||dist[i]<dist[u]))u=i;if(u===end||u<0)break;used.add(u);for(const v of arena.edges[u]){const d=dist[u]+Math.hypot(nodes[u][0]-nodes[v][0],nodes[u][1]-nodes[v][1]);if(d<dist[v]){dist[v]=d;prev[v]=u;}}}
  if(!e._offRoute||e._offEnd!==end){const route=[end];let v=end;while(prev[v]!=null){v=prev[v];route.unshift(v);}e._offRoute=route;e._offEnd=end;}
@@ -90,7 +90,7 @@ function inAttack(e,p){if(!alive(e)||e.offState!=='strike'||!(e.offAttack>0)||p.
  return dy<65&&forward>=-r&&forward<=e.offTravel+r&&side<24+r;
 }
 function build({G,seg,plat,col,spawn}){const arena=G.frostOfficers={surfaces:[],nodes:[],edges:[]};G.haz=null;G.vertical=true;G._scapeTable='FROST_OFFICERS';seg(0,0,1760,1800);
- const surface=(x,z,y,w,d)=>{arena.surfaces.push({x,z,y,w,d});plat(x,z,y,w,d,{slab:24,checkpoint:true,arenaWalk:true});};
+ const surface=(x,z,y,w,d)=>{arena.surfaces.push({x,z,y:Math.round(y),w,d});plat(x,z,y,w,d,{slab:24,checkpoint:true,arenaWalk:true});};
  for(const p of Object.values(paths)){let prev=null;for(const q of p){let i=arena.nodes.findIndex(n=>n.every((v,k)=>v===q[k]));if(i<0){i=arena.nodes.push(q)-1;arena.edges[i]=[];}if(prev!=null){arena.edges[i].push(prev);arena.edges[prev].push(i);}prev=i;}
   for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/70,Math.abs(b[2]-a[2])/12));for(let i=0;i<=n;i++)surface(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,a[2]+(b[2]-a[2])*i/n,260,260);}}
  surface(-618,-270,100,334,540);surface(571,-290,180,324,393);surface(15,-711,160,682,257);
@@ -115,5 +115,8 @@ function draw({G,bx,ring},t){
  else if(e.frostOfficer==='shield'){ring(e.offX,y,e.offZ,strike?35+295*(1-e.offClock/.9):330,color,.9,1.7,e.offDX,e.offDZ);}
 
 }}
-const api={support,paths,fields,alive,busy,floor,nav,step,inAttack,build,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFrostOfficers=api;if(typeof module!=='undefined')module.exports=api;
+// Both doors occupy the same spot on different floors. Below the
+// northern shelf, route to the lower door and cut away the overhead deck.
+const underBridge=p=>!!p&&p.y<66&&p.z< -282;
+const api={underBridge,support,paths,fields,alive,busy,floor,nav,step,inAttack,build,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFrostOfficers=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

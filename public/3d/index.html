@@ -1104,7 +1104,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2508"></script>
+<script src="./expeditions.js?v=2510"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1120,7 +1120,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./field-focus.js?v=2440"></script>
 <link rel="stylesheet" href="./campaign-siege.css?v=2440">
 <script src="./campaign-siege.js?v=2501"></script>
-<script src="./siege-art.js?v=2489"></script>
+<script src="./siege-art.js?v=2510"></script>
 <script src="./steel.js?v=2450"></script>
 <script src="./archery.js?v=2451"></script>
 <script src="./traversal.js?v=2461"></script>
@@ -1244,7 +1244,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./walk-grades.js?v=2509"></script>
+<script src="./walk-grades.js?v=2510"></script>
 <script src="./campaign-geography.js?v=2483"></script>
 <script src="./campaign-district-data.js?v=2500"></script>
 <script src="./campaign-districts.js?v=2357"></script>
@@ -1268,9 +1268,9 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./prison-dungeons.js?v=2505"></script>
 <script src="./snowbound-peaks.js?v=2507"></script>
 <script src="./deep-ice-caves.js?v=2508"></script>
-<script src="./iron-machinery.js?v=2318"></script>
-<script src="./shift-change.js?v=2469"></script>
-<script src="./iron-halls.js?v=2481"></script>
+<script src="./iron-machinery.js?v=2510"></script>
+<script src="./shift-change.js?v=2510"></script>
+<script src="./iron-halls.js?v=2510"></script>
 <script src="./thunder-cliffs.js?v=2481"></script>
 <script src="./command-road.js?v=2472"></script>
 <script src="./castle-gates.js?v=2483"></script>
@@ -1302,10 +1302,10 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./frost-officers.js?v=2509"></script>
 <script src="./story-authority.js?v=2325"></script>
 <script src="./skill-surfaces.js?v=2330f"></script><script src="./skill-identity.js?v=2444"></script>
-<script src="./campaign-journey.js?v=2508"></script>
+<script src="./campaign-journey.js?v=2510"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2509"></script>
+<script src="./party-navigation.js?v=2510"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.509.0-officers';
+const VERSION3D='2.510.0-ironworks';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -1565,7 +1565,7 @@ const STORY={
     hollow:"The wind comes up the canyon like it's trying to leave.",
     keep:"Prisoners are still trapped behind these walls.",
     frost:"Cold this deep isn't weather. It's something refusing to move.",
-    ember:"The mountain's heat is escaping. The nightmare opened a way out.",
+    ember:"The Legion makes its weapons here. Workers are trapped inside.",
     abyss:"The sea stands between you and Sunspire Palace. Find a boat, and someone who knows these waters.",
     palace:"Sunspire once kept its knowledge above the world. Now the Hollowed Legion guards its doors.",
     castle:"The last gate. He is awake now — you woke him — and he has been waiting to be."
@@ -3646,7 +3646,7 @@ function briarReceive(request,actor,position){
  const millBusy=inBriar()&&['briar.water','briar.mill.reset'].includes(request?.event?.key)&&G.briarMill?.owner&&G.briarMill.owner!==actor;
  const r=gripBusy||winchBusy||millBusy?{changed:false,state:s}:BFStoryAuthority.apply(s,briarBook,request,{epoch:briarEpoch(),world:G,actor,position,alive:!!position&&!position.dead&&!position.downed&&(position.hp==null||position.hp>0),canInteract:actor!==briarId()||mode==='play'||!!backgroundMenuMode||mode==='inspection'&&request?.event?.key==='sc.code.fire'&&BFShipwreckShore.aiming(),npcs:G.storyNpcs||[],objects:briarObjects(),party,canReach:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
   if(r.changed){if(inShipwreck()&&request.event.type==='world'&&request.event.key==='sc.hull.release')G.shore.releaseAt=G.shore.clock;if(MP.active&&JSON.stringify(s.quests)!==JSON.stringify(r.state.quests))toast('Shared quest progress updated');journalNoticeSync();for(const [id,n]of Object.entries(r.state.notes))if(JSON.stringify(n)!==JSON.stringify(s.notes[id])){n.part=G.area;n.order=Math.max(r.state.revision,...Object.values(s.notes).map(n=>Number(n.order)||0))+1;}G.storyState=r.state;if(inBriar()&&request.event.type==='world'){if(request.event.key==='briar.water'){BFBriarJourney.grip(G,actor,position);if(actor===briarId())toast(G.briarMill.owner?'Walk to move the crate. '+controlHint('interact')+' releases it.':'Crate released.');}if(request.event.key==='briar.mill.reset')BFBriarJourney.reset(G,actor);}if(inSkyLibrary()&&request.event.type==='world'&&request.event.key==='sl.display.grip')BFSkyLibrary.grip(G,actor);if(inPrison()&&request.event.type==='world'&&request.event.key==='kd.lift.winch')BFPrison.grip(G,actor,position);briarSync();if(request.event.type==='hunt'){autosaveRun();persist();}if(request.event.type==='world'&&['home.bell.alarm','home.bell.cache'].includes(request.event.key))secureHomeBellProgress();
-  if(request.event.type==='world'&&!['sl.display.grip','kd.lift.winch','briar.water','briar.mill.reset','ff.heater','ff.reflect.3','ff.cave','ic.free'].includes(request.event.key)){
+  if(request.event.type==='world'&&!['sl.display.grip','kd.lift.winch','briar.water','briar.mill.reset','ff.heater','ff.reflect.3','ff.cave','ic.free','ih.workers','ih.handles','ih.cart'].includes(request.event.key)){
    const key=request.event.key,event=briarBook.events[key],notesChanged=JSON.stringify(s.notes)!==JSON.stringify(r.state.notes);
    if(notesChanged){const note=Object.entries(r.state.notes).filter(([id,n])=>JSON.stringify(n)!==JSON.stringify(s.notes[id])).at(-1)?.[1];if(note)toast('Journal updated · '+note.title);}
    const o=(G.storyObjects||[]).find(o=>o.key===key),puzzle=BFPuzzleFeedback.notice(event,s,r.state,o,request.event.id);
@@ -3885,7 +3885,7 @@ function buildGreatFurnace(){
 }
 function drawGreatFurnace(t){if(inGreatFurnace())BFGreatFurnace.draw({G,state:adventureStoryState(),bx},t);}
 function buildIronHalls(){
- BFIronHalls.build({G,seg:vseg,plat:vplat,spawn:spawnEnemy});BFShift.install(G);
+ BFIronHalls.build({G,seg:vseg,plat:vplat,spawn:spawnEnemy,ground:floorAt});BFShift.install(G);
  Object.assign(G.storyObjects.find(o=>o.key==='ih.workers'),{blockedLabel:'Clear the station guards first',blockedText:'The guards still control the shelter door.'});
  briarPending=null;G._storyEpoch=null;briarEpoch();briarSync();
 }
@@ -4926,7 +4926,7 @@ function questUpdate(){
     if(!qs.length && !secret && !discoveredOptionalTasks().length){ el.classList.add('hide'); return; }
     rows=qs.map(q=>{ const c=Math.min(q.n||1,G.qs[q.id]||0), done=questDone(q);
       return qrow(done,done?'☑':'☐',q.d,(q.k==='survive'||q.k==='hunt'||q.n>1)?questProgressText(q):null); }).join('');
-    if(areaClear()&&G.portal) rows+=qrow(false,eventIcon('event-secret-rift'),G.zone===0?(G.area===0?'Lead the wagons into Black Woods':'Follow the road to Bellbridge Gate'):G.area===0?'Follow the lanterns to '+Z.areas[1].name:inIceCaves()?BFIceCaves.quest(adventureStoryState(),G):'Cross the lit threshold to face the guardian',null);
+    if(areaClear()&&G.portal) rows+=qrow(false,eventIcon('event-secret-rift'),G.zone===0?(G.area===0?'Lead the wagons into Black Woods':'Follow the road to Bellbridge Gate'):inIronHalls()?BFIronHalls.quest(adventureStoryState(),G):G.area===0?'Follow the lanterns to '+Z.areas[1].name:inIceCaves()?BFIceCaves.quest(adventureStoryState(),G):'Cross the lit threshold to face the guardian',null);
     rows+=secretRow;
     sig='z'+Z.id+G.area+'|'+(G.rescue&&!G.rescue.escaped?BFHomeRescue.goal(G.rescue):'')+'|'+(inBriar()?(G.storyState?.revision||0):'')+'|'+qs.map(q=>Math.min(q.n||1,G.qs[q.id]||0)+'/'+(q.n||1)).join(',')+'|'+(G.portal?'portal':'closed')+(secret?'|secret':''); }
   const active=discoveredOptionalTasks().filter(m=>!m.done);

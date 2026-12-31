@@ -11,7 +11,7 @@ function install(g){
  const add=(key,label,x,z,y)=>g.storyObjects.push({key,label,x,y,z,range:101,kind:'shift'});
  const apron=g.area===0?[-1440,-1604,160,434,352]:[0,-6860,260,850,208];
  const [x,z,h,w,d]=apron;
- g.obstacles.push({x,z,h,w,d,kind:'plat',y0:h-19,slab:19,shift:true,invisible:true});
+ g.obstacles.push({x,z,h,w,d,kind:'plat',y0:h-19,slab:19,shift:true,shiftApron:g.area===0,invisible:true});
  g._obsDirty=true;
  if(g.area===0){
   // The cot beside the old shelter must leave a full walking lane to both posts.

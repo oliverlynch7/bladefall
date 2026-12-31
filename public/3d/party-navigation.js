@@ -115,8 +115,9 @@ function target(g,aimYaw){
   const level=i['ic.lock.level']||0,key=level>=3||f['ic.lock.frozen']&&level!==2?'ic.lock.reset':f['ic.lock.frozen']?'ic.lock.3':level<2?'ic.lock.1':'ic.lock.2',o=obj(key);
   if(o)t={...o,clueId:'ic.lock',navLabel:key==='ic.lock.1'?'Spring pump':key==='ic.lock.2'?'Floating platform':key==='ic.lock.reset'?'Overflow sluice':'Far drain'};
  }
- if(g.zone===4&&g.area===0&&f['ih.cart']&&!f['ih.line.open']){
-  const z=g.iron?.sledZ??-3780;t={x:0,z:z+105,y:100,clueId:'ih.order',navLabel:'Push the scrap sled'};
+ if(g.zone===4&&g.area===0&&f['ih.workers.safe']&&f['ih.cart']&&!f['ih.line.open']){
+  const z=g.iron?.sledZ??-3780,behind=Math.abs(g.p.x)<90&&g.p.z>=z+48&&g.p.z<=z+120;
+  t={x:0,z:behind?z:z+100,y:100,clueId:'ih.order',navLabel:behind?'Push toward the gear':'Behind the scrap sled'};
  }
  // Only point to guards that actually block this required interaction.
  const guards={

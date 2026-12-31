@@ -20,6 +20,21 @@ function install(g){const a=entry(g);if(!a)return;g.obstacles=g.obstacles.filter
  });}
 function nearestStep(g,points,goalIndex){let best=Infinity,index=0;for(let i=0;i<=goalIndex;i++){const q=points[i],d=Math.hypot(q[0]-g.p.x,q[1]-g.p.z)+Math.abs(q[2]-g.p.y)*4;if(d<best){best=d;index=i;}}return {index,d:best};}
 function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=g.p;
+ if(g.zone===4&&g.area===0&&g.iron&&p&&f['ih.line.open']&&f['ih.cart']){
+  // The drive stays solid. Step clear on either side, pass the teeth,
+  // then meet the center of the narrow deck before the floor ends.
+  const side=p.x<0?-1:1;
+  const via=(x,z,navLabel)=>({...t,x,z,y:100,journeyVia:true,navLabel});
+  if(p.z<=-4190&&p.z> -4500&&Math.abs(p.x)<420){
+   if(p.z> -4330&&Math.abs(p.x)<113)return via(side*155,-4300,'Go around the sled');
+   return via(side*148,-4540,'Pass the gear');
+  }
+  if(p.z<=-4500&&p.z> -4990&&Math.abs(p.x)<420){
+   if(Math.abs(p.x)>125)return via(0,-4550,'Cart bridge');
+   return via(0,-5060,'Cross the cart bridge');
+  }
+  return {...t,navLabel:p.z> -4190?'Return to the cart bridge':'Great Furnace'};
+ }
  if(g.zone===4&&g.area===1&&g.furnace&&p){
   if(f['gf.access']&&!f['gf.martin.met']&&p.z> -1670)return {...t,x:0,z:-1750,y:120,navLabel:'Cross the gatehouse'};
   if(f['gf.martin.met']&&!f['gf.passage']&&p.x> -590)return {...t,x:-700,z:-2700,y:120,navLabel:'Factory floor'};

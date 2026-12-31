@@ -75,8 +75,14 @@ function draw(g,kit,still,low){
    case 'sluice':{
     for(const i of [-1,1]){
      const X=x+i*345;
-     dab(wood,iron,X,y+28,z,34,26,132);
-     for(let j=-1;j<=1;j++)dab(glint,hot,X,y+31,z+j*78,36,15,17);
+     // Recess the channel mouths into the floor. This is a walkway
+     // across a live stream, including the approach to the shelter.
+     dab(wood,dark,X,y+1,z,29,1.5,116);
+     for(const side of [-1,1])dab(wood,bronze,X+side*26,y+3,z,3,2,116);
+     for(let j=-4;j<=4;j++){
+      dab(wood,iron,X,y+3,z+j*25,24,2,5);
+      if(j<4)dab(glint,hot,X,y+2.5,z+j*25+12,20,1,4);
+     }
     }
     break;
    }

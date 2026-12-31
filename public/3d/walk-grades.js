@@ -39,6 +39,8 @@ window.BFWalkGrades=(()=>{
  function road(o){
   // Snowbound rooms have tapered ends built from thin adjacent slices.
   // They are part of the landing, even when narrower than a normal road.
+  // The siding has its own rail art. Grade the apron but leave the separate moving machinery alone.
+  if(o.shiftApron)return true;
   const landing=o.mountainPath&&o.roomPlan!=null;
   return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&(landing||o.w>=82&&o.d>=82)&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||

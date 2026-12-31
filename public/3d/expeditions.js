@@ -178,6 +178,7 @@ function graph(r,bridge,yard){
  // Grant and the arrow post share a court south of the locked gate.
  if(r.i===4)roads.push({points:[[-300,-160,0],[-65,-165,0],[339,-170,20],[410,-220,23]]});
  if(r.i===7&&bridge)roads.push({points:[[0,-3780,180],[0,-4450,180]]});
+ if(r.i===8&&bridge)roads.push({points:[[0,-4550,100],[0,-5060,100]]});
  if(r.i===14&&bridge)roads.push({points:r.paths.bridge});
  for(const line of roads){
   const ps=line.points;
@@ -230,7 +231,7 @@ function guide(g,t){
   if(!f['hp.bridge']&&f['hp.weight.open']&&root.BFHollowCliffs.cartProgress(g)<1)return null;
  }
  if(r.i===15||t.journeyVia||gap(t,p)<310||t.clueId&&gap(p,t)<590)return t;
- const bridge=r.i===2?!!f['hp.bridge']:r.i===7?!!f['ic.lock.open']:r.i===14?!!f['cg.bridge.open']:false;
+ const bridge=r.i===2?!!f['hp.bridge']:r.i===7?!!f['ic.lock.open']:r.i===8?!!(f['ih.cart']&&f['ih.line.open']):r.i===14?!!f['cg.bridge.open']:false;
  // Above the first bracket use the authored signal point, not a road underneath it.
  const yard=!!(r.i===3&&g.canyon&&f['lc.rescue']&&p.z< -1200&&root.BFLostCanyon?.yardLanes);
  if(yard&&(p.y>=45||t.y>=45))return t;

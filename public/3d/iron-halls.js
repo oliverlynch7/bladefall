@@ -12,13 +12,28 @@ const paths={
   transfer:[[-1730,-2770,160],[-1320,-2450,245],[-900,-2320,300],[-140,-2320,300],[440,-2460,300]]
 };
 const f=(s,id)=>!!s.flags[id],ready=s=>f(s,'ih.line.open')&&f(s,'ih.cart');
-const quest=(s,G)=>!f(s,'ih.flint.met')?'Speak to Flint in the receiving yard':!f(s,'ih.workers.safe')?'Clear the station guards, then open the worker shelter':!f(s,'ih.handles')?'Take the western stores route and recover insulated handles':!f(s,'ih.cart')?'Fit the handles to the service cart beside Jack':!f(s,'ih.line.open')?BFIronMachinery.task(G||{iron:{}},s):'Cross the repaired cart bridge into the Great Furnace';
-function status(G){return {guards:G.enemies.filter(e=>e.ironGuard&&!e.dead&&e.hp>0).length,clock:G.iron.clock,workersT:G.iron.workersT,sledZ:G.iron.sledZ,sledHitCycle:G.iron.sledHitCycle??null};}
-const available=(key,G,remote)=>key!=='ih.workers'||!(remote||status(G)).guards;
-function build({G,seg,plat,spawn}){
+function quest(s,G){
+ if(ready(s))return G?.p?.z<=-5050?'Follow the ramp to the Great Furnace':'Cross the cart bridge to the Great Furnace';
+ if(!f(s,'ih.flint.met'))return 'Speak to Flint in the receiving yard';
+ if(!f(s,'ih.workers.safe')){
+  const left=G?.iron?(G.iron.remote?.guards??guardCount(G)):null;
+  return left==null?'Clear the station guards':left?'Defeat the station guards ('+left+' left)':'Open the shelter beside the workers';
+ }
+ if(!f(s,'ih.handles'))return 'Find the insulated handles in the western stores';
+ if(!f(s,'ih.cart'))return 'Fit the handles to the cart brake near Jack';
+ return BFIronMachinery.task(G,s);
+}
+function guardCount(G){
+ let left=0;
+ for(const e of G.enemies)if(e.ironGuard&&!e.dead&&e.hp>0)left++;
+ return left;
+}
+function status(G){return {guards:guardCount(G),clock:G.iron.clock,workersT:G.iron.workersT,sledZ:G.iron.sledZ,sledHitCycle:G.iron.sledHitCycle??null};}
+const available=(key,G,remote)=>key!=='ih.workers'||!(remote?.guards??guardCount(G));
+function build({G,seg,plat,spawn,ground}){
  for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
  Object.assign(G,{haz:null,canyonWind:null,thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,bonusPortal:null,bonusActive:false,vertical:true});
- G.iron={clock:0,workersT:0,walks:{},steam:0,sledZ:BFIronMachinery.startZ};G.areaName='Emberdeep · Iron Halls';G.campaignLayout={revision:2011,zone:'ember',area:0};
+ G.iron={ground,clock:0,workersT:0,walks:{},steam:0,sledZ:BFIronMachinery.startZ};G.areaName='Emberdeep · Iron Halls';G.campaignLayout={revision:2011,zone:'ember',area:0};
  const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:28,checkpoint:true});
  for(const [id,p]of Object.entries(paths)){const walk=[];for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/90,Math.abs(b[2]-a[2])/14));for(let i=0;i<=n;i++){const q=a.map((v,k)=>v+(b[k]-v)*i/n);floor(q[0],q[1],q[2],id==='blank'?180:260,id==='blank'?180:260);walk.push(q);}}G.iron.walks[id]=walk;}
  for(const [name,x,z,y,w,d]of [['Receiving Yard',0,200,100,1150,850],['Worker Station',0,-1400,100,950,750],['Worker Shelter',-600,-1730,100,600,420],['Western Stores',-1790,-2630,160,780,800],['Seized Work',1840,-3120,400,450,470],['Service Cart',0,-3520,100,1000,640],['Machine Controls',0,-4080,100,850,650],['Casting Floor',-1240,-4520,100,680,660],['Furnace Approach',0,-5940,180,850,750]]){floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,monsters:[],encounter:false,cleared:true});}
@@ -32,21 +47,44 @@ function build({G,seg,plat,spawn}){
  for(const [x,z,y,w,h]of [[0,-430,100,650,430],[0,-1400,100,940,570],[0,-3470,100,920,640],[0,-5960,180,850,620]])G.deco.push({kind:'forgeFrame',x,z,y0:y,w,d:65,h});
  for(const [x,z,y]of [[-420,0,100],[400,350,100],[-1800,-2490,160],[-1980,-2770,160],[-680,-1820,100],[300,-3670,100]])G.deco.push({kind:'forgeCrates',x,z,y0:y,w:95,d:80,h:70});
  for(const [x,z,y]of [[-430,-1080,100],[660,-2530,60],[-2020,-2370,160],[-260,-4220,100],[350,-5780,180]])G.deco.push({kind:'forgeLamp',x,z,y0:y,w:30,d:30,h:140});
- G.storyNpcs=[{id:'flint',name:'Flint',x:-120,z:160,y:100},{id:'jack',name:'Jack',x:-220,z:-3550,y:100}];G.ironWorkers=[0,1,2].map(i=>({id:'iron_worker'+i,name:'Worker',x:-120+i*115,z:-1510,y:100}));
- const obj=(key,label,x,z,y,kind)=>({key,label,x,z,y,kind});G.storyObjects=[obj('ih.workers','Open the worker shelter',-300,-1480,100,'shelter'),obj('ih.handles','Take the insulated handles',-1730,-2770,160,'handles'),obj('ih.cart','Fit the insulated handles to the cart brake',150,-3510,100,'cart'),obj('ih.blank','Recover Flint’s blade blank',1870,-3200,400,'blade'),obj('ih.plate','Read the machine plate',225,-4020,100,'plate'),obj('ih.mold','Open the cooled casting mold',-1310,-4710,100,'mold'),obj('ih.return','Lower the return steps',1110,-3740,80,'steps')];
+ G.storyNpcs=[{id:'flint',name:'Flint',x:-120,z:160,y:100},{id:'jack',name:'Jack',x:-220,z:-3550,y:100}];G.ironWorkers=[0,1,2].map(i=>({id:'iron_worker'+i,name:'Worker',x:-653,z:-1495-i*68,y:100}));
+ const obj=(key,label,x,z,y,kind)=>({key,label,x,z,y,kind});G.storyObjects=[obj('ih.workers','Open the worker shelter',-535,-1500,100,'shelter'),obj('ih.handles','Take the insulated handles',-1870,-2680,160,'handles'),obj('ih.cart','Fit the handles to the brake',-165,-3660,100,'cart'),obj('ih.blank','Recover Flint’s blade blank',1870,-3200,400,'blade'),obj('ih.plate','Read the machine plate',225,-4020,100,'plate'),obj('ih.mold','Open the cooled casting mold',-1310,-4710,100,'mold'),obj('ih.return','Lower the return steps',1110,-3740,80,'steps')];
  floor(0,-4090,100,900,960);
- G.iron.sledCollider={kind:'col',x:0,z:BFIronMachinery.startZ,w:132,d:88,h:180,ironSled:true};G.obstacles.push(G.iron.sledCollider);
+ G.iron.sledCollider={kind:'col',x:0,z:BFIronMachinery.startZ,w:132,d:88,h:180,ironSled:true,invisible:true};G.obstacles.push(G.iron.sledCollider);
  for(const [x,z,y]of [[300,100,100],[-640,-1810,103],[-898,-3130,100],[220,-3880,100]])G.healpads.push({x,z,y,r:31,charge:1,_acc:0});
  for(const [type,x,z,y,guard]of [['grunt',0,-650,100],['grunt',-90,-1420,100,true],['caster',200,-1550,100,true],['grunt',-290,-1710,100,true],['magmaskit',-680,-2150,100],['grunt',-650,-2730,100],['emberling',-1540,-2080,150],['grunt',-1900,-2650,160],['magmaskit',-1320,-3100,120],['caster',1010,-1970,280],['grunt',350,-2550,300],['emberling',1800,-2920,400],['grunt',-160,-3780,100],['caster',170,-4050,100],['magmaskit',-980,-4360,100],['grunt',130,-5620,170]]){const e=spawn(type,x,z,false);e.y=y;e.ironGuard=!!guard;}
  for(const d of G.deco)d.c=d.c||'#685744';for(const w of G.walls)w.c='#443d36';
  G.bounds={minX:-2440,maxX:2410,minZ:-6450,maxZ:850};G.progressEnd=-6250;G.startPos={x:0,z:390,y:100};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-6200,y:180};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }
-function actors(G,s){const t=Math.min(1,G.iron.workersT/5);for(const [i,n]of G.ironWorkers.entries()){const end=f(s,'ih.line.open'),safe=f(s,'ih.workers.safe'),x=-120+i*115;n.x=safe?x+(-650+i*100-x)*t:x;n.z=safe?-1510-130*t:-1510;n.walking=safe&&t<1;n._yaw=-Math.PI/2;n.y=100;if(end)n._yaw=Math.PI;}}
+// Wait on the dry side of the molten channel. File past the crane
+// before turning into the shelter, on the same clock for host and guests.
+function actors(G,s){
+ const safe=f(s,'ih.workers.safe'),t=safe?Math.min(1,G.iron.workersT/5):0;
+ for(const [i,n]of G.ironWorkers.entries()){
+  const distance=395*t+i*68,turn=Math.max(0,distance-395);
+  n.z=-1495-Math.min(395,distance);
+  n.x=-653+80*Math.max(0,Math.min(1,(distance-145)/105))+turn;
+  n.walking=safe&&t<1;
+  n._yaw=n.walking?(turn?Math.PI/2:Math.PI):!safe?Math.PI/2:0;
+  // The turnout includes flat treads as well as graded faces. Cache
+  // only settled positions, after the area's walk surfaces are built.
+  if(G.iron.ground&&G.obstacles.grades&&n._shelterT!==t){
+   const h=G.iron.ground(n.x,n.z,0,118);
+   if(Number.isFinite(h))n.y=h;
+   n._shelterT=t;
+  }
+ }
+}
 function sync({G,state:s,plat,openWay,toast,sound}){const k=G.iron;BFIronMachinery.sync(G,s);
+ // Retire obsolete prompts only. Discovered notes stay in the Journal.
+ if(f(s,'ih.workers.safe'))root.BFJournalNotice?.queue.dismiss('ih.main');
+ if(f(s,'ih.flint.met')&&available('ih.workers',G,k.remote))root.BFJournalNotice?.queue.dismiss('inspect.ih.workers');
+ if(f(s,'ih.handles'))root.BFJournalNotice?.queue.dismiss('inspect.ih.cart');
+ if(f(s,'ih.line.open'))for(const id of ['ih.order','inspect.ih.mold'])root.BFJournalNotice?.queue.dismiss(id);
  const note=s.notes?.['ih.order'];if(note){note.title='Stop the weapon line';note.text='Push the scrap sled from behind along the track. The floor flashes before the hammer falls. If it hits the sled, wait for the strike and push again. Jam the drive gear to stop the line.';}
  if(f(s,'ih.cart')&&!k.cart){k.cart=true;k.cartVisual=0;for(let i=0;i<=9;i++)plat(0,-4430-i*70,100,270,150,{slab:28,checkpoint:true});}
  if(f(s,'ih.return')&&!k.return){k.return=true;for(let i=0;i<=9;i++)plat(1110-i*70,-3740,80+i*2,180,190,{slab:25,checkpoint:true});}
- for(const [id,msg]of [['ih.workers.safe','The workers move into shelter. The station can now be shut down safely.'],['ih.handles','Insulated handles recovered. Fit them to the cart ahead; Jack can help too.'],['ih.cart','The repaired cart locks across the gap. Its deck is now a bridge.'],['ih.plate','Push the scrap sled from behind. The floor flashes before the hammer falls.'],['ih.line.open','The sled jams the gear. The weapon line stops and the casting molds cool.'],['ih.blank','Flint’s blade blank recovered. Return it to him in the receiving yard.'],['ih.mold','The mold opens. A Rift Shard was caught beneath the scrap.'],['ih.return','Return steps lowered to the service-cart junction.']])if(f(s,id)&&!k[id]){k[id]=true;toast?.(msg);}
+ for(const [id,msg]of [['ih.workers.safe','The workers are heading to safety.'],['ih.handles','Insulated handles found. Take them to Jack’s cart.'],['ih.cart','The cart now spans the gap.'],['ih.plate','Push the scrap sled from behind. The floor flashes before the hammer falls.'],['ih.line.open','The weapon line has stopped. The casting molds are cool.'],['ih.blank','Flint’s blade blank recovered. Return it to him in the receiving yard.'],['ih.mold','The mold opens. A Rift Shard was caught beneath the scrap.'],['ih.return','Return steps lowered to the service-cart junction.']])if(f(s,id)&&!k[id]){k[id]=true;toast?.(msg);}
  actors(G,s);if(ready(s)){G.qs['ih.halls']=1;openWay();}}
 function phase(clock,i){const t=(clock+i*2.5)%5.5;return {warn:t>=2.6&&t<4,hit:t>=4&&t<4.35,t};}
 function tick({G,state:s,host,players,complete,toast,hurt},dt){const k=G.iron;k.clock+=dt;k.steam=Math.max(0,k.steam-dt);if(k.cart&&k.cartVisual<1)k.cartVisual=Math.min(1,k.cartVisual+dt/1.4);if(f(s,'ih.workers.safe'))k.workersT=Math.min(5,k.workersT+dt);actors(G,s);BFIronMachinery.tick({G,state:s,host,players,complete,toast,hurt},dt);const p=G.p;if(!f(s,'ih.line.open'))for(let i=0;i<2;i++){const h=phase(k.clock,i),seq=Math.floor((k.clock+i*2.5)/5.5);if(h.hit&&Math.abs(p.x-900)<100&&Math.abs(p.z-(-2190-i*320))<75&&Math.abs(p.y-300)<30&&k['hit'+i]!==seq){k['hit'+i]=seq;hurt?.(Math.max(5,p.maxHp*.09),{x:900,z:-2190-i*320,name:'forge hammer'});}}}

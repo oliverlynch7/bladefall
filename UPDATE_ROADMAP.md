@@ -4832,3 +4832,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.509.0-officers
 - Frostfell. Smoothed the paths and the transitions onto both shelves in the Hollowed Officers arena. Kept the overhead camera clear under the bridge. The compass and tactical display follow the same living officer, and the exit points back to Bellbridge.
 - 138 local checks passed. Tested movement in both directions, focus changes, normal damage with the player protected, the locked and open exits, the Emberdeep unlock and an earlier save.
+
+## 2026-12-30 · 2.510.0-ironworks
+- Emberdeep. Keep the workers clear of molten iron, guide the rescue and cart repair in order, and carry directions around the jammed sled to the Great Furnace. Fixed the step at the western siding and exposed the moving machine and controls.
+- 144 local checks passed. Verified the guard lock, optional crane, both sides of the gear, a hammer setback and recovery, freight arrival and the handoff to Foreman Pike in an isolated browser.

@@ -4872,3 +4872,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.519.0-guardian
 - In the Marble Colossus fight, the marker leads to the screen handle and steps aside when you can use it. The west roof still takes you to the wrist. The prompts distinguish a gold screen from a spent one.
 - Smoothed the rising street, roofs, central stairs and side galleries. After victory, the guide uses the side ramps to reach the Sunspire Orb. Opened the sight line above its door.
+
+## 2026-12-31 · 2.520.0-duskmoor
+- At the Castle Gates, follow the west yard to the broken drain. The arrow stays on the intended landing during a jump. Releasing the brake guides you back up the walkway to the bridge wheel. The slopes on the way to the wagon, the walkway and the drawbridge are smoother.
+- The tracker now asks for the next missing disguise piece. You can still read the optional notices or ring the challenge bell. In the fight, the wheel marker waits for all three waves and guides you past the broken edge of the gate to the causeway. See the [Castle Gates plan](public/design/campaign-geography/castle-gates.svg).

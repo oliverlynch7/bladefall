@@ -399,6 +399,56 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def gates_plan():
+    """Draw the Castle Gates from the same roads and controls used in play."""
+    import subprocess
+    code = """const m=require('./public/3d/castle-gates.js'),n=require('./public/3d/command-road.js');
+    const g={p:{}};m.build({G:g,plat(){},spawn(){return {}}});n.install(g,{});
+    console.log(JSON.stringify([m.paths,g.castleGates.drainSteps,g.storyNpcs.concat(g.storyObjects),g.castleGates.column.roads]))"""
+    ways, steps, objects, road = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    amber, sky, mint, red = '#ffd179','#8ad6ff','#74e3c0','#ff998c'
+    page=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="system-ui" fill="#eff5fa">',
+          '<rect width="1050" height="820" fill="#101f30"/>',
+          '<text x="43" y="55" font-weight="bold" font-size="30">Castle Duskmoor  /  The Castle Gates</text>']
+    def note(x,y,c,s,size=16):
+        page.append(f'<text x="{x}" y="{y}" fill="{c}" font-size="{size}">{s}</text>')
+    def line(points,c,w):
+        xy=' '.join(f'{x},{z}' for x,z,*_ in points)
+        page.append(f'<polyline points="{xy}" stroke="{c}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+    page.append('<g transform="translate(250,712) scale(.078)">')
+    for r in road:
+        page.append(f'<rect x="{r["x"]-r["w"]/2}" y="{r["z"]-r["d"]/2}" width="{r["w"]}" height="{r["d"]}" fill="#506981"/>')
+    for name, points in ways.items():
+        if name=='drain':
+            points=points[:2]
+        line(points, sky if name=='bridge' else '#4c6984' if name in ('roof','store','returnStore','buttress','catchReturn','rampart') else '#7eb5ab', 172)
+    line(ways['drain'][1:],amber,23)
+    for x,z,h in steps:
+        page.append(f'<rect x="{x-53}" y="{z-53}" width="106" height="106" fill="{sky}"/>')
+    for o in objects:
+        c = red if o.get('key') in ('cg.signal','cg.break','cg.release') else amber
+        page.append(f'<circle cx="{o["x"]}" cy="{o["z"]}" r="58" fill="{c}"/>')
+    page.append('</g>')
+    for y,t in [(109,'Tower'),(150,'Signal'),(288,'Inner gate'),(342,'Cross'),(429,'Drawbridge'),(491,'Bell post'),(569,'Supply yard'),(647,'Roland'),(759,'Landing')]:
+        note(316,y,sky,t)
+    note(495,120,amber,'01   From the shore',21)
+    note(495,154,mint,'Climb the switchback to Roland in the repair yard.')
+    note(495,182,mint,'Follow the west road past the wash to the bell post.')
+    note(495,247,amber,'02   Below the bell',21)
+    note(495,281,mint,'Descend the drain. Jump the gaps to the brake.')
+    note(495,309,mint,'Only its release lowers the walkway back to the wheel.')
+    note(495,374,amber,'03   Two ways past the gate',21)
+    note(495,408,mint,'Take the helmet, coat and papers to Roland.')
+    note(495,436,mint,'Optional notices give clues for Captain Cross.')
+    note(495,464,red,'Or ring the challenge bell and fight three waves.')
+    note(495,492,mint,'The court wheel opens after the final wave.')
+    note(495,557,amber,'04   The causeway',21)
+    note(495,591,mint,'Pass the barricades. A disguise skips the reserve.')
+    note(495,619,mint,'Clear the signal guard, then cut the relay at the north end.')
+    note(495,647,mint,'Follow the broken standard to the Long Ascent.')
+    note(495,747,sky,'North is up. Side paths and the high roof are optional.')
+    (OUT/'castle-gates.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
 def hall_plan():
     """Separate the upper wrist approach from the three ground controls."""
     import subprocess
@@ -721,6 +771,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--gates']:
+        gates_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--hall']:
         hall_plan()
         sys.exit(0)
@@ -740,6 +793,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    gates_plan()
     hall_plan()
     gallery_plan()
     courtyard_plan()

@@ -1104,7 +1104,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2517"></script>
+<script src="./expeditions.js?v=2520"></script>
 <script src="./road-legacy.js?v=2479"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1244,7 +1244,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./walk-grades.js?v=2519"></script>
+<script src="./walk-grades.js?v=2520"></script>
 <script src="./campaign-geography.js?v=2483"></script>
 <script src="./campaign-district-data.js?v=2500"></script>
 <script src="./campaign-districts.js?v=2357"></script>
@@ -1272,8 +1272,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./shift-change.js?v=2512"></script>
 <script src="./iron-halls.js?v=2510"></script>
 <script src="./thunder-cliffs.js?v=2515"></script>
-<script src="./command-road.js?v=2472"></script>
-<script src="./castle-gates.js?v=2483"></script>
+<script src="./command-road.js?v=2520"></script>
+<script src="./castle-gates.js?v=2520"></script>
 <script src="./last-hall.js?v=2473"></script>
 <script src="./long-ascent.js?v=2481"></script>
 <script src="./final-king.js?v=2485"></script>
@@ -1295,8 +1295,8 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./furnace-colossus.js?v=2513"></script>
 <link rel="stylesheet" href="./journal-notice.css?v=2201">
 <script src="./journal-notice.js?v=2481"></script>
-<script src="./puzzle-feedback.js?v=2508"></script>
-<script src="./journal-clues.js?v=2517"></script>
+<script src="./puzzle-feedback.js?v=2520"></script>
+<script src="./journal-clues.js?v=2520"></script>
 <script src="./music-score.js?v=2293"></script>
 <script src="./fallen-encounter.js?v=2506"></script>
 <script src="./frost-officers.js?v=2509"></script>
@@ -1305,7 +1305,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2510"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2519"></script>
+<script src="./party-navigation.js?v=2520"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.519.0-guardian';
+const VERSION3D='2.520.0-duskmoor';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6638,6 +6638,7 @@ function loadArea(){
     if(inShipwreck())BFShipwreckShore.settle(G,floorAt);
     if(inPalaceCourtyard())BFPalaceCourtyard.settle(G,floorAt);
     if(inSkyLibrary())BFSkyLibrary.settle(G,floorAt);
+    if(inCastleGates())BFCastleGates.settle(G,floorAt);
     if(inGreatFurnace())BFGreatFurnace.settle(G,floorAt);BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});if(!inShipwreck())BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);window.BFFieldLife?.install(G,floorAt);}
   G.croftRepairs=inBriar()&&meta.zoneDone?.outskirts&&!MP.active?(meta.zoneDone.castle?4:meta.zoneDone.ember?3:meta.zoneDone.keep?2:1):0;
   if(G.croftRepairs){

@@ -70,7 +70,17 @@ function target(g,aimYaw){
  case '5:1':t=first([['tc.approach','tc.approach']]);break;
  case '6:0':t=!f['pc.met']?npc('grace'):!f['pc.clamp']?obj('pc.clamp'):!f['pc.court']?obj('pc.water'):!f['pc.west']&&!f['pc.east']?nearest(['west','east'].flatMap(k=>['lower','upper'].map(route=>obj('pc.'+k+'.'+route)))):first([['pc.light.open','pc.mirror.note'],['pc.ready','pc.enter']]);break;
  case '6:1':t=first([['sl.access','@hugh'],['sl.ready','sl.release']]);break;
- case '7:0':t=f['cg.entry']?root.BFColumn?.target(g)||exit():f['cg.alarm']?obj('cg.release'):!f['cg.met']?npc('roland'):!f['cg.bridge.open']?obj(f['cg.catch.west']?'cg.bridge':'cg.catch.west'):!f['cg.disguise']?nearest(['coat','helmet','papers'].filter(k=>!(i['cg.'+k]>0)).map(k=>obj('cg.'+k)))||npc('roland'):npc('cross');break;
+ case '7:0':{
+  const k=root.BFCastleGates.next(s);
+  if(k==='road')t=g.castleGates?.column&&!f['cg.signal']?root.BFColumn.target(g):exit();
+  else t=k==='roland'||k==='cross'?npc(k):obj('cg.'+k);
+  // Do not flash the locked wheel between successive guard waves.
+  if(k==='release'&&g.castleGates){
+   const a=g.castleGates.remote||root.BFCastleGates.status(g);
+   if(a.wave<3&&!a.remaining)return null;
+  }
+  break;
+ }
  case '7:1':t=root.BFLastHall?.guide(g)||first([['la.lower','la.lower'],['la.upper','la.upper'],['la.summit','la.summit']]);break;
  }
  // While the bridge turns the tracker says to wait. An arrow across

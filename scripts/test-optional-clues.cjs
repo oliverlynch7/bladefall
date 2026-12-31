@@ -70,7 +70,7 @@ const P=require('../public/3d/prison-dungeons.js'),I=require('../public/3d/iron-
  ok('machine never requires read hint',!/^Read/.test(I.task(G,S.create())));
 }
 // Actual route guidance, including unread clues, never targets a reading prop.
-const ctx={window:{},console};ctx.window=ctx;vm.createContext(ctx);for(const f of ['party-navigation','campaign-journey'])vm.runInContext(fs.readFileSync('public/3d/'+f+'.js','utf8'),ctx);
+const ctx={window:{},console};ctx.window=ctx;vm.createContext(ctx);for(const f of ['castle-gates','party-navigation','campaign-journey'])vm.runInContext(fs.readFileSync('public/3d/'+f+'.js','utf8'),ctx);
 const inv=JSON.parse(fs.readFileSync('docs/art-validation/quest-mechanisms-20261019/campaign-inventory.json','utf8'));
 for(const [zone,area,flags]of [[1,0,{'hp.trail':true}],[3,0,{'ff.heater':true,'ff.part':true}],[3,1,{'ic.free':true,'ic.ellis.met':true,'ic.notes':true,'ic.ellis.lead':true}],[4,0,{'ih.flint.met':true,'ih.workers.safe':true,'ih.handles':true,'ih.cart':true}],[5,1,{}],[6,0,{'pc.met':true,'pc.clamp':true,'pc.court':true,'pc.west':true}],[6,1,{'sl.access':true}],[7,0,{'cg.met':true,'cg.bridge.open':true,'cg.disguise':true}]]){
  const objects=inv.find(r=>r.zone===zone&&r.area===area).objects;

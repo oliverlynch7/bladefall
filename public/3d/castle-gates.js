@@ -17,14 +17,49 @@ const paths={
 };
 const flagReady=s=>f(s,'entry');
 function status(G){return {wave:G.castleGates?.wave||0,remaining:G.enemies.filter(e=>e.castleWave&&!e.dead&&e.hp>0).length,supply:G.enemies.filter(e=>e.castleGuard==='supply'&&!e.dead&&e.hp>0).length,store:G.enemies.filter(e=>e.castleGuard==='store'&&!e.dead&&e.hp>0).length};}
-function quest(s,a={}){return f(s,'entry')?'Enter the tower when you are ready':f(s,'alarm')?(a.wave===3&&!a.remaining?'Raise the inner gate with the court wheel':'Break through the gate guard: wave '+(a.wave||1)+'/3'+(a.remaining?' · '+a.remaining+' left':'')):!f(s,'met')?'Find the repair yard above the western landing':!f(s,'bridge.open')?f(s,'catch.west')?'Return on the new walkway; turn the bridge wheel by the bell post':'Cross the broken drain and release the bridge brake':!f(s,'disguise')?'Recover a coat, helmet and papers for Roland — or confront Cross':'Speak to Captain Cross at the castle gate';}
+// Follow one piece at a time, even when a different one gets closer on a bend.
+const uniform=['helmet','papers','coat'];
+function next(s){
+ if(f(s,'entry'))return 'road';
+ if(f(s,'alarm'))return 'release';
+ if(!f(s,'bridge.open')&&f(s,'catch.west'))return 'bridge';
+ if(!f(s,'met'))return 'roland';
+ if(!f(s,'bridge.open'))return 'catch.west';
+ if(!f(s,'disguise'))return uniform.find(k=>!(s.items?.['cg.'+k]>0))||'roland';
+ return 'cross';
+}
+function quest(s,a={}){
+ switch(next(s)){
+  case 'road':return 'Enter the tower when you are ready';
+  case 'release':
+   if(a.remaining)return 'Defeat the gate guard · wave '+a.wave+'/3 · '+a.remaining+' left';
+   if(a.wave===3)return 'Raise the inner gate with the court wheel';
+   return 'Hold the court · wave '+((a.wave||0)+1)+'/3 approaching';
+  case 'roland':return f(s,'met')?'Take all three pieces back to Roland':'Talk to Roland in the repair yard';
+  case 'catch.west':return 'Jump across the broken drain to release the brake';
+  case 'bridge':return 'Cross the return walkway and turn the bridge wheel';
+  case 'helmet':return 'Find the helmet in the armor wash or challenge the guard across the bridge';
+  case 'papers':return 'Take the stamped papers beside the supply wagon';
+  case 'coat':return a.supply?'Defeat the supply patrol for the coat · '+a.supply+' left':'Pick up the coat in the supply yard';
+  default:return 'Speak to Captain Cross at the castle gate';
+ }
+}
+function settle(g,floor){
+ // Side paths rise underneath the pickups. Stay on this storey.
+ for(const o of [...g.storyObjects,g.p]){
+  if(o!==g.p&&!['cg.helmet','cg.papers','cg.personal','cg.break'].includes(o.key))continue;
+  const h=floor(o.x,o.z,0,o.y+40);
+  if(h>o.y&&h<=o.y+40)o.y=h;
+ }
+}
 function available(key,G,a){a=a||status(G);if(key==='cg.signal')return root.BFColumn.available(G);if(key==='cg.coat')return !a.supply;if(key==='cg.personal')return !a.store;if(key==='cg.release')return a.wave===3&&!a.remaining;return true;}
 function visualKey(s){return ['catch.west','bridge.open','entry','alarm','disguise','return'].map(k=>+f(s,k)).join('');}
 function build({G,plat,spawn}){
  for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
  Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[]});G.castleGates={wave:0,wait:0,bridgeT:0,returnT:0,bridgeSeen:false,bridgeDeck:false,drainReturn:false};
  const floor=(x,z,y,w,d,extra={})=>plat(x,z,y,w,d,{slab:38,checkpoint:true,...extra});
- const route=(ps,width=260,skip=-1)=>{for(let j=1;j<ps.length;j++){if(j===skip)continue;const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/95,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(...a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),width,width);}};
+ const route=(ps,width=260,skip=-1)=>{for(let j=1;j<ps.length;j++){if(j===skip)continue;const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/95,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(...a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),width,width,
+    ps===paths.rampart&&j===ps.length-1?{rampartFoot:true}:{});}};
  for(const [id,ps]of Object.entries(paths))if(id!=='bridge')route(ps,['roof','catchReturn'].includes(id)?145:id==='court'?380:260,id==='drain'?2:-1);
  const rooms=[['Western landing',0,510,0,660,500],['Repair yard',-850,-1010,120,900,660],['Armor wash',-1300,-1800,140,650,600],['Supply yard',840,-1880,120,1120,960],['Bell post',0,-2710,200,900,650],['Drain controls',-870,-3240,100,520,740],['Confiscation room',1810,-2520,220,680,820],['Gate court',0,-4530,280,1580,1500],['Tower entrance',0,-5530,280,750,580],['Hidden supply balcony',-1770,-3450,510,420,340]];
  for(const [name,x,z,y,w,d]of rooms){if(name!=='Drain controls')floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,encounter:false,cleared:true,monsters:[]});}
@@ -101,8 +136,36 @@ function build({G,plat,spawn}){
  for(const [type,x,z,y,guard]of [['grunt',1210,-1700,120,'supply'],['caster',1150,-2020,120,'supply'],['grunt',940,-1510,120,'supply'],['grunt',-1360,-1700,140],['royalarcanist',-1060,-2260,180],['grunt',1870,-2570,220,'store'],['caster',1710,-2720,220,'store'],['grunt',-840,-3310,100],['royalarcanist',-330,-4070,280]]){const e=spawn(type,x,z,false);Object.assign(e,{y,sx:x,sz:z,castleGuard:guard||null});}
  G.bounds={minX:-2530,maxX:2480,minZ:-6320,maxZ:1050};G.progressEnd=-5620;G.startPos={x:0,z:610,y:0};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-5590,y:280};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }
-function addBridgeDeck(G){if(G.castleGates.bridgeDeck)return;G.castleGates.bridgeDeck=true;for(let j=1;j<paths.bridge.length;j++){const a=paths.bridge[j-1],b=paths.bridge[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/95,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++){const p=a.map((v,k)=>k===2?Math.round((v+(b[k]-v)*i/n)/10)*10:v+(b[k]-v)*i/n),h=p[2];G.obstacles.push({kind:'plat',x:p[0],z:p[1],h,y0:h-38,w:260,d:260,slab:38,checkpoint:true,castleBridgeDeck:true});}}}
-function addDrainReturn(G){if(G.castleGates.drainReturn)return;G.castleGates.drainReturn=true;for(let i=1;i<=7;i++){const a=i/8,x=-700-260*a,z=-3000-430*a;G.obstacles.push({kind:'plat',x,z,h:104,y0:82,w:105,d:115,slab:22,checkpoint:true,castleDrainReturn:true});}}
+// Installed after the room grades. Register the new supports once.
+function addBridgeDeck(G){
+ const deck=G.castleGates;
+ if(deck.bridgeDeck)return;
+ deck.bridgeDeck=true;
+ for(let j=1;j<paths.bridge.length;j++){
+  const a=paths.bridge[j-1],b=paths.bridge[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/95);
+  for(let i=0;i<=n;i++){
+   const z=a[1]+(b[1]-a[1])*i/n,h=bridgeHeight(z);
+   G.obstacles.push({kind:'plat',x:0,z,h,y0:h-38,w:260,d:260,slab:38,checkpoint:true,castleBridgeDeck:true});
+  }
+ }
+ G._obsDirty=true;
+ root.BFWalkGrades?.build(G);
+}
+function bridgeHeight(z){return 200+Math.min(1,Math.max(0,(-z-3020)/300))*40;}
+function planks(each){
+ // Raise the center of the return above the offset coping stones.
+ for(let i=1;i<=8;i++){
+  const a=i/9,x=-700-260*a,z=-3000-430*a;
+  each(x,z,Math.max(104,Math.min(138,138-(Math.abs(z+3195)-48)*.27)));
+ }
+}
+function addDrainReturn(G){
+ if(G.castleGates.drainReturn)return;
+ G.castleGates.drainReturn=true;
+ planks((x,z,h)=>G.obstacles.push({kind:'plat',x,z,h,y0:h-22,w:118,d:96,slab:22,checkpoint:true,castleDrainReturn:true}));
+ G._obsDirty=true;
+ root.BFWalkGrades?.build(G);
+}
 function sync({G,state:s,openWay}){const c=G.castleGates;if(!c.bridgeSeen){c.bridgeSeen=true;c.bridgeT=f(s,'bridge.open')?1:0;c.returnT=f(s,'catch.west')?1:0;}if(f(s,'catch.west'))addDrainReturn(G);if(f(s,'bridge.open'))addBridgeDeck(G);for(const [flag,tag]of [['bridge.open','bridge'],['entry','gate']])if(f(s,flag))G.walls=G.walls.filter(w=>w.castleTag!==tag);G.storyNpcs=G.storyNpcs.filter(n=>n.id!=='cross'||!f(s,'alarm')||s.conversation?.npc==='cross');
  if(s.notes['cg.bridge'])s.notes['cg.bridge'].text=f(s,'bridge.open')?'The brake is free and the bridge is down. The gate court is ahead. Prepare with Roland, or use the challenge bell to fight through.':'The drain floor is broken below the bell post. Follow the offset stone ledges to the brake. It lowers a return walkway. The bridge wheel is beside the bell post.';
  if(s.notes['cg.catch.west']){s.notes['cg.catch.west'].title='Bridge brake released';s.notes['cg.catch.west'].text='The brake lowered a return walkway. Cross it and turn the wheel beside the bell post.';}
@@ -117,15 +180,19 @@ function shards(){return [{id:'CD-02',x:-1770,z:-3530,y:510}];}
 function draw({G,state:s,bx,ring},t){
  const released=f(s,'catch.west'),brake=G.storyObjects.find(o=>o.key==='cg.catch.west');
  if(brake){bx(brake.x,brake.y+35,brake.z,82,70,76,'#5d5960');bx(brake.x,brake.y+72,brake.z,64,10,80,'#9f9181');bx(brake.x+(released?23:-23),brake.y+98,brake.z,14,50,14,released?'#cbb684':'#7b5961');ring(brake.x,brake.y+80,brake.z,23,released?'#e4d29f':'#9a7580');}
- if(released)for(let i=1;i<=7;i++){const a=i/8,x=-700-260*a,z=-3000-430*a,drop=(1-G.castleGates.returnT)*55;bx(x,112+drop,z,103,12,112,'#81776d');for(const side of [-1,1])bx(x+side*45,120+drop,z,7,8,110,'#cfb789');}
+ if(released)planks((x,z,h)=>{
+  const y=h+(1-G.castleGates.returnT)*55;
+  bx(x,y-5,z,116,12,46,'#81776d');
+  for(const side of [-1,1])bx(x+side*53,y+2,z,7,5,46,'#cfb789');
+ });
  const down=G.castleGates.bridgeT??(f(s,'bridge.open')?1:0);
  if(!f(s,'bridge.open')){for(let i=-4;i<=4;i++){bx(i*46,298,-3000,17,150,23,'#4d505a');bx(i*46,296,-2983,7,16,8,'#b29a75');}for(const y of [228,368])bx(0,y,-3000,436,16,31,'#77717a');}
- for(let j=0;j<11;j++){const z=-3050-j*70,deckY=200+Math.min(1,Math.max(0,(-z-2780)/470))*40,lift=(1-down)*(11-j)*25;
-  bx(0,deckY+9+lift,z,282,14,58,'#807b83');for(const side of [-1,1]){bx(side*137,deckY+14+lift,z,10,20,58,'#b6a188');bx(side*130,deckY+35+lift,z,7,42,8,'#6e7077');}
+ for(let j=0;j<11;j++){const z=-3050-j*70,deckY=bridgeHeight(z-130),lift=(1-down)*(11-j)*25;
+  bx(0,deckY-5+lift,z,282,14,58,'#807b83');for(const side of [-1,1]){bx(side*137,deckY+14+lift,z,10,20,58,'#b6a188');bx(side*130,deckY+35+lift,z,7,42,8,'#6e7077');}
  }
  for(const o of G.storyObjects){if(root.BFCampaignObjects?.drawn(o))continue;if(o.kind==='brake'||s.flags['event.'+o.key]||o.key==='cg.release'&&!f(s,'alarm')||o.key==='cg.break'&&(f(s,'alarm')||f(s,'entry')))continue;const y=o.y;if(o.key==='cg.bridge'){bx(o.x,y+20,o.z,112,40,82,'#55535e');for(const side of [-1,1])bx(o.x+side*43,y+64,o.z,15,82,18,'#867b75');bx(o.x,y+69,o.z,86,28,25,'#666773');ring(o.x,y+93,o.z,35,'#d6bb83');for(const dx of [-24,0,24])bx(o.x+dx,y+73,o.z+21,8,8,7,'#d6bb83');continue;}bx(o.x,y+18,o.z,52,36,46,'#55535e');if(o.kind==='book')bx(o.x,y+39,o.z,52,5,36,'#c7b28d');else if(o.kind==='armor'){bx(o.x,y+65,o.z,48,52,24,'#8b8992');for(const sign of [-1,1])bx(o.x+sign*30,y+82,o.z,20,18,32,'#9c9396');bx(o.x,y+62,o.z+14,12,30,3,'#5d343d');}else if(o.kind==='helmet'){bx(o.x,y+61,o.z,36,32,32,'#9b9297');bx(o.x,y+58,o.z+18,27,7,3,'#292d36');}else if(o.kind==='wheel'){ring(o.x,y+54,o.z,38,'#b59c79');bx(o.x,y+57,o.z,74,8,8,'#b59c79');}else{bx(o.x,y+55,o.z,28,36,28,'#b19c73');}}
  if(!f(s,'entry')&&!root.BFCampaignCraft?.has('castle-portcullis')){for(let i=-7;i<=7;i++)bx(i*62,540,-5230,15,520,20,'#73717d');for(const y of [340,520,710])bx(0,y,-5230,955,18,30,'#8d8089');}
  if(f(s,'entry')){for(const x of [-430,430])bx(x,450,-5230,36,340,45,'#79737d');}
 }
-const api={paths,build,status,quest,available,visualKey,ready:flagReady,sync,tick,shards,draw};root.BFCastleGates=api;if(typeof module!=='undefined')module.exports=api;
+const api={paths,next,settle,build,status,quest,available,visualKey,ready:flagReady,sync,tick,shards,draw};root.BFCastleGates=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

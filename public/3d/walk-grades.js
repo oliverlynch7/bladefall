@@ -42,7 +42,7 @@ window.BFWalkGrades=(()=>{
   // The siding has its own rail art. Grade the apron but leave the separate moving machinery alone.
   if(o.shiftApron)return true;
   // Both library landings include narrow slices at the foot of the grade.
-  const landing=o.roomPlan!=null&&(o.mountainPath||o.district==='Library door'||o.district==='Keeper desk');
+  const landing=o.roomPlan!=null&&(o.mountainPath||o.district==='Library door'||o.district==='Keeper desk'||o.district==='Bell post'||o.district==='Gate court');
   return o.kind==='plat'&&(o.checkpoint||o.stairs||o.path)&&(landing||o.w>=82&&o.d>=82)&&
    !(o.nocol||o.invisible||o.jumpOnly||o.bridge||o.moving||o.mover||o.phase||o.crumbles||o.water||o.interior||
      o.freightClimb||o.alarmClimb||o.shelfJump||o.shelfCatch||o.cargoBracket||o.canyonCliff||
@@ -123,9 +123,13 @@ window.BFWalkGrades=(()=>{
    // These are maximum support differences, never player step allowances.
    const seam=b.o.courtJoin;
    const service=b.o.libraryService;
-   const join=service?80:seam==='garden'?85:seam==='patrol'||b.o.chainReturn||coast?75:defaultJoin;
+   // The bell platform overlaps a lower tread by 60 units. Finish its
+   // grade inside the existing apron, before the first broken stone.
+   const bell=g.expedition?.i===14&&b.o.district==='Bell post';
+   // The rampart descends onto two overlapping levels of the wagon road.
+   const join=b.o.rampartFoot?100:bell?90:service?80:seam==='garden'?85:seam==='patrol'||b.o.chainReturn||coast?75:defaultJoin;
    // The short drop beside the vestibule must finish on the first service landing.
-   const pitch=service||b.o.geography==='vestibule-floor'?0.5:seam==='patrol'?0.65:b.o.district==='Library door'?0.56:defaultPitch;
+   const pitch=b.o.rampartFoot?0.4:bell||service||b.o.geography==='vestibule-floor'?0.5:seam==='patrol'?0.65:b.o.district==='Library door'?0.56:defaultPitch;
    const reach=join/pitch;
    b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');

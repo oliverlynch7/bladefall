@@ -22,6 +22,9 @@ function related(g,target){
  const relevant=id=>id&&notes[id]&&!((id==='kd.marks'||id==='kd.roster')&&flags?.['kd.hidden']||
   id==='gf.passage'&&(flags?.['gf.transport']||flags?.['gf.evacuated']||g.storyState.items?.['gf.evac.calls'])||
   (id==='gf.pipes'||id==='gf.cool')&&flags?.['gf.cool.open']||
+  id==='cg.catch.west'&&flags?.['cg.bridge.open']||
+  (id==='cg.helmet'||id==='cg.coat'||id==='cg.papers')&&flags?.['cg.disguise']||
+  (id==='cg.orders'||id==='cg.bells')&&(flags?.['cg.entry']||flags?.['cg.alarm'])||
   id==='pc.clamp'&&flags?.['pc.court']||
   id==='pc.mirrors'&&flags?.['pc.light.open']||
   id==='tc.lift'&&flags?.['tc.lift']||

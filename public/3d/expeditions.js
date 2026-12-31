@@ -190,7 +190,16 @@ function graph(r,bridge,yard){
  if(r.i===12)for(const id of ['eastGarden','eastReturn','westBalcony']){
   if(r.paths?.[id])roads.push({id,points:r.paths[id]});
  }
- if(r.i===14&&bridge)roads.push({points:r.paths.bridge});
+ if(r.i===14){
+  // The travel art follows the centerlines. The route to the brake
+  // turns south of the bell post and passes the wagon on its east side.
+  const set=(id,points)=>{const i=roads.findIndex(l=>l.id===id);if(i!==-1)roads[i]={id,points}};
+  set('supply',[...r.paths.supply.slice(0,5),[1100,-1800,130],[1140,-2080,120],[875,-2250,160],[720,-2490,187],[455,-2570,190],[0,-2560,200],[0,-2780,200]]);
+  set('yard',[...r.paths.yard.slice(0,7),[-300,-2580,200],[-180,-2600,200],[0,-2780,200]]);
+  roads.push({id:'drain',points:[[0,-2780,200],[-224,-2840,200],[-454,-2910,200],[-700,-3000,110],[-960,-3430,100]]});
+  for(const id of ['store','returnStore'])roads.push({id,points:r.paths[id]});
+  if(bridge)roads.push({id:'bridge',points:r.paths.bridge});
+ }
  for(const line of roads){
   const ps=line.points;
   let prev;
@@ -244,6 +253,30 @@ function guide(g,t){
   if(f['hp.bridge']&&!g.cliffs.bridgeWalkable)return null;
   if(!f['hp.bridge']&&f['hp.weight.open']&&root.BFHollowCliffs.cartProgress(g)<1)return null;
  }
+ if(r.i===14){
+  // Keep the marker on the takeoff until the player reaches the drain,
+  // then on each offset stone. The return is continuous only after release.
+  const foot=p.onGround===false&&g.lastSafe?g.lastSafe:p;
+  if(t.key==='cg.catch.west'&&g.castleGates?.drainSteps&&foot.x< -570&&foot.z< -2910&&foot.y<156){
+   const stones=g.castleGates.drainSteps;
+   // The second step is higher and offset to the west. A sideways
+   // jump can land on its near edge at the same Z as the first.
+   const second=foot.x< -890&&foot.y>=125;
+   const n=second?2:foot.z< -3240?3:foot.x< -782&&foot.z< -3100?1:0;
+   if(n===3)return t;
+   const [x,z,y]=stones[n];
+   return {...t,x,z,y,navLabel:n?'Jump to the next stone':'First drain stone',journeyVia:true};
+  }
+  if(t.key==='cg.bridge'&&p.z< -3060&&p.x< -600){
+   const nearBrake=p.z< -3330;
+   return {...t,x:nearBrake?-888:-700,z:nearBrake?-3310:-3000,y:110,navLabel:'Return walkway',journeyVia:true};
+  }
+  // After the alarm the west barricade lies between the patrol and
+  // the court wheel. Round its nearer end before turning to the wheel.
+  if(t.key==='cg.release'&&p.z< -4000&&p.z> -4975)
+   return {...t,x:p.x< -590?-650:-176,z:-5040,y:280,journeyVia:true};
+  if(f['cg.entry']&&p.z< -5060)return t;
+ }
  if(r.i===15||t.journeyVia||gap(t,p)<310||t.clueId&&gap(p,t)<590)return t;
  const bridge=r.i===2?!!f['hp.bridge']:r.i===7?!!f['ic.lock.open']:r.i===8?!!(f['ih.cart']&&f['ih.line.open']):r.i===14?!!f['cg.bridge.open']:false;
  // Above the first bracket use the authored signal point, not a road underneath it.
@@ -259,7 +292,7 @@ function guide(g,t){
  // See the bend before crossing from the east return to the mirror stairs.
  // Looking two slabs ahead here cuts the corner below the raised terrace.
  const bend=r.i===12&&p.z< -3050&&p.x> -150&&t.clueId==='pc.mirrors';
- const sight=bend?165:r.i===10&&start.line.id==='beach'?172:305;
+ const sight=r.i===14&&p.z< -1200?182:bend?165:r.i===10&&start.line.id==='beach'?172:305;
  while(next.next&&walked<sight){
   const a=next.next,d=walked+gap(a,next);
   if(walked>98&&gap(start,a)<d*.92)break;

@@ -51,10 +51,17 @@ function quest(g){
 function target(g){
  const k=key(g);if(!k||!reached(g)||done(g))return;
  const p=g.p;
- if(p.z>-5660)return {...place(0,-5530),navLabel:'Through the gate'};
+ // The wheel sits on a shallow ledge. Return to the center before
+ // passing under the arch, clear of the drop beside the west pillar.
+ if(p.z> -5250&&p.z< -4950&&Math.abs(p.x)>144)
+  return {...place(0,-5100),journeyVia:true,navLabel:'Center of the gate'};
+ if(p.z> -5710)return {...place(0,-5830),navLabel:'Through the gate'};
  const closest=line(g).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
  if(closest)return {...place(closest.x,closest.z),navLabel:'Signal guard'};
- return p.z>-6600?{...place(-217,-6630),navLabel:'Causeway'}:g.storyObjects.find(o=>o.key==='cg.signal');
+ // Stay east of the first two barricades, then turn west past them.
+ if(p.z> -6410)return {...place(98,-6490),navLabel:'Causeway'};
+ if(p.z> -6630)return {...place(-139,-6720),navLabel:'West parapet'};
+ return available(g)?g.storyObjects.find(o=>o.key==='cg.signal'):null;
 }
 const ranks=[
  [['grunt',-170,-6136],['siegeknight',58,-6180],['grunt',206,-6258],['caster',134,-6450]],

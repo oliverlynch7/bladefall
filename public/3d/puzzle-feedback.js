@@ -17,9 +17,10 @@ const outcomes={
  'sc.sail':'Sailcloth recovered. Fit it at Otto’s workbench beside the boat.',
  'sc.rope':'Dry rope recovered. Fit it at Otto’s workbench beside the boat.',
  'sc.bell':'Ship bell recovered. Keep it for the shore memorial.',
- 'cg.coat':'Legion coat collected. Your disguise also needs a helmet and travel papers.',
- 'cg.helmet':'Legion helmet collected. Your disguise also needs a coat and travel papers.',
- 'cg.papers':'Travel papers collected. Read the orders and bell signals before speaking to the gate guard.',
+ // Each can be the last piece. Leave the remaining list to the live quest.
+ 'cg.coat':'The coat matches the supply patrol. Roland can fit it over your equipment.',
+ 'cg.helmet':'The repaired helmet is part of Roland’s disguise.',
+ 'cg.papers':'These papers identify the supply crew. Check the notices by the bridge before speaking to the gate guard.',
  'cg.personal':'Personal belongings recovered. Return them to their owner.',
  'pc.seeds':'Seeds recovered. Bring them back to the palace gardener.',
  'fc.valve.0':'Cooling valve opened. Watch the furnace and its pressure.',

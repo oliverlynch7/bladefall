@@ -130,7 +130,49 @@ function belt(a,g,k){
   strips.position.set(0,264,-6464+(k.t*94%76-38)*(r?-1:1));
  };
 }
+// Short return pipe along the west rail. Keep the sightline above the
+// horizontal section free for a player walking behind the cooled pipe.
+function returnPipe(a,k){
+ const {x,y,z}=window.BFFurnaceColossus.pipe;
+ const steel='#394754';
+ a.mesh(({drum})=>{
+  for(const sign of [-1,1]){
+   const at=sign*45;
+   drum(coal,at,5,0,44,10,44);
+   drum(rim,at,11,0,41,4,41);
+   drum(steel,at,20,0,30,16,30);
+   for(let i=0;i<6;i++){
+    const t=i*Math.PI/3;
+    drum(brass,at+17*Math.cos(t),14,17*Math.sin(t),4,4,4);
+   }
+   // Curved elbow, with flush banded joints at the straight union.
+   const pivot=sign*25;
+   for(let i=0;i<6;i++){
+    const t=(i+.5)*Math.PI/12;
+    drum(steel,pivot+sign*20*Math.cos(t),24+20*Math.sin(t),0,30,9,30,0,0,sign*t);
+   }
+   for(const d of [16,24])drum(d===24?rim:brass,sign*d,44,0,36,5,36,0,0,Math.PI/2);
+  }
+  drum(iron,0,44,0,30,53,30,0,0,Math.PI/2);
+  drum(brass,0,44,14,19,7,19,Math.PI/2);
+  drum(coal,0,44,18,15,3,15,Math.PI/2);
+ },x,y,z);
+ const glow=a.mesh(({drum})=>{
+  drum('#ffffff',0,44,21,10,3,10,Math.PI/2);
+  for(const s of [-1,1])drum('#ffffff',9*s,44,0,31,5,31,0,0,Math.PI/2);
+ },x,y,z);
+ const mat=glow.material.clone();glow.material=mat;k.pipeArt=true;
+ const drop=a.dispose;a.dispose=()=>{delete k.pipeArt;mat.dispose();drop()};
+ let last;
+ return cooled=>{
+  if(last===cooled)return;
+  last=cooled;
+  mat.color.set(cooled?'#86ddf4':'#ff9835');
+  mat.emissive.set(cooled?'#165575':'#ce3708');
+ };
+}
 function forge(a,g,k){
+ const coolPipe=returnPipe(a,k);
  const {mesh}=a,e=g.boss;
  const pads=k.deck.map(p=>mesh(({box,drum})=>{
   box(iron,0,-8,0,63,15,188);
@@ -157,10 +199,10 @@ function forge(a,g,k){
  const fire=joint.material.clone();
  fire.emissive.setHex(0xf53502);joint.material=fire;
  const drop=a.dispose;a.dispose=()=>{fire.dispose();drop()};
- const crane=g.storyObjects.some(o=>o.key==='fc.bucket');
+ const crane=g.storyObjects.find(o=>o.key==='fc.bucket');
  let lever,ladle,slag,cable;
  if(crane){
-  lever=crank(a,-798,120,-186,heat);
+  lever=crank(a,crane.x,crane.y,crane.z,heat);
   mesh(({box,rail})=>{
    box(iron,-873,310,-330,42,418,50);
    rail(rim,[-873,362,-330],[-604,503,-330],16);
@@ -181,6 +223,7 @@ function forge(a,g,k){
  }
  const vec=new T.Vector3(),up=new T.Vector3(0,1,0);
  return ()=>{
+  coolPipe(!!e.dead);
   pads.forEach((m,i)=>m.position.y=k.deck[i].h);
   const bones=window.BFField?.joints.get(e),elbow=bones?.forearmL;
   const stress=window.BFFurnaceColossus.load(e);

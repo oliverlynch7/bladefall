@@ -24,6 +24,7 @@ function target(g,aimYaw){
  const exit=()=>g.portal||g.goalPos;
  const first=rows=>{for(const [done,key]of rows)if(!f[done])return key[0]==='@'?npc(key.slice(1)):obj(key);return exit();};
  let t;
+ if(g.colossusArena&&g.area<0)return root.BFFurnaceColossus.target(g,nearest);
  if(g.marbleArena?.nave?.rider)return null;
  if(g.area<0){t=g.marbleArena&&f['mc.defeated']&&!f['mc.answer']?npc('sunspire_orb'):g.boss&&!g.boss.dead?g.boss:exit();}
  else switch(g.zone+':'+g.area){

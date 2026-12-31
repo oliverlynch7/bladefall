@@ -43,8 +43,8 @@ for(const stage of [2,3,4,5,6,7]){
  for(const i of [3,4,5,6,7]){
   const [x]=R.sites[i];g.p={};R.arrive(g,i);
   if(stage<i){assert.deepEqual(g.p,{});continue;}
-  assert.deepEqual([g.p.x,g.p.y,g.p.z,g.p.yaw],[x,i<5||i===7?72:0,i<5||i===7?-1600:-487,0]);
-  assert(!g.walls.some(w=>Math.abs(w.x-x)<w.w/2+16&&Math.abs(w.z-g.p.z)<w.d/2+16));
+  assert.deepEqual([g.p.x,g.p.y,g.p.z,g.p.yaw],[i===4?x+232:x,i<5||i===7?72:0,i<5||i===7?-1600:-487,0]);
+  assert(!g.walls.some(w=>Math.abs(w.x-g.p.x)<w.w/2+16&&Math.abs(w.z-g.p.z)<w.d/2+16));
  }
 }
 console.log('Watchtower and Tidewatch gates and five landing positions passed.');

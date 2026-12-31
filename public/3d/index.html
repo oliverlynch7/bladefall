@@ -1230,7 +1230,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./camera-occlusion.js?v=2509"></script>
 <script src="./field-gear.js?v=2423"></script>
 <script src="./campaign-threat.js?v=2337"></script>
-<script src="./boss-tactics.js?v=2509"></script>
+<script src="./boss-tactics.js?v=2513"></script>
 <script src="./starter-practice.js?v=2340"></script>
 <script src="./enemy-health.js?v=2217"></script>
 <script src="./rift-welcome.js?v=2234"></script>
@@ -1244,7 +1244,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./quarry.js?v=2466"></script>
 <script src="./story-state.js?v=2288"></script>
 <script src="./campaign-placement.js?v=2183a"></script>
-<script src="./walk-grades.js?v=2511"></script>
+<script src="./walk-grades.js?v=2513"></script>
 <script src="./campaign-geography.js?v=2483"></script>
 <script src="./campaign-district-data.js?v=2500"></script>
 <script src="./campaign-districts.js?v=2357"></script>
@@ -1292,7 +1292,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./shipwreck-shore.js?v=2494"></script>
 <script src="./ship-crossing.js?v=2470"></script>
 <script src="./great-furnace.js?v=2512"></script>
-<script src="./furnace-colossus.js?v=2483"></script>
+<script src="./furnace-colossus.js?v=2513"></script>
 <link rel="stylesheet" href="./journal-notice.css?v=2201">
 <script src="./journal-notice.js?v=2481"></script>
 <script src="./puzzle-feedback.js?v=2508"></script>
@@ -1305,7 +1305,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2510"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2512"></script>
+<script src="./party-navigation.js?v=2513"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1321,7 +1321,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./bakers-row.js?v=2465"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
 <script src="lost-bell.js?v=2487"></script>
-<script src="./departures.js?v=2498"></script>
+<script src="./departures.js?v=2513"></script>
 <script src="./transit.js?v=2458"></script>
 <script src="./houses.js?v=2491"></script>
 <link rel="stylesheet" href="./fishing.css?v=2492">
@@ -1365,7 +1365,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.512.0-junction';
+const VERSION3D='2.513.0-colossus';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3646,7 +3646,7 @@ function briarReceive(request,actor,position){
  const millBusy=inBriar()&&['briar.water','briar.mill.reset'].includes(request?.event?.key)&&G.briarMill?.owner&&G.briarMill.owner!==actor;
  const r=gripBusy||winchBusy||millBusy?{changed:false,state:s}:BFStoryAuthority.apply(s,briarBook,request,{epoch:briarEpoch(),world:G,actor,position,alive:!!position&&!position.dead&&!position.downed&&(position.hp==null||position.hp>0),canInteract:actor!==briarId()||mode==='play'||!!backgroundMenuMode||mode==='inspection'&&request?.event?.key==='sc.code.fire'&&BFShipwreckShore.aiming(),npcs:G.storyNpcs||[],objects:briarObjects(),party,canReach:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
   if(r.changed){if(inShipwreck()&&request.event.type==='world'&&request.event.key==='sc.hull.release')G.shore.releaseAt=G.shore.clock;if(MP.active&&JSON.stringify(s.quests)!==JSON.stringify(r.state.quests))toast('Shared quest progress updated');journalNoticeSync();for(const [id,n]of Object.entries(r.state.notes))if(JSON.stringify(n)!==JSON.stringify(s.notes[id])){n.part=G.area;n.order=Math.max(r.state.revision,...Object.values(s.notes).map(n=>Number(n.order)||0))+1;}G.storyState=r.state;if(inBriar()&&request.event.type==='world'){if(request.event.key==='briar.water'){BFBriarJourney.grip(G,actor,position);if(actor===briarId())toast(G.briarMill.owner?'Walk to move the crate. '+controlHint('interact')+' releases it.':'Crate released.');}if(request.event.key==='briar.mill.reset')BFBriarJourney.reset(G,actor);}if(inSkyLibrary()&&request.event.type==='world'&&request.event.key==='sl.display.grip')BFSkyLibrary.grip(G,actor);if(inPrison()&&request.event.type==='world'&&request.event.key==='kd.lift.winch')BFPrison.grip(G,actor,position);briarSync();if(request.event.type==='hunt'){autosaveRun();persist();}if(request.event.type==='world'&&['home.bell.alarm','home.bell.cache'].includes(request.event.key))secureHomeBellProgress();
-  if(request.event.type==='world'&&!['sl.display.grip','kd.lift.winch','briar.water','briar.mill.reset','ff.heater','ff.reflect.3','ff.cave','ic.free','ih.workers','ih.handles','ih.cart','gf.gate','gf.transport','gf.evac.call','gf.reverse','gf.horn'].includes(request.event.key)){
+  if(request.event.type==='world'&&!G.colossusArena&&!['sl.display.grip','kd.lift.winch','briar.water','briar.mill.reset','ff.heater','ff.reflect.3','ff.cave','ic.free','ih.workers','ih.handles','ih.cart','gf.gate','gf.transport','gf.evac.call','gf.reverse','gf.horn'].includes(request.event.key)){
    const key=request.event.key,event=briarBook.events[key],notesChanged=JSON.stringify(s.notes)!==JSON.stringify(r.state.notes);
    if(notesChanged){const note=Object.entries(r.state.notes).filter(([id,n])=>JSON.stringify(n)!==JSON.stringify(s.notes[id])).at(-1)?.[1];if(note)toast('Journal updated · '+note.title);}
    const o=(G.storyObjects||[]).find(o=>o.key===key),puzzle=BFPuzzleFeedback.notice(event,s,r.state,o,request.event.id);
@@ -3768,7 +3768,7 @@ function briarInteract(){
  if(inThunderCliffs()&&G.thunder.lift)for(const y of [40,340])consider({x:-300,z:-650,y,range:115},y===40?'Ride lift up':'Ride lift down',()=>BFThunderCliffs.ride(G,y===40));
  for(const n of G.storyNpcs||[])if(!n.shopDoor&&(n.id!=='thomas'||inBriar()||inReturnHub())&&!(n.id==='thomas'&&window.BFSocial?.npcPose('thomas'))&&(G?.kingFinal||inLongAscent()||inCastleGates()||G?.marbleArena||inSkyLibrary()||inPalaceCourtyard()||inThunderCliffs()||inShipwreck()||inGreatFurnace()||inIronHalls()||inIceCaves()||inSnowbound()||inPrison()||inBrokenWalls()||inLostCanyon()||inWindingCliffs()||inBlackWoods()||n.id==='gus'||!s.flags['briar.depart'])&&(!briarBook||briarBook.npcs[n.id]&&BFStoryState.matches(s,briarBook.npcs[n.id].when)))consider(n,'Talk to '+n.name,()=>inReturnHub()&&n.open?openNpcTalk(n):briarRequest('open',{npc:n.id}));
  if(inShipwreck()&&!s.flags['sc.code.open']){const ballista=G.storyObjects.find(o=>o.key==='sc.ballista');if(ballista)consider(ballista,ballista.label,()=>BFShipwreckShore.openAim(G,{getState:adventureStoryState,enter:()=>{releaseKeyboard();mode='inspection';showOverlay(false);showGameUI(false);if(document.pointerLockElement)document.exitPointerLock();},resume:()=>{if(mode==='inspection')resumePlay();},fire:()=>briarRequest('world',{key:'sc.code.fire'})}));}
- if(briarBook)for(const o of briarObjects())if(!s.flags['event.'+o.key]&&!['sc.ballista','sc.code.fire'].includes(o.key)){const ready=o.available&&BFStoryState.matches(s,briarBook.events[o.key]?.when),gripBusy=o.key==='sl.display.grip'&&G.library.gripOwner&&G.library.gripOwner!==briarId(),winchBusy=o.key==='kd.lift.winch'&&(G.prison?.remote?.winchOwner||G.prison?.winch?.owner)&&(G.prison?.remote?.winchOwner||G.prison?.winch?.owner)!==briarId(),millBusy=['briar.water','briar.mill.reset'].includes(o.key)&&G.briarMill?.owner&&G.briarMill.owner!==briarId();consider(o,millBusy?'Crate in use by ally':gripBusy?'Reflector in use by ally':winchBusy?'Winch in use by ally':ready?o.label:o.kind==='chart'?'Wait for the beam':o.key==='sc.hull.release'?'Wait for the gold mark':'Inspect · '+o.label,()=>{if(millBusy){toast('Your ally is moving the crate.');return;}if(gripBusy){toast('Your ally is moving the reflector.');return;}if(winchBusy){toast('Your ally is turning the winch.');return;}if(ready)briarRequest('world',{key:o.key});else{if(o.key==='sc.hull.release'){BFShipwreckShore.hullMiss(G);toast(o.blockedText);return;}const text=o.blockedText||(o.available?'This may be useful later. Follow your current task, then return here.':'This needs another step first. Check the current task in your journal.');BFJournalNotice.push({id:'inspect.'+o.key,kind:'Not ready yet',title:o.label,text});toast(text);}});}
+ if(briarBook)for(const o of briarObjects())if((!G.colossusArena||o.available)&&!s.flags['event.'+o.key]&&!['sc.ballista','sc.code.fire'].includes(o.key)){const ready=o.available&&BFStoryState.matches(s,briarBook.events[o.key]?.when),gripBusy=o.key==='sl.display.grip'&&G.library.gripOwner&&G.library.gripOwner!==briarId(),winchBusy=o.key==='kd.lift.winch'&&(G.prison?.remote?.winchOwner||G.prison?.winch?.owner)&&(G.prison?.remote?.winchOwner||G.prison?.winch?.owner)!==briarId(),millBusy=['briar.water','briar.mill.reset'].includes(o.key)&&G.briarMill?.owner&&G.briarMill.owner!==briarId();consider(o,millBusy?'Crate in use by ally':gripBusy?'Reflector in use by ally':winchBusy?'Winch in use by ally':ready?o.label:o.kind==='chart'?'Wait for the beam':o.key==='sc.hull.release'?'Wait for the gold mark':'Inspect · '+o.label,()=>{if(millBusy){toast('Your ally is moving the crate.');return;}if(gripBusy){toast('Your ally is moving the reflector.');return;}if(winchBusy){toast('Your ally is turning the winch.');return;}if(ready)briarRequest('world',{key:o.key});else{if(o.key==='sc.hull.release'){BFShipwreckShore.hullMiss(G);toast(o.blockedText);return;}const text=o.blockedText||(o.available?'This may be useful later. Follow your current task, then return here.':'This needs another step first. Check the current task in your journal.');BFJournalNotice.push({id:'inspect.'+o.key,kind:'Not ready yet',title:o.label,text});toast(text);}});}
  return best;
 }
 
@@ -4923,7 +4923,10 @@ function questUpdate(){
   let rows,sig;
   if(G.area<0&&G.marbleArena){rows=qrow(!!adventureStoryState().flags['mc.answer'],eventIcon('event-boss-skull'),BFMarbleGuardian.quest(G,adventureStoryState()));sig='marble'+!!G.boss.mcBrace+!!G.marbleArena?.nave?.rider+(G.p.z>1650)+G.boss.mcState+G.boss.mcKind+!!G.boss.mcExposed+!!G.boss.dead+!!adventureStoryState().flags['mc.answer'];}
   else if(G.area<0&&G.hydraArena){const h=G.hydraArena;rows=qrow(h.freed,eventIcon('event-boss-skull'),h.freed?'The hydra is free. Take the climb to Sunspire.':h.state==='recover'&&h.seq>0?'Strike pale neck joint '+(h.head+1):'Free the Hydra by cutting its three restraints');sig='hydra'+h.freed+h.state+h.kind+h.head;}
-  else if(G.area<0&&G.colossusArena){const e=G.boss;rows=qrow(!!e?.dead,eventIcon('event-boss-skull'),e?.dead?'The furnace is silent. Take the upper exit.':e?.fcExposed>0?'Armor cooled — strike its joints':e?.fcHot>0?'Hot elbow · hit from the glowing side':'Turn a cooling valve to expose the Colossus');sig='colossus'+!!e?.dead+':'+!!(e?.fcExposed>0);}
+  else if(G.area<0&&G.colossusArena){
+    const task=BFFurnaceColossus.quest(G);
+    rows=qrow(false,eventIcon('event-boss-skull'),task);sig='colossus:'+task;
+  }
   else if(G.area<0&&G.frostOfficers){const left=G.enemies.filter(e=>e.frostOfficer&&!e.dead&&e.hp>0).length;rows=qrow(false,eventIcon(left?'event-boss-skull':'event-secret-rift'),left?'Defeat the Hollowed officers':'Return to Bellbridge through the north gate',left?left+' remaining':null);sig='officers'+left;}
   else if(G.area<0){const left=G.bruteArena||G.marksmanArena?G.enemies.filter(e=>!e.dead&&!e.boss&&e.hp>0).length:0,down=!!G.boss?.dead;rows=qrow(!!down,eventIcon('event-boss-skull'),down?`${Z.boss.name} defeated`:G.bruteArena?'Defeat the Brute at Bellbridge Gate':`Slay <b>${Z.boss.name}</b>`,null);if(down)rows+=qrow(false,'☐',left?(G.marksmanArena?'Defeat the remaining guards at the east nest':'Defeat the remaining handlers'):G.bruteArena?'Go through Bellbridge Gate':'Take the opened portal',left?String(left):null);sig='boss'+Z.id+'|'+down+'|'+left; }
   else { const qs=areaQuests();
@@ -6619,7 +6622,10 @@ function loadArea(){
   if(isCampaignAdventure()){BFCampaignGeography.apply(G,Z.id);BFCampaignDistricts.install(G);BFCampaignJourney.install(G);BFBriarDistrict.install(G,{chestKey:chestRewardKey});if(G.area>=0){BFExpedition.install(G);BFRooms.install(G,vseg,vplat);}}
   G.patrolWork=null;if(isCampaignAdventure()&&G.area>=0){const setup=BFCampaignPatrols.setup(G,{spawn:spawnEnemy,support:enemySupport});BFCampaignHunts.setup(G,{host:!MP.guest(),book:briarBook,xp:characterXpAward,spawn:spawnEnemy,support:enemySupport,label:e=>e?foeName(e):null,clear:p=>{const q={...p};resolveObstacles(q,q.r,null,0);return Math.hypot(q.x-p.x,q.z-p.z)<2;}});if(setup?.elite){const e=makeElite(setup.elite);e.hp=Math.round(e.hp*1.5);e.maxHp=e.hp;e.label=setup.work.elite;e.campaignElite=true;BFCampaignElites.setup(e,G.zone);const support=enemySupport(e);if(Number.isFinite(support))e.y=support;}}
   if(isCampaignAdventure()&&G.area>=0)BFBriarCombat.build(G,{spawn:spawnEnemy,support:enemySupport});
-  if(isCampaignAdventure()&&G.area<0&&G.obstacles.some(o=>o.arenaWalk))BFWalkGrades.build(G);
+  if(isCampaignAdventure()&&G.area<0&&G.obstacles.some(o=>o.arenaWalk)){
+    BFWalkGrades.build(G);
+    if(G.colossusArena)BFFurnaceColossus.settle(G,floorAt);
+  }
   if(isCampaignAdventure()&&G.area>=0){BFWalkGrades.build(G);if(inGreatFurnace())BFGreatFurnace.settle(G,floorAt);BFCampaignPlacement.settle(G,{floor:floorAt,resolve:resolveObstacles});BFCampaignEncounters.install(G,{floor:floorAt,resolve:resolveObstacles});BFCrossroads.install(G);BFExpedition.settle(G,floorAt,resolveObstacles,!!meta.zoneDone?.[Z.id],meta.fieldBook);window.BFField?.scatter(G,floorAt);window.BFFieldLife?.install(G,floorAt);}
   G.croftRepairs=inBriar()&&meta.zoneDone?.outskirts&&!MP.active?(meta.zoneDone.castle?4:meta.zoneDone.ember?3:meta.zoneDone.keep?2:1):0;
   if(G.croftRepairs){
@@ -9835,12 +9841,13 @@ function updateMarbleGuardian(e,dt,p){
  if(BFMarbleGuardian.inAttack(e,p)&&e._mcHit!==e.mcSeq){e._mcHit=e.mcSeq;hurtPlayer(e.dmg,e.mcX,e.mcZ,foeHit(e,{hammer:'a marked heavy strike',sweep:'a low circular sweep',fall:'marked falling stone'}[e.mcKind]));}
 }
 function updateFurnaceColossus(e,dt,p){
- updateBossBar(e);if(!G.colossusArena.intro){G.colossusArena.intro=true;toast('Dodge the heavy swing and hit the glowing elbow. Valves cool the armor.'+(G.storyState?.flags['gf.gantry']?' Redirect the slag bucket on the west gantry.':''));}
+ updateBossBar(e);if(!G.colossusArena.intro){G.colossusArena.intro=true;toast('Dodge the hammer. Strike the glowing elbow.'+(G.storyState?.flags['gf.gantry']?' The west lever swings the slag bucket.':''));}
  if(!MP.guest()){const target=bossPartyTarget(e,p);
  if(target)BFFurnaceColossus.step(e,dt,target,{enemies:G.enemies,cue:kind=>{
+  if(kind==='bucket')toast('Slag on the elbow! Attack the glowing side.');
   if(kind==='quench'){addText(e.x,e.y+e.h+20,e.z,'STEAM BREAK','#91efef');burst(e.fcX,37,e.fcZ,'#c8ffff',18);}
   if(kind!=='wind'||!window.BFWorldSfx?.warningReady(e,key=>!!FXBUF[key]))playFx(kind==='wind'?'atk2':'heavyhit',.6);},repair:()=>{for(const x of [-700,700]){const q=spawnEnemy('grunt',x,400,false);Object.assign(q,{active:true,dropT:0,y:120,furnaceRepair:true,label:'Forge repair guard'});}toast('A repair crew has arrived. Defeat them to stop the repairs.');}});}
- if(BFFurnaceColossus.inAttack(e,p)&&e._fcHit!==e.fcSeq){e._fcHit=e.fcSeq;hurtPlayer(e.dmg,e.fcX,e.fcZ,foeHit(e,e.fcKind==='sweep'?'a low furnace sweep':e.fcKind==='slam'?'a marked hammer strike':'a marked heat vent'));}
+ if(BFFurnaceColossus.inAttack(e,p)&&e._fcHit!==e.fcSeq){e._fcHit=e.fcSeq;hurtPlayer(e.dmg,e.fcX,e.fcZ,foeHit(e,e.fcKind==='sweep'?'a low furnace sweep':e.fcKind==='slam'?'a hammer strike':'a heat vent'));}
 }
 function updateFrostOfficer(e,dt,p,target,eff){
  if(!G.frostOfficers.intro){G.frostOfficers.intro=true;toast('Three officers block the exit. Keep moving when the caster lifts her hands, jump the shield wave, and dodge the spear line. Ramps reach both shelves.');}
@@ -17486,6 +17493,7 @@ const MP={
       if(e.spec==='knightslam')Object.assign(row[7],{hostCrush:true,knightW:e.knightW||0,knightSerial:e.knightSerial||0,knightStrike:e.knightStrike||null});
       if(e.kind==='charger')Object.assign(row[7],{hostCharge:true,chargeSerial:e.chargeSerial||0,windT:e.windT||0,windMax:e.windMax||0,chargeT:e.chargeT||0,teleX:e.teleX||0,teleZ:e.teleZ||0,cdx:e.cdx||0,cdz:e.cdz||0});
       if(e.dive)row[7].diving=e.diving||0;
+      if(e.furnaceRepair)row[7].furnaceRepair=true;
       if(e.boss||e.hydraChain)row[7]={...row[7],...BFBossTactics.snapshot(e)};
       if(e.homeBellWave)row[7]={...row[7],homeBellWave:e.homeBellWave,label:e.label,y:e.y};
       if(BFCampaignEncounters.active(G)&&BFCampaignEncounters.managed(e))row[7]={...row[7],encounterOwned:true,encReturning:!!e.encReturning,y:e.y};
@@ -26516,11 +26524,18 @@ function render(t){
     if(G) G.eye={x:cx,y:296+cyy,z:cz+330};
     gl.uniform2f(U.uFogNF,460,1320*_rd);
   }
-  if(G?.colossusArena&&meta.camMode==='far'&&!G.boss?.dead){
-    const zoom=VW<VH?1.45:1,tx=cx*.78,tz=cz*.65+(G.boss?.z||-330)*.35;
-    PROJ=mPersp(50*Math.PI/180,VW/VH,45,3600);
-    VIEW=mLookAt([tx+shx,640*zoom+cyy*.35+shy,tz+800*zoom],[tx,90+cyy*.25,tz-70],[0,1,0]);
-    G.eye={x:tx,y:640*zoom+cyy*.35,z:tz+800*zoom};gl.uniform2f(U.uFogNF,1100,2800*_rd);
+  if(G?.colossusArena&&meta.camMode==='far'){
+    const arena=G.colossusArena,now=performance.now();
+    if(!G.boss?.dead)arena.wonAt=null;
+    else arena.wonAt??=now;
+    const blend=arena.wonAt==null?1:Math.max(0,1-(now-arena.wonAt)/880);
+    if(blend>0){
+      const cam=BFFurnaceColossus.overview(cx,cyy,cz,G.boss?.z??-330,VW<VH,blend);
+      G.eye=cam.eye;
+      PROJ=mPersp(50*Math.PI/180,VW/VH,45,3600);
+      VIEW=mLookAt([G.eye.x+shx,G.eye.y+shy,G.eye.z],cam.look,[0,1,0]);
+      gl.uniform2f(U.uFogNF,460+640*blend,(1320+1480*blend)*_rd);
+    }
   }
   if(G && G.hub){   // HUB ONLY: push the far plane + fog way out so you can see cleanly from one edge of the Waystation to the other
     const fov = meta.camMode==='fps'?BFCameraControls.fov(meta):meta.camMode==='shoulder'?62:50;
@@ -28235,7 +28250,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2491","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2508","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2484","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2478","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2508","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

@@ -160,7 +160,14 @@ function cue(G,e,keys={}){
   if(team.length>1)return out(team.some(q=>q.frostOfficer==='shield')?'Split the officers on the ramps and flank the shield':'Use the ramps to separate the officers');
   return out(r.hint,true);
  }
- if(e.furnaceColossus){if(e.fcHot>0&&!['wind','strike'].includes(e.fcState))return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');return out('Turn a valve or bait a slam onto it');}
+ if(e.furnaceColossus){
+  // An open joint doesn't stop a hammer, a vent or a sweep.
+  if(['wind','strike'].includes(e.fcState))return out(e.fcKind==='sweep'?'Wide sweep — '+dodge+' behind the Colossus':e.fcKind==='vents'?'Vents erupting — move away from the steam':'Hammer raised — keep moving');
+  if(e.fcHot>0)return out('Hot elbow · strike from the '+(e.fcSide===1?'east':'west'),true);
+  if(e.fcExposed>0)return out('Cooled armor — attack the joints',true);
+  if(e.fcValveCd>0)return null;
+  return out('Turn a valve or bait a slam onto it');
+ }
  if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
  if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second head lunging — step aside');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Cut a slack chain on either side',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}
  if(e.finalKing){

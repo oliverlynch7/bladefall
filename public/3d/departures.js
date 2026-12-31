@@ -28,6 +28,9 @@
   if(!g?.hubArt?.city||i<0||i>7||!g.gates.some(q=>q.zi===i&&q.open&&!q.side))return;
   const [x,z]=sites[i],harbor=i===5||i===6;
   const p=i===0?{x,z:z-244,y:0}:i<3?{x:x+238,z,y:0}:{x,y:harbor?0:72,z:harbor?-487:-1600};
+  // Step off the freight siding on the harbor side of the Watchtower.
+  // Its bell roof fills the overhead camera when arriving on the centerline.
+  if(i===4)p.x+=232;
   Object.assign(g.p,p,{yaw:i===0?Math.PI:i<3?Math.PI/2:0,vx:0,vz:0,vy:0,onGround:true});
   g.cam={...p};g.camYaw=g.p.yaw;g.camPitch=.16;g.lastSafe={...p};
  }

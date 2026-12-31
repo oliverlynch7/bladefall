@@ -4844,3 +4844,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.512.0-junction
 - Emberdeep. Show when the command office is clear and let Martin take the writings on the first conversation back. Follow the walkways to the cooled bridge. Mark each jump and smooth the plates between them.
 - Fill the gap under the conveyor, keep the camera clear on a missed jump and show the remaining defense time. Both switches are optional. The horn, reverse belt and no-switch routes all lead to the Ember Colossus.
+
+## 2026-12-31 · 2.513.0-colossus
+- Emberdeep. Guide players to the cooling valves and up the raised walkway after victory. Seat the controls on the ramps, keep the hero visible at the entrance and rear valve, and show the repairs and wind-ups during attack windows.
+- Return the fifth Rift Shard to solid ground behind the cooled pipe on the upper west landing. Keep its existing victory lock and banking rules. Clear the Watchtower roof from the view on the way back from the freight siding.

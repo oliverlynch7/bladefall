@@ -291,22 +291,22 @@ function arena(g){
   const cd=g.boss.fcValveCd||0,steel='#4a5964',bronze='#dc9251',lit=cd>0?'#8b6954':'#73eef5';
   for(const q of g.storyObjects||[]){
    if(!q.key?.startsWith('fc.valve.'))continue;
-   const {x,z}=q,a=still?0:cd*.45;
-   dab(round,'#372f31',x,8,z,42,8,42);
-   dab(round,bronze,x,17,z,34,4,34);
-   dab(round,steel,x,40,z,27,23,27);
-   dab(round,'#be7146',x,57,z,30,5,30);
-   dab(round,steel,x,75,z,15,22,15,0,0,PI/2);
-   dab(round,bronze,x,75,z+21,11,7,11,0,0,PI/2);
-   dab(glint,lit,x,75,z+29,8,8,5);
+   const {x,z,y}=q,a=still?0:cd*.45;
+   dab(round,'#372f31',x,y+8,z,42,8,42);
+   dab(round,bronze,x,y+17,z,34,4,34);
+   dab(round,steel,x,y+40,z,27,23,27);
+   dab(round,'#be7146',x,y+57,z,30,5,30);
+   dab(round,steel,x,y+75,z,15,22,15,0,0,PI/2);
+   dab(round,bronze,x,y+75,z+21,11,7,11,0,0,PI/2);
+   dab(glint,lit,x,y+75,z+29,8,8,5);
    for(let j=0;j<16;j++){
-    const t=a+j*PI/8,X=x+32*cos(t),Y=75+32*sin(t);
-    line(round,j%4===0?bronze:lit,X,Y,z+20,x+32*cos(t+PI/8),75+32*sin(t+PI/8),z+20,4);
-    if(j%4===0)line(round,bronze,x,75,z+20,X,Y,z+20,3);
+    const t=a+j*PI/8,X=x+32*cos(t),Y=y+75+32*sin(t);
+    line(round,j%4===0?bronze:lit,X,Y,z+20,x+32*cos(t+PI/8),y+75+32*sin(t+PI/8),z+20,4);
+    if(j%4===0)line(round,bronze,x,y+75,z+20,X,Y,z+20,3);
    }
    if(!cd&&!still)for(let i=0;i<3;i++){
     const t=(time*.7+i/3)%1;
-    dab(haze,'#baf8ff',x+20+sin(i+t*3)*8,50+t*64,z-10,5+t*6,5+t*7,5+t*6);
+    dab(haze,'#baf8ff',x+20+sin(i+t*3)*8,y+50+t*64,z-10,5+t*6,5+t*7,5+t*6);
    }
   }
  }

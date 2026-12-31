@@ -105,8 +105,8 @@ window.BFWalkGrades=(()=>{
   return polys
  }
  function roads(g,eligible,pitch,ice=false){
-  // In the officers' cavern, several short treads can end at the same
-  // corner. Finish the sloping face over adjoining ice, never over a void.
+  // In the officers' cavern and the forge, short treads end at the same
+  // corner. Finish the sloping face over solid ground, never over a void.
   const defaultJoin=ice?96:stepLimit;
   const obs=g.obstacles,ramps=[],decks=obs.filter(eligible).map(bounds);
   const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
@@ -165,13 +165,14 @@ window.BFWalkGrades=(()=>{
   // counterweight, temporary planks, supports and breakable cover.
   const ice=arena&&!!g.frostOfficers;
   const crossing=arena&&g.marksmanArena;
-  const joined=ice||crossing||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
-  const deck=(ice||crossing)?o=>o.kind==='plat'&&o.arenaWalk:road;
+  const forge=arena&&!!g.colossusArena;
+  const joined=ice||crossing||forge||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
+  const deck=(ice||crossing||forge)?o=>o.kind==='plat'&&o.arenaWalk:road;
   if(joined){
    for(const o of g.obstacles)if(deck(o))roadWorld.set(o,g);
    // The steepest switchback rises 14 in a run of 34. Meet each
    // tread within that run instead of extending across the lower trail.
-   ramps.push(...roads(g,deck,ice ? .85 : crossing ? .5 : .36,ice));
+   ramps.push(...roads(g,deck,ice ? .85 : (crossing||forge) ? .5 : .36,ice||forge));
    if(ice)g.frostOfficers.rampHeight=(x,z)=>sample(g,x,z,Infinity);
   }
   // Keep the original straight strips on the narrow watch, orchard and

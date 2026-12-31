@@ -23,7 +23,27 @@ function spur(g,path,steps){
   }
  }
 }
+// The office approach already covers the top of this link and the
+// cooling room covers the last 58 units. Match the actual deck heights
+// at their edges. The same pitch drives the art and the walk surface.
+function smelter(g,path,steps){
+ const [,upper,turn,bend,end]=path.points;
+ const points=[[upper[0],upper[1],353],[1560,-4480,353],[1470,-4511,342],turn,bend,[end[0]+58,end[1]+6,end[2]]];
+ // One shared profile prevents the player's radius from catching the
+ // higher lip of each successive plank before their feet reach it.
+ const deckProfile=points.map(([x,z,h])=>[x,h]);
+ for(let j=1;j<points.length;j++){
+  const [x,z,h]=points[j-1],[X,Z,H]=points[j],n=Math.ceil((x-X)/42);
+  for(let i=0;i<n;i++){
+   const t=(i+.5)/n,top=h+(H-h)*t;
+   const o={x:x+(X-x)*t,z:z+(Z-z)*t,h:top,y0:top-13,w:(x-X)/n+1,d:116,kind:'plat',
+    slab:13,invisible:true,roadDeck:true,across:true,checkpoint:true,deckProfile,deckPitch:(H-h)/(X-x)};
+   steps.push(o);g.obstacles.push(o);
+  }
+ }
+}
 function deck(g,path,steps){
+ if(g.furnace&&path.title==='Smelter switchback')return smelter(g,path,steps);
  if(g.cliffs&&path.title==='Wreck spur')return spur(g,path,steps);
  const points=path.points;
  for(let j=1;j<points.length;j++){

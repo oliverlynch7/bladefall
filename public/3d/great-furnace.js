@@ -20,10 +20,34 @@ const bridgeSteps=Array.from({length:11},(_,i)=>[0,-5370-i*68,120+i*10]).filter(
 const cachePistons=[[690,-5350,165,108,88,32,.72,0],[830,-5250,210,96,84,35,.94,1.6],[970,-5360,250,92,82,42,.78,3.2],[930,-5520,280,92,82,35,.87,4.1]];
 const ESCORT_HP=90,ESCORT_SECONDS=22;
 // This route stays on the existing worker-floor, main-walkway and break-room platforms.
-const ESCORT_ROUTE=[[-990,-3430],[-880,-3000],[-690,-2700],[-350,-2450],[-150,-2220]];
+const ESCORT_ROUTE=[[-990,-3430],[-950,-3000],[-748,-2700],[-350,-2450],[-175,-2220]];
 const escortLive=G=>G.enemies.filter(e=>e.furnaceEscortWave&&!e.dead&&e.hp>0).length;
 const ready=s=>f(s,'evacuated')&&f(s,'cool.open')&&f(s,'writings')&&f(s,'route');
-const quest=(s,G)=>{const k=G?.furnace?.remote||G?.furnace||{};return !f(s,'access')?(f(s,'alarm')?'Clear the gate guards, then raise the worker gate':'Find a way past Foreman Pike'):!f(s,'martin.met')?'Speak to Martin in the break room':!f(s,'evacuated')?(!f(s,'passage')?'Open the worker passage on the lower floor':f(s,'quiet')&&!f(s,'transport')?'Stop the transport chain on the western route':k.escortRetryT>0?'The workers are regrouping. Stay near the work bell':k.escortActive?((k.escortT||0)>=ESCORT_SECONDS?'Defeat the last pursuers near the shelter':'Stay with the workers and protect them · '+Math.floor(k.escortT||0)+' / '+ESCORT_SECONDS+' seconds'):'Ring the work bell to start the worker escort'):!f(s,'cool.open')?'Hold the cooling pedal and defend it · '+Math.round(100-(k.heat??100))+'% cooled':!f(s,'writings')?'Search the command office for the seized writings':!f(s,'route')?'Show Martin the writings about Sunspire':G?.shift&&!f(s,'junction')?(f(s,'counter')?'Hold the junction · break the horn or reverse the belt':'Cross the cooled bridge to the conveyor junction'):'Cross the cooled bridge to the Colossus';};
+function quest(s,G){
+ const k=G?.furnace?.remote||G?.furnace||{};
+ if(!f(s,'access')){
+  if(!f(s,'alarm'))return 'Find a way past Foreman Pike';
+  const left=k.guards??(G?.enemies||[]).filter(e=>e.furnaceGate&&!e.dead&&e.hp>0).length;
+  return left?'Defeat the gate patrol · '+left+' left':'Raise the worker gate';
+ }
+ if(!f(s,'martin.met'))return 'Speak to Martin in the break room';
+ if(!f(s,'evacuated')){
+  if(!f(s,'passage'))return 'Open the worker passage on the lower floor';
+  if(f(s,'quiet')&&!f(s,'transport'))return 'Stop the transport chain on the western route';
+  if(k.escortRetryT>0)return 'The workers are regrouping. Stay near the work bell';
+  if(!k.escortActive)return 'Ring the work bell to start the worker escort';
+  if(k.escortT>=ESCORT_SECONDS)return 'Defeat the remaining Legion attackers';
+  return 'Stay with the workers and protect them · '+Math.floor(k.escortT||0)+' / '+ESCORT_SECONDS+' seconds';
+ }
+ if(!f(s,'cool.open')){
+  const action=k.pedalHeld?'Defend the pedal':k.heat<100?'Return to the pedal':'Stand on the blue cooling pedal';
+  return action+' · '+Math.floor(100-(k.heat??100))+'% cooled';
+ }
+ if(!f(s,'writings'))return 'Search the command office for the seized writings';
+ if(!f(s,'route'))return 'Show Martin the writings about Sunspire';
+ if(G?.shift&&!f(s,'junction'))return f(s,'counter')?'Hold the junction · break the horn or reverse the belt':'Cross the cooled bridge to the conveyor junction';
+ return 'Cross the cooled bridge to the Colossus';
+}
 function status(G){const k=G.furnace;return {office:G.enemies.filter(e=>e.furnaceOffice&&!e.dead&&e.hp>0).length,guards:G.enemies.filter(e=>e.furnaceGate&&!e.dead&&e.hp>0).length,coolingGuards:G.enemies.filter(e=>e.furnaceCooling&&!e.dead&&e.hp>0).length,cageGuards:G.enemies.filter(e=>e.furnaceCage&&!e.dead&&e.hp>0).length,heat:k.heat??100,pedalHeld:!!k.pedalHeld,holdSeconds:k.holdSeconds||0,coolWave:k.coolWave||0,clock:k.clock,workersT:k.workersT,escortT:k.escortT||0,escortActive:!!k.escortActive,escortRetryT:k.escortRetryT||0,escortHp:[...(k.escortHp||[ESCORT_HP,ESCORT_HP,ESCORT_HP])],escortHitT:k.escortHitT||0,escortWave:k.escortWave||0};}
 function available(key,G,remote){const st=remote||status(G);if(key==='gf.evac.call')return f(G.storyState,'passage')&&!f(G.storyState,'evacuated')&&!st.escortActive&&st.escortRetryT<=0&&(!f(G.storyState,'quiet')||f(G.storyState,'transport'));if(key==='gf.cache.release')return f(G.storyState,'cool.open')&&!f(G.storyState,'cache.open');if(key==='gf.pet.release')return f(G.storyState,'pet.feed.closed')&&!st.cageGuards;return key==='gf.gate'?!st.guards:key==='gf.writings'?!st.office:true;}
 function target(G,e,fallback){if(!e.furnaceEscort||!G.furnace?.escortActive||f(G.storyState,'evacuated'))return fallback;let chosen=null,distance=950;for(const n of G.ironWorkers){if(n.hp<=0)continue;const d=Math.hypot(n.x-e.x,n.z-e.z);if(d<distance){chosen=n;distance=d;}}return chosen||fallback;}
@@ -32,8 +56,8 @@ function build({G,plat,spawn}){
  for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
  Object.assign(G,{haz:null,canyonWind:null,thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,bonusPortal:null,bonusActive:false,vertical:true});
  G.furnace={clock:0,workersT:0,heat:100,pedalHeld:false,holdSeconds:0,coolWave:0,walks:{},upperJumps:[],escortT:0,escortActive:false,escortRetryT:0,escortHp:[ESCORT_HP,ESCORT_HP,ESCORT_HP],escortHitT:0,escortWave:0,escortCallSeen:null};G.areaName='Emberdeep · The Great Furnace';G.campaignLayout={revision:2178,zone:'ember',area:1};
- const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:30,checkpoint:true});
- for(const [id,p]of Object.entries(paths)){const walk=[];for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],jump=id==='upper'&&j===2,n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/(jump?155:100),Math.abs(b[2]-a[2])/(jump?45:13)));for(let i=0;i<=n;i++){const q=a.map((v,k)=>v+(b[k]-v)*i/n);if(id!=='cooling'&&!(id==='main'&&q[1]<-4400))floor(...q,jump?90:id==='upper'?155:280,jump?90:id==='upper'?155:280);if(jump){G.furnace.upperJumps.push(q);floor(q[0],q[1],q[2]-85,185,185);}walk.push(q);}}G.furnace.walks[id]=walk;}
+ const floor=(x,z,y,w,d,chainReturn=false)=>plat(x,z,y,w,d,{slab:30,checkpoint:true,chainReturn});
+ for(const [id,p]of Object.entries(paths)){const walk=[];for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],jump=id==='upper'&&j===2,n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/(jump?155:100),Math.abs(b[2]-a[2])/(jump?45:13)));for(let i=0;i<=n;i++){const q=a.map((v,k)=>v+(b[k]-v)*i/n);if(id!=='cooling'&&!(id==='main'&&q[1]<-4400))floor(...q,jump?90:id==='upper'?155:280,jump?90:id==='upper'?155:280,id==='transport'&&j===p.length-1);if(jump){G.furnace.upperJumps.push(q);floor(q[0],q[1],q[2]-85,185,185);}walk.push(q);}}G.furnace.walks[id]=walk;}
  for(const [name,x,z,y,w,d]of [['Inspection Gate',0,-850,120,800,1600],['Maintenance Bay',-1040,-1020,150,540,700],['Break Room',0,-2220,120,1050,650],['Worker Floor',-940,-3410,120,750,1350],['Transport Brake',-1940,-3450,220,620,700],['East Gallery',1320,-3630,260,650,1100],['Heat Cage',2320,-3610,140,650,620],['Command Office',2150,-4930,400,650,650],['Cooling Controls',0,-4910,120,1000,1080],['Pressure Head',-1140,-5250,480,480,380],['Furnace Door',0,-6570,260,900,820]]){floor(x,z,y,w,d);G.rooms.push({name,x,z,y,w,d,monsters:[],cleared:true,encounter:false});}
  // Two shallow steps join the worker floor to the raised transport walk.
  floor(-1160,-2870,129,230,124);floor(-1170,-2805,138,230,102);
@@ -66,18 +90,55 @@ function build({G,plat,spawn}){
  for(const [type,x,z,y,tag]of [['grunt',-50,-1500,120,'gate'],['caster',90,-1460,120,'gate'],['grunt',-150,-1320,120,'gate'],['magmaskit',-880,-2700,120],['grunt',-1000,-3370,120,'patrol'],['caster',-980,-3910,120,'patrol'],['grunt',-1790,-3020,190],['emberling',-1830,-4050,220],['grunt',1180,-2910,240],['caster',1250,-3810,260],['magmaskit',2200,-3450,140],['grunt',2170,-4730,400,'office'],['caster',2340,-4880,400,'office'],['emberling',-1730,-4830,400],['magmaskit',100,-4690,120],['grunt',300,-5010,120,'cooling']]){const e=spawn(type,x,z,false);e.y=y;e.furnaceGate=tag==='gate';e.furnacePatrol=tag==='patrol';e.furnaceOffice=tag==='office';e.furnaceCooling=tag==='cooling';if(e.furnaceGate)e.stunT=999999;}
  G.bounds={minX:-2630,maxX:2860,minZ:-7180,maxZ:850};G.progressEnd=-6900;G.startPos={x:0,z:350,y:120};G.lastSafe={...G.startPos};G.portalPos={x:0,z:-6840,y:260};G.goalPos={...G.portalPos};Object.assign(G.p,{...G.startPos,vy:0});
 }
-function actors(G,s,remote){const k=remote||G.furnace,t=f(s,'evacuated')?1:k.escortRetryT>0?0:k.escortActive?Math.min(1,(k.escortT||0)/ESCORT_SECONDS):0;for(const [i,n]of G.ironWorkers.entries()){const at=t*(ESCORT_ROUTE.length-1),j=Math.min(ESCORT_ROUTE.length-2,Math.floor(at)),u=at-j,a=ESCORT_ROUTE[j],b=ESCORT_ROUTE[j+1];n.x=a[0]+(b[0]-a[0])*u+(i-1)*70;n.z=a[1]+(b[1]-a[1])*u;n.walking=!!k.escortActive&&k.escortRetryT<=0&&t<1;n._yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);n.y=120;n.hp=(k.escortHp||[])[i]??ESCORT_HP;n.maxHp=ESCORT_HP;}const p=G.storyNpcs.find(n=>n.id==='pike');if(p&&f(s,'access')){p.x=-900;p.z=-850;p.y=150;}}
+// Settle static contacts once after the walk surfaces are ready. A
+// restored save can have already diverted the inspection crew by now.
+function settle(G,floor){
+ const k=G.furnace;
+ const at=(x,z,y)=>{const h=floor(x,z,0,y+48);return Number.isFinite(h)&&h>=y-40?h:y;};
+ k.bay=[[-900,-850],[-1200,-1020],[-985,-1210],[-1000,-965]].map(([x,z])=>({x,z,y:at(x,z,150)}));
+ for(const n of [...G.storyNpcs,...G.storyObjects]){
+  if(n.id==='martin'||['gf.passage','gf.schedule','gf.pipes'].includes(n.key))n.y=at(n.x,n.z,n.y);
+ }
+ if(k.access&&!k.alarm)divert(G);
+}
+function divert(G){
+ const bay=G.furnace.bay;
+ let i=0;
+ for(const e of G.enemies){
+  if(!e.furnaceGate&&!e.furnaceDiverted)continue;
+  e.furnaceDiverted=true;e.furnaceGate=false;e.stunT=999999;e.dummy=true;e.practice=true;
+  if(bay)Object.assign(e,bay[++i]);
+ }
+}
+function actors(G,s,remote){const k=remote||G.furnace,t=f(s,'evacuated')?1:k.escortRetryT>0?0:k.escortActive?Math.min(1,(k.escortT||0)/ESCORT_SECONDS):0;for(const [i,n]of G.ironWorkers.entries()){const at=t*(ESCORT_ROUTE.length-1),j=Math.min(ESCORT_ROUTE.length-2,Math.floor(at)),u=at-j,a=ESCORT_ROUTE[j],b=ESCORT_ROUTE[j+1];n.x=a[0]+(b[0]-a[0])*u+(i-1)*70;n.z=a[1]+(b[1]-a[1])*u;n.walking=!!k.escortActive&&k.escortRetryT<=0&&t<1;n._yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);n.y=120;n.hp=(k.escortHp||[])[i]??ESCORT_HP;n.maxHp=ESCORT_HP;}const p=G.storyNpcs.find(n=>n.id==='pike');if(p&&f(s,'access')){Object.assign(p,G.furnace.bay?.[0]||{x:-900,z:-850,y:150});}}
 function sync({G,state:s,plat,spawn,host=true,openWay,toast}){const k=G.furnace;if(s.notes['gf.pipes'])s.notes['gf.pipes'].text='The workers restored the pump. Stand on the wide blue pedal to drive water through the furnace pipes. Defend it while the heat gauge falls. Stepping away stops the flow; step back to try again. The cooled crossing has two broken sections to jump.';if(s.notes['gf.cool'])s.notes['gf.cool'].text='Stand on the wide blue pedal in the cooling room. Keep it pressed while fighting the guards. Cold water lowers the heat gauge and raises the crossing.';if(s.notes['gf.cache'])s.notes['gf.cache'].text='Cold water drives the moving counterweights east of the cooling room. Cross them to open the box above. The lower grate leads back if you fall.';if(s.notes['gf.cage'])s.notes['gf.cage'].text='The heat feed enters the cage bay from the east gallery. Shut it off, defeat the guards drawn to the broken line, then open the cage lock. Martin may know more.';
+ if(s.notes['gf.cool.safe'])s.notes['gf.cool.safe'].text='Once Martin has seen the writings from the command office, jump the two gaps in the cooled bridge.';
  if(s.notes['gf.workers'])s.notes['gf.workers'].text=f(s,'quiet')?'Stop the western transport chain, then ring the work bell. Stay close to the workers and defend them on the way to the break room. If someone falls, ring again after they regroup.':'Open the worker passage, then ring the work bell. Stay close to the workers and defend them on the way to the break room. If someone falls, ring again after they regroup.';
- if(s.notes['gf.passage'])s.notes['gf.passage'].text='Ring the work bell to begin the escort. Stay with the workers and protect them until they reach the break room.';
  const calls=s.items['gf.evac.calls']||0;
+ if(s.notes['gf.passage'])s.notes['gf.passage'].text=f(s,'quiet')
+  ?'The brake is at the end of the raised walkway.'
+  :'Ring the work bell to begin the escort. Stay with the workers until they reach the break room.';
+ // Retain the journal history, but retire old directions from the HUD.
+ const queue=root.BFJournalNotice?.queue;
+ if(f(s,'martin.met'))queue?.dismiss('gf.entry');
+ if(f(s,'passage'))queue?.dismiss('gf.workers');
+ if(f(s,'transport')||calls||f(s,'evacuated'))queue?.dismiss('gf.passage');
+ if(f(s,'cool.open'))for(const id of ['gf.safe','gf.pipes','gf.cool'])queue?.dismiss(id);
+ if(f(s,'writings'))queue?.dismiss('gf.cool.safe');
  if(k.escortCallSeen===null)k.escortCallSeen=calls;
  else if(calls>k.escortCallSeen){k.escortCallSeen=calls;if(host&&!f(s,'evacuated')){for(const e of G.enemies)if(e.furnaceEscortWave)e.dead=true;k.escortActive=true;k.escortT=0;k.escortWave=0;k.escortRetryT=0;k.escortHp.fill(ESCORT_HP);k.escortHitT=0;toast?.('The workers are moving. Stay near them and keep the Legion off each person.');}}
  if(f(s,'alarm')&&!k.alarm){k.alarm=true;for(const e of G.enemies.filter(e=>e.furnaceGate))e.stunT=0;}
- if(f(s,'access')&&!k.access){k.access=true;G.walls=G.walls.filter(w=>!w.furnaceGate);if(!f(s,'alarm'))for(const e of G.enemies.filter(e=>e.furnaceGate)){e.x=-1000;e.z=-1000;e.y=150;e.furnaceGate=false;e.stunT=999999;e.dummy=true;e.practice=true;}toast?.(f(s,'alarm')?'The worker gate is open.':'Pike sends the gate patrol to the faulty pipe. The passage is clear.');}
- if(f(s,'transport')&&!k.transport){k.transport=true;for(const e of G.enemies.filter(e=>e.furnacePatrol)){e.x=-2040;e.z=-3370;e.y=220;}toast?.('Transport stopped. The patrols turn back toward the brake.');}
+ if(f(s,'access')&&!k.access){k.access=true;G.walls=G.walls.filter(w=>!w.furnaceGate);if(!f(s,'alarm'))divert(G);toast?.(f(s,'alarm')?'The worker gate is open.':'Pike sends the gate patrol to the faulty pipe. The passage is clear.');}
+ if(f(s,'transport')&&!k.transport){
+  k.transport=true;
+  for(const e of G.enemies)if(e.furnacePatrol&&!e.dead&&e.hp>0){
+   const [x,z]=e.type==='caster'?[-2150,-3680]:[-1810,-3350];
+   Object.assign(e,{x,z,y:220});
+  }
+  toast?.('Transport stopped. The patrols turn back toward the brake.');
+ }
  if(f(s,'evacuated')&&!k.evacuated){k.evacuated=true;k.escortActive=false;k.escortT=ESCORT_SECONDS;k.escortHp.fill(ESCORT_HP);for(let i=0;i<=14;i++)plat(-1040+i*68,-2520,120,150,220,{slab:25,checkpoint:true});toast?.('All three workers reached shelter. They restore the service lift and open a direct crossing.');}
- if(f(s,'cool.open')&&!k.cooled){k.cooled=true;k.heat=0;for(const q of bridgeSteps)plat(...q,300,75,{slab:30,checkpoint:true});plat(0,-5750,45,460,850,{slab:20});toast?.('The crossing is cool. Jump across its two broken sections; safety steps below return you to the controls.');}
+ if(f(s,'cool.open')&&!k.cooled){k.cooled=true;k.heat=0;for(const q of bridgeSteps)plat(...q,300,75,{slab:30,checkpoint:true});plat(0,-5750,45,460,850,{slab:20});toast?.('The bridge is cool. Safety steps below it lead back to the controls.');}
  if(f(s,'cool.open')&&!k.cachePistonsLive){k.cachePistonsLive=true;toast?.('Cold water starts the counterweights east of the cooling room.');}
  if(f(s,'pressure')&&!k.pressure){k.pressure=true;for(let i=0;i<=7;i++)plat(-850+i*95,-5690,45+i*10,170,200,{slab:25,checkpoint:true});toast?.('Pressure released. A maintenance passage opens below the high walkway.');}
  if(f(s,'cache.open')&&!k.cacheOpened){k.cacheOpened=true;toast?.('The cooling box opens. ED-04 is inside.');}
@@ -89,9 +150,12 @@ function sync({G,state:s,plat,spawn,host=true,openWay,toast}){const k=G.furnace;
 function moveLift(G,m){const t=G.furnace.evacuated?G.furnace.clock%14:0,y=120+(t<3?0:t<6?(t-3)*20:t<9?60:t<12?(12-t)*20:0),p=G.p;if(p.onGround&&Math.abs(p.y-m.h)<4&&Math.abs(p.x-m.x)<m.w/2+p.r*.4&&Math.abs(p.z-m.z)<m.d/2+p.r*.4)p.y+=y-m.h;m.px=m.x;m.py=m.h;m.h=y;}
 function moveCache(G,m){m.px=m.x;m.py=m.h;m.x=m.x0+Math.sin(G.furnace.clock*m.sp+m.ph)*(G.furnace.cachePistonsLive?m.cacheAmp:0);}
 function phase(clock){const t=clock%6;return {warn:t>=3&&t<4.5,hit:t>=4.5&&t<4.85};}
+function onCoolingPedal(p){
+ return !!p&&p.hp>0&&!p.downed&&Math.hypot(p.x-COOL_PEDAL.x,p.z-COOL_PEDAL.z)<=COOL_PEDAL.r&&Math.abs((p.y??COOL_PEDAL.y)-COOL_PEDAL.y)<85;
+}
 function tick({G,state:s,host=true,spawn,complete,players,toast,hurt},dt){const k=G.furnace;k.clock+=dt;
  if(host&&!f(s,'cool.open')){
-  const onPedal=(players||[G.p]).some(p=>p&&p.hp>0&&!p.downed&&Math.hypot(p.x-COOL_PEDAL.x,p.z-COOL_PEDAL.z)<=COOL_PEDAL.r&&Math.abs((p.y??COOL_PEDAL.y)-COOL_PEDAL.y)<85);
+  const onPedal=(players||[G.p]).some(onCoolingPedal);
   const held=f(s,'evacuated')&&onPedal;
   if(onPedal&&!f(s,'evacuated')&&!k.pedalHinted){k.pedalHinted=true;toast?.('The pedal has no water yet. Help Martin get the workers out so they can restart the pump.');}
   if(held&&!k.pedalHeld&&!k.pedalStarted){k.pedalStarted=true;toast?.('Cold water surges through the pipes. Hold this pedal and defend the room.');}
@@ -140,14 +204,14 @@ function draw({G,state:s,bx},t){const k=G.furnace,h=phase(k.clock);
  else {const done=(o.kind.startsWith('cool')&&f(s,'cool.open'))||(o.kind.startsWith('pet')&&f(s,'pet.open'));bx(o.x,y+30,o.z,55,60,50,'#4d5050');bx(o.x,y+70,o.z,58,8,25,done?'#8eb9bc':'#c69454');bx(o.x,y+88,o.z,7,28,7,'#b7a586');if(o.kind.startsWith('cool')||o.kind.startsWith('shape')){const i=+o.kind.slice(-1);for(let j=0;j<=i;j++)bx(o.x-12+j*12,y+38,o.z+27,6,18,3,'#f0d99d');}}
  }
  // The shelter bell marks the destination, without requiring another ordered input.
- bx(-220,185,-2240,12,130,15,'#52473a');bx(-180,255,-2240,95,12,20,'#52473a');bx(-180,215,-2240,50,55,45,'#b99a60');bx(-180,175,-2240,6,35,6,'#bcb094');
+ bx(-290,185,-2130,12,130,15,'#52473a');bx(-250,255,-2130,95,12,20,'#52473a');bx(-250,215,-2130,50,55,45,'#b99a60');bx(-250,175,-2130,6,35,6,'#bcb094');
  // One readable circuit: cistern, overhead pipe, floor pedal, heat gauge and cooled crossing.
  const heat=k.heat??100,flow=!!k.pedalHeld||k.cooled,water=flow?'#79d4dd':'#5b7779';
  bx(-280,182,-4840,180,124,138,'#435c61');for(const y of [133,178,229])bx(-280,y,-4840,190,8,146,'#baa46f');
  bx(-280,248,-4840,110,8,100,'#d1bd80');bx(-280,253,-4840,70,3,64,water,water,.65);
- bx(0,143,-4840,410,19,34,'#465a5b');bx(260,143,-4950,30,19,250,'#465a5b');bx(125,143,-5070,280,19,30,'#465a5b');
- if(flow){bx(0,154,-4840,390,4,12,water,water,.65);bx(260,154,-4950,7,4,230,water,water,.65);bx(125,154,-5070,260,4,10,water,water,.65);}
- for(const x of [-200,200])for(const z of [-5350,-4950])bx(x,130,z,18,22,18,'#bcaa79');
+ bx(0,143,-4840,410,19,34,'#465a5b');bx(260,143,-4950,30,19,250,'#465a5b');bx(228,143,-5070,90,19,30,'#465a5b');
+ if(flow){bx(0,154,-4840,390,4,12,water,water,.65);bx(260,154,-4950,7,4,230,water,water,.65);bx(228,154,-5070,72,4,10,water,water,.65);}
+ for(const x of [-233,233])for(const z of [-5350,-4950])bx(x,130,z,18,22,18,'#bcaa79');
  bx(0,121,-5150,332,5,332,'#283f42');for(const v of [-161,161]){bx(v,128,-5150,9,14,332,'#bfad79');bx(0,128,-5150+v,332,14,9,'#bfad79');}
  bx(0,k.pedalHeld?123:130,-5150,250,10,250,k.cooled?'#75b8bd':k.pedalHeld?'#4aa4b3':'#436a72');
  for(const x of [-98,-33,33,98])bx(x,k.pedalHeld?130:137,-5150,11,3,235,k.pedalHeld||k.cooled?'#d2efe7':'#a9c3c2');
@@ -158,7 +222,11 @@ function draw({G,state:s,bx},t){const k=G.furnace,h=phase(k.clock);
  // The pointer descends toward a broad pale safe band; flow and steam respond to weight.
  bx(-350,199,-5170,106,187,20,'#263a3e');bx(-350,199,-5157,92,168,5,'#7e6550');bx(-350,159,-5152,84,28,4,'#79bdc6');
  for(const side of [-1,1]){bx(-350,199,-5170+side*17,82,151,3,'#4f5d5e');for(const x of [-393,-307])bx(x,199,-5170+side*21,5,156,4,'#dccba0');bx(-350,158+heat*1.25,-5170+side*25,78,9,4,heat<=20?'#c6f6f2':'#ffe5a1');}
- bx(0,180,-5280,36,32,250,'#435a5d');if(flow){bx(0,183,-5280,12,5,220,water,water,.75);bx(0,129,-5370,190,5,28,water,water,.7);if(heat>20)for(let j=0;j<4;j++)bx(-80+j*55,150+((t*36+j*19)%90),-5390,22,14,22,'#d9e7e5',null,.4);}
+ // Feed the crossing along the outer edge so the pipe never runs through
+ // the player or covers the heat marks in the middle of the pedal.
+ bx(195,143,-5220,30,19,310,'#435a5d');bx(96,118,-5370,210,10,30,'#435a5d');
+ bx(195,129,-5370,28,18,28,'#435a5d');
+ if(flow){bx(195,154,-5220,9,4,304,water,water,.75);bx(96,125,-5370,197,4,9,water,water,.7);if(heat>20)for(let j=0;j<4;j++)bx(-80+j*55,150+((t*36+j*19)%90),-5390,22,14,22,'#d9e7e5',null,.4);}
  for(const x of [-470,470]){for(let j=0;j<6;j++)bx(x,149,-4630-j*115,12,60,12,'#605b50');bx(x,181,-4920,10,10,640,'#9c8867');}
  // The lower grate catches a missed jump; the two broad steps lead back to the entry ledge.
  for(let j=0;j<8;j++)bx(850,39,-5625+j*61,820,3,7,j%2?'#7c7770':'#8a826d');
@@ -174,5 +242,5 @@ function draw({G,state:s,bx},t){const k=G.furnace,h=phase(k.clock);
  if(!k.cooled)bx(0,180+Math.sin(t*.3)*6,-5740,290,40,510,'#a96331');
  for(const n of G.storyNpcs)if(n.id==='martin'?!f(s,'route'):!f(s,'access')){bx(n.x,n.y+85+Math.sin(t*2)*2,n.z,5,14,5,'#f3d597');bx(n.x,n.y+73,n.z,5,4,5,'#f3d597');}
 }
-const api={coolingSafe,bridgeSteps,cachePistons,paths,quest,ready,status,available,target,hitEscort,build,sync,tick,moveLift,moveCache,phase,apply,actors,shards,draw};root.BFGreatFurnace=api;if(typeof module!=='undefined')module.exports=api;
+const api={settle,onCoolingPedal,ESCORT_SECONDS,coolingSafe,bridgeSteps,cachePistons,paths,quest,ready,status,available,target,hitEscort,build,sync,tick,moveLift,moveCache,phase,apply,actors,shards,draw};root.BFGreatFurnace=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

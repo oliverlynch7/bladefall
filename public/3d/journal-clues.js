@@ -20,6 +20,8 @@ function related(g,target){
  // step as the next hint simply because the player is still beside it.
  const flags=g.storyState?.flags;
  const relevant=id=>id&&notes[id]&&!((id==='kd.marks'||id==='kd.roster')&&flags?.['kd.hidden']||
+  id==='gf.passage'&&(flags?.['gf.transport']||flags?.['gf.evacuated']||g.storyState.items?.['gf.evac.calls'])||
+  (id==='gf.pipes'||id==='gf.cool')&&flags?.['gf.cool.open']||
   id==='kd.lift'&&flags?.['kd.lift.open']||id==='ff.part'&&flags?.['ff.heater']||
   id==='ff.reflect'&&flags?.['ff.reflect.open']||id==='ic.pages'&&flags?.['ic.free']||
   id==='ic.lock'&&(flags?.['ic.lock.open']||g.storyState.items?.['ic.lock.level']));

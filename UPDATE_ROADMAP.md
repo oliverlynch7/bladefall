@@ -4836,3 +4836,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-30 · 2.510.0-ironworks
 - Emberdeep. Keep the workers clear of molten iron, guide the rescue and cart repair in order, and carry directions around the jammed sled to the Great Furnace. Fixed the step at the western siding and exposed the moving machine and controls.
 - 144 local checks passed. Verified the guard lock, optional crane, both sides of the gear, a hammer setback and recovery, freight arrival and the handoff to Foreman Pike in an isolated browser.
+
+## 2026-12-30 · 2.511.0-furnace
+- Emberdeep. Smooth the return from the transport brake and the Smelter switchback. Keep workers on the passage and direct players to remaining attackers, then the cooling pedal and command office. Clear the player's view on the pedal.
+- 145 selected local tests passed. Checked both directions, current and earlier story states, a failed rescue with a retry and all three cooling waves in an isolated browser.

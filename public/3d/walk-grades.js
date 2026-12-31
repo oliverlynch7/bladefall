@@ -107,11 +107,14 @@ window.BFWalkGrades=(()=>{
  function roads(g,eligible,pitch,ice=false){
   // In the officers' cavern, several short treads can end at the same
   // corner. Finish the sloping face over adjoining ice, never over a void.
-  const join=ice?96:stepLimit,reach=join/pitch;
+  const defaultJoin=ice?96:stepLimit;
   const obs=g.obstacles,ramps=[],decks=obs.filter(eligible).map(bounds);
   const supports=decks.concat((g.segments||[]).filter(o=>!o.isle&&!o.water&&!o.mover&&!o.nofloor&&!o.jumpOnly).map(bounds));
   const seen=new Map();
   for(const b of decks){
+   // Where the chain walk overlaps the worker landing, multiple short
+   // treads end together. Continue only onto solid, overlapping supports.
+   const join=b.o.chainReturn?75:defaultJoin,reach=join/pitch;
    b.pitch=pitch;if(ice)b.ice=true;
    const key=[b.x0,b.x1,b.z0,b.z1,b.h].join('/');
    if(seen.has(key)){
@@ -194,10 +197,10 @@ window.BFWalkGrades=(()=>{
  // A short approach margin permits a grounded character to walk onto a slope.
  function height(o,x,z){
   if(o.deckProfile){
-   const line=o.deckProfile;
+   const line=o.deckProfile,at=o.across?x:z;
    for(let i=1;i<line.length;i++){
-    const [z0,h0]=line[i-1],[z1,h1]=line[i];
-    if(z>=z1)return h0+(h1-h0)*Math.max(0,(z-z0)/(z1-z0));
+    const [a,h0]=line[i-1],[b,h1]=line[i];
+    if(at>=b)return h0+(h1-h0)*Math.max(0,(at-a)/(b-a));
    }
    return line[line.length-1][1];
   }

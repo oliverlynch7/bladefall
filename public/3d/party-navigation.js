@@ -41,7 +41,26 @@ function target(g,aimYaw){
   else t=first([['ic.notes','ic.notes'],['ic.ellis.lead','@ellis'],['ic.lock.open','ic.lock.clue']]);
   break;
  case '4:0':t=first([['ih.flint.met','@flint'],['ih.workers.safe','ih.workers'],['ih.handles','ih.handles'],['ih.cart','ih.cart'],['ih.line.open','ih.plate']]);break;
- case '4:1':t=!f['gf.access']?(f['gf.alarm']?obj('gf.gate'):npc('pike')):!f['gf.martin.met']?npc('martin'):!f['gf.evacuated']?(!f['gf.passage']?obj('gf.passage'):f['gf.quiet']&&!f['gf.transport']?obj('gf.transport'):(g.furnace?.remote||g.furnace)?.escortActive?nearest((g.ironWorkers||[]).filter(n=>n.hp>0))||obj('gf.evac.call'):obj('gf.evac.call')):!f['gf.cool.open']?{x:0,z:-5150,y:120,navLabel:'Hold the cooling pedal'}:first([['gf.writings','gf.writings'],['gf.route','@martin']]);break;
+ case '4:1':{
+  const k=g.furnace?.remote||g.furnace;
+  if(!f['gf.access'])t=f['gf.alarm']?obj('gf.gate'):npc('pike');
+  else if(!f['gf.martin.met'])t=npc('martin');
+  else if(f['gf.evacuated']){
+   if(!f['gf.cool.open']&&k?.pedalHeld&&root.BFGreatFurnace?.onCoolingPedal(g.p))return null;
+   t=!f['gf.cool.open']?{x:0,z:-5150,y:120,navLabel:'Hold the cooling pedal'}:first([['gf.writings','gf.writings'],['gf.route','@martin']]);
+  }
+  else if(!f['gf.passage'])t=obj('gf.passage');
+  else if(f['gf.quiet']&&!f['gf.transport'])t=obj('gf.transport');
+  else if(k?.escortActive){
+   // The last wave can be anywhere along the walk, including back at the bell.
+   const e=k.escortT>=root.BFGreatFurnace?.ESCORT_SECONDS&&nearest((g.enemies||[]).filter(e=>e.furnaceEscortWave&&!e.dead&&e.hp>0));
+   t=e?{x:e.x,z:e.z,y:e.y,navLabel:'Defeat the attackers'}:nearest((g.ironWorkers||[]).filter(n=>n.hp>0))||obj('gf.evac.call');
+  }else{
+   t=obj('gf.evac.call');
+   if(t&&k?.escortRetryT>0)t={...t,navLabel:'Workers regrouping'};
+  }
+  break;
+ }
  case '5:0':t=f['sc.line']&&!f['sc.pilot']?obj('sc.refuge'):!f['sc.met']?npc('otto'):!f['sc.boat.ready']?(['rudder','sail','rope'].some(k=>i['sc.'+k]>0&&!f['sc.installed.'+k])?obj('sc.fit'):nearest(['rudder','sail','rope'].filter(k=>!f['sc.installed.'+k]).map(k=>k==='rope'&&!f['sc.drain']?obj('sc.drain'):k==='rope'&&!f['sc.latch']?obj('sc.latch'):obj('sc.'+k)))):obj('sc.board');break;
  case '5:1':t=first([['tc.approach','tc.approach']]);break;
  case '6:0':t=!f['pc.met']?npc('grace'):!f['pc.clamp']?obj('pc.clamp'):!f['pc.court']?obj('pc.water'):!f['pc.west']&&!f['pc.east']?nearest(['west','east'].flatMap(k=>['lower','upper'].map(route=>obj('pc.'+k+'.'+route)))):first([['pc.light.open','pc.mirror.note'],['pc.ready','pc.enter']]);break;

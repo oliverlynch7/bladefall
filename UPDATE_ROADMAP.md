@@ -4868,3 +4868,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.518.0-starlight
 - In the Sky Library, the arrow waits while the gallery turns and lines you up with the moon bridge on the way back from the hidden study. The map shows which way the bridge points. Turning the dial no longer announces a quest item.
 - Smoothed the sun and moon stairs and the approaches to Hugh and the service latch. The walk above the atlas fades when you go underneath. The tracker now tells you when the patrol still guards the seal.
+
+## 2026-12-31 · 2.519.0-guardian
+- In the Marble Colossus fight, the marker leads to the screen handle and steps aside when you can use it. The west roof still takes you to the wrist. The prompts distinguish a gold screen from a spent one.
+- Smoothed the rising street, roofs, central stairs and side galleries. After victory, the guide uses the side ramps to reach the Sunspire Orb. Opened the sight line above its door.

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="system-ui" fill="#eff5fa">
+<rect width="1050" height="820" fill="#101f30"/>
+<text x="43" y="55" font-weight="bold" font-size="30">The Marble Colossus  /  Guardian Hall</text>
+<text x="43" y="109" fill="#ffd179" font-size="21">01   Leaving the library</text>
+<g transform="translate(200 110) scale(.208)">
+<rect x="-415" y="2249" width="830" height="402" fill="#455578"/>
+<rect x="-395" y="2141" width="272" height="108" fill="#455578"/>
+<rect x="-395" y="2036" width="272" height="108" fill="#455578"/>
+<rect x="-395" y="1931" width="272" height="108" fill="#455578"/>
+<rect x="-402.5" y="1644" width="287" height="292" fill="#455578"/>
+<rect x="123" y="2141" width="272" height="108" fill="#455578"/>
+<rect x="123" y="2036" width="272" height="108" fill="#455578"/>
+<rect x="123" y="1931" width="272" height="108" fill="#455578"/>
+<rect x="115.5" y="1644" width="287" height="292" fill="#455578"/>
+<rect x="-161.5" y="1924" width="323" height="344" fill="#455578"/>
+<rect x="-130" y="1896" width="260" height="64" fill="#455578"/>
+<rect x="-130" y="1835" width="260" height="64" fill="#455578"/>
+<rect x="-130" y="1774" width="260" height="64" fill="#455578"/>
+<rect x="-130" y="1713" width="260" height="64" fill="#455578"/>
+<rect x="-130" y="1652" width="260" height="64" fill="#455578"/>
+<rect x="-569" y="1368.5" width="1138" height="279" fill="#455578"/>
+<rect x="-113.5" y="1332" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1291" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1250" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1209" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1168" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1127" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1086" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1045" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="1004" width="227" height="44" fill="#455578"/>
+<rect x="-113.5" y="963" width="227" height="44" fill="#455578"/>
+<rect x="-589" y="1286" width="214" height="128" fill="#455578"/>
+<rect x="-589" y="1171" width="214" height="128" fill="#455578"/>
+<rect x="-589" y="1056" width="214" height="128" fill="#455578"/>
+<rect x="-589" y="941" width="214" height="128" fill="#455578"/>
+<rect x="-591" y="629.5" width="218" height="317" fill="#455578"/>
+<rect x="-576" y="432" width="308" height="200" fill="#455578"/>
+<rect x="-454.5" y="344" width="213" height="92" fill="#455578"/>
+<rect x="-395.5" y="212.5" width="185" height="133" fill="#ff998c"/>
+<polyline points="0,2500 0,1510 0,974" stroke="#ffd179" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,2500 -260,2340 -302,1790 -260,1510 0,1510" stroke="#8ad6ff" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,2500 260,2340 302,1790 260,1510 0,1510" stroke="#8ad6ff" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,1510 -482,1510 -482,760 -416,530 -329,368" stroke="#74e3c0" stroke-width="21" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle fill="#8ad6ff" cx="-302" cy="1790" r="36"/>
+<circle fill="#8ad6ff" cx="302" cy="1790" r="36"/>
+</g>
+<text x="182" y="166" fill="#ff998c" font-size="16">Broken end · no crossing</text>
+<text x="158" y="210" fill="#74e3c0" font-size="16">Wrist · 192</text>
+<text x="228" y="310" fill="#ffd179" font-size="16">Stairs down to plaza · 0</text>
+<text x="218" y="417" fill="#ffd179" font-size="16">Crossing · 146</text>
+<text x="299" y="483" fill="#8ad6ff" font-size="16">Awnings · 146</text>
+<text x="298" y="539" fill="#ffd179" font-size="16">Street · 50 to 145</text>
+<text x="310" y="630" fill="#8ad6ff" font-size="16">Entry · 102</text>
+<text x="43" y="707" fill="#8ad6ff" font-size="16">Either roof can shelter the scholars for their escape.</text>
+<text x="43" y="738" fill="#ffd179" font-size="16">The street rises in five sections below the roofs.</text>
+<text x="43" y="769" fill="#74e3c0" font-size="16">The west roof passes above the plaza to the hand.</text>
+<text x="539" y="109" fill="#ffd179" font-size="21">02   From the plaza to the orb</text>
+<g transform="translate(769 476) scale(.159)">
+<polyline points="-470,260 -675,234 -920,216" stroke="#4a5873" stroke-width="209" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="-470,260 -675,234 -920,216" stroke="#74e3c0" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="470,260 692,132 905,0" stroke="#4a5873" stroke-width="209" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="470,260 692,132 905,0" stroke="#74e3c0" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="-500,700 -787,421 -920,216 -940,-172 -717,-510 -530,-840 0,-1000" stroke="#4a5873" stroke-width="209" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="-500,700 -787,421 -920,216 -940,-172 -717,-510 -530,-840 0,-1000" stroke="#74e3c0" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="500,700 894,440 905,0 805,-510 530,-840 0,-1000" stroke="#4a5873" stroke-width="209" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="500,700 894,440 905,0 805,-510 530,-840 0,-1000" stroke="#74e3c0" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,-1000 0,-1380 0,-1730" stroke="#4a5873" stroke-width="209" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,-1000 0,-1380 0,-1730" stroke="#74e3c0" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,956 0,586" stroke="#ffd179" stroke-width="20" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,720 -585,600 -585,0" stroke="#8ad6ff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,720 585,600 585,0" stroke="#8ad6ff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-470" cy="0" r="67" fill="#ffd179"/>
+<circle cx="470" cy="0" r="67" fill="#ffd179"/>
+<circle cx="0" cy="470" r="67" fill="#ffd179"/>
+<polyline points="-300,-1200 300,-1200" stroke="#ff998c" stroke-width="33" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="156" fill="#9a8796"/></g>
+<text x="791" y="193" fill="#74e3c0" font-size="16">Orb · 220</text>
+<text x="827" y="284" fill="#ff998c" font-size="16">Sealed gate</text>
+<text x="735" y="518" fill="#ffd179" font-size="16">Guardian</text>
+<text x="798" y="574" fill="#ffd179" font-size="16">South screen</text>
+<text x="539" y="707" fill="#ffd179" font-size="16">Three screens shelter the floor. The hand is above.</text>
+<text x="539" y="738" fill="#74e3c0" font-size="16">Both outer galleries rise to the north landing.</text>
+<text x="539" y="769" fill="#ff998c" font-size="16">Defeat opens the gate. Consult the orb before leaving.</text></svg>

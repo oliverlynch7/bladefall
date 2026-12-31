@@ -5,6 +5,30 @@ function build({mesh,person},g,k){
  const {impact}=window.BFNave;
  function floor({box,drum,rail},b,x,y,z){
   const {w,d,nave}=b,roof=['door','roof','crossing'].includes(nave);
+  if(b.deckProfile){
+   // Local lift panels are tilted each frame. Fixed flights bake into the court.
+   const [lo,hi]=b.deckProfile;
+   const moving=nave==='lift',slope=moving?0:(hi[1]-lo[1])/(hi[0]-lo[0]);
+   const a=-Math.atan(slope),c=Math.cos(a),s=Math.sin(a);
+   if(!moving)y=(hi[1]+lo[1])/2;
+   function strip(color,dx,width,level,thick){
+    const t=level-thick/2;
+    box(color,x+dx,y+c*t,z+s*t,width,thick,d/c,a);
+   }
+   strip(roof?red:clay,0,w,-1,21);
+   strip(roof?tile:milk,0,w-2,0,4);
+   for(const side of [-1,1]){
+    strip(roof?red:honey,side*(w/2-16),22,1,2);
+    strip(gold,side*(w/2-16),4,1.6,1);
+    if(roof)box('#b9a284',x+side*(w/2-55),y-232,z,83,390,d-24);
+   }
+   const n=Math.round(d/(roof?27:48));
+   for(let i=1;i<n;i++){
+    const v=d*(i/n-.5);
+    box(roof?'#e49863':'#d09c50',x,y+slope*v+.35,z+v,w-44,1.2,3,a);
+   }
+   return;
+  }
   box(clay,x,y-23,z,w-6,34,d-7);
   box(roof?red:ivory,x,y-8,z,w,14,d);
   box(roof?tile:milk,x,y-2,z,w-5,4,d-3);
@@ -109,7 +133,12 @@ function build({mesh,person},g,k){
   const e=g.boss,P=window.BFNave.pose(e),age=k.age,r=k.rider,yes=g.storyState?.flags?.['mc.scholars'];
   const approach=g.p.z>-580;
   court.visible=approach;awning.visible=approach&&!!yes;
-  lifts.forEach((o,i)=>o.position.y=k.lower[i].h);
+  lifts.forEach((o,i)=>{
+   const b=k.lower[i],h=b.deckProfile[0][1],rise=b.deckProfile[1][1]-h;
+   o.position.y=h+rise/2;
+   o.rotation.x=Math.atan2(rise,b.d);
+   o.scale.z=Math.hypot(1,rise/b.d);
+  });
   breakage.forEach((o,i)=>{
    const t=clamp((age-impact-i*.032)/.87);
    o.position.y=192-t*t*246;o.rotation.x=t*(i-2)*.59;o.visible=t<1;

@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const facing=root.BFEnemyFacing||(typeof require==='function'?require('./enemy-facing.js'):null);
-const stations=[{x:-470,z:0},{x:470,z:0},{x:0,z:470}],fields=['mcBrace','mcAge','mcLift','mcSouth','mcCracked','untargetable','marbleGuardian','mcState','mcClock','mcKind','mcSeq','mcX','mcZ','mcY','mcDX','mcDZ','mcExposed','mcBeat','mcBlock','mcUsed','mcScreens','yaw','y','h','r','boss','kind','label','slamW','atkT'];
+const stations=[{x:-470,z:0},{x:470,z:0},{x:0,z:470}],fields=['mcBrace','mcAge','mcLift','mcSouth','mcCracked','untargetable','marbleGuardian','mcState','mcClock','mcKind','mcSeq','mcX','mcZ','mcY','mcDX','mcDZ','mcExposed','mcFractures','mcBeat','mcBlock','mcUsed','mcScreens','yaw','y','h','r','boss','kind','label','slamW','atkT'];
 const alive=e=>e&&!e.dead&&e.hp>0;
 const paths={westSpur:[[-470,260,0],[-675,234,70],[-920,216,140]],eastSpur:[[470,260,0],[692,132,90],[905,0,180]],west:[[-500,700,0],[-787,421,98],[-920,216,140],[-940,-172,180],[-717,-510,200],[-530,-840,220],[0,-1000,220]],east:[[500,700,0],[894,440,89],[905,0,180],[805,-510,186],[530,-840,220],[0,-1000,220]],orb:[[0,-1000,220],[0,-1380,220],[0,-1730,220]]};
 function build({G,plat,spawn}){for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
@@ -15,7 +15,12 @@ for(let i=0;i<19;i++){const a=Math.PI*.1+i*Math.PI*1.8/18,x=Math.sin(a)*1100,z=M
 for(const side of [-1,1])for(const z of [-500,-180,140]){const x=side*1080;part('stone',x,280,z,85,500,270);for(let j=0;j<4;j++)part('furnace',x-side*47,210+j*90,z,10,55,220,'#a69574');}
 part('ring',0,2,0,230,5,230,'#b4a071');for(let i=0;i<12;i++){const a=i*Math.PI/6;part('cap',Math.sin(a)*260,3,Math.cos(a)*260,35,4,35,'#b7a16b');}
 for(const side of [-1,1]){part('pillar',side*330,220,-1460,55,350,55);part('stone',side*460,220,-1640,60,380,660);part('cap',side*330,575,-1460,90,18,90,'#bba15c');}
-part('stone',0,580,-1460,740,45,85);part('cap',0,610,-1460,800,20,105,'#baa05d');part('pillar',0,220,-1780,65,85,65);part('ring',0,308,-1780,95,12,95,'#b7a06a');
+// Paired corbels frame the orb while leaving the overhead sight line open.
+for(const side of [-1,1]){
+ part('stone',side*285,580,-1460,192,45,85);
+ part('cap',side*285,610,-1460,214,20,105,'#baa05d');
+}
+part('pillar',0,220,-1780,65,85,65);part('ring',0,308,-1780,95,12,95,'#b7a06a');
 G.walls.push({x:0,z:-1200,y0:160,w:650,d:55,h:400,courtWall:true,marbleGate:true,c:'#b5a37d'});
 G.storyObjects=stations.map((p,i)=>({key:'mc.screen.'+i,label:'Turn the protective screen',x:p.x+(i===0?-115:i===1?115:0),z:p.z+(i===2?115:0),y:0,kind:'screen',blockedLabel:'Screen moving — wait a moment'}));
 G.storyObjects.push({key:'mc.guide',label:'Read the screen instructions',x:-230,z:730,y:0,kind:'book'});G.storyNpcs=[];
@@ -41,7 +46,83 @@ if(e.mcState==='wind'){const k=deflector(e);e.slamW=0;e.atkT=.5;e.mcSeq++;if(k>=
 e.mcState='recover';e.mcClock=e.mcFractures&&e.mcKind==='fall'?1.05:2;
 }
 function inAttack(e,p){if(!alive(e)||e.mcState!=='strike'||p.hp<=0||p.downed)return false;const dx=p.x-e.x,dz=p.z-e.z,r=p.r||16;if(e.mcKind==='hammer'){const along=dx*e.mcDX+dz*e.mcDZ;return along>0&&along<1100+r&&Math.abs(dx*e.mcDZ-dz*e.mcDX)<100+r&&Math.abs(p.y-e.mcY)<85;}if(e.mcKind==='sweep')return p.y<85&&Math.hypot(dx,dz)<720+r;return Math.abs(p.y-e.mcY)<90&&Math.hypot(p.x-e.mcX,p.z-e.mcZ)<155+r;}
-function quest(G,s){const e=G.boss;if(e.mcBrace>0&&!e.dead)return G.marbleArena.nave?.rider?'Brace when the giant curls its fingers':G.p.z>1650&&e.mcAge<14&&!s.flags['mc.scholars']?'Shield the retreat or cross the rising street':'West roofs to the wrist · central stairs to the screens';return s.flags['mc.answer']?'The way to Castle Duskmoor is known. Take the exit.':s.flags['mc.defeated']?'Consult the orb in the northern chamber':e.mcExposed>0?'Armor seal broken — attack the Colossus':e.mcKind==='hammer'&&e.mcState==='wind'?'Lead the heavy strike through a screen facing the boss':'Face a screen toward the boss, then stand behind it for the heavy strike';}
+// The upper broken aisle crosses a usable floor. Choose the route by height,
+// so a player under the wrist never gets sent to a grip through the ceiling.
+function screen(e,i){
+ const n=e.mcScreens?.[i]||0;
+ return n%2?e.mcUsed?.[i]===n?'spent':'ready':'edge';
+}
+function screenLabel(e,i){
+ return {ready:'Turn gold screen away',spent:'Reset spent screen',edge:'Turn screen toward the Colossus'}[screen(e,i)];
+}
+function target(g){
+ const {p,boss:e,marbleArena:m}=g,f=g.storyState?.flags||{};
+ if(!m?.nave||!e||m.nave.rider)return null;
+ const {x,z,y}=p,ax=Math.abs(x),side=x<0?-1:1;
+ const via=(x,z,y,navLabel)=>({x,z,y,navLabel,journeyVia:true});
+ const upper=(x< -365&&z>1330&&z<=1580)||(x< -230&&z>300&&z<=1330&&y>=152);
+ if(z>1580){
+  if(ax>147&&z<2260)return via(side*252,1508,146,'Roof crossing');
+  return via(0,1508,146,'Rising street');
+ }
+ if(upper){
+  if(e.dead||e.mcCracked||f['mc.crown']){
+   if(z<543)return via(-461,605,192,'West roof');
+   if(z<1430)return via(-482,1508,146,'Return to crossing');
+   return via(0,1508,146,'Middle stairs');
+  }
+  if(z>1250)return via(-482,1050,181,'West roof');
+  if(z>600)return via(-455,526,192,'West roof');
+  return via(-329,368,192,'Wrist');
+ }
+ if(z>1350&&ax>42)return via(0,1508,146,'Middle stairs');
+ if(z>900)return via(0,817,0,'Middle stairs');
+ if(!e.dead){
+  // Combat tells take over at the handle. Never chase the giant's feet,
+  // or pull the player off cover when a hammer is locked in.
+  if(e.mcExposed>0||e.mcFractures>0||z<540||ax>380)return null;
+  if(Math.hypot(x,z-585)<99)return null;
+  return via(0,644,0,'Screen handle');
+ }
+ if(!f['mc.defeated'])return null;
+ const end=f['mc.answer']?g.portal||g.goalPos:g.storyNpcs?.find(n=>n.id==='sunspire_orb');
+ if(y>=205&&z< -876&&ax<124)return end;
+ // The floor directly under the orb landing ends at a 220-unit wall.
+ // Pass the shields on the inside, then take the nearer rising gallery.
+ const label=side<0?'West gallery':'East gallery';
+ if(y<55&&z< -164&&ax>=405)return via(side*273,-197,0,label);
+ if(y<55&&ax<405){
+  if(z<180)return via(side*237,259,0,label);
+  if(z>392&&ax<172)return via(side*244,Math.max(z,630),0,label);
+  return via(side*470,260,0,label);
+ }
+
+ const spur=side<0?paths.westSpur:paths.eastSpur,walk=side<0?paths.west:paths.east;
+ if(z>395&&ax<Math.abs(walk[1][0])-45)return via(...walk[1],label);
+ if(y<108&&ax<630)return via(...spur[1],label);
+ // Finish the west spur before bending north. The inside corner is open air.
+ if(side<0&&z>100&&ax<865)return via(...spur[2],label);
+ for(let i=2;i<walk.length-1;i++){
+  const q=walk[i];
+  if(z>q[1]+46)return via(...q,label);
+ }
+ return via(0,-1000,220,'Orb chamber');
+}
+function quest(G,s){
+ const e=G.boss,r=G.marbleArena.nave?.rider;
+ if(s.flags['mc.answer'])return 'The way to Castle Duskmoor is known. Take the exit.';
+ if(s.flags['mc.defeated'])return G.p.y<205?'Climb either side gallery to reach the orb':'Consult the orb in the northern chamber';
+ if(e.mcBrace>0&&!e.dead){
+  if(r)return r.exit?'Return to the plaza':r.i===5?'Break the crown seal':r.i>=2&&e.mcLift<3.46?'Brace when the fingers curl':'Climb the ivory grips to the crown';
+  if(G.p.z>1650&&e.mcAge<14&&!s.flags['mc.scholars'])return 'Protect the scholars on either roof or cross the rising street';
+  return 'Take the west roof to the wrist or the middle stairs to the screens';
+ }
+ if(e.mcExposed>0)return 'Armor open. Move in and attack the Colossus';
+ const i=stations.findIndex(q=>Math.hypot(G.p.x-q.x,G.p.z-q.z)<278);
+ if(i>=0&&screen(e,i)==='spent')return 'Turn the gray screen away and back to reset it';
+ if(i>=0&&screen(e,i)==='ready')return 'Stand behind the gold screen to reflect the hammer';
+ return 'Turn a screen toward the Colossus and stand behind it';
+}
 function draw({G,state:s,bx,ring},t){const e=G.boss;if(!e)return;
 for(let i=0;i<3;i++){const q=stations[i],on=e.mcScreens[i]%2===1,spent=e.mcUsed[i]===e.mcScreens[i],c=on&&!spent?'#f0d58c':'#8b8678';if(!root.__aerthStage?.(G)){bx(q.x,45,q.z,110,90,100,'#c9c2aa');const side=i<2;bx(q.x,132,q.z,side?(on?30:170):(on?170:30),165,side?(on?170:30):(on?30:170),c);}const o=G.storyObjects[i];bx(o.x,35,o.z,32,70,30,'#b4a071');bx(o.x,73,o.z,65,9,10,c);}
 if(e.mcExposed>0){for(const sign of [-1,1])bx(e.x+sign*95,100,e.z,24,130,28,'#fff0bb','#ffde7a',.8);}
@@ -55,5 +136,5 @@ const line=s.conversation?.node||'',vision=line==='mc.orb.souls',route=line==='m
 
 if(route){bx(0,344,-1870,260,16,95,'#72818d');for(const side of [-1,1]){bx(side*45,385,-1870,75,78,40,'#718492');for(const dx of [-20,0,20])bx(side*45+dx,430,-1870,12,16,43,'#bac7cb');}for(let i=0;i<16;i++){const x=Math.sin(i*.4)*90,z=-1780+i*15;bx(x,335,z,9,5,9,'#ead99c');}for(const x of [-90,0,90]){const top=x===0?505:475;bx(x,(352+top)/2,-1870,45,top-352,45,'#637786');for(let j=0;j<3;j++)bx(x,top+7+j*13,-1870,60-j*16,14,60-j*16,'#8399a8');bx(x,top-35,-1846,9,20,4,'#d4c285');}}
 }
-const api={stations,paths,fields,build,available,sync,step,deflector,inAttack,quest,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFMarbleGuardian=api;if(typeof module!=='undefined')module.exports=api;
+const api={stations,paths,target,screen,screenLabel,fields,build,available,sync,step,deflector,inAttack,quest,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFMarbleGuardian=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

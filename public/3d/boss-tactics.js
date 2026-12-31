@@ -73,7 +73,7 @@ function rule(G,e,src,kind='direct',guardSrc=src){
   else armor(.14,'MOLTEN PLATING','Turn a valve or lure a slam onto one');
  }
  else if(e.marbleGuardian){
-  if(e.mcBrace>0&&!e.mcCracked)armor(1,'THE BROKEN NAVE',G.marbleArena?.nave?.rider?'Jump between the ivory grips':G.p.z>1670&&e.mcAge<14&&!G.storyState?.flags?.['mc.scholars']?'Shield the scholars on either roof':'Climb west or take the middle stairs');
+  if(e.mcBrace>0&&!e.mcCracked)armor(1,'GUARDIAN HALL',G.marbleArena?.nave?.rider?'Jump between the ivory grips':G.p.z>1670&&e.mcAge<14&&!G.storyState?.flags?.['mc.scholars']?'Blue levers open the awnings':'Climb west or take the middle stairs');
   else if(e.mcCracked&&e.mcExposed>7)armor(2,'CROWN SPLIT','Aim for the broken seal',e.mcExposed);
   else if(e.mcExposed>0)armor(2,'REFLECTED','The deflected hammer shattered a seal',e.mcExposed);
   else if(e.mcFractures>0&&guardSrc?.y>=135&&kind==='direct')armor(1.65,'CROWN IN REACH','Hit the fractured crown from the upper gallery');
@@ -168,7 +168,7 @@ function cue(G,e,keys={}){
   if(e.fcValveCd>0)return null;
   return out('Turn a valve or bait a slam onto it');
  }
- if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — '+jump+' to jump':'Falling stone — dodge the impact');return out('Turn a screen toward the boss');}
+ if(e.marbleGuardian){if(e.mcBrace>0&&!e.mcCracked)return out(G.marbleArena?.nave?.rider?'Brace when the fingers curl':'West roofs · central stairs');if(e.mcExposed>0)return out('Armor seal broken — attack now',true);if(['wind','strike'].includes(e.mcState))return out(e.mcKind==='hammer'?'Heavy strike — stand behind a screen facing the boss':e.mcKind==='sweep'?'Low sweep — retreat or '+jump+' to high ground':'Falling stone — dodge the impact');return out('Heavy strike · use a gold screen');}
  if(e.hydraChain){const h=G.hydraArena;if(!h||h.freed)return null;if(h.second?.state==='wind')return out('Second bite — dodge sideways');if(h.state==='recover')return out(h.seq>0?'Strike the pale joint or trapped chain':'Strike the gold link',true);return out(h.kind==='blast'?'Water blast — get behind a stone block':h.kind==='sweep'?'Neck sweep — climb onto the high ledges':'Bait the bite onto a chain, then dodge');}
  if(e.finalKing){
   if(!['fight1','fight2'].includes(e.akStage))return null;

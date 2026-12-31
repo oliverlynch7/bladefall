@@ -177,18 +177,18 @@ window.BFWalkGrades=(()=>{
   // counterweight, temporary planks, supports and breakable cover.
   const ice=arena&&!!g.frostOfficers;
   const crossing=arena&&g.marksmanArena;
-  const forge=arena&&!!g.colossusArena;
-  const joined=ice||crossing||forge||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
+  const forge=arena&&!!g.colossusArena,marble=arena&&!!g.marbleArena;
+  const joined=ice||crossing||forge||marble||(g.expedition&&g.area>=0&&!g.side&&g.expedition.i<15);
   // The lookout landing includes 71-unit slices. Include these and
   // only the low part of Tide pier that crosses the walking beach.
   const shore=g.expedition?.i===10&&g.shore&&!arena&&!g.side;
-  const deck=(ice||crossing||forge)?o=>o.kind==='plat'&&o.arenaWalk:
+  const deck=(ice||crossing||forge||marble)?o=>o.kind==='plat'&&o.arenaWalk:
    shore?o=>road(o)||o.kind==='plat'&&(o.roomPlan!=null||o.roadDeck&&o.h<=85):road;
   if(joined){
    for(const o of g.obstacles)if(deck(o))roadWorld.set(o,g);
    // The steepest switchback rises 14 in a run of 34. Meet each
    // tread within that run instead of extending across the lower trail.
-   ramps.push(...roads(g,deck,ice ? .85 : (crossing||forge) ? .5 : .36,ice||forge));
+   ramps.push(...roads(g,deck,ice ? .85 : (crossing||forge||marble) ? .5 : .36,ice||forge||marble));
    if(ice)g.frostOfficers.rampHeight=(x,z)=>sample(g,x,z,Infinity);
   }
   // Keep the original straight strips on the narrow watch, orchard and

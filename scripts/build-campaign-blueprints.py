@@ -399,6 +399,67 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def hall_plan():
+    """Separate the upper wrist approach from the three ground controls."""
+    import subprocess
+    code = """const m=require('./public/3d/marble-guardian.js'),n=require('./public/3d/marble-climb.js');
+    const g={p:{}};m.build({G:g,plat(){},spawn(){return {}}});n.install(g);
+    console.log(JSON.stringify([g.marbleArena.nave.stone,m.stations,m.paths,g.storyObjects]))"""
+    stones, mirrors, ways, objects = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    amber, sky, mint, red = '#ffd179','#8ad6ff','#74e3c0','#ff998c'
+    page=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="system-ui" fill="#eff5fa">',
+          '<rect width="1050" height="820" fill="#101f30"/>',
+          '<text x="43" y="55" font-weight="bold" font-size="30">The Marble Colossus  /  Guardian Hall</text>']
+    def note(x,y,c,s,size=16):
+        page.append(f'<text x="{x}" y="{y}" fill="{c}" font-size="{size}">{s}</text>')
+    def line(points,c,w):
+        xy=' '.join(f'{x},{z}' for x,z,*_ in points)
+        page.append(f'<polyline points="{xy}" stroke="{c}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+    note(43,109,amber,'01   Leaving the library',21)
+    page.append('<g transform="translate(200 110) scale(.208)">')
+    for p in stones:
+        x,z,w,d = (p[k] for k in ('x','z','w','d'))
+        fill=red if p['nave']=='break' else '#455578'
+        page.append(f'<rect x="{x-w/2:g}" y="{z-d/2:g}" width="{w:g}" height="{d:g}" fill="{fill}"/>')
+    line([(0,2500),(0,1510),(0,974)],amber,20)
+    for sign in [-1,1]:
+        line([(0,2500),(sign*260,2340),(sign*302,1790),(sign*260,1510),(0,1510)],sky,18)
+    line([(0,1510),(-482,1510),(-482,760),(-416,530),(-329,368)],mint,21)
+    for o in objects:
+        if o['key'].startswith('mc.shade'):
+            page.append(f'<circle fill="{sky}" cx="{o["x"]}" cy="{o["z"]}" r="36"/>')
+    page.append('</g>')
+    note(182,166,red,'Broken end · no crossing')
+    note(158,210,mint,'Wrist · 192')
+    note(228,310,amber,'Stairs down to plaza · 0')
+    note(218,417,amber,'Crossing · 146')
+    note(299,483,sky,'Awnings · 146')
+    note(298,539,amber,'Street · 50 to 145')
+    note(310,630,sky,'Entry · 102')
+    note(43,707,sky,'Either roof can shelter the scholars for their escape.')
+    note(43,738,amber,'The street rises in five sections below the roofs.')
+    note(43,769,mint,'The west roof passes above the plaza to the hand.')
+    note(539,109,amber,'02   From the plaza to the orb',21)
+    page.append('<g transform="translate(769 476) scale(.159)">')
+    for name,path in ways.items():
+        line(path,'#4a5873',209)
+        line(path,mint,20)
+    line([(0,956),(0,586)],amber,20)
+    for x in [-585,585]:
+        line([(0,720),(x,600),(x,0)],sky,12)
+    for p in mirrors:
+        page.append(f'<circle cx="{p["x"]}" cy="{p["z"]}" r="67" fill="{amber}"/>')
+    line([(-300,-1200),(300,-1200)],red,33)
+    page.append('<circle r="156" fill="#9a8796"/></g>')
+    note(791,193,mint,'Orb · 220')
+    note(827,284,red,'Sealed gate')
+    note(735,518,amber,'Guardian')
+    note(798,574,amber,'South screen')
+    note(539,707,amber,'Three screens shelter the floor. The hand is above.')
+    note(539,738,mint,'Both outer galleries rise to the north landing.')
+    note(539,769,red,'Defeat opens the gate. Consult the orb before leaving.')
+    (OUT/'guardian-hall.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
 def gallery_plan():
     """Map the two heights separately. Dotted spans only exist when the dial faces them."""
     import subprocess
@@ -660,6 +721,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--hall']:
+        hall_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--gallery']:
         gallery_plan()
         sys.exit(0)
@@ -676,6 +740,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    hall_plan()
     gallery_plan()
     courtyard_plan()
     hydra_plan()

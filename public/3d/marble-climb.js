@@ -16,20 +16,27 @@ function install(g){
   const o={x,z,w,d,h,y0:h-22,slab:22,kind:'plat',invisible:true,nave:type,checkpoint:true};
   g.obstacles.push(o);k.stone.push(o);return o;
  }
+ // Use the same end heights for the walking plane, its mesh and the lifting joints.
+ function incline(x,z0,z1,y0,y1,w,type){
+  const o=slab(x,(z0+z1)/2,Math.max(y0,y1),w,z0-z1,type);
+  o.y0=Math.min(y0,y1)-22;
+  o.deckProfile=[[z0,y0],[z1,y1]];
+  return o;
+ }
  g.bounds.maxZ=2720;
  slab(0,2450,102,830,402,'door');
  for(const side of [-1,1]){
-  for(let i=0;i<3;i++)slab(side*259,2195-105*i,102+i*15,272,108,'roof');
+  incline(side*259,2249,1936,102,146,272,'roof');
   slab(side*259,1790,146,287,292,'roof');
   g.storyObjects.push({key:'mc.shade.'+(side===1?'east':'west'),kind:'shutter',label:'Shield the scholars from falling stone',x:side*302,z:1790,y:146,range:115});
  }
  // The street between the roofs lifts as the guardian stands. A late
  // arrival can use it too. There is a catch under the first broken arch.
- slab(0,2096,50,323,344,'catch');
- for(let j=0;j<5;j++)k.lower.push(slab(0,1928-j*61,50,260,64,'lift'));
+ incline(0,2249,1958,102,50,323,'catch');
+ for(let j=0;j<5;j++)k.lower.push(incline(0,1958-j*61,j===4?1647.5:1958-(j+1)*61,50,50,260,'lift'));
  slab(0,1508,146,1138,279,'crossing');
- for(let j=0;j<10;j++)slab(0,1354-j*41,135-j*15,227,44,'steps');
- for(let j=0;j<4;j++)slab(-482,1350-115*j,151+j*10,214,128,'roof');
+ incline(0,1368.5,974,146,0,227,'steps');
+ incline(-482,1368.5,946.5,146,deck,214,'roof');
  slab(-482,788,deck,218,317,'roof');
  slab(-422,532,deck,308,200,'nave');
  slab(-348,390,deck,213,92,'nave');
@@ -40,6 +47,7 @@ function install(g){
  g.lastSafe={...g.startPos};Object.assign(g.p,g.startPos);Object.assign(g.cam||{},g.startPos);g._obsDirty=true;
 }
 function show(g,o){
+ if(g.marbleArena&&o.key?.startsWith('mc.screen.'))return !g.boss.dead&&!(g.marbleArena.screenCd>0);
  if(o.key==='mc.crown')return !!g.marbleArena?.nave&&!g.boss.dead&&!cracked(g)&&g.boss.mcBrace>.99&&g.boss.mcLift>0;
  if(o.key?.startsWith('mc.shade.'))return !!g.marbleArena?.nave&&!saved(g)&&g.boss.mcAge<14&&!g.boss.dead;
  return true;
@@ -95,15 +103,23 @@ function tick(g,dt,party,notice,strike){
  const a=e.mcAge||0;
  for(let j=0;j<5;j++){
   const o=k.lower[j],h=50+Math.round(ease((a-.65-j*.21)/2.25)*(j+1)*19);
-  if(h===o.h)continue;
-  if(p.onGround&&Math.abs(p.y-o.h)<1&&Math.abs(p.x)<=130&&Math.abs(p.z-o.z)<=31)p.y=h;
-  o.h=h;o.y0=h-22;g._obsDirty=true;
+  const start=j?k.lower[j-1].h:50;
+  const end=j===4?mix(h,145,ease((h-99)/27)):h;
+  if(h===o.h&&start===o.deckProfile[0][1])continue;
+  const at=clamp((o.z+o.d/2-p.z)/o.d);
+  const old=mix(o.deckProfile[0][1],o.deckProfile[1][1],at);
+  if(p.onGround&&Math.abs(p.y-old)<1&&Math.abs(p.x)<=130&&Math.abs(p.z-o.z)<=o.d/2)p.y=mix(start,end,at);
+  o.deckProfile[0][1]=start;o.deckProfile[1][1]=end;
+  o.h=h;o.y0=Math.min(start,end)-22;g._obsDirty=true;
  }
  if(a>=impact&&!k.shattered){
-  k.shattered=true;g.obstacles=g.obstacles.filter(b=>b!==k.broken);g._obsDirty=true;
-  if(k.age>0&&p.z>1350)notice('The left hand broke the nave. Take the west roofs to climb or the middle stairs to the screens.','wallbreak');
+  k.shattered=true;
+  const index=g.obstacles.indexOf(k.broken);
+  if(index>=0)g.obstacles.splice(index,1);
+  g._obsDirty=true;
+  if(k.age>0&&p.z>1350)notice('The hand broke through the west roof. You can climb the wrist there.','wallbreak');
  }
- if(a>0&&k.age===0)notice('The scholars are fleeing. Pull a blue awning on either roof before the stones fall.');
+ if(a>0&&k.age===0)notice('Pull a blue lever to cover the scholars.');
  if(!saved(g)&&k.age<14&&a>=14&&p.z>1350)notice('The last scholars had to turn back.');
  if(saved(g)&&!k.aid){
   k.aid=true;g.healpads.push({x:176,z:826,y:0,r:61,charge:1,infinite:false});

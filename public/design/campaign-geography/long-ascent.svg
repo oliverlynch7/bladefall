@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="system-ui" fill="#eff5fa">
+<rect width="1050" height="820" fill="#101f30"/>
+<text x="43" y="55" font-weight="bold" font-size="30">Castle Duskmoor  /  The Long Ascent</text>
+<text x="43" y="112" fill="#ffd179" font-size="21">01    Lower circuit   /   0 to 1,000</text>
+<g transform="translate(255,287) scale(.109)">
+<polyline points="940,0 1270,0 1460,-250" stroke="#67859a" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1460,-250 1540,-284 1640,-265 1777,-325 1830,-200 1797,-75 1860,90" stroke="#67859a" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="-940,0 -1310,0 -1460,-310" stroke="#67859a" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,-940 -350,-1190" stroke="#8ad6ff" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,940 72,960 144,980 216,1000 288,1020 360,1040 432,1060 504,1080 567,1080 622,1059 677,1038 731,1018 786,997 841,976 895,956 950,935 951,869 951,803 952,737 953,671 953,605 954,539 955,473 954,411 952,352 950,293 948,235 946,176 944,117 942,59 940,0 939,-43 938,-87 938,-130 937,-173 936,-217 935,-260 934,-303 918,-349 887,-398 856,-447 825,-495 794,-544 762,-593 731,-641 700,-690 659,-723 617,-757 576,-790 535,-823 493,-857 452,-890 411,-923 364,-940 312,-940 260,-940 208,-940 156,-940 104,-940 52,-940 0,-940 -52,-940 -104,-940 -156,-940 -208,-940 -260,-940 -312,-940 -364,-940 -406,-923 -438,-890 -470,-857 -502,-823 -534,-790 -566,-757 -598,-723 -630,-690 -638,-641 -646,-591 -654,-542 -662,-493 -670,-443 -678,-394 -686,-345 -707,-299 -740,-256 -773,-213 -807,-171 -840,-128 -873,-85 -907,-43 -940,0 -947,47 -954,95 -961,142 -968,189 -975,237 -982,284 -989,331 -979,385 -951,444 -924,503 -896,563 -868,622 -840,681 -813,741 -785,800 -735,843 -685,885 -635,928 -584,971 -534,1013 -484,1056 -434,1099 -382,1108 -327,1084 -273,1060 -218,1036 -164,1012 -109,988 -55,964 0,940" stroke="#74e3c0" stroke-width="129" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="940" r="83" fill="#ffd179"/>
+<text y="1316" text-anchor="middle" font-size="144">Start 0  /  End 1,000</text>
+<circle cx="940" cy="0" r="83" fill="#ffd179"/>
+<text x="773" y="45" text-anchor="end" font-size="144">250</text>
+<circle cx="0" cy="-940" r="83" fill="#ffd179"/>
+<text x="0" y="-605" text-anchor="middle" font-size="144">500</text>
+<circle cx="-940" cy="0" r="83" fill="#ffd179"/>
+<text x="-773" y="45" text-anchor="start" font-size="144">750</text>
+<polyline points="-312,-1100 -312,-780" stroke="#ff998c" stroke-width="42" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="548" y="112" fill="#ffd179" font-size="21">02    Belfry   /   1,000 to 2,000</text>
+<g transform="translate(760,287) scale(.109)">
+<polyline points="-940,0 -1240,0 -1290,87.5 -1340,175 -1390,262.5 -1440,350 -1730,350" stroke="#67859a" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,-940 350,-1190" stroke="#8ad6ff" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="940,0 1420,-170" stroke="#67859a" stroke-width="106" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,940 53,941 107,941 160,942 213,943 267,943 320,944 373,945 432,958 496,984 561,1010 625,1036 689,1062 753,1088 818,1114 882,1140 910,1066 937,993 965,919 993,846 1021,772 1048,698 1076,625 1080,549 1060,470 1040,392 1020,314 1000,235 980,157 960,78 940,0 916,-48 892,-96 868,-144 844,-192 820,-240 796,-288 772,-336 756,-388 749,-444 742,-500 734,-556 727,-612 720,-668 712,-724 705,-780 658,-801 610,-823 563,-844 516,-865 468,-887 421,-908 374,-929 327,-940 280,-940 233,-940 187,-940 140,-940 93,-940 47,-940 0,-940 -53,-940 -105,-940 -158,-940 -211,-940 -263,-940 -316,-940 -369,-940 -431,-948 -504,-964 -577,-980 -649,-996 -722,-1012 -795,-1028 -867,-1044 -940,-1060 -980,-999 -1020,-939 -1060,-878 -1100,-817 -1140,-757 -1180,-696 -1220,-635 -1220,-565 -1180,-484 -1140,-403 -1100,-323 -1060,-242 -1020,-161 -980,-81 -940,0 -953,61 -967,121 -980,182 -993,243 -1007,303 -1020,364 -1033,425 -1028,479 -1005,528 -982,577 -958,625 -935,674 -912,723 -888,771 -865,820 -820,852 -774,884 -729,916 -684,948 -638,980 -593,1012 -548,1044 -490,1052 -420,1036 -350,1020 -280,1004 -210,988 -140,972 -70,956 0,940" stroke="#74e3c0" stroke-width="129" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="882" cy="1140" r="64" fill="#ff998c"/>
+<circle cx="1080" cy="549" r="64" fill="#ff998c"/>
+<circle cx="-1005" cy="528" r="64" fill="#ff998c"/>
+<circle cx="-865" cy="820" r="64" fill="#ff998c"/>
+<circle cx="0" cy="940" r="83" fill="#ffd179"/>
+<text y="1316" text-anchor="middle" font-size="144">Start 1,000  /  End 2,000</text>
+<circle cx="940" cy="0" r="83" fill="#ffd179"/>
+<text x="773" y="45" text-anchor="end" font-size="144">1,250</text>
+<circle cx="0" cy="-940" r="83" fill="#ffd179"/>
+<text x="0" y="-605" text-anchor="middle" font-size="144">1,500</text>
+<circle cx="-940" cy="0" r="83" fill="#ffd179"/>
+<text x="-773" y="45" text-anchor="start" font-size="144">1,750</text>
+<polyline points="-312,-1100 -312,-780" stroke="#ff998c" stroke-width="42" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="43" y="464" fill="#74e3c0" font-size="16">Enter from the south. Climb east past Miles.</text>
+<text x="43" y="490" fill="#8ad6ff" font-size="16">Lower catch to the northwest opens the bars.</text>
+<text x="43" y="516" fill="#8ad6ff" font-size="16">West cells release the lift and the optional vault brake.</text>
+<text x="548" y="464" fill="#ff998c" font-size="16">Four jumps. Each has a recovery shelf below.</text>
+<text x="548" y="490" fill="#8ad6ff" font-size="16">Upper catch to the northeast opens the second gate.</text>
+<text x="548" y="516" fill="#74e3c0" font-size="16">West memorial is optional. Clear the summit patrol.</text>
+<text x="43" y="565" fill="#ffd179" font-size="21">03    Command hall   /   2,000</text>
+<g transform="translate(195,444) scale(.100)">
+<polyline points="0,1490 -285,1910 -285,2970 0,3220 0,3500" stroke="#74e3c0" stroke-width="101" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,1490 285,1910 285,2970 0,3220 0,3500" stroke="#74e3c0" stroke-width="101" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,1900 0,2560" stroke="#ff998c" stroke-width="100" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0,2240 0,1850" stroke="#8ad6ff" stroke-width="46" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-123" cy="1740" r="48" fill="#ffd179"/>
+<circle cx="123" cy="1740" r="48" fill="#ffd179"/>
+<circle cx="-387" cy="2260" r="48" fill="#ffd179"/>
+<circle cx="387" cy="2260" r="48" fill="#ffd179"/>
+<circle cx="-175" cy="2810" r="48" fill="#ffd179"/>
+<circle cx="175" cy="2810" r="48" fill="#ffd179"/>
+</g>
+<text x="369" y="628" fill="#74e3c0" font-size="16">The throne doors open after both catches and the guard.</text>
+<text x="369" y="663" fill="#ffd179" font-size="16">Shelter by a pillar when the King strikes the middle.</text>
+<text x="369" y="698" fill="#ff998c" font-size="16">The center breaks. Both side aisles lead to the latch.</text>
+<text x="369" y="733" fill="#8ad6ff" font-size="16">Below, climb back toward the entrance before turning out.</text>
+<text x="369" y="768" fill="#74e3c0" font-size="16">Force the far latch, then enter the throne room.</text></svg>

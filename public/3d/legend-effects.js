@@ -79,10 +79,26 @@ export function paintLegends(g,r,t,{emit,line,box},reduced){
  }
  for(const f of r.action?.falls||[]){
   const u=g.time-f.at,v=Math.max(0,u-f.delay),s=Math.min(1,u/f.delay),high=1-s*s*s;
+  if(f.kind==='spire'){
+   // Keep the sightline to the runner clear while grit spills down.
+   // The larger fragments reach the floor at the existing impact time.
+   for(let j=0;j<10;j++){
+    const a=j*2.4,side=j%2?1:-1,scale=1.0-Math.min(1,v/1.18);
+    const X=f.x+side*(22+j%3*17+high*39+v*61),Z=f.z+cos(a)*54-high*31+sin(a)*v*72;
+    const Y=f.y+high*(188+j*16)+6+Math.max(0,v*(69+j*6-164*v));
+    const size=(9+j%4*3)*scale;
+    if(size>0)emit('rock',['#978894','#665e75','#c0a57b'][j%3],X,Y,Z,size*1.5,size*.8,size,a+u,u*.7);
+    if(s<1){
+     const y=f.y+((j*29-u*187)%121+121)%121;
+     line(j%2?'#ffe0ac':'#bbaab3',f.x+sin(a)*44,y+7,f.z+cos(a)*51,f.x+sin(a)*44,y,f.z+cos(a)*51,1.7,true);
+    }
+   }
+   continue;
+  }
   for(let j=0;j<14;j++){
    const a=j*2.4,d=28+16*cos(j)+v*98,X=f.x+sin(a)*d,Z=f.z+cos(a)*d;
    const Y=f.y+high*(204+j*17)+16+Math.sin(v*4)*41-v*v*44;
-   emit(f.kind==='spire'?'box':'rock',j%3?f.kind==='spire'?'#716781':'#b77852':iron,X,Y,Z,22,19+j*2,21,a+u,u*.7);
+   emit('rock',j%3?'#b77852':iron,X,Y,Z,22,19+j*2,21,a+u,u*.7);
    if(s<1)emit('rock','#e9c390',X,f.y+((j*19-u*183)%104+104)%104,Z,5,4,5,a);
   }
  }

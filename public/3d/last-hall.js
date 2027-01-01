@@ -29,9 +29,10 @@ function install(g){
  stone(0,2710,1060,300);
  stone(0,3070,808,420);
  stone(0,3470,553,380);
- // Two intact stair returns under the central road catch a late dodge.
+ // The ramp reaches the entrance lip before the route turns out.
  stone(0,2226,450,625,'lower',H-126);
- for(let j=0;j<6;j++)stone(0,2150-j*44,212,44,'return',H-110+j*18);
+ stone(0,2032,212,264,'return');
+ Object.assign(k.floor.at(-1),{deckProfile:[[2164,H-126],[1900,H]],y0:H-149});
  for(const [x,z] of pillars)g.walls.push({x,z,y0:H,w:76,d:76,h:225,invisible:true,courtWall:true,hallPillar:true});
  g.bounds.maxZ=3800;g.progressEnd=3450;
  g.portalPos={x:0,y:H,z:3500};g.goalPos={...g.portalPos};
@@ -40,10 +41,11 @@ function install(g){
 }
 function show(g,o){return o.key!=='la.crossed'||!!hall(g)&&unlocked(g)&&!finished(g)}
 function ready(g){return !hall(g)||!!finished(g)}
+function below(p){return p.y<H-1&&p.z>=1900}
 function quest(g){
  const k=hall(g);if(!k||!unlocked(g))return;
  if(finished(g))return 'Enter the throne room';
- if(g.p.y<H-48&&g.p.z>1800)return 'Take the small steps back to the near end of the hall';
+ if(below(g.p))return 'Climb the center ramp back to the entrance';
  if(!k.age)return 'Through the bars to the command hall';
  if(k.age<impact)return 'Leave the center. Take cover behind a pillar';
  if(k.left>0)return 'A blade is falling. Leave its shadow';
@@ -54,8 +56,12 @@ function guide(g){
  const p=g.p,s=p.x<0?-1:1;
  let x,z;
  if(p.z<1390){x=0;z=1500}
- else if(p.y<H-48){x=0;z=1810}
- else if(p.z<1830){x=298*s;z=1910}
+ else if(below(p)||hall(g).broken&&p.z>=1900&&p.z<1930&&Math.abs(p.x)<125){
+  const off=Math.abs(p.x)>99;
+  return {x:0,z:off?2220:1810,y:off?H-126:H,journeyVia:true,navLabel:'Climb back up'};
+ }
+ else if(p.z<1650){x=295*s;z=1660}
+ else if(p.z<1920&&Math.abs(p.x)<220){x=298*s;z=1850}
  else if(p.z<2510){x=293*s;z=2610}
  else if(p.z<2900){x=285*s;z=3010}
  else return g.storyObjects.find(q=>q.key==='la.crossed');
@@ -64,6 +70,7 @@ function guide(g){
 function removed(g){
  const k=hall(g);if(!k||k.broken)return;
  g.obstacles=g.obstacles.filter(b=>b.hall!=='fracture');
+ root.BFWalkGrades?.build(g);
  k.broken=true;g._obsDirty=true;
 }
 function cast(g){

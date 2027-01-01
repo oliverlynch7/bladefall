@@ -5,6 +5,14 @@ function build({mesh},g,k){
  const {pillars,H,impact}=window.BFLastHall;
  function tile({box,rail},b,x,y,z){
   const {w,d,hall}=b;
+  if(b.deckProfile){
+   const [[z0,base],[z1,top]]=b.deckProfile,dy=top-base,L=Math.hypot(d,dy),pitch=Math.atan2(dy,d),mid=base+dy/2;
+   box(onyx,x,mid-15,z,w,22,L,pitch);
+   box(iron,x,mid-5,z,w,10,L,pitch);
+   for(let i=1;i<7;i++)box(ash,x,base+dy*i/7+.65,z0-d*i/7,w-22,1.8,4,pitch);
+   for(const s of [-1,1])box(light,x+s*(w/2-7),mid+1,z,10,3,L,pitch);
+   return;
+  }
   box(onyx,x,y-19,z,w-1,32,d-1);
   box(hall==='fracture'?royal:iron,x,y-6,z,w-1,12,d-1);
   for(let i=1;i<d/56;i++)box(ash,x,y+.42,z-d/2+i*56,w-13,.88,2);

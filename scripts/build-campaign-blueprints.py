@@ -399,6 +399,67 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def ascent_plan():
+    """Separate the two tower circuits so a crossing in plan is never a shortcut."""
+    import subprocess
+    code = """const m=require('./public/3d/long-ascent.js'),n=require('./public/3d/last-hall.js');
+    const g={p:{}};m.build({G:g,plat(){},spawn(){return {}}});n.install(g,{});
+    console.log(JSON.stringify([m.path,m.gaps,g.ascent.routes,n.pillars]))"""
+    path, gaps, routes, pillars = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    amber, sky, mint, red = '#ffd179','#8ad6ff','#74e3c0','#ff998c'
+    page=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="system-ui" fill="#eff5fa">',
+          '<rect width="1050" height="820" fill="#101f30"/>',
+          '<text x="43" y="55" font-weight="bold" font-size="30">Castle Duskmoor  /  The Long Ascent</text>']
+    def note(x,y,c,s,size=16):
+        page.append(f'<text x="{x}" y="{y}" fill="{c}" font-size="{size}">{s}</text>')
+    def line(points,c,w):
+        xy=' '.join(f'{x},{z}' for x,z,*_ in points)
+        page.append(f'<polyline points="{xy}" stroke="{c}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+    for i in [0,1]:
+        x=255+505*i
+        note(x-212,112,amber,['01    Lower circuit   /   0 to 1,000','02    Belfry   /   1,000 to 2,000'][i],21)
+        page.append(f'<g transform="translate({x},287) scale(.109)">')
+        for name in (['service','vault','cells','lowerCatch'],['memorial','upperCatch','liftUpper'])[i]:
+            line(routes[name],sky if 'Catch' in name else '#67859a',106)
+        line(path[i*120:i*120+121],mint,129)
+        for j in gaps:
+            if i*120<j<(i+1)*120:
+                a,b,_=path[j]
+                page.append(f'<circle cx="{a}" cy="{b}" r="64" fill="{red}"/>')
+        for j in [0,30,60,90]:
+            a,b,h=path[120*i+j]
+            page.append(f'<circle cx="{a}" cy="{b}" r="83" fill="{amber}"/>')
+            if j:
+                tx=a+{30:-167,60:0,90:167}[j]
+                ty=b+(335 if j==60 else 45)
+                anchor={30:'end',60:'middle',90:'start'}[j]
+                page.append(f'<text x="{tx}" y="{ty}" text-anchor="{anchor}" font-size="144">{h:,}</text>')
+            else:
+                page.append(f'<text y="{b+376}" text-anchor="middle" font-size="144">Start {h:,}  /  End {h+1000:,}</text>')
+        line([(-312,-1100),(-312,-780)],red,42)
+        page.append('</g>')
+    note(43,464,mint,'Enter from the south. Climb east past Miles.')
+    note(43,490,sky,'Lower catch to the northwest opens the bars.')
+    note(43,516,sky,'West cells release the lift and the optional vault brake.')
+    note(548,464,red,'Four jumps. Each has a recovery shelf below.')
+    note(548,490,sky,'Upper catch to the northeast opens the second gate.')
+    note(548,516,mint,'West memorial is optional. Clear the summit patrol.')
+    note(43,565,amber,'03    Command hall   /   2,000',21)
+    page.append('<g transform="translate(195,444) scale(.100)">')
+    for side in [-1,1]:
+        line([(0,1490),(side*285,1910),(side*285,2970),(0,3220),(0,3500)],mint,101)
+    line([(0,1900),(0,2560)],red,100)
+    line([(0,2240),(0,1850)],sky,46)
+    for x,z in pillars:
+        page.append(f'<circle cx="{x}" cy="{z}" r="48" fill="{amber}"/>')
+    page.append('</g>')
+    note(369,628,mint,'The throne doors open after both catches and the guard.')
+    note(369,663,amber,'Shelter by a pillar when the King strikes the middle.')
+    note(369,698,red,'The center breaks. Both side aisles lead to the latch.')
+    note(369,733,sky,'Below, climb back toward the entrance before turning out.')
+    note(369,768,mint,'Force the far latch, then enter the throne room.')
+    (OUT/'long-ascent.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
 def gates_plan():
     """Draw the Castle Gates from the same roads and controls used in play."""
     import subprocess
@@ -771,6 +832,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--ascent']:
+        ascent_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--gates']:
         gates_plan()
         sys.exit(0)
@@ -793,6 +857,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    ascent_plan()
     gates_plan()
     hall_plan()
     gallery_plan()

@@ -217,6 +217,7 @@ window.BFWalkGrades=(()=>{
  }
  // A short approach margin permits a grounded character to walk onto a slope.
  function height(o,x,z){
+  if(o.stairSpan)return window.BFLongAscent.surface(o.stairSpan,x,z);
   if(o.deckProfile){
    const line=o.deckProfile,at=o.across?x:z;
    for(let i=1;i<line.length;i++){

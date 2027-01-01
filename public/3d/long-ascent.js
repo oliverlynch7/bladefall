@@ -1,7 +1,21 @@
 /* Long Ascent: authored storeys, finite landing guards, optional living workers. */
 (function(root){'use strict';
 const f=(s,k)=>!!s.flags['la.'+k],TAU=Math.PI*2;
-function stairHeight(t){const q=Math.floor(t*4)/4,u=t-q;return (q+(u<.045?0:u>.205?.25:(u-.045)*.25/.16))*1000;}
+// Heights are flat across the full width of each room and fighting
+// landing. Between them, the radial sections carry the rise continuously.
+const landings=[[0,5],[20,37],[49,69],[82,97],[107,127],[147,154],[169,189],[204,215],[228,240]];
+function stairHeight(t){
+ const i=t*120;
+ for(let j=0;j<landings.length;j++){
+  const [start,end]=landings[j];
+  if(i<start){
+   const a=landings[j-1][1];
+   return 250*(j-1+(i-a)/(start-a));
+  }
+  if(i<=end)return j*250;
+ }
+ return 2000;
+}
 // Four interlocked wings. The first circuit runs on the ramparts, the second
 // crosses the open belfry. Keep storey landings and catch heights exact.
 const wings=[
@@ -16,13 +30,60 @@ const wings=[
 ];
 function point(t){
  const u=Math.min(32,Math.max(0,t*16)),i=Math.min(31,Math.floor(u)),a=wings[i],b=wings[i+1];
- return [0,1].map(k=>Math.round(a[k]+(b[k]-a[k])*(u-i))).concat(Math.round(stairHeight(t)/10)*10);
+ return [0,1].map(k=>Math.round(a[k]+(b[k]-a[k])*(u-i))).concat(Math.round(stairHeight(t)));
 }
 // The closest catch landing comes within 575 units of centre. Allow for
 // the full buttress footprint and the hero around the inside of both flights.
 const shaftRadius=448;
 const path=Array.from({length:241},(_,i)=>point(i/120));
  const gaps=[135,143,219,225];
+// A radial cut follows the actual turn of the wall. Its inner and outer
+// corners are shared by neighboring spans. Split each face on the same
+// diagonal in the renderer and in the height query.
+function section(i){
+ const a=path[Math.floor(i)],b=path[Math.ceil(i)],u=i%1;
+ const [x,z,h]=a.map((n,k)=>n+u*(b[k]-n)),r=Math.hypot(x,z);
+ const edge=d=>[x+d*x/r,h,z+d*z/r];
+ return [edge(-138),edge(138)];
+}
+function triangle(a,b,c){
+ const x=b[0]-a[0],z=b[2]-a[2],u=c[0]-a[0],v=c[2]-a[2],d=x*v-z*u;
+ return {x:a[0],z:a[2],h:a[1],dx:v/d,dz:-u/d,ux:-z/d,uz:x/d,dh:b[1]-a[1],du:c[1]-a[1]};
+}
+function plane(t,x,z){
+ const dx=x-t.x,dz=z-t.z,r=t.dx*dx+t.dz*dz,s=t.ux*dx+t.uz*dz;
+ return r>=-1e-6&&s>=-1e-6&&r+s<=1.000001?t.h+t.dh*r+t.du*s:-Infinity;
+}
+function surface(q,x,z){
+ const h=plane(q.first,x,z);
+ return h===-Infinity?plane(q.second,x,z):h;
+}
+const spans=path.slice(1).map((_,i)=>{
+ const start=gaps.includes(i),end=gaps.includes(i+1);
+ const [a,b]=section(i+(start?.48:0)),[d,c]=section(i+1-(end?.48:0));
+ return {a,b,c,d,start,end,first:triangle(a,b,c),second:triangle(a,c,d)};
+});
+// At a broken step the slab's bounding box can reach across most
+// of the shelf. Stop a low jump at the actual lip until it clears.
+function blockLip(q,p,feet){
+ if(!q.start&&!q.end)return;
+ const [a,b]=q.start?[q.a,q.b]:[q.c,q.d];
+ if(feet>=a[1]-2||feet+(p.hh||56)<a[1]-24)return;
+ const x=b[0]-a[0],z=b[2]-a[2],dx=p.x-a[0],dz=p.z-a[2];
+ const len=x*x+z*z,along=dx*x+dz*z,depth=dx*z-dz*x;
+ if(along<0||along>len||depth<=0||depth*depth>len*28*28)return;
+ if(feet>=surface(q,p.x,p.z)-5)return;
+ const shift=depth/len+0.0001;
+ p.x-=z*shift;
+ p.z+=x*shift;
+}
+function flight(plat){
+ for(const q of spans){
+  const v=[q.a,q.b,q.c,q.d],xs=v.map(p=>p[0]),zs=v.map(p=>p[2]);
+  const l=Math.min(...xs),r=Math.max(...xs),n=Math.min(...zs),s=Math.max(...zs);
+  plat((l+r)/2,(s+n)/2,q.c[1],r-l,s-n,{slab:24,y0:q.a[1]-24,stairSpan:q,invisible:true,checkpoint:true});
+ }
+}
  const anchors={entry:point(0),service:point(.25),cells:point(.75),lower:point(.5),upper:point(1.5),memorial:point(1.75),summit:point(2)};
  const stairGates=[{id:'lower',p:point(.55)},{id:'upper',p:point(1.55)}];
 const ready=s=>f(s,'summit');
@@ -32,7 +93,7 @@ const vaultSteps=[
  [1880,-460,425,112,104],[1910,-345,460,145,125]
 ];
 function status(G){return {cells:G.enemies.filter(e=>e.ascentGuard==='cells'&&!e.dead&&e.hp>0).length,summit:G.enemies.filter(e=>e.ascentGuard==='summit'&&!e.dead&&e.hp>0).length};}
-function quest(s){return !f(s,'lower')?'Climb the spiral and release the lower stair catch':!f(s,'upper')?'Cross the broken flight and release the upper stair catch':!f(s,'summit')?'Reach the top and open the throne doors':'Enter the throne room when you are ready';}
+function quest(s,a={}){return !f(s,'lower')?'Climb the spiral and release the lower stair catch':!f(s,'upper')?'Cross the broken flight and release the upper stair catch':!f(s,'summit')?(a.summit>0?'Defeat the throne guards at the top · '+a.summit+' left':'Open the throne doors'):'Enter the throne room when you are ready';}
 function available(k,G,a){a=a||status(G);if(k==='la.crossed')return !!G.ascent.hall?.broken;if(k==='la.vault.brake')return !!G.storyState?.flags['la.cells']&&!G.storyState?.flags['la.vault.open'];return k==='la.cells'?a.cells===0:k==='la.summit'?a.summit===0&&!!G.storyState?.flags['la.lower']&&!!G.storyState?.flags['la.upper']:true;}
 function visualKey(s){return ['lower','upper','cells','vault.open','summit'].map(k=>+f(s,k)).join('');}
 function build({G,plat,spawn}){
@@ -40,7 +101,7 @@ function build({G,plat,spawn}){
   Object.assign(G,{boss:null,haz:null,canyonWind:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[],spireRY:true,ascent:{gateSeen:{lower:null,upper:null},gateAt:{lower:-Infinity,upper:-Infinity},vaultSeen:null,vaultAt:-Infinity,vaultSteps}});
  const floor=(p,w=260,d=w)=>plat(p[0],p[1],p[2],w,d,{slab:32,checkpoint:true});
  const route=(ps,w=200)=>{for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/75,Math.abs(b[2]-a[2])/10));for(let i=0;i<=n;i++)floor(a.map((v,k)=>v+(b[k]-v)*i/n),w);}};
- for(const [i,p]of path.entries()){if(gaps.includes(i))continue;const a=i/120*TAU;for(let j=-2;j<=2;j++)plat(p[0]+Math.sin(a)*j*48,p[1]+Math.cos(a)*j*48,p[2],92,92,{slab:24,checkpoint:true,invisible:true});}
+ flight(plat);
  for(const i of gaps){const p=path[i];plat(p[0],p[1],p[2]-70,220,220,{slab:20,ascentCatch:true});}
  const side={service:[anchors.service,[1270,0,250],[1460,-250,250]],cells:[anchors.cells,[-1310,0,750],[-1460,-310,750]],vault:[[1460,-250,250],[1540,-284,250],[1640,-265,250],[1777,-325,250],[1830,-200,250],[1797,-75,250],[1860,90,250]],memorial:[anchors.memorial,[-1240,0,1750],[-1440,350,1800],[-1730,350,1800]],liftUpper:[point(1.25),[1420,-170,1250]],upperCatch:[anchors.upper,[350,-1190,1500]],lowerCatch:[anchors.lower,[-350,-1190,500]]};
  for(const [id,ps]of Object.entries(side)){if(id!=='memorial'){route(ps,190);continue;}const steps=[ps[0],ps[1]];route(steps,190);const a=ps[1],b=ps[2],n=4;for(let i=1;i<=n;i++){const q=a.map((v,k)=>v+(b[k]-v)*i/n);floor(q,75,85);floor([q[0],q[1],q[2]-80],190,190);steps.push(q);}route([ps[2],ps[3]],190);steps.push(ps[3]);side.memorial=steps;}
@@ -68,8 +129,7 @@ function build({G,plat,spawn}){
   // Keep the tall shaft supports behind the play camera's usual southward view.
   // A full inner ring hid the hero and the stair catches on the north flights.
   for(let i=0;i<24;i++){const a=i*TAU/24,x=Math.sin(a)*shaftRadius,z=Math.cos(a)*shaftRadius;if(z<80)continue;part('pillar',[x,z,970],60,2100,65,'#363b48');for(let j=0;j<5;j++)part('cap',[x,z,j*480],120,28,120,'#79727b');}
- for(let i=0;i<path.length;i+=6){const p=path[i],a=i/120*TAU,xx=p[0]+Math.sin(a)*128,zz=p[1]+Math.cos(a)*128;part('pillar',[xx,zz,p[2]+62],18,124,18,'#807582');part('glow',[xx,zz,p[2]+130],12,20,12,'#e8b97c');}
- for(let i=0;i<path.length;i+=12){const p=path[i];part('cap',[p[0],p[1],p[2]+1.6],65,2,30,'#a5927c');}
+ for(let i=0;i<path.length;i+=6){if(gaps.includes(i))continue;const p=path[i],a=Math.atan2(p[0],p[1]),xx=p[0]+Math.sin(a)*128,zz=p[1]+Math.cos(a)*128;part('pillar',[xx,zz,p[2]+62],18,124,18,'#807582');part('glow',[xx,zz,p[2]+130],12,20,12,'#e8b97c');}
  // The lower living quarters are warm, occupied and cramped; upper records are cold and abandoned.
  for(const [x,z,y]of [[1210,-180,250],[1570,65,250],[-1500,-300,750],[-1520,20,750]]){part('stone',[x,z,y+18],70,36,140,'#665443');part('cap',[x,z,y+39],72,8,138,'#8a8073');part('stone',[x,z-46,y+46],55,8,37,'#c5b6a0');}
  for(const p of [[1450,20,250],[1550,20,250],[-1580,-370,750]]){part('stone',[p[0],p[1],p[2]+37],90,74,70,'#73614f');part('cap',[p[0],p[1],p[2]+77],96,6,76,'#ae9470');}
@@ -123,5 +183,5 @@ function shards(s){return [...(f(s,'vault.open')?[{id:'CD-03',x:1850,z:90,y:250}
  if(!f(s,'summit')){for(let i=-5;i<=5;i++)bx(i*65,2180,1170,25,360,20,'#716676');for(const y of [2080,2290])bx(0,y,1170,740,22,26,'#a19187');}
  if(G.ascent.lift)for(const [x,y]of [[1420,250],[1420,1250]]){bx(x,y+3,-170,155,6,120,'#a08763');bx(x,y+60,-110,8,115,8,'#b5a07f');}if(G.ascent.ride)bx(G.p.x,G.p.y-6,G.p.z,160,12,130,'#9d825d');
 }
-const api={point,path,shaftRadius,gaps,anchors,build,status,quest,available,visualKey,ready,sync,ride,tick,shards,draw};root.BFLongAscent=api;if(typeof module!=='undefined')module.exports=api;
+const api={point,path,spans,surface,blockLip,shaftRadius,gaps,anchors,build,status,quest,available,visualKey,ready,sync,ride,tick,shards,draw};root.BFLongAscent=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

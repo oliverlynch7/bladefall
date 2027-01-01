@@ -90,8 +90,36 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
  // Do not point straight through two revolutions of the tower. Each landing
  // shares X/Z with another floor, so height must select the correct flight.
  if(g.zone===7&&g.area===1&&(['la.lower','la.upper','la.summit'].includes(t.key)||t.navLabel==='Clear the guards')){
-  const points=root.BFLongAscent.path,goal=t.key==='la.lower'?60:t.key==='la.upper'?180:240,n=nearestStep(g,points,goal);
-  if(n.d<310&&n.index<goal-3){let i=Math.min(goal,n.index+3);while(root.BFLongAscent.gaps.includes(i)&&i<goal)i++;const q=points[i];return {...t,x:q[0],z:q[1],y:q[2],navLabel:'Follow the rising stair',journeyVia:true};}
+  const {path,gaps}=root.BFLongAscent;
+  const goal=t.key==='la.lower'?60:t.key==='la.upper'?180:240;
+  // Only steer toward a broken step from this circuit. Keep the far
+  // lip selected throughout a jump, even above another flight.
+  const foot=p.onGround===false&&g.lastSafe?g.lastSafe:p;
+  for(const i of gaps){
+   if(i>=goal)continue;
+   const [a,b,h]=path[i];
+   if(Math.hypot(foot.x-a,foot.z-b)>225||Math.abs(foot.y-h)>95)continue;
+   const [x,z,y]=path[i+1],shelf=Math.abs(foot.x-a)<116&&Math.abs(foot.z-b)<116&&Math.abs(foot.y-h+70)<3;
+   // Walk out onto the last intact slab on the longer crossing.
+   // A short, steep jump needs a closer takeoff than a shallow one.
+   const before=foot.z*a-foot.x*b>=0,reach=y-h>15?127:150;
+   if(shelf||before&&Math.hypot(x-foot.x,z-foot.z)<=reach)
+    return {...t,x,z,y,navLabel:shelf?'Jump back up':'Jump the gap',journeyVia:true};
+   if(before){
+    const [u,v,w]=path[i-1],advance=Math.hypot(x-u,z-v)>=reach ? .24 : 0;
+    return {...t,x:u+advance*(a-u),z:v+advance*(b-v),y:w+advance*(h-w),navLabel:'Broken steps ahead',journeyVia:true};
+   }
+  }
+  // The upper handle branches east, back along the approach. Inside
+  // its landing a nearest-stair lookup would keep turning us around.
+  if(Math.abs(p.y-t.y)<18&&Math.hypot(p.x-t.x,p.z-t.z)<435)return t;
+  const n=nearestStep(g,path,goal);
+  if(n.d<330&&n.index<goal-3){
+   let i=Math.min(goal,n.index+3);
+   if(gaps.includes(i))i++;
+   const [x,z,y]=path[i];
+   return {...t,x,z,y,navLabel:'Follow the rising stair',journeyVia:true};
+  }
  }
  if(g.zone===3&&g.area===0&&t.clueId==='ff.reflect'&&!f['ff.reflect.open']&&p.y<925){const route=[[0,-4720,740],...(g.peaks?.corniceRidge||[]).map(q=>[q.x,q.z,q.y])],n=nearestStep(g,route,route.length-1),q=route[Math.min(route.length-1,n.index+1)];return {...t,x:q[0],z:q[1],y:q[2],navLabel:'Climb the cornice ledges',journeyVia:true};}
  // The lower lock sits above an undercroft. From the wheel, following

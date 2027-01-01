@@ -4913,3 +4913,9 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.529.0-mailboat
 - In Bellbridge after Emberdeep, press J and mark the Whispering Marsh mail boat. The route stops at the banks so you can compare the windows. Knocks now show their rhythm, and a successful rescue clears the false echo.
 - The False Choir’s throat turns white when it stops aiming. The boss bar tells you when to step aside and when all three horns are broken. Fixed side boss names and the duplicate Marsh victory notice. The original payout, timing and saves are unchanged.
+
+## 2027-01-01 · 2.530.0-windlass
+- Mark Shattered Isles under Quests in Bellbridge after Emberdeep. The marker leads to the north pier and restores your previous route on cancel or return. Rook explains how to board. The Journal and tracker name each crossing and the rope controls.
+- Amber and blue gliders keep their canopies in overhead view. Turning the wheel turns the blue rig. The boarding rope moves out of the camera’s way after landing. The ship’s tilt, cover, movement and timing are unchanged.
+- Captain Sable’s cues follow her attacks and recovery. Completed instructions clear. A reward message still waiting behind loot at departure follows you to Tidewatch.
+- Verified 37 approaches, solo and campaign gates, three starter classes to the workshop, both ballast cuts, mast loss, the return trip, existing saves and a replay with no second payout. Muted browser testing used a mix of keyboard and mouse input, simulated movement and combat, and staged cases. No new balance or multiplayer claims.

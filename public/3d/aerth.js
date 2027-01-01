@@ -12,6 +12,7 @@ const themes={
  marble:['#fcda8d','Stone sentinel','Living marble','stone'],
  sorcerer:['#9abaff','Weaver of storms','Stormbound','bolt'],
  king:['#d6a0ff','The last throne','Crown of night','crown'],
+ captain:['#ffcf77','Deck of the Windlass','Crosswind','feather'],
  choir:['#9debd8','Voices in the reeds','Echoes in the chapel','stone'],
  engineer:['#b2eac2','Warden of the stolen springs','Break the siege','stone'],
  admiral:['#76e1d9','Keeper of the drowned court','Break the moorings','stone'],
@@ -20,7 +21,7 @@ const themes={
 };
 for(const [key,[color,title,turn,form]] of Object.entries(themes))themes[key]={key,color,title,turn,form};
 function theme(e){
- return themes[e.choir?'choir':e.gear?.phase&&e.label?.includes('ORREN')?'engineer':e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
+ return themes[e.captain?'captain':e.choir?'choir':e.gear?.phase&&e.label?.includes('ORREN')?'engineer':e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
 }
 let world,area,player,shot,queue=[],lastDodge=-1,stageStart=0,completed=false,sceneKey='',lastCombat=0,stageKills=0,evades=0;
 const events=[],seen=new WeakMap(),dead=new WeakSet();
@@ -63,8 +64,8 @@ function kill(g,e,label){
    node.querySelector('strong').textContent=({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
    node.style.setProperty('--theme',th.color);node.hidden=false;document.body.classList.add('ae-filming');
   }
-  // The mail boat already gives a single result with the lantern and payout.
-  if(!e.choir)finish(g,label||e.label||'Victory',theme(e).color);
+  // The two harbor trips already present the final result with their payout.
+  if(!e.choir&&!e.captain)finish(g,label||e.label||'Victory',theme(e).color);
  }
 }
 function finish(g,title,color='#f3d394'){
@@ -91,6 +92,11 @@ function award(g,tag,title,note,color,delay=0,visit=null){
  if(queue.length>=8)queue.shift();
  queue.push({g,tag,title,note,color,visit,show:now()+delay});
 }
+// A fast departure can outpace a result waiting behind a gear reveal.
+// Only pass the text across the transition, never the original award action.
+function pendingNote(g,title){
+ return queue.find(q=>q.g===g&&q.title===title&&!expired(q,g))?.note;
+}
 function wreck(g,point,color='#daaa72'){
  emit(g,{type:'wreck',x:point.x,y:point.y||0,z:point.z,life:.74,color,h:23});
 }
@@ -111,8 +117,8 @@ function mark(g,tag,title,note,color){
  const host=$('aerthGift');host.replaceChildren();
  // Keep the postmaster's captions above the flashing windows. Leave
  // the top of the screen to the boss bar during the actual fight.
- const mail=g.frontierId==='marsh'&&(!g.boss?.active||g.boss.dead);
- host.classList.toggle('road-dispatch',g.frontierId==='marsh'?mail:tag==='New dispatch'||(g.canyon&&title===g.expedition?.story?.[0]));
+ const sailing=g.frontierId==='marsh'||g.frontierId==='isles';
+ host.classList.toggle('road-dispatch',sailing?(!g.boss?.active||g.boss.dead):tag==='New dispatch'||(g.canyon&&title===g.expedition?.story?.[0]));
  for(const [t,txt] of [['small',tag],['strong',title],['span',note]])if(txt){const c=document.createElement(t);c.textContent=txt;host.append(c)}
  host.style.setProperty('--gift',color);host.hidden=false;
 }
@@ -365,5 +371,5 @@ function landmarks(g,c,xy,turn){
  }
  c.restore();
 }
-root.BFAerth={cityScene,award,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+root.BFAerth={cityScene,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

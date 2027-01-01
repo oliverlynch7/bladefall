@@ -46,73 +46,97 @@ function build(g,m,api){
  }
  return r;
 }
-function goal(r){
- if(r.pier===3)return r.state.won?r.pickup:r.captain;
- if(r.state.won)return [home,lines[1][0],work][r.pier];
- return [r.state.rigged?lines[0][0]:rook,r.state.trimmed?lines[1][0]:trim,moor][r.pier];
+// A crossing always starts on this pier. Never aim a walking marker at
+// the far end of a flight, or at the captain across the open channel.
+function stop(r){
+ if(r.pier===3)return r.state.won?[r.pickup,'Rook’s express',119]:[];
+ if(r.state.won)return [[home,'Packet ship',83],[lines[1][0],'Blue glider',74],[work,'Rook’s express',76]][r.pier];
+ if(r.pier===0)return r.state.rigged?[lines[0][0],'Amber glider',74]:[rook,'Rook',103];
+ if(r.pier===1)return r.state.trimmed?[lines[1][0],'Blue glider',74]:[trim,'Sail wheel',79];
+ return [moor,'Boarding rope',18];
+}
+function target(g){
+ const r=g.frontier;
+ if(r.ride||g.grip||g.p.dead||!g.p.onGround)return null;
+ const [q,label,range]=stop(r);
+ if(!q||dist(g.p,q)<range||(q===moor&&g.interact?.button==='GRAB'))return null;
+ return {...q,navLabel:label};
 }
 function tasks(g){
  const s=g.frontier.state;
- return [{title:'Rig the garden ferry',done:s.rigged},{title:'Trim the crosswind sail',done:s.trimmed},
-  {title:'Reach the kite loft',done:s.charted},{title:'Take the Windlass',done:s.won}];
+ return [{title:'Rig the garden ferry',done:s.rigged,hint:'Meet Rook in the green coat at the packet landing.'},
+  {title:'Turn the sail',done:s.trimmed,hint:'Find the wheel below the blue and white windsock in the High Gardens.'},
+  {title:'Reach the kite loft',done:s.charted,hint:'Use the blue glider at the north end of the gardens.'},
+  {title:'Take the Windlass',done:s.won,hint:'Swing from the loft to the ship. Beat Captain Sable and return with Rook.'}];
 }
-function objective(g){
+function objective(g,key=id=>({interact:'E',jump:'Space'})[id]){
  const r=g.frontier,s=r.state;
- if(r.ride)return r.ride.miss?['Caught in a downdraft','Return to the windlass and turn the sail']:['Follow the updraft','Glider bound for '+['Packet Landing','High Gardens','Kite Loft'][r.ride.to]];
- if(s.won)return ['The Windlass is ours',r.pier===1?'Ride to the loft for the express':'Look for Rook’s gold pennant to sail home'];
- if(r.pier===0)return !s.rigged?['Help Rook mend the rig','Find the sailmaker by the amber kite']:['Ride the amber kite','Fly to the suspended gardens'];
- if(r.pier===1)return !s.trimmed?['Catch the crosswind','Turn the brass wheel by the east windsock']:['Ride the blue kite','Fly to the loft on the far island'];
- if(r.pier===2)return g.grip?['Release on the upswing','Jump as the rope rises towards the stern']:['Board the Windlass','Grab the rope at the north lip. Swing forward and jump.'];
+ if(r.ride)return r.ride.miss?['Blown back to the gardens','Turn the sail before trying again.']:
+  ['Flying to '+['Packet Landing','High Gardens','Kite Loft'][r.ride.to],'Wait for the glider to land.'];
+ if(s.won)return ['The Windlass is ours',['Take the gliders again or sail home from the west pier.','Fly to the loft for Rook’s express.','Meet Rook by the gold flag on the left.','Meet Rook at the gold flag beyond the masts.'][r.pier]];
+ if(r.pier===0)return !s.rigged?['Help Rook rig the glider','Find him in green by the launch ring.']:['Ride the amber glider','Fly to the High Gardens.'];
+ if(r.pier===1)return !s.trimmed?['Turn the sail','Use the wheel under the striped windsock to the east.']:['Ride the blue glider','Fly north to the kite loft.'];
+ if(r.pier===2){
+  if(g.grip)return ['Swing toward the ship','Jump as you swing up. Press '+key('jump')+' or '+key('interact')+'.'];
+  if(!g.p.onGround&&g.p.z<-670)return ['Land on the Windlass','Keep moving toward the ship.'];
+  return ['Board the Windlass','Press '+key('interact')+' at the north rope. Swing toward the ship and jump on the way up.'];
+ }
  const a=r.captain.captain;
- return ['Defeat Captain Sable',a.phase==='slip'?'Strike while she’s off balance':r.weights.some(b=>!b.cut)?'Cut a yellow ballast rope to roll cargo into her':'Break her line of fire with cargo or a mast'];
+ return ['Defeat Captain Sable',a.phase==='slip'?'Strike while she’s off balance.':r.weights.some(b=>!b.cut)?'Cut a yellow ballast rope to roll cargo into her.':
+  r.blocks.some(b=>b.mast&&!b.broken)?'Dodge behind a crate or mast.':'Use the crates to block her shots.'];
+}
+// One short instruction can replace another without delaying loot notices.
+function tell(r,api,text,title){
+ const id=r.notice={};
+ api.tell(text,title,g=>g.frontier===r&&r.notice===id&&!r.state.won&&!g.grip);
 }
 function interact(g,api){
  const p=g.p,r=g.frontier;
  function use(q,label,act,range=82){
   if(q&&dist(p,q)<range&&abs(p.y-q.y)<45)return {...q,y:q.y+53,label,act};
  }
- if(!r)return g.hubArt?.packetBoat?use(dock,'Sailmaker Rook · '+name,api.packet,107):null;
+ if(!r)return g.hubArt?.packetBoat?use(dock,'Visit Shattered Isles',api.packet,107):null;
  if(r.ride||g.grip||!p.onGround||p.dead)return null;
  const s=r.state;
  if(r.pier===3){
-  if(s.won)return use(r.pickup,'Rook’s express · Bellbridge',api.leave,119);
+  if(s.won)return use(r.pickup,'Express to Bellbridge',api.leave,119);
   for(const b of r.weights){
    if(b.cut)continue;
    const a=use(b,'Cut '+(b.side>0?'starboard':'port')+' ballast',()=>{
     if(b.cut||s.won||dist(p,b)>84)return;
     b.cut=true;b.fall=0;
-    r.target=b.side*.132;api.sound('wallbreak');
-    api.tell('Loose cargo rolls downhill. Draw Sable into its path.','Ballast dropped');
+    r.target=b.side*.132;api.sound('wallbreak');api.refresh?.();
+    tell(r,api,'Loose cargo rolls downhill. Draw Sable into its path.','Ballast dropped');
    });
    if(a)return a;
   }
   return null;
  }
- const leave=use(home,'Packet to Bellbridge',api.leave,83);
+ const leave=use(home,'Sail to Bellbridge',api.leave,83);
  if(leave)return leave;
- if(!s.rigged)return use(rook,'Rook · Rig the garden ferry',()=>{
+ if(!s.rigged)return use(rook,'Rig the glider with Rook',()=>{
   if(s.rigged)return;
   s.rigged=true;api.bell();api.save();
-  api.tell('That amber wing will carry you up. At the gardens, turn the blue kite into the crosswind.','Rook · Sailmaker');
+  tell(r,api,'That amber wing will carry you up. At the gardens, turn the blue kite into the crosswind.','Rook · Sailmaker');
  },103);
  if(r.pier===2){
-  const out=use(work,s.won?'Rook’s express · Bellbridge':'Loft tender · Bellbridge',api.leave,76);
+  const out=use(work,s.won?'Express to Bellbridge':'Return to Bellbridge',api.leave,76);
   if(out)return out;
  }
  if(!s.trimmed){
-  const a=use(trim,'Turn sail into the crosswind',()=>{
+  const a=use(trim,'Turn the sail',()=>{
    if(s.trimmed)return;
-   s.trimmed=true;api.bell();api.save();
-   api.tell('The blue wing caught the wind. Follow its tail to the launch.','Garden windlass');
+   s.trimmed=true;r.trimAt=r.clock;api.bell();api.save();
+   tell(r,api,'The blue glider is ready. Board it at the north end of the gardens.','Garden windlass');
   },79);if(a)return a;
  }
  for(const [i,ends] of lines.entries()){
   const from=r.pier,to=from===i?i+1:i;if(from<i||from>i+1)continue;
-  const a=use(ends[from-i],['Return to the landing',i?'Return to the gardens':'Fly to the gardens',s.trimmed?'Fly to the loft':'Launch across the wind'][to],()=>{
+  const a=use(ends[from-i],['Fly back to the landing',i?'Fly back to the gardens':'Fly to the gardens',s.trimmed?'Fly to the loft':'Launch into crosswind'][to],()=>{
    if(r.ride||p.dead||!p.onGround||from!==r.pier)return;
    const miss=i===1&&!s.trimmed;
    r.ride={i,from,to,a:pt(p.x,p.z,p.y),start:ends[from-i],end:ends[to-i],t:0,miss};
-   g.interact=null;
+   r.notice=null;g.interact=null;api.refresh?.();
   },74);
   if(a)return a;
  }
@@ -128,11 +152,11 @@ function ride(g,dt,api){
  Object.assign(g.cam,{x,y,z});r.line[i]=from===i?k:1-k;
  if(c.t===1){
   r.ride=null;r.pier=miss?from:to;g.lastSafe={...(miss?u:v)};
-  Object.assign(p,g.lastSafe);
-  if(miss)api.tell('A side gust pushed us back. Turn the brass wheel on the east bank.','Rook · Safe landing');
+  Object.assign(p,g.lastSafe);api.refresh?.();
+  if(miss)tell(r,api,'The wind pushed us back. Turn the wheel under the striped windsock.','Rook · Safe landing');
   else if(to===2&&!r.state.charted){
    r.state.charted=true;api.bell();api.save();
-   api.tell('Sable stole our cargo ship. Grab the line, swing forward and jump when you start to rise.','Kite loft · Rook');
+   tell(r,api,'Sable stole our cargo ship. Grab the line, swing forward and jump when you start to rise.','Kite loft · Rook');
   }
  }
  return true;
@@ -143,7 +167,7 @@ function reset(g,api){
  if(g.grip)root.BFTraversal.drop(g);
  Object.assign(p,q,{onGround:true,vx:0,vy:0,vz:0,jumps:0,airCarry:0,warpSerial:(p.warpSerial||0)+1,invuln:.68});
  g.lastSafe={...q};Object.assign(g.cam,q);
- api.tell(r.pier===2?'Hold forward and jump just as the rope starts to rise.':'You caught a safety line.','Back on deck');
+ tell(r,api,r.pier===2?'Hold forward and jump just as the rope starts to rise.':'You caught a safety line.','Back on deck');
 }
 function cue(e){
  const a=e.captain;
@@ -210,7 +234,7 @@ function shots(g,dt,api){
     q.life=0;api.burst(q.x,q.y,q.z,'#ffd689',13);
     if(block.mast){
      block.broken=true;g.walls=g.walls.filter(w=>w!==block.wall);
-     api.sound('wallbreak');api.tell('The crates can still stop a shot. Keep moving.','Mast splintered');
+     api.sound('wallbreak');api.refresh?.();tell(r,api,'The crates can still stop a shot. Keep moving.','Mast splintered');
     }
    }else if(dist(q,p)<p.r+13&&abs(q.y-p.y-24)<34){
     q.life=0;api.hurt(e.dmg,q.x,q.z,e);
@@ -265,7 +289,13 @@ function step(g,dt,api){
  if(r.ride)return ride(g,dt,api);
  if(r.shots.length&&!g._freezeT)shots(g,dt,api);
  g.cityDistrict=['Packet Landing','High Gardens','Kite Loft','The Windlass'][r.pier];
- g.goalPos=goal(r);
+ const swinging=!!g.grip,slipping=r.captain?.captain.phase==='slip';
+ if(swinging!==r.swinging||r.lastPier!==r.pier||r.slipping!==slipping){
+  r.slipping=slipping;
+  if(swinging)r.notice=null;
+  r.swinging=swinging;r.lastPier=r.pier;api.refresh?.();
+ }
+ g.goalPos=stop(r)[0]||null;
  return false;
 }
 function fallback(g,box){
@@ -277,7 +307,7 @@ function fallback(g,box){
  for(const a of [rook,trim,work,...lines.flat(),...r.weights.filter(b=>!b.cut)])box(a.x,a.y+23,a.z,19,46,19,'#fdc155');
  for(const q of r.shots)box(q.x,q.y,q.z,15,15,15,'#ffaf51');
 }
-const api={name,dock,start,rook,trim,moor,home,work,board,lines,unlocked,restore,record,build,interact,objective,tasks,step,cue,defend,reset,height,fallback};
+const api={name,dock,start,rook,trim,moor,home,work,board,lines,unlocked,restore,record,build,interact,target,objective,tasks,step,cue,defend,reset,height,fallback};
 root.BFIsles=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

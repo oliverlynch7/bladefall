@@ -39,7 +39,7 @@ function wing(k,x,y,z,color,scale){
  k.rope(pine,[x,y,z-63*scale],[x,y,z+64*scale],4);
 }
 export function buildIsles(r){
- const I=window.BFIsles,root=new T.Group(),{kit,node,batch}=yard(root),a=kit(root);
+ const I=window.BFIsles,root=new T.Group(),{kit,node,batch,own}=yard(root),a=kit(root);
  const deck=node(),dk=kit(deck),cloud=node(),sky=kit(cloud);
  // The upper atmosphere is open. Fragments of the port and moving cloud banks
  // sit below the flight paths so players can judge distances in the far camera.
@@ -143,21 +143,53 @@ export function buildIsles(r){
   }
   a.part('ring','metal',light,q.x,q.y+1,q.z,68,68,8,PI/2);
  }
+ // A single bowed canopy per glider. The outside stays carry the load
+ // clear of the rider, with enough headroom even at full bank.
  const ferries=I.lines.map((_,i)=>{
-  const gild=node(),f=kit(gild),sail=node(gild);
-  f.box(pine,0,-7,0,76,12,76,0,'wood');
-  for(let j=-1;j<=1;j++)f.box(brass,0,-1,j*23,76,1,7,0,'metal');
-  wing(kit(sail),0,110,0,i?cobalt:brass,1);return {gild,sail};
+  const gild=node(),f=kit(gild),sail=node(gild),k=kit(sail);
+  f.box(pine,0,-8,0,76,10,76,0,'wood');
+  for(let j=-2;j<=2;j++)f.box(wood,j*15,-3,0,14,5,76,0,'wood');
+  const crown=i?148:180,lead=i?0:21;
+  const cloth=i?'#2279c3':'#f99018',hem=i?'#163d78':'#ae4021',pos=[],colors=[];
+  for(const d of [-1,1]){
+   const edge=(u,v)=>[d*101*u,crown-26*u*u+9*sin(PI*v)*(1-u),-68-lead+94*u+v*(112-91*u)];
+   const bands=[0,.075,.24,.53,.62,.88,1];
+   for(let j=0;j<bands.length-1;j++){
+    const u=bands[j],w=bands[j+1];
+    k.rope(brass,edge(u,0),edge(w,0),3);
+    k.rope(hem,edge(u,1),edge(w,1),2);
+    for(let n=0;n<8;n++){
+     const v=n/8,t=(n+1)/8,c=new T.Color([hem,ivory,cloth,ivory,cloth,hem][j]);
+     const a=edge(u,v),b=edge(w,v),l=edge(u,t),r=edge(w,t);
+     for(const p of [a,l,b,b,l,r]){pos.push(...p);colors.push(c.r,c.g,c.b)}
+     if(j===3)k.rope(light,a,l,1.5);
+    }
+   }
+   f.box(brass,35*d,-4,0,5,9,78,0,'metal');
+   k.rope(ivory,[35*d,0,-32],edge(.62,0),1.7);
+   k.rope(ivory,[35*d,0,32],edge(1,1),1.7);
+   k.rope(brass,edge(1,0),edge(1,1),3);
+   k.rope(hem,edge(1,1),[d*106,crown-29,70-lead],5,'cloth');
+   k.rope(light,[d*106,crown-29,70-lead],[d*107,crown-28,80-lead],4,'cloth');
+  }
+  k.rope(pine,[0,crown,-71-lead],[0,crown,47-lead],4);
+  const geom=own(new T.BufferGeometry());
+  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geom.computeVertexNormals();
+  sail.add(new T.Mesh(geom,own(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))));
+  return {gild,sail,crown};
  });
  // A stationary gantry spans the channel. Both masts on the ship can break
  // without taking away the boarding line or the route home.
+ const gantry=node(),beam=kit(gantry),rigBounds={x:0,z:-775,w:188,d:80};
  for(const d of [-1,1]){
   const p=[d*93,108,-621],q=[d*67,317,-787];
-  a.rope(pine,p,q,14);a.rope(brass,[d*132,108,-571],q,3);
-  a.flag(q[0],q[1],q[2],silk,36,92);
+  beam.rope(pine,p,q,14);beam.rope(brass,[d*132,108,-571],q,3);
+  beam.flag(q[0],q[1],q[2],silk,36,92);
  }
- a.rope(pine,[-103,317,-787],[103,317,-787],13);
- const line=node(root,0,317,-787),cable=kit(line);
+ beam.rope(pine,[-103,317,-787],[103,317,-787],13);
+ const line=node(gantry,0,317,-787),cable=kit(line);
  cable.post(brass,0,-105,0,5,210);
  cable.post(ivory,0,-202,0,8,24);
  cable.part('ring','metal',light,0,-210,0,25,25,25);
@@ -241,19 +273,24 @@ export function buildIsles(r){
  root.userData.animateFrontier=world=>{
   const t=r.clock,mode=window.__BF_META?.()?.camMode,steady=window.__BF_META?.()?.reduceMotion;
   cloud.position.x=steady?0:sin(t*.047)*246;
+  // Keep the whole rig visible during the jump. On deck the hanging
+  // cable can fall directly between the player and the overhead camera.
+  gantry.visible=r.pier!==3||!window.BFCameraOcclusion?.blocks(world,rigBounds,103,328,mode,12);
   line.rotation.x=r.angle;
   express.visible=pickup.visible=r.state.won;
-  wind.rotation.y=r.state.trimmed?.98:0;
-  ferries.forEach(({gild,sail},i)=>{
+  const turn=!r.state.trimmed?0:steady||r.trimAt==null?1:min(1,(t-r.trimAt)*1.8);
+  const trim=turn*turn*(3-2*turn);
+  wind.rotation.y=.98*trim;
+  ferries.forEach(({gild,sail,crown},i)=>{
    const [a,b]=I.lines[i],v=r.line[i],fly=r.ride?.i===i;
    gild.visible=!!i||r.state.rigged;
    const x=a.x+(b.x-a.x)*v,y=a.y+(b.y-a.y)*v,z=a.z+(b.z-a.z)*v;
    const p=world.p;
-   if(fly&&p)gild.position.set(p.x,p.y,p.z);
+   if(fly&&r.ride.t>.12&&p)gild.position.set(p.x,p.y,p.z);
    else gild.position.set(x,y,z);
-   gild.rotation.y=Math.atan2(a.x-b.x,a.z-b.z)+(i&&!r.state.trimmed?1.18:0);
-   sail.rotation.z=fly?.14*sin(r.ride.t*twopi):steady?0:.052*sin(t*2);
-   sail.visible=!(mode==='far'&&fly)&&!window.BFCameraOcclusion?.blocks(world,{x,z,w:145,d:76},y+92,y+136,mode,10);
+   gild.rotation.y=Math.atan2(a.x-b.x,a.z-b.z)+(i?1.18*(1-trim):0);
+   sail.rotation.z=steady?0:fly?.074*sin(r.ride.t*twopi):.024*sin(t*2);
+   sail.visible=fly||!window.BFCameraOcclusion?.blocks(world,{x,z,w:166,d:90},y+crown-33,y+crown+9,mode,9);
   });
   deck.position.set(r.ship.x,108,-1350);deck.rotation.z=r.ship.roll;
   items.forEach((q,j)=>{

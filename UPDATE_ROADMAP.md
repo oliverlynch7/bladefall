@@ -4919,3 +4919,6 @@ Campaign squads and side guards now change their approach by position and role. 
 - Amber and blue gliders keep their canopies in overhead view. Turning the wheel turns the blue rig. The boarding rope moves out of the camera’s way after landing. The ship’s tilt, cover, movement and timing are unchanged.
 - Captain Sable’s cues follow her attacks and recovery. Completed instructions clear. A reward message still waiting behind loot at departure follows you to Tidewatch.
 - Verified 37 approaches, solo and campaign gates, three starter classes to the workshop, both ballast cuts, mast loss, the return trip, existing saves and a replay with no second payout. Muted browser testing used a mix of keyboard and mouse input, simulated movement and combat, and staged cases. No new balance or multiplayer claims.
+
+## 2027-01-01 · 2.531.0-loft
+- The live return trip exposed an awning covering both characters. Set the striped roof back and cleared the middle bay. Rook stands beside the rider at the same boarding point. Checked ordinary and express returns on disposable saves.

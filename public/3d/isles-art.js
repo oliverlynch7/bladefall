@@ -129,11 +129,18 @@ export function buildIsles(r){
  const wind=node(root,I.trim.x,68,I.trim.z),w=kit(wind);
  w.post(pine,0,45,0,10,90);w.wheel(0,39,12,32);
  for(let j=0;j<6;j++)w.part('taper','cloth',j%2?ivory:cobalt,8+j*12,84-j*2,0,31-j*3,14,31-j*3,0,0,-1.72);
+ // The open side of the workshop faces the landing. Leave the middle
+ // bay clear for Rook and keep the eaves west of his boarding point.
+ const workshop=node(),stall=kit(workshop),eaves={x:-222,z:-514,w:56,d:265};
  for(let i=0;i<5;i++){
-  const x=-217,z=-620+i*53;
-  a.post(pine,x,180,z,7,144);a.post(pine,x+75,161,z,6,106);
-  a.part('box','cloth',i%2?silk:ivory,x+30,230,z,122,6,53,0,0,-.38);
-  a.post(wood,x+34,126,z,27,36);a.post(ivory,x+34,145,z,29,8);
+  const x=-241,z=-620+i*53;
+  stall.post(pine,x,178,z,6,140);
+  if(i!==2)stall.post(pine,x+38,165,z,6,114);
+  stall.part('box','cloth',i%2?silk:ivory,x+19,233,z,61,6,53,0,0,-.55);
+  if(i!==2){
+   stall.post(wood,x+18,126,z,27,36);
+   stall.post(ivory,x+18,145,z,29,8);
+  }
  }
  for(let j=0;j<4;j++)wing(a,213,200+j*42,-600+j*54,j%2?sea:silk,.65);
  for(let i=0;i<2;i++)for(const q of I.lines[i]){
@@ -266,7 +273,8 @@ export function buildIsles(r){
  }
  const express=node(deck,0,0,-346),pickup=node(root,I.work.x,I.work.y,I.work.z);
  for(const q of [express,pickup]){
-  const k=kit(q);sailor(k,0,0,0);k.post(iron,35,61,0,5,122);k.flag(35,122,0,brass,39,65);
+  const k=kit(q),loft=q===pickup,x=loft?-15:35,z=loft?-50:0;
+  sailor(k,loft?-28:0,0,0);k.post(iron,x,61,z,5,122);k.flag(x,122,z,brass,39,65);
  }
  // Sable now uses the shared combat renderer.
  batch();
@@ -277,6 +285,7 @@ export function buildIsles(r){
   // cable can fall directly between the player and the overhead camera.
   gantry.visible=r.pier!==3||!window.BFCameraOcclusion?.blocks(world,rigBounds,103,328,mode,12);
   line.rotation.x=r.angle;
+  workshop.visible=!window.BFCameraOcclusion?.blocks(world,eaves,201,252,mode,4);
   express.visible=pickup.visible=r.state.won;
   const turn=!r.state.trimmed?0:steady||r.trimAt==null?1:min(1,(t-r.trimAt)*1.8);
   const trim=turn*turn*(3-2*turn);

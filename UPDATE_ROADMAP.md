@@ -4889,3 +4889,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.523.0-crownfall
 - After beating the campaign, open the Journal in Bellbridge to mark the path across the bridge to Crownfall. The arch leaves the hero visible as you approach.
 - Choose a boss with the mouse or arrows. The roster leaves room for the model and controls. First wins show the gold received, and the Journal counts the bosses you have won with. Replay and unlock rules are unchanged.
+
+## 2026-12-31 · 2.524.0-tideglass
+- The Sunken Fleet shows which light to swim to next, even in the current. R skips collected lights. After all three, surface to collect the first reward or use R to find either shortcut.
+- Early exits warn that lights reset and no longer replace the pickup under the pointer. Tested the optional lantern, all three landings and a reload and replay with one payout in a muted, assisted browser run.

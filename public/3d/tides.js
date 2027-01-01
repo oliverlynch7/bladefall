@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {stabilizeWorld} from './scenery-stability.js?v=2432';
 import * as Bones from './jsm/utils/SkeletonUtils.js';
-import {sunkenFleet} from './sunken-fleet.js?v=2423b';
+import {sunkenFleet} from './sunken-fleet.js?v=2524';
 
 
 // A solo expedition borrows the world pause. Only the explicit finish callback

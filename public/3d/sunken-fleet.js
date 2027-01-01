@@ -154,15 +154,84 @@ export function sunkenFleet(api){
  }
  function geoMaterials(){return scene.children.filter(o=>o.isInstancedMesh).map(o=>o.material)}
  api.room.position=()=>[p.x,p.y,p.z];
- let yaw=0,pitch=.23,chosen=0,prompt=null,last='',wake=0;
+ let yaw=0,pitch=.23,wake=0;
+ const exits=points.filter(q=>q.id!=='treasure');
+ const exitName=q=>q.id==='wreck'?'Rudder':'Cave';
+ let remaining=points.slice(),goal=remaining[0];
+ const leave=api.room.querySelector('.leave');
+ leave.textContent='Esc · Surface at Otto’s';
+ const help=document.createElement('span');
+ help.className='swimHelp';help.textContent='WASD · Swim     Drag or Z / C · Look';
+ keys.append(help);
  bind(button(keys,'Space · Rise'),'Space');
  bind(button(keys,'Q · Dive'),'KeyQ');bind(button(keys,'Shift · Swim fast'),'ShiftLeft');
- const interact=button(keys,'E · Inspect');bind(interact,'KeyE');
- const switchGoal=()=>{chosen=(chosen+1)%3;chime()};
- button(keys,'Next marker · R',switchGoal);
+ const interact=button(api.room,'',e=>{if(!e.detail)edges.add('KeyE')});
+ interact.className='reefAction';interact.hidden=true;bind(interact,'KeyE');
+ // Never send a diver back to a collected light. After the last one, the
+ // default exit works anywhere. R can still locate either local shortcut.
+ function switchGoal(){
+  const list=remaining.length?remaining:exits;
+  if(list.length<2)return;
+  goal=list[(list.indexOf(goal)+1)%list.length];chime()
+ }
+ const cycle=button(keys,'R · Next light',switchGoal);
+ function takeLight(q,t){
+  q.found=true;chime();
+  remaining=points.filter(n=>!n.found);
+  if(!remaining.includes(goal))goal=remaining[0];
+  cycle.hidden=remaining.length===1;
+  if(!remaining.length)cycle.textContent='R · Find exits';
+  if(q.id==='wreck'&&!reunited){
+   haunted=true;wokeAt=t;
+   announce('Optional · Follow the crew to the lantern under the stern.',5)
+  }else if(!remaining.length){
+   announce(tour?'All three lights restored.':'Tideglass ready. Surface anywhere to claim your gold.',4)
+  }else{
+   announce(q.name+' lit · Swim to '+goal.name+'.',3)
+  }
+ }
  const vec=new T.Vector3(),lo=new T.Color('#123451'),hi=new T.Color('#2298a8');
- function surf(dest){api.returnTo(dest,points.every(q=>q.found));api.finish()}
- announce('Swim with WASD · Drag to look · Collect the three lights',4);
+ function surf(dest){api.returnTo(dest,remaining.length===0);api.finish()}
+ function guide(current,prompt,beside){
+  const left=remaining.length,count=points.length-left;
+  const exit=prompt?.found&&prompt.id!=='treasure';
+  const take=prompt&&!prompt.found;
+  const action=beside?'Return the lantern':take?'Take light':exit?'Surface at '+exitName(prompt).toLowerCase():'';
+  if(action){
+   if(interact.hidden)interact.hidden=false;
+   const text='E · '+action;
+   if(interact.textContent!==text)interact.textContent=text;
+   interact.classList.toggle('shortcut',!!(exit&&left))
+  }else if(!interact.hidden)interact.hidden=true;
+  const label=goal&&(left?goal.name:exitName(goal)+' exit');
+  const pos=goal?.center.position;
+  const tag='STORM COAST   /   '+Math.round((726-p.y)/10)+' m deep'+(current?'   /   Eastward current':'');
+  const progress=count+' / 3 lights · ';
+  const status=left?label+' · '+Math.round(p.distanceTo(pos)/10)+'\u00a0m':
+   tour?'Dive complete':'Surface to claim your gold';
+  header(tag,'The Sunken Fleet',progress+status,count/points.length);
+  const warning=left&&count?'Surfacing resets these lights':'';
+  if(leave.dataset.note!==warning)leave.dataset.note=warning;
+  if(!goal||goal===prompt){
+   if(mark.textContent)mark.textContent='';
+   return
+  }
+  const dy=Math.round((pos.y-p.y)/10);
+  const dest=vec.copy(pos).applyMatrix4(cam.matrixWorldInverse);
+  const rear=dest.z>=-cam.near,right=dest.x>=0;
+  if(!rear)dest.applyMatrix4(cam.projectionMatrix);
+  const edge=rear||abs(dest.x)>.76;
+  const x=edge?(right?88:12):50+50*dest.x;
+  const y=rear?48:clamp(44-50*dest.y,30,64);
+  // Keep the swimmer and the local E prompt clear as the camera turns.
+  mark.style.left='clamp(min(31vw, 135px), '+x+'%, 100% - min(31vw, 135px))';
+  mark.style.top=Math.min(y,34+abs(x-50)*1.65)+'%';
+  const depth=abs(dy)<4?'same depth':abs(dy)+' m '+(dy>0?'up':'down');
+  const text=(edge&&!right?'◀  ':'')+label+' · '+(rear?'turn around':depth)+(edge&&right?'  ▶':'');
+  if(mark.textContent!==text)mark.textContent=text;
+  mark.style.color=goal.c
+ }
+ announce(tour?'Collect all three lights again in one dive.':'Collect all three lights in one dive for gold.',5);
  return {look(dx,dy){yaw-=dx*.005;pitch=clamp(pitch+dy*.004,-.49,1.1)},step(dt,t,x,z){
   clock.value=t;if(edges.has('KeyR'))switchGoal();
   yaw+=dt*((held.has('KeyZ')?1:0)-(held.has('KeyC')?1:0))*1.6;
@@ -209,7 +278,7 @@ export function sunkenFleet(api){
   ray.position.set(565*sin(t*.23),330+90*cos(t*.55),-310+590*cos(t*.23));ray.rotation.y=PI/2-t*.23;
   wings[0].rotation.z=sin(t*3)*.45;wings[1].rotation.z=-wings[0].rotation.z;
   wake-=dt;if(ray.position.distanceTo(p)<133&&wake<0){p.y=Math.min(660,p.y+39);wake=5;announce('The great ray’s wake lifts you.',1.3)}
-  prompt=null;
+  let prompt=null;
   for(const q of points){
    q.center.rotation.y=t*1.36;q.center.rotation.z=sin(t*.91)*.3;
    q.center.scale.setScalar(q.found?.64:1+.09*sin(t*2));
@@ -227,22 +296,9 @@ export function sunkenFleet(api){
    if(api.haunt?.()){reunited=true;chime();announce('The crew can rest. You recovered the Drowned Bell.',4)}
   }else if(prompt&&edges.has('KeyE')){
    if(!prompt.found){
-    prompt.found=true;chime();
-    const next=points.findIndex(n=>!n.found);
-    if(next>=0)chosen=next;
-    announce(next<0?(tour?'The ruins are alight again.':'Tideglass recovered · Return to claim your gold'):(prompt.id==='treasure'?'Temple heart lit':'Passage open · Interact again to surface here.'))
-    if(prompt.id==='wreck'&&!reunited){haunted=true;wokeAt=t;announce('The drowned crew stirs. Follow their lanterns under the stern.',5)}
+    takeLight(prompt,t)
    }else if(prompt.id!=='treasure'){surf(prompt.id);return}
   }
-  const count=points.filter(q=>q.found).length,goal=points[chosen],pos=goal.center.position;
-  const distance=Math.round(p.distanceTo(pos)/10),dy=Math.round((pos.y-p.y)/10);
-  const label=beside?'E · Return the lantern':!prompt?'E · Inspect':!prompt.found?'E · Take light':prompt.id==='wreck'?'E · Surface at rudder':prompt.id==='cave'?'E · Surface at cave':'Temple lit';
-  if(last!==label){interact.textContent=label;last=label}
-  header('STORM COAST   /   '+Math.round((726-p.y)/10)+' m deep','The Sunken Fleet',count===3?'All lights recovered · Surface when ready':count+' / 3 lights   ·   '+(current?'Eastward current':goal.name+' · '+distance+' m'),count/3);
-  const dest=pos.clone().project(cam),rear=dest.z>1;
-  mark.style.left=beside||prompt?'50%':clamp(rear?(dest.x>0?5:95):50+50*dest.x,12,88)+'%';
-  mark.style.top=beside||prompt?'66%':clamp(rear?48:50-50*dest.y,23,77)+'%';
-  mark.textContent=beside||prompt?label:(rear?'Turn around · ':'')+goal.name+' · '+(abs(dy)<4?'level':abs(dy)+' m '+(dy>0?'up':'down'));
-  mark.style.color=prompt?'#fff2c4':goal.c;
+  guide(current,prompt,beside&&!reunited);
  },surface:()=>surf('shore')}
 }

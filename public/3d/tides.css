@@ -66,3 +66,39 @@
  #deepRoom.crown.picking .crownBook{width:94vw;left:3vw;bottom:2%;top:auto;transform:none}
  #deepRoom.crown .leave{right:3%;top:1.5%}
 }
+
+/* Sunken Fleet. Keep the local action separate from the next waypoint. */
+#deepRoom.reef .deck p{font-size:clamp(15px,1.2vw,18px)}
+#deepRoom.reef .leave[data-note]:not([data-note=""])::after{content:attr(data-note);display:block;font-size:.86em;color:#ffbea2;margin-top:3px}
+#deepRoom.reef .beacon{white-space:nowrap;max-width:none;left:50%;font-size:clamp(15px,1.15vw,18px);background:#041524e8;border:1px solid #87dfe057}
+#deepRoom.reef .reefAction{position:absolute;left:50%;top:67%;transform:translate(-50%,-50%);border-color:#ffda8c;box-shadow:0 2px 18px #06142188, inset 0 0 0 2px #fdd28836;font-size:clamp(16px,1.25vw,20px)}
+/* Keep an early exit by the other surface option, out of the pickup hit area. */
+#deepRoom.reef .reefAction.shortcut{left:auto;right:2%;top:calc(3% + 78px);transform:none;border-color:#92c5d6;color:#ceebfb;font-size:15px}
+#deepRoom.reef .swimHelp{display:flex;align-items:center;white-space:pre-wrap;border-radius:8px;padding:6px 14px;background:#061728de;text-shadow:1px 1px 2px #000;color:#e0f7fa}
+#deepRoom.reef .ribbon{font-size:clamp(15px,1.2vw,18px)}
+@media(max-width:860px),(max-height:550px){
+ #deepRoom.reef .swimHelp{font-size:12px;padding:4px 8px}
+}
+@media(max-width:700px),(max-height:550px){
+ #deepRoom.reef .reefAction.shortcut{top:calc(3% + 53px);font-size:12px}
+}
+@media(pointer:coarse),(max-width:610px){
+ #deepRoom.reef .swimHelp{display:none}
+}
+@media(pointer:coarse),(max-width:860px),(max-height:550px){
+ #deepRoom.reef .beacon,#deepRoom.reef .ribbon,#deepRoom.reef .deck p{font-size:13px}
+ #deepRoom.reef .ribbon{top:79%}
+ #deepRoom.reef .reefAction{font-size:14px;min-height:32px;padding:5px 9px}
+}
+@media(max-width:620px){
+ #deepRoom.reef .deck{box-sizing:border-box;max-width:52%;left:2%;top:2%}
+ #deepRoom.reef .deck small{font-size:9px;letter-spacing:0}
+ #deepRoom.reef .leave{max-width:42%;top:2%}
+ #deepRoom.reef .reefAction.shortcut{max-width:42%;top:calc(2% + 69px)}
+ #deepRoom.reef .deck p{font-size:12px}
+ #deepRoom.reef .beacon{white-space:normal;max-width:51%;padding:5px 8px;font-size:12px;width:max-content}
+ #deepRoom.reef .reefAction{width:max-content;max-width:84%;top:64%}
+ #deepRoom.reef .ribbon{top:73%;width:max-content;max-width:88%;padding:4px 7px}
+ #deepRoom.reef .tideKeys{bottom:2%;gap:3px}
+ #deepRoom.reef .touchPad{bottom:2%}
+}

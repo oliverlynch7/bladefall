@@ -341,7 +341,7 @@ function map(g,mode){
    }
    landmark({x:-610,z:-110},'#e7af76','$');
    landmark({x:610,z:145},'#91c5da','★');
-   landmark({x:0,z:g.hubArt?.city?1490:710},'#ba9bcf','C');
+   if(route?.id!=='crownfall')landmark({x:0,z:g.hubArt?.city?1490:710},'#ba9bcf','C');
    landmark({x:-610,z:710},'#d3a8f2','R');
    if(g.hubArt?.city&&window.BFReel&&!g._visit&&!g._bellWar){
     // Keep the fish upright at every camera heading. Let the player arrow win up close.
@@ -359,7 +359,9 @@ function map(g,mode){
    if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay)landmark(g.hubArt.eastQuay,'#81dfef','⚓');
    // The Enter prompt takes over at the gate. Keep the player visible.
-   if(pin&&Math.hypot(pin.x-p.x,pin.z-p.z)>96)landmark(pin,'#ffda76',String(route.zi+1));
+   if(pin&&route.id==='crownfall'){
+    if(Math.hypot(route.tx-p.x,route.tz-p.z)>112)landmark(pin,'#ffda76','♛');
+   }else if(pin&&Math.hypot(pin.x-p.x,pin.z-p.z)>96)landmark(pin,'#ffda76',String(route.zi+1));
  }
  for(const e of g.enemies||[])if(!e.dead&&e.hp>0&&!e.dummy)marker(e,'#ff7470',e.boss?7:3);
  for(const q of nav.peers||[])marker(q,'#67baff',6,true);for(const m of g.marks||[])marker(m,'#72fff0',6,true);

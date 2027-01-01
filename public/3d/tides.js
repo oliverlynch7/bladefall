@@ -12,7 +12,7 @@ export async function openExpedition(options){
  room.innerHTML='<div class="deck"><small></small><h2></h2><p></p><meter min="0" max="1" value="1"></meter></div><button class="leave"></button><div class="beacon"></div><div class="ribbon"></div><div class="tideKeys"></div><div class="touchPad"></div><div class="options"></div>';
  document.body.append(room);room.showModal();
  const $=s=>room.querySelector(s),leave=$('.leave'),menu=$('.options'),info=$('.deck'),meter=$('meter'),banner=$('.ribbon'),keys=$('.tideKeys'),mark=$('.beacon'),pad=$('.touchPad');
- leave.textContent=sea?'Surface at Otto’s':'Waystation';
+ leave.textContent=sea?'Surface at Otto’s':'Back to Bellbridge · Esc';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,3,6700);
  let renderer,frame,closed=false,then=performance.now(),game,elapsed=0,msgTime=0,drag;
  const ac=new AbortController(),on=(o,k,f,capture=false)=>o.addEventListener(k,f,{signal:ac.signal,capture});
@@ -91,6 +91,17 @@ export async function openExpedition(options){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=alias[e.code]||e.code;
   if(k==='Escape'){e.stopImmediatePropagation();e.preventDefault();leave.click();return}
+  if(!sea&&menu.childElementCount){
+   const options=menu.querySelectorAll('button:not(.launch)');
+   const index=Array.from(options).findIndex(b=>b.classList.contains('active'));
+   const offset={KeyA:-1,KeyD:1,KeyW:-2,KeyS:2}[k];
+   if(offset||k==='Enter'&&menu.contains(e.target)){
+    e.stopImmediatePropagation();e.preventDefault();
+    if(offset)options[(index+offset+options.length)%options.length]?.click();
+    else if(!e.repeat)menu.querySelector('.launch')?.click();
+    return
+   }
+  }
   if(k==='Tab'||k==='Enter')return;
   if(menu.childElementCount&&e.target.tagName==='BUTTON'&&k==='Space')return;
   e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)press(k)
@@ -123,7 +134,7 @@ export async function openExpedition(options){
   const canvas=renderer.domElement;room.prepend(canvas);
   const resize=()=>{const w=room.clientWidth,h=room.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
   resize();on(window,'resize',resize);
-  on(canvas,'pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);if(!sea)press('KeyE')});
+  on(canvas,'pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);if(!sea&&!menu.childElementCount)press('KeyE')});
   on(canvas,'pointermove',e=>{if(!drag)return;game?.look?.(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY]});
   on(canvas,'lostpointercapture',()=>{held.delete('KeyE');drag=null});
   for(const [k,icon] of [['KeyW','▲'],['KeyA','◀'],['KeyS','▼'],['KeyD','▶']])bind(button(pad,icon),k);

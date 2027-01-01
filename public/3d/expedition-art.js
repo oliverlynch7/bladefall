@@ -414,30 +414,75 @@ function crownLabel(scene,show){
   ctx.fillText('CROWNFALL',256,68);
   const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
   crownSign=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
-  crownSign.position.set(610,232,window.__BF3?.G?.hubArt?.city?1518:710);crownSign.scale.set(172,32.25,1);
+  crownSign.scale.set(157,29.44,1);
  }
  if(crownSign.parent!==scene)scene.add(crownSign);
  crownSign.visible=true
 }
-function maw(meta,t){
- const on=window.BFExpedition.cleared(meta),c=on?'#ff8545':'#797a9f';
- const x=610,z=window.__BF3?.G?.hubArt?.city?1518:710;
- for(const j of [-1,1]){
-  box(night,x+j*70,74,z,35,155,49);
-  for(const h of [15,129])box(gold,x+j*70,h,z,41,13,54);
-  emit('spire',birch,x+j*73,166,z,39,112,38,0,-j*.45);
-  box('#952e36',x+j*69,76,z-26,26,96,5);
+// Test each post against the segment from the hero to the current camera.
+// A close approach from the market puts the arch in the foreground.
+function courtGate(scene,g,meta,t){
+ const on=window.BFExpedition.cleared(meta),c=on?'#ffbf55':'#88899f';
+ const stop=window.BFDepartures.court(g),x=stop?.tx??610,z=stop?.tz??710;
+ const p=g.p,eye=g.eye;
+ if(!p||!eye)return;
+ const dx=eye.x-p.x,dz=eye.z-p.z,dist=dx*dx+dz*dz;
+ function clearance(px,reach,height,base=0){
+  const u=dist?Math.max(0,Math.min(1,((px-p.x)*dx+(z-p.z)*dz)/dist)):0;
+  const offset=Math.hypot(p.x+dx*u-px,p.z+dz*u-z);
+  const lower=p.y+8+(eye.y-p.y-8)*u;
+  const upper=p.y+74+(eye.y-p.y-74)*u;
+  const n=Math.max(0,Math.min(1,Math.max((offset-reach)/44,(lower-height)/54,(base-upper)/26)));
+  return n*n*(3-2*n);
  }
- emit('orb',on?'#872431':'#39304a',x,82,z,128,158,31);
- emit('ring',c,x,81,z-17,136,164,125,0,0,true);
- for(let i=-1;i<=1;i++)emit('spire',gold,x+i*21,160+sin(t*2)*4,z-26,32,i?47:72,32,0,PI-i*.51);
- for(const j of [-1,1])box(c,x+j*21,96,z-24,29,8,8,0,j*.33,true);
- for(let j=0;j<18;j++){const u=(t*.65+j/18)%1;emit('orb',c,x+sin(j*6.83)*54,u*148,z-39,3,7,3,0,0,true)}
+ const near=Math.hypot(x-p.x,z-p.z);
+ const top=clearance(x,85,207,150);
+ if(near>202&&top>.02){
+  crownLabel(scene,true);
+  crownSign.position.set(x,237,z);
+  crownSign.material.opacity=Math.min(1,(near-202)/155)*top;
+ }
+ const drift=meta.reduceMotion?0:t;
+ for(const j of [-1,1]){
+  const a=x+j*70,k=.18+.82*clearance(a,50,219);
+  box(night,a,76*k,z,35,152*k,49);
+  for(const h of [13,135])box(gold,a,h*k,z,42,12*k,55);
+  emit('spire',birch,a+j*5,177*k,z,39,85*k,38,0,-j*.31*k);
+  for(const s of [-1,1]){
+   box('#872536',a,78*k,z+s*25,25,92*k,4);
+   box(c,a,79*k,z+s*28,13,13*k,3,0,PI/4,true);
+  }
+ }
+ const y=155;
+ if(top>.04){
+  for(let i=-1;i<=1;i++){
+   const h=(i?38:58)*top;
+   emit('spire',gold,x+i*27,y+h*.5,z,28*top,h,21,0,-i*.42);
+   emit('orb',c,x+i*27+sin(i*.42)*h*.5,y+h,z,9*top,9*top,9*top,0,0,true)
+  }
+  box(gold,x,y,z,94*top,11*top,19);
+  box('#af263c',x,y+4,z,19*top,19*top,22,0,PI/4,true)
+ }
+ // Draw the arch in short sections so only the part crossing the
+ // hero's silhouette thins out. Reuse the city's instanced beam batch.
+ for(let i=0;i<32;i++){
+  const a=i*turn/32,b=a+turn/32;
+  const X=x+sin(a)*60,Y=75+cos(a)*75;
+  const k=clearance(X,23,Y+13,Y-13);
+  if(k<.04)continue;
+  line(night,X,Y,z,x+sin(b)*60,75+cos(b)*75,z,10*k);
+  line(c,x+sin(a)*54,75+cos(a)*68,z,x+sin(b)*54,75+cos(b)*68,z,4*k,true);
+  if(!(i%4))box(gold,X,Y,z,13*k,13*k,13*k,0,PI/4-a);
+ }
+ if(on)for(let j=0;j<18;j++){
+  const u=(drift*.4+j/18)%1;
+  emit('orb',j%2?c:'#ffe9ad',x+sin(j*6.83)*54,7+u*128,z-15,3,6,3,0,0,true)
+ }
 }
 export function paintJourney(scene,g,t){
  const api=window.BFExpedition;if(!api)return;
  const hub=g.hub&&!g.riftHall&&!g.sparringRoom&&!g.arena;
- crownLabel(scene,hub);
+ crownLabel(scene,false);
  const r=api.valid(g)?g.expedition:null;
  if(!land){land={group:new T.Group()};live={group:new T.Group()}}
  for(const b of [land,live])if(b.group.parent!==scene)scene.add(b.group);
@@ -456,6 +501,6 @@ export function paintJourney(scene,g,t){
  batches=live;for(const m of live.group.children)m.count=0;
  if(r)motion(r,g,t);
  paintLegends(g,r,t,{emit,line,box},!!window.__BF3?.meta?.reduceMotion);
- if(hub)maw(window.__BF3.meta,t);
+ if(hub&&!g._visit&&!g._bellWar)courtGate(scene,g,window.__BF3.meta,t);
  update(live)
 }

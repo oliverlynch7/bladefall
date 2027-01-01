@@ -85,26 +85,53 @@ export function bossRush(api){
   for(const e of list){e.root.visible=false;e.busy=false;if(!e.pool)e.root.removeFromParent()}
   list.length=0
  }
+ const board=document.createElement('section'),tip=document.createElement('div');
+ board.className='crownBook';board.setAttribute('aria-label','Choose a boss');
+ tip.className='crownTip';
+ board.append(room.querySelector('.deck'),api.mark,menu,tip);
+ room.append(board);
+ let framing='';
+ function frameChoice(){
+  // Leave the model the entire space beside or above the roster.
+  const w=room.clientWidth,h=room.clientHeight,stamp=w+'x'+h+'-'+chosen;
+  if(stamp===framing)return;
+  framing=stamp;
+  const panel=board.getBoundingClientRect(),below=panel.width>w*.65;
+  const width=below?w:w-panel.right, height=below?Math.max(100,panel.top-48):h*.85;
+  // The Hydra's necks spread far beyond its feet. Leave some space for
+  // the Brute's hammer when he turns toward the camera too.
+  const reach=boss[1]==='hydra'?548:boss[1]==='colossus'?496:boss[1]==='brute'?421:360;
+  const z=Math.max(325,255*h/height,reach*h/width);
+  cam.setViewOffset(w,h,below?0:-panel.right/2,below?(h-panel.top-48)/2:0,w,h);
+  cam.position.set(0,104+.16*z,z);cam.lookAt(0,85,0)
+ }
  function showChoice(i){
+  if(stage!=='select')return;
+  room.classList.add('picking');framing='';
   chosen=i;seat=++selectSerial;const request=seat;
   if(player)player.root.visible=false;player=null;
   boss=kings[i];const [name,type,c,,,labels,,desc]=boss;
-  header('CROWNFALL   /   '+(i+1)+' OF 8',name,labels.join('   ·   '));
+  const cleared=!!(api.record.crowns&(1<<i));
+  header('CROWNFALL   /   CHOOSE A BOSS',name,labels.join('   ·   '));
   menu.replaceChildren();keys.replaceChildren();
-  kings.forEach(([title],k)=>{const b=button(menu,(api.record.crowns&(1<<k)?'✦ ':'')+title,()=>showChoice(k));b.classList.toggle('active',k===i)});
-  const start=button(menu,'Summoning…',()=>launch());start.className='launch';start.disabled=true;
-  markText(desc);
+  kings.forEach(([title],k)=>{
+   const won=!!(api.record.crowns&(1<<k));
+   const b=button(menu,(won?'✓  ':'')+title,()=>showChoice(k));
+   b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',String(k===i));
+   b.setAttribute('aria-label',title+(won?', first win claimed':''))
+  });
+  const start=button(menu,'Summoning…',launch);start.className='launch';start.disabled=true;
+  tip.textContent=cleared?'First win claimed · Replay for fun':'Survive three waves · Earn gold on your first win';
+  api.mark.textContent=desc;
+  menu.children[i].focus({preventScroll:true});
   function done(src){
    if(request!==seat||api.closed())return;
    if(type!=='hydra'&&!src){start.textContent='Unable to load · select again';return}
    if(!made.has(i))made.set(i,newActor(type,type==='archer'?138:type==='colossus'?194:172,src));
    player=resetActor(made.get(i));player.root.position.y=0;
-   start.disabled=false;start.textContent='Defend the crown   ·   '+name;
+   start.disabled=false;start.textContent='Defend the crown   ·   E';
   }
   if(type==='hydra')done(null);else load(type).then(done)
- }
- function markText(desc){
-  const n=api.mark;n.textContent=desc;n.style.left='50%';n.style.top='62%';n.style.maxWidth='82%';
  }
  const troops=['grunt','archer','siegeknight','caster'],assets=Promise.all(troops.map(load));
  function troop(type,h){
@@ -126,12 +153,13 @@ export function bossRush(api){
   stage='loading';const models=await assets;if(api.closed())return;
   if(models.some(m=>!m)){stage='select';announce('The arena is still loading. Try again.');return}
   troops.forEach((t,i)=>pending.set(t,models[i]));
+  room.classList.remove('picking');cam.clearViewOffset();
   keys.replaceChildren();menu.replaceChildren();bars.length=0;
   boss[5].forEach((name,i)=>{
    const b=button(keys,name);bind(b,['KeyE','Digit1','Digit2'][i]);bars.push(b)
   });
   const b=button(keys,'Roster',()=>select());b.className='roster';
-  stage='fight';queued=-1;edges.clear();markText('');held.clear();ready.fill(0);gameTime=0;count=0;round=0;delay=.8;nextHit=0;attack=0;charge=0;mirror=0;
+  stage='fight';queued=-1;edges.clear();api.mark.textContent='';held.clear();ready.fill(0);gameTime=0;count=0;round=0;delay=.8;nextHit=0;attack=0;charge=0;mirror=0;
   Object.assign(player,{x:0,z:0,hp:boss[4],yaw:PI});heading=PI;
   for(const c of crates)c.root.visible=true;
   announce('Move with WASD · Hold E to strike · 1 and 2 for powers',3)
@@ -227,9 +255,10 @@ export function bossRush(api){
  }
  function end(win){
   stage='result';keys.replaceChildren();menu.replaceChildren();
-  const first=!(api.record.crowns&(1<<chosen));if(win)api.reward(1<<chosen);
-  header('CROWNFALL   /   '+count+' DEFEATED',win?'Crown defended':'The court falls',win&&first?'First clear · Gold earned':boss[0]+'   ·   Wave '+round);
-  button(keys,'Pick a boss',select);button(keys,'Fight again',()=>{resetCourt();resetActor(player);launch()});
+  disposable(shots);disposable(fx);
+  const gold=win?api.reward(1<<chosen):0;
+  header('CROWNFALL   /   '+count+' DEFEATED',win?'Crown defended':'The court falls',win?(gold?'First win · +'+gold.toLocaleString('en-US')+' gold':boss[0]+' · First win already claimed'):boss[0]+'   ·   Wave '+round);
+  button(keys,'Pick a boss · E',select);button(keys,'Fight again · 1',()=>{resetCourt();resetActor(player);launch()});
   announce('')
  }
  function stepFight(dt,t,x,z){
@@ -332,15 +361,15 @@ export function bossRush(api){
     if(list===foes&&!list.length)delay=1.4
    }
   }
-  header('CROWNFALL   /   WAVE '+round+' OF 3',boss[0],Math.ceil(player.hp)+' / '+boss[4]+' HP   ·   '+foes.length+' challengers',player.hp/boss[4]);
+  header(round?'CROWNFALL   /   WAVE '+round+' OF 3':'CROWNFALL   /   GET READY',boss[0],Math.ceil(player.hp)+' / '+boss[4]+' HP   ·   '+foes.length+' challengers',player.hp/boss[4]);
   if(player.hp<=0)end(false);
  }
  showChoice(0);
  return {step(dt,t,x,z){
   if(stage==='select'||stage==='loading'){
-   if(player){player.root.rotation.y=sin(t*.54)*.49;player.pose(dt,t,false)}
+   if(player){player.root.rotation.y=api.meta.reduceMotion?0:sin(t*.54)*.49;player.pose(dt,t,false)}
    if(stage==='select'&&edges.has('KeyE'))launch();
-   cam.position.set(0,167,cam.aspect<.9?594:452);cam.lookAt(0,62,0)
+   frameChoice()
   }else{
    if(alive())stepFight(dt,t,x,z);
    else if(edges.has('KeyE'))select();

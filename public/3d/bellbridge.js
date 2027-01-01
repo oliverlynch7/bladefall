@@ -29,7 +29,7 @@ window.BFBellbridge=(()=>{
   });
   g.bounds={minX:-4970,maxX:city.port?2410:2300,minZ:city.watch?-3380:-650,maxZ:3940};
   g.walls=[];g.segments=[];g.rooms=[];
-  function solid(x,z,w,d,h,id){g.walls.push({x,z,w,d,h,invisible:true,cameraSolid:id!=='parapet',hubFixture:id})}
+  function solid(x,z,w,d,h,id){g.walls.push({x,z,w,d,h,invisible:true,cameraSolid:id!=='parapet'&&id!=='crownfall',hubFixture:id})}
   const parcels=city.parcels=[];
   function land(x1,z1,x2,z2,kind='lane',open=true){
    const a={x:(x1+x2)/2,z:(z1+z2)/2,w:x2-x1,d:z2-z1,kind};

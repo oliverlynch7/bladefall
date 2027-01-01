@@ -4885,3 +4885,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.522.0-binding
 - Resume the King's or Ian's conversation from the line you left with E or a click. The compass, objectives and defeat screen follow the actual fight.
 - Charge Ian's Blade with the timing bar beside the action. The blade lights as it fills, cuts above the stone and opens a trail of light as the spirits rise. The charge, retry, skip and victory rules are unchanged.
+
+## 2026-12-31 · 2.523.0-crownfall
+- After beating the campaign, open the Journal in Bellbridge to mark the path across the bridge to Crownfall. The arch leaves the hero visible as you approach.
+- Choose a boss with the mouse or arrows. The roster leaves room for the model and controls. First wins show the gold received, and the Journal counts the bosses you have won with. Replay and unlock rules are unchanged.

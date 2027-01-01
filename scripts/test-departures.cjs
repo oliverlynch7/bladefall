@@ -133,3 +133,80 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
  assert(R.target(g).x<g.p.x,'keep the southern shortcut from the warehouse street');
 
 }
+
+
+// The optional court marker is a local approach, never a ninth campaign
+// gate. Switching chapters or going indoors must not strand the marker.
+{
+ require('../public/3d/expeditions.js');
+ const m={zoneDone:{castle:true}};
+ const stop={id:'crownfall',x:610,z:1448,tx:610,tz:1518};
+ ward.hubArt.approaches=[stop];
+ const previous=ward.departure;
+ assert(!R.markCourt(ward,{zoneMax:7},false));
+ assert(!R.markCourt(ward,m,true));
+ assert.equal(ward.departure,previous);
+ for(const key of ['_visit','_bellWar','riftHall','sparringRoom']){
+  ward[key]=true;assert(!R.markCourt(ward,m,false));delete ward[key];
+ }
+ assert(R.markCourt(ward,m,false));
+ assert.equal(ward.departure,stop);
+ assert(!ward.gates.includes(stop));
+ assert.equal(R.list(ward,zones).length,8);
+ const posts=ward.walls.filter(o=>o.hubFixture==='crownfall');
+ assert.equal(posts.length,2);
+ assert(posts.every(o=>o.cameraSolid===false&&o.w===35&&o.d===49));
+ const approaches=[[0,500],[0,1210],[131,1210],[0,1350],[554,1325],[0,137],...starts];
+ for(const [x,z]of approaches){
+  const p=ward.p={x,z};ward.cityGuide=null;
+  for(let j=0;j<2400;j++){
+   const q=R.target(ward);
+   assert.equal(q.navLabel,'Crownfall');
+   if(p.z>1250&&p.z<1600&&p.x>0&&p.x<700)assert(q.y<=70,'do not report Above on level ground');
+   if(Math.hypot(stop.tx-p.x,stop.tz-p.z)<111)break;
+   const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+   const blocked=ward.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+13&&Math.abs(p.z-o.z)<o.d/2+13);
+   if(blocked||!d||j===2399)assert.fail(JSON.stringify({x,z,px:p.x,pz:p.z,q,hit:blocked?.hubFixture}));
+   p.x+=5*dx/d;p.z+=5*dz/d;
+  }
+ }
+ assert(R.markCourt(ward,m,false));assert(!R.target(ward));
+ assert(R.markCourt(ward,m,false));assert(R.pin(ward,1));
+ assert.equal(ward.departure.zi,1);assert.notEqual(R.target(ward).navLabel,'Crownfall');
+ console.log('Crownfall routes and solo, clear, indoor and campaign guards passed.');
+}
+
+
+// Exercise the game's own entry and payout callbacks. The displayed amount
+// must follow the wallet calculation, including the player's gold bonuses.
+{
+ const from=entry.indexOf('function visitTides('),to=entry.indexOf('function expeditionKit(',from);
+ assert(from>=0&&to>from);
+ const stop={id:'crownfall'},record={crowns:0};
+ let room,paid=0,writes=0,notice;
+ const context={
+  G:{hub:true,departure:stop,p:{}},MP:{active:false},mode:'play',meta:{},testActive:false,
+  inReturnHub:()=>true,BFExpedition:global.BFExpedition,BFRoad:{book:()=>record},
+  window:{__deepRoom:async opts=>{room=opts}},document:{querySelector:()=>null},
+  beginPause(){},showGameUI(){},releaseKeyboard(){},resumePlay(){context.mode='play'},
+  awardGold(base){const n=Math.round(base*1.12);paid+=n;return n},
+  persist(){writes++},toast(text){notice=text}
+ };
+ vm.runInNewContext(entry.slice(from,to),context);
+ const enter=()=>context.visitTides('crown');
+ enter();assert(!room);
+ context.meta.zoneDone={castle:true};
+ context.MP.active=true;enter();assert(!room);
+ context.MP.active=false;context.G.p.downed=true;enter();assert(!room);
+ assert.equal(context.G.departure,stop);
+ context.G.p.downed=false;enter();assert(room);assert(!context.G.departure);
+ assert.equal(room.reward(8),1176);
+ assert.equal(room.reward(8),undefined);
+ room.close();assert.equal(context.mode,'play');
+ assert.match(notice,/1176 gold/);assert.equal(room.reward(32),undefined);
+ const road=context.G.departure={zi:4};
+ enter();assert.equal(context.G.departure,road);
+ assert.equal(room.reward(8),undefined);assert.equal(room.reward(128),1176);
+ assert.deepEqual([paid,writes,record.crowns],[2352,2,136]);
+ console.log('Crownfall solo entry and once-per-boss wallet checks passed.');
+}

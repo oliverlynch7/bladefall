@@ -45,6 +45,19 @@
   const q=g.gates.find(o=>o.zi===i&&o.open&&!o.side);if(!q)return false;
   g.departure=q;return true;
  }
+ // Crownfall is a local stop. Use the north side of its arch for the
+ // walk, and its actual trigger for the last marker. Never add a chapter.
+ function court(g){
+  if(!g?.hubArt?.city||g._visit||g._bellWar||g.riftHall||g.sparringRoom)return;
+  return g.hubArt.approaches?.find(a=>a.id==='crownfall');
+ }
+ function markCourt(g,meta,party){
+  const stop=court(g);
+  if(!stop||party||!root.BFExpedition.cleared(meta))return false;
+  g.departure=g.departure===stop?null:stop;
+  g.cityGuide=null;
+  return true;
+ }
  // The same destination can be approached from several streets. Route via
  // crossings and corners with a clear walking line, including the return trip.
  const signs=new WeakMap();
@@ -67,7 +80,7 @@
  }
  function streetPlan(g,gate){
   const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
-  const points=[{x:gate.x,z:gate.z+(gate.road?0:81),left:0}];
+  const points=[{x:gate.x,z:gate.z+(gate.road||gate.id==="crownfall"?0:81),left:0}];
   const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
   for(const [x,z] of [[1160,2430],[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
    sign(x,z,z>900&&x>770?'Bell Bridge':x<-1750&&z>250?'Shield Causeway':x<-950?'Windward Road':market);
@@ -75,6 +88,9 @@
    sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
   }
   if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2440],[-2320,-2760],[-3110,-2370],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
+  if(gate.id==='crownfall'){
+   sign(0,1345,'Challenge Court');sign(514,1355,'Crownfall');
+  }
   // Clear the market flowerbed, supply table and west lamp before
   // turning along the paved side of the Quartermaster's forecourt.
   if(gate.zi===1){
@@ -115,12 +131,16 @@
   signs.set(gate,reachable);return reachable;
  }
  function target(g){
-  const q=g?.departure;if(!q||!g?.hubArt?.city||!g.gates.includes(q)||!q.open)return null;
+  const q=g?.departure;if(!q||!g.hubArt?.city)return null;
+  const local=q.id==='crownfall'&&q===court(g);
+  if(!local&&(!g.gates.includes(q)||!q.open))return null;
   const p=g.p,points=signs.get(q)||streetPlan(g,q);
   const cached=g.cityGuide;
   if(cached&&cached.q===q&&distance(p,cached)<7)return cached.answer;
   let next=null,cost=Infinity;
-  for(const padding of [21,13]){
+  // A player against the court rail stands exactly 13 units clear.
+  // Leave a unit for turning away instead of falling back across the rail.
+  for(const padding of (local?[21,12]:[21,13])){
    for(const a of points){
     if(a.left>=cost)break;
     const d=distance(p,a);
@@ -131,7 +151,12 @@
    }
    if(next)break;
   }
-  const name=q.name||routes[q.zi][0];
+  const name=local?'Crownfall':q.name||routes[q.zi][0];
+  if(local&&(!next||!next.left)){
+   const answer={x:q.tx,z:q.tz,y:5,navLabel:name};
+   g.cityGuide={x:p.x,z:p.z,q,answer,next};
+   return answer;
+  }
   const answer=!next||!next.left&&(q.road||distance(p,q)<93)?{...q,navLabel:name}:
    {x:next.x,z:next.z,y:root.BFBellbridge.height(next.z)+46,navLabel:name};
   g.cityGuide={x:p.x,z:p.z,q,answer,next};
@@ -206,6 +231,6 @@
   <div class="pass-info" aria-live="polite"><b class="pass-title"></b><span class="pass-note"></span></div>
   <div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Back</button><button class="bigbtn" id="roadPin"></button></div></div>`;
  }
- const api={board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
+ const api={court,markCourt,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
  if(typeof module==='object')module.exports=api;else root.BFDepartures=api;
 })(globalThis);

@@ -2,6 +2,25 @@ const assert=require('node:assert/strict');
 const H=require('../public/3d/healer.js'),F=require('../public/3d/springfall.js'),R=require('../public/3d/rift-shards.js');
 const game=(hp=100)=>({p:{x:0,z:0,y:0,yaw:0,hp,maxHp:100},time:0});
 const kit=(id='player')=>({id,peers:()=>[],cap:a=>a.maxHp,healer:true,has:()=>false,rank:8,send(){},fire(){},spark(){},mana(){},pulse(){},note(){},signal(){},block(){}});
+// Every ordering of the first four shards should leave the correct hint.
+// Reading the Journal itself must never teach, collect or charge for a class.
+for(const last of F.shrines){
+ const hero={classUnlocked:{mage:true},riftShards:['BR-01'],classId:'mage'};
+ assert.equal(F.lesson(hero).collected,0);
+ for(const o of F.shrines)if(o!==last)F.collect(hero,o.id);
+ const save=JSON.stringify(hero),loaded=JSON.parse(save),view=F.lesson(loaded);
+ assert.equal(JSON.stringify(loaded),save);
+ assert(!view.ready);assert.equal(view.collected,4);
+ assert.deepEqual(view.rows.filter(o=>!o.found).map(o=>o.id),[last.id]);
+ assert(view.rows.every(o=>o.place&&o.hint.length>15&&!o.hint.includes('Abbey')));
+ assert(F.collect(loaded,last.id).learned);
+ assert.equal(F.collect(loaded,last.id),undefined);
+ assert.equal(loaded.classId,'mage');assert.equal(F.lesson(loaded).collected,5);
+ assert.match(F.lesson(loaded).body,/Lionguard Academy/);
+ loaded.classId='healer';assert.match(F.lesson(loaded).tip,/Mend/);
+ loaded.classes={healer:{rank:4}};assert.match(F.lesson(loaded).tip,/spark/);
+ assert(loaded.riftShards.includes('BR-01'));
+}
 const m={classUnlocked:{mage:true},riftShards:['BR-01']};
 for(let j=0;j<5;j++){
  const id=F.shrines[j].id;

@@ -74,7 +74,7 @@ function fieldLesson(u,api){
  if(u.only==='way'){
   if(g.homecoming?.elapsed<9&&!g.homecoming.cut)return null;
   const gate=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
-  if(gate?.id==='drowned'||gate?.id==='abbey')return null;
+  if(gate?.id==='drowned'||gate?.id==='abbey'||gate?.id==='drillmaster')return null;
   if(!done.has('welcome')){
    if(gate?.zi===1)return ['welcome',null,window.__BF3?.meta.objectiveArrows===false?
     'Bellbridge is safe. Cross the market to the north, then follow the blue flags west to Hollow Canyon.':
@@ -360,7 +360,9 @@ function map(g,mode){
    if(g.hubArt?.westMill&&route?.id!=='abbey')landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay&&route?.id!=='drowned')landmark(g.hubArt.eastQuay,'#81dfef','⚓');
    // The Enter prompt takes over at the gate. Keep the player visible.
-   if(pin&&route.id==='abbey'){
+   if(pin&&route.id==='drillmaster'){
+    if(Math.hypot(route.tx-p.x,route.tz-p.z)>109)landmark(pin,'#ffda76','+');
+   }else if(pin&&route.id==='abbey'){
     if(Math.hypot(route.x-p.x,route.z-p.z)>96)landmark(pin,'#ffda76','✤');
    }else if(pin&&route.id==='drowned'){
     if(Math.hypot(route.x-p.x,route.z-p.z)>110)landmark(pin,'#ffda76','⚓');

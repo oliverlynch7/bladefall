@@ -91,6 +91,11 @@
 #ovcard #journalSearch{border-radius:7px;border:1px solid #5e7685;background:#091825;padding:11px;color:#fff;font-size:16px;width:100%;margin-bottom:9px}
 .bookDetail{height:54vh;display:flex;gap:16px;align-items:center;line-height:1.55;overflow:auto;color:#e4edf7;font-size:clamp(16px,1.24vw,21px)}
 .bookDetail>img{width:23%}
+.bookDetail>div:has(.shardPlaces){width:100%}
+.bookDetail .shardPlaces{list-style:none;padding:0;margin:0;font-size:clamp(15px,1.18vw,20px);line-height:1.32}
+.shardPlaces li{display:grid;grid-template-columns:30% 1fr;gap:.55em;padding:.48em 0;border-top:1px solid #7997ac55}
+.shardPlaces b{color:#ffde98}
+.shardPlaces .saved :is(b,span){color:#9fe6ce}
 .specimen{flex:0 0 47%;height:90%;background:radial-gradient(closest-side,#3b5866,transparent)}
 #ovcard .fieldGuide #journalClose{margin:1.6vh 0 0}
 #questbox .hudClue{font-size:.91em;color:#a2e2e5;margin:4px 0 8px;line-height:1.35}

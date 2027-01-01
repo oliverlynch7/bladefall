@@ -47,9 +47,11 @@
  }
  // Crownfall is a local stop. Use the north side of its arch for the
  // walk, and its actual trigger for the last marker. Never add a chapter.
+ function outside(g){
+  return !!g?.hubArt?.city&&!g._visit&&!g._bellWar&&!g.riftHall&&!g.sparringRoom;
+ }
  function court(g){
-  if(!g?.hubArt?.city||g._visit||g._bellWar||g.riftHall||g.sparringRoom)return;
-  return g.hubArt.approaches?.find(a=>a.id==='crownfall');
+  if(outside(g))return g.hubArt.approaches?.find(a=>a.id==='crownfall');
  }
  function markCourt(g,meta,party){
   const stop=court(g);
@@ -58,18 +60,15 @@
   g.cityGuide=null;
   return true;
  }
- // The mill and ferry are optional stops. Switching directly between
- // them still restores the same road when the player clears the marker.
- function ferry(g){
-  if(!g?.hubArt?.city||g._visit||g._bellWar||g.riftHall||g.sparringRoom)return;
-  return g.hubArt.eastQuay;
- }
- function mill(g){
-  if(!g?.hubArt?.city||g._visit||g._bellWar||g.riftHall||g.sparringRoom)return;
-  return g.hubArt.westMill;
+ // Marking another optional destination should still restore the
+ // original road on arrival or cancellation.
+ function ferry(g){if(outside(g))return g.hubArt.eastQuay}
+ function mill(g){if(outside(g))return g.hubArt.westMill}
+ function academy(g){
+  if(outside(g))return g.hubArt.approaches?.find(a=>a.id==='drillmaster');
  }
  function optionalStop(g,q){
-  return !!q&&(q===ferry(g)||q===mill(g));
+  return !!q&&(q===ferry(g)||q===mill(g)||q.id==='drillmaster'&&q===academy(g));
  }
  function clearStop(g,stop){
   if(!optionalStop(g,stop)||g.departure!==stop)return;
@@ -124,6 +123,9 @@
    sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
   }
   if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2440],[-2320,-2760],[-3110,-2370],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
+  if(gate.id==='drillmaster'){
+   sign(161,116,market);sign(161,-143,market);sign(448,-131,'Academy');
+  }
   if(gate.id==='abbey'){
    sign(0,119,market);sign(-226,119,'West mill');sign(-354,119,'West mill');
   }
@@ -194,8 +196,9 @@
    }
    if(next)break;
   }
-  const name=local?'Crownfall':q.name||routes[q.zi][0];
-  if(local&&(!next||!next.left)){
+  const school=q.id==='drillmaster'&&q===academy(g);
+  const name=local?'Crownfall':school?'Lionguard Academy':q.name||routes[q.zi][0];
+  if((local||school)&&(!next||!next.left)){
    const answer={x:q.tx,z:q.tz,y:5,navLabel:name};
    g.cityGuide={x:p.x,z:p.z,q,answer,next};
    return answer;
@@ -274,6 +277,6 @@
   <div class="pass-info" aria-live="polite"><b class="pass-title"></b><span class="pass-note"></span></div>
   <div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Back</button><button class="bigbtn" id="roadPin"></button></div></div>`;
  }
- const api={court,markCourt,ferry,mill,optionalStop,markStop,clearStop,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
+ const api={court,markCourt,ferry,mill,academy,optionalStop,markStop,clearStop,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
  if(typeof module==='object')module.exports=api;else root.BFDepartures=api;
 })(globalThis);

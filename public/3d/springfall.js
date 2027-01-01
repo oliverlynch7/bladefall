@@ -13,10 +13,28 @@ const unlocked=m=>m.zoneMax>=2||!!m.zoneDone?.hollow;
 // These shrines belong to the optional journey, outside the eight campaign
 // frames. Their receipts use the same per-mode ledger as the mainland.
 const shrines=[
- ['Millrace',-277,311,0],['Infirmary roof',437,-281,128],['Cloister',226,-1235,128],
- ['Miller’s garden',-716,632,0],['Herb dispensary',-486,-663,128]
-].map(([label,x,z,y],i)=>({id:'SA-0'+(i+1),label,x,z,y}));
+ ['Millrace',-277,311,0,'Mill channel','Check the west end of the stone bridge.'],
+ ['Infirmary roof',437,-281,128,'East roof','Follow the red tiles east from Linn.'],
+ ['Cloister',226,-1235,128,'Orren’s court','Once the gate opens, look east of the arch.'],
+ ['Miller’s garden',-716,632,0,'Miller’s garden','Cross the small bridge in the west meadow.'],
+ ['Herb dispensary',-486,-663,128,'Herb garden','Look west from the last roof before the gate.']
+].map(([label,x,z,y,place,hint],i)=>({id:'SA-0'+(i+1),label,x,z,y,place,hint}));
 const missing=m=>shrines.filter(o=>!m.riftShards?.includes(o.id));
+// Journal clues describe the surrounding landmark, never a hidden map pin.
+// Keep the shard IDs and the old names searchable on a returning character.
+function lesson(m){
+ const collected=shrines.filter(o=>m.riftShards?.includes(o.id)).length;
+ const ready=!!m.classUnlocked?.healer,equipped=m.classId==='healer';
+ const title=ready?(equipped?'Playing as Healer':'Healer unlocked'):'Healer · '+collected+' / 5 shards';
+ const body=ready?(equipped?'Your staff or wand fires light bolts. A Healer takes 10% less damage.':
+  'In Bellbridge, go northeast from the blue Waystone to Lionguard Academy. Talk to the Drillmaster, open Class trainer and equip Healer.'):
+  'Collect five purple Rift Shards to unlock Healer. Each one saves as soon as you pick it up.';
+ const rank=m.classes?.healer?.rank||1;
+ const tip=!ready?'':rank<2?(equipped?'Your bolts hit harder at high health. ':'Fight with a staff or wand. ')+
+  'At rank 2, choose Mend or Echoing Mend.':
+  'Healing a wound or blocking damage with a ward earns a spark. At rank 6, sparks power your attack skill.';
+ return {title,body,collected,ready,equipped,tip,rows:shrines.map(o=>({...o,found:!!m.riftShards?.includes(o.id)}))};
+}
 function collect(m,id){
  if(!shrines.some(o=>o.id===id))return;
  const shards=root.BFRiftShards,result=shards.collect(m.riftShards,null,id);
@@ -346,7 +364,7 @@ function fallback(g,box){
  if(r.tide)box(0,top+3,wheel.z,850,6,208,'#5adddf');
  if(r.jet)for(let i=0;i<710;i+=21)box(r.jet.x+r.jet.dx*i,top+35,r.jet.z+r.jet.dz*i,24,16,24,'#75e3fe');
 }
-const api={target,incline,shrines,missing,collect,build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
+const api={target,incline,shrines,missing,lesson,collect,build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
 root.BFSpringfall=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

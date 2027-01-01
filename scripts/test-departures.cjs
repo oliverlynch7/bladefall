@@ -216,19 +216,23 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
 {
  const F=require('../public/3d/frontier.js'),S=require('../public/3d/springfall.js');
  const marketFixtures=new vm.Script(entry.slice(begin,entry.indexOf('syncHubUpgradeFixtures();',finish)));
- let walks=0,millWalks=0;
+ const doors=new vm.Script(entry.slice(entry.indexOf("G.hubArt.approaches=[",finish),entry.indexOf('\n}',entry.indexOf("G.hubArt.approaches=[",finish))));
+ let walks=0,millWalks=0,schoolWalks=0;
  for(let stage=1;stage<=8;stage++){
   const g={hubArt:{lamps:[]},hubNpcs:[{id:'drillmaster'},{id:'mirror',x:610,z:425},{id:'sparring'}],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
   const m={zoneMax:stage,bellbridge:true,zoneDone:{}};
   city.build(g,m);g.hubArt.city.crew=[];
   marketFixtures.runInNewContext({G:g,solid:(x,z,w,d,h,hubFixture)=>g.walls.push({x,z,w,d,h,hubFixture})});
   F.eastQuay(g,m);
+  doors.runInNewContext({G:g});
+  const academy=R.academy(g);
+  assert(academy&&!R.markStop(g,true,academy));
   if(S.unlocked(m))g.hubArt.westMill={...S.mill,id:'abbey',name:S.name};
   else assert(!R.mill(g));
   const prior=g.departure||null;
   assert(!R.markStop(g,true,R.ferry(g)));
   for(const key of ['_visit','_bellWar','riftHall','sparringRoom']){
-   g[key]=true;assert(!R.ferry(g));assert(!R.mill(g));assert(!R.markStop(g,false,R.ferry(g)));assert(!R.markStop(g,false,g.hubArt.westMill));delete g[key];
+   g[key]=true;assert(!R.academy(g));assert(!R.markStop(g,false,academy));assert(!R.ferry(g));assert(!R.mill(g));assert(!R.markStop(g,false,R.ferry(g)));assert(!R.markStop(g,false,g.hubArt.westMill));delete g[key];
   }
   assert.equal(g.departure||null,prior);
   assert(R.markStop(g,false,R.ferry(g)));assert.equal(g.departure,g.hubArt.eastQuay);
@@ -266,7 +270,12 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
   R.clearStop(g,R.ferry(g));assert.equal(g.departure,mill);
   millWalks+=approaches(S,S.name);
   R.clearStop(g,mill);assert.equal(g.departure.zi,1);
+  assert(R.markStop(g,false,mill)&&R.markStop(g,false,academy));
+  const school=g.hubArt.city.houses.find(o=>o.id==='drillmaster');
+  schoolWalks+=approaches({interact:({p})=>Math.hypot(school.dx-p.x,school.dz-p.z)<109},school.name);
+  R.clearStop(g,academy);assert.equal(g.departure.zi,1);
  }
+ console.log('Lionguard Academy · '+schoolWalks+' walks to the actual entrance and route restoration passed.');
  console.log('West mill · '+millWalks+' approaches and switching between optional trips passed.');
  console.log('East quay · '+walks+' approaches, bridge locks, party and chapter restoration passed.');
 }

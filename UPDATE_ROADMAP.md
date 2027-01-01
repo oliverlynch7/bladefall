@@ -4906,3 +4906,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-01 · 2.527.0-millroad
 - In Bellbridge after Hollow Canyon, open the Journal and mark Springfall. The route leads to Ada at the west mill. Inside, follow the dry crossings to the lift and Linn. If Nell or Bram stops, follow the arrow back around the rooftops. After Orren, take the hospice carriage or head back down the smooth west ramp. Both exits restore the prior chapter route. Tested on existing campaign saves with assisted combat and keyboard ramp walks.
+
+## 2027-01-01 · 2.528.0-wellspring
+- Open the Journal in Springfall to see which Healer shards you have and which landmarks to explore. Progress stays in the Bellbridge Journal after your first find. Once you have all five, choose **Mark Lionguard Academy** to find the Drillmaster. Healer appears first for that visit. Choose Equip to switch. Old saves, both optional gardens and the main route remain intact. Verified a four-shard reload, a fifth pickup, the return and first skill in an assisted Ruined Keep fight.

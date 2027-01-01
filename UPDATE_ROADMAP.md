@@ -4903,3 +4903,6 @@ Campaign squads and side guards now change their approach by position and role. 
 - Both paths down to the Drowned Kingdom market are smooth. The gold arrow follows the bridges around the spires and turns with the route as the water drops. Without a warning it stops at the fork so you still choose an arch.
 - Recover on solid ground if the west arch falls. The north ferry now floats beyond the quay. On a return visit, explore without a false alarm about the bridge.
 - A campaign Mage reached the court with earned gear and defeated Admiral Voss in assisted play. Verified both rescue orders, keyboard walks, one fall, and repeat travel with a single first-clear reward. [Route plan](public/design/campaign-geography/drowned-kingdom.svg)
+
+## 2027-01-01 · 2.527.0-millroad
+- In Bellbridge after Hollow Canyon, open the Journal and mark Springfall. The route leads to Ada at the west mill. Inside, follow the dry crossings to the lift and Linn. If Nell or Bram stops, follow the arrow back around the rooftops. After Orren, take the hospice carriage or head back down the smooth west ramp. Both exits restore the prior chapter route. Tested on existing campaign saves with assisted combat and keyboard ramp walks.

@@ -116,12 +116,13 @@ function clearWalk(r,a,b){
  for(let i=1;i<=n;i++){
   const x=a.x+dx*i/n,z=a.z+dz*i/n;
   if(r.posts.some(o=>abs(x-o.x)<o.w/2+21&&abs(z-o.z)<o.d/2+21))return false;
+  if(r.clearance&&!r.clearance(x,z,Math.min(15,i*3,(n-i+1)*3)))return false;
   let y=-Infinity;
   const deck=r.walks.find(o=>abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2);
   if(deck){
    if(!deck.marketSlope)y=deck.h;
    else if(r.lower)y=root.BFWalkGrades.top(deck,x,z);
-  }else if(r.lower&&r.streets.some(o=>o!==r.arches[0]&&abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2))y=0;
+  }else if(r.lower&&r.streets.some(o=>o!==r.arches?.[0]&&abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2))y=0;
   // A diagonal shortcut off the last tread still makes the player fall.
   // Insist that the route crosses the end, never the side, of each slope.
   const ramp=deck?.marketSlope?deck:null;
@@ -135,11 +136,14 @@ function clearWalk(r,a,b){
  }
  return abs(h-b.y)<7;
 }
-function bearings(r,goal){
+function bearings(r){
  const bends=highBends.map(([x,z])=>point(x,z,96));
  if(r.lower)bends.push(...streetBends.map(([x,z])=>point(x,z)));
  if(r.state.won||r.broken||r.rang)bends.push(point(125,-1057));
  if(r.state.won)bends.push(point(0,-1240),point(0,-1730),point(338,-1710),point(-338,-1710));
+ return bends;
+}
+function plan(r,bends,goal){
  const open=bends.map(q=>({...q,left:Infinity})),plan=[];
  open.push({...goal,left:0});
  // Distances to this fixed stop only change when the objective changes.
@@ -172,8 +176,14 @@ function target(g){
   goal=point(0,-700);label='Twin arches';
  }
  if(span(p,goal)<36)return null;
+ return waypoint(r,p,goal,label);
+}
+// A static stop can reuse the whole plan. Rebuild when a moving
+// objective (a stranded patient or a raider) leaves its last marker.
+function waypoint(r,p,goal,label,bends){
  let route=r.route;
- if(route?.label!==label)route=r.route={label,plan:bearings(r,goal)};
+ if(route?.label!==label||span(route.goal,goal)>38)
+  route=r.route={label,goal:point(goal.x,goal.z,goal.y),plan:plan(r,bends||bearings(r),goal)};
  if(route.from&&span(p,route.from)<8&&abs(p.y-route.from.y)<5)return route.next;
  if(p.onGround===false)return route.next||null;
  let best=null,cost=Infinity;
@@ -377,7 +387,7 @@ function fallback(g,box){
   box(e.x+len*e.teleX,e.y+25,e.z+len*e.teleZ,15,28,14,'#ffd684');
  }
 }
-const api={restore,record,eastQuay,build,interact,target,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
+const api={restore,record,eastQuay,build,interact,target,waypoint,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
 root.BFFrontier=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

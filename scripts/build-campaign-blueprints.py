@@ -399,6 +399,51 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def springfall_plan():
+    """Plot both sides of the lift including the existing return run."""
+    import subprocess
+    code = """const f=require('./public/3d/springfall.js'),g={p:{},cam:{},walls:[],segments:[],obstacles:[]};
+    const r=f.build(g,{frontier:{abbey:f.restore({water:true})}},{spawn(){return {}}});
+    console.log(JSON.stringify([r.walks,r.streets,r.posts,r.lift]))"""
+    walks, streets, posts, lift = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    amber, mint = '#ffcf79', '#83f1d1'
+    page = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 860" font-family="system-ui, sans-serif" fill="#f4f7fb">',
+            '<rect width="990" height="860" fill="#102433"/>',
+            '<text x="42" y="52" font-size="30" font-weight="bold">Springfall</text>',
+            '<text x="42" y="84" font-size="17">Mill road to the hospice · North is up</text>']
+    def line(points, color, dash=''):
+        path = ' '.join(f'{x},{z}' for x,z in points)
+        page.append(f'<polyline points="{path}" stroke="{color}" fill="none" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="{dash or "none"}"/>')
+    for x, y, title in [(270, 244, '1    Mill road · Height 0'), (737, 661, '2    Roofs · Height 128')]:
+        left = x-204
+        lower = x==270
+        page.append(f'<text x="{left}" y="144" font-size="20" fill="{amber}" font-weight="bold">{title}</text>')
+        page.append(f'<g transform="translate({x} {y}) scale({.275 if lower else .245})">')
+        for o in (streets+[a for a in walks if a['surface']=='stair'] if lower else walks)+[lift]+posts:
+            if 'abbeyProp' in o and lower != (o['z'] > 0):
+                continue
+            c = '#e38f80' if 'abbeyProp' in o else '#bb985e' if o.get('surface') in ('stair','lift') else '#325c72'
+            page.append(f'<rect x="{o["x"]-o["w"]/2}" y="{o["z"]-o["d"]/2}" width="{o["w"]}" height="{o["d"]}" fill="{c}" />')
+        if lower:
+            line([(-132,864),(-132,389),(-485,387),(-320,355),(350,355),(395,268),(210,194),(0,191),(0,83)],amber)
+            line([(-438,375),(-438,84),(0,84)],mint,'24 19')
+            notes = ['Turn the west sluice, then the east wheel.',
+                     'Return across the inner path to the mill lift.',
+                     'After the lift rises, the west road stays open.',
+                     'Climb 128 over 300 units. Width stays 108.']
+        else:
+            line([(0,83),(0,-218),(366,-218),(366,-704),(0,-704),(0,-967)],amber)
+            line([(0,-970),(0,-1315),(-148,-1500),(0,-1895)],mint,'24 19')
+            notes = ['Talk to Linn. Keep both patients close.',
+                     'Return along the roofs if they fall behind.',
+                     'The gate opens once both are safe and clear.',
+                     'After Orren, the carriage returns to Bellbridge.']
+        page.append('</g>')
+        for i, note in enumerate(notes):
+            page.append(f'<text x="{left}" y="{733+i*27}" font-size="16">{note}</text>')
+    (OUT/'springfall.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
+
 def drowned_plan():
     """The same two 116-wide approaches serve both directions after drainage."""
     import subprocess
@@ -878,6 +923,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--springfall']:
+        springfall_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--drowned']:
         drowned_plan()
         sys.exit(0)
@@ -906,6 +954,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    springfall_plan()
     drowned_plan()
     ascent_plan()
     gates_plan()

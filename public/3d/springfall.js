@@ -5,8 +5,9 @@
 const {hypot,abs,min,max,atan2,PI}=Math;
 const pt=(x,z,y=0)=>({x,z,y}),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 const name='Springfall',mill=pt(-439,119),start=pt(-132,864),west=pt(-485,387),east=pt(395,268);
-const lift=pt(0,83),top=128,ward=pt(15,-218,top),threshold=pt(0,-1012,top),
+const lift=pt(0,83),top=128,ward=pt(15,-218,top),court=pt(0,-1130,top),
  wheel=pt(-333,-1490,top),home=pt(0,-1895,top);
+const incline=[[-88,top],[-388,0]];
 const path=[ward,pt(366,-218,top),pt(366,-704,top),pt(0,-704,top),pt(0,-966,top)];
 const unlocked=m=>m.zoneMax>=2||!!m.zoneDone?.hollow;
 // These shrines belong to the optional journey, outside the eight campaign
@@ -85,33 +86,92 @@ function build(g,m,api){
 function stair(g){
  const r=g.frontier;
  for(let j=1;j<=15;j++){
-  const o={x:-88-10-(j-1)*20,z:84,w:20,d:108,h:top-j*8,kind:'plat',surface:'stair'};
+  const o={x:-88-10-(j-1)*20,z:84,w:20,d:108,h:top-j*8,kind:'plat',surface:'stair',deckProfile:incline,across:true,marketSlope:true};
   r.walks.push(o);g.obstacles.push(o);
  }
  const pad={x:-436,z:117,w:96,d:134,surface:'path',h:0};
+ r.course=null;root.BFWalkGrades?.build(g);
  r.stairPad=pad;r.streets.push(pad);g.segments.push(pad);
 }
-function openGate(g){g.walls=g.walls.filter(w=>w!==g.frontier.gate)}
+function openGate(g){g.frontier.course=null;g.walls=g.walls.filter(w=>w!==g.frontier.gate)}
 function engineer(g,api){
  const r=g.frontier,e=api.spawn('siegeknight',22,-1489,top,3580,32);
  Object.assign(e,{label:'ORREN · SIEGE ENGINEER',role:null,spec:null,kind:'walk',r:24,h:73,
   boss:true,speed:89,gear:{phase:'guard',t:.4,cycle:0,brace:0,footing:0,dx:0,dz:1},yaw:0});
  g.boss=r.engineer=e;
 }
+// A bend is usable only if the actual walk surface connects it. Never
+// direct the player through the millrace, a closed gate or off a roof.
+function course(r){
+ const bends=[[-132,715],[-132,384],[-433,379],[-585,490],[-644,500],[-646,621],
+  [0,359],[357,353],[364,240],[219,192],[0,187]].map(([x,z])=>pt(x,z));
+ if(r.raised){
+  bends.push(pt(-435,240),pt(-435,84),pt(0,83,top),...path,
+   pt(-404,-702,top),pt(0,-640,top),pt(387,-303,top));
+  if(r.state.safe)bends.push(pt(0,-1155,top),pt(0,-1395,top),pt(0,-1710,top),
+   pt(401,-1395,top),pt(-401,-1395,top),pt(0,-1863,top));
+ }
+ // Keep turns away from the inside lip of a right angle. Sample the
+ // union so a seam between two adjacent pieces is never treated as water.
+ const walks=r.walks.concat(r.lift),all=walks.concat(r.streets);
+ const covered=(x,z)=>all.some(o=>abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2);
+ const clearance=(x,z,m)=>covered(x-m,z)&&covered(x+m,z)&&covered(x,z-m)&&covered(x,z+m);
+ return {bends,lower:true,walks,streets:r.streets,clearance,
+  posts:r.posts.filter(o=>o!==r.gate||!r.state.safe)};
+}
+function guide(g){
+ const r=g.frontier,s=r.state,p=g.p;
+ if(!s.west)return [west,'West sluice'];
+ if(!s.water)return [east,'East wheel'];
+ if(!r.raised)return r.flow>0?[]:[lift,'Mill lift',48];
+ if(s.won)return [home,'Hospice carriage',95];
+ if(!s.safe){
+  if(!r.running)return [ward,'Novice Linn'];
+  if(r.rejoin)return [r.rejoin,'Rejoin the wounded',90];
+  if(r.wait)return [];
+  const stage=min(...r.patients.map(a=>a.stage));
+  if(stage<path.length)return [path[stage],'Hospice bridge',45];
+  return [r.raiders.find(e=>!e.dead),'Last raider',130];
+ }
+ // Once across, leave the approach and guard break up to the player.
+ return p.z>-1038?[court,'Orren’s courtyard']:[];
+}
+function target(g){
+ const r=g.frontier,[q,label,reach=77]=guide(g);
+ if(!q||dist(q,g.p)<reach)return null;
+ const c=r.course||=course(r);
+ return root.BFFrontier.waypoint(c,g.p,q,label,c.bends);
+}
+function keepTogether(g){
+ const r=g.frontier,p=g.p;
+ // Only unfinished patients need a companion. Follow one until close
+ // enough to walk together again, including when the other has arrived.
+ const moving=r.patients.filter(a=>a.stage<path.length);
+ if(r.rejoin&&(!moving.includes(r.rejoin)||dist(r.rejoin,p)<135))r.rejoin=null;
+ const behind=moving.find(a=>dist(a,p)>257||p.y<95);
+ r.rejoin||=behind;
+ const stage=min(...r.patients.map(a=>a.stage)),bend=path[stage];
+ // Slow down only for someone behind us. A patient rounding the next
+ // corner ahead of the player should never cause a wait instruction.
+ r.wait=!r.rejoin&&!!bend&&(dist(bend,p)<45||moving.some(a=>
+  a.stage===stage&&dist(a,bend)>dist(p,bend)&&dist(a,p)>(r.wait?120:210)));
+}
 function objective(g){
  const r=g.frontier,s=r.state;
- if(s.won)return ['The hospice is open',g.p.y<100?'Take the mill stairs to the roofs':'Visit the patients or return to Bellbridge'];
- if(!s.west)return ['Follow the dry millrace','Turn the west sluice in the meadow'];
- if(!s.water)return ['Feed the waterwheel','Cross the aqueduct to the east gate'];
- if(!r.raised)return ['Ride the mill cage',r.flow>0?'The water is lifting you':'Board the oak cage under the wheel'];
- if(g.p.y<100)return ['Climb the mill steps','West of the wheel · up to the roofs'];
+ if(s.won)return ['The hospice is open',g.p.y<100?'Take the west ramp to the roofs':'The carriage at the north end returns to Bellbridge'];
+ if(!s.west)return ['Open the west sluice','Follow the path north, then turn left'];
+ if(!s.water)return ['Turn the east wheel','Cross the stone bridge to the east'];
+ if(!r.raised)return ['Ride the mill lift',r.flow>0?'Stay on the lift':'Take the inner path to the wooden lift'];
+ if(g.p.y<100)return ['Climb the west ramp','Take the stone slope up from the west meadow'];
  if(!s.safe){
   if(!r.running)return ['Speak to Novice Linn','Find the infirmary above the mill'];
+  if(r.rejoin)return ['Rejoin the wounded','Nell and Bram stop when you get too far away'];
   if(r.patients.some(a=>a.rest>0))return ['Keep the raiders back','Linn is tending the wounded'];
   if(r.patients.every(a=>a.stage>=path.length))return ['Secure the crossing','Defeat the remaining raiders'];
-  return ['Walk with the wounded','Stay close · Stop the raiders'];
+  if(r.wait)return ['Wait for Nell and Bram','Defend them until they catch up'];
+  return ['Walk with the wounded','Stay close and fight off the raiders'];
  }
- if(g.p.z>-1050)return ['Enter the cloister','Follow the high bridge north'];
+ if(g.p.z>-1038)return ['Enter Orren’s courtyard','Cross the north bridge and dodge his water jet'];
  return ['Defeat Engineer Orren','Open the west spillway or attack up close'];
 }
 function tasks(g){
@@ -123,21 +183,21 @@ function interact(g,api){
  function use(q,label,act,range=94){
   return dist(q,p)<range&&abs(p.y-q.y)<47?{...q,y:q.y+49,label,act}:null;
  }
- if(!r)return g.hubArt?.westMill?use(mill,'Miller Ada · Springfall',api.abbey,96):null;
+ if(!r)return g.hubArt?.westMill?use(mill,'Visit Springfall with Ada',api.abbey,96):null;
  const s=r.state;
- return use(start,'Mill road · Return to Bellbridge',api.leave,110)||
-  (!s.west&&use(west,'Open the meadow sluice',()=>{
+ return use(start,'Return to Bellbridge',api.leave,110)||
+  (!s.west&&use(west,'Open the west sluice',()=>{
     if(s.west)return;
     s.west=true;api.save();api.sound('wallbreak');api.tell('The channel runs east. Turn the brass wheel across the bridge.','Water Meadows');
   }))||
-  (!s.water&&use(east,s.west?'Feed the millrace':'No water · Open the west sluice',()=>{
+  (!s.water&&use(east,s.west?'Turn the east wheel':'Open the west sluice first',()=>{
     if(!s.west||s.water)return;
     s.water=true;api.save();api.bell();api.tell('Step into the cage below the waterwheel. I need a hand up here!','Linn · Infirmary');
   }))||
-  (s.water&&!r.raised&&r.flow===0&&use(lift,'Ride the mill cage',()=>{
+  (s.water&&!r.raised&&r.flow===0&&use(lift,'Ride the mill lift',()=>{
     if(!r.raised&&r.flow===0&&p.onGround){r.flow=.001;api.sound('wallbreak')}
   },55))||
-  (!s.safe&&!r.running&&use(ward,'Linn · Lead the evacuation',()=>{
+  (!s.safe&&!r.running&&use(ward,'Help Linn move the wounded',()=>{
     if(r.running||s.safe)return;
     r.running=true;api.bell();api.tell('Stay near Nell and Bram. I’ll treat their wounds. Keep those soldiers away!','Novice Linn');
     raid(g,api,1);
@@ -146,7 +206,7 @@ function interact(g,api){
     if(r.release>0||!r.engineer||r.engineer.dead)return;
     r.release=6;r.tide=1.5;r.washHit=false;api.sound('wallbreak');
   },114))||
-  (s.won&&use(home,'Hospice carriage · Bellbridge',api.leave,116))||null;
+  (s.won&&use(home,'Ride back to Bellbridge',api.leave,116))||null;
 }
 function raid(g,api,n){
  const r=g.frontier;r.wave=n;
@@ -262,6 +322,7 @@ function step(g,dt,api){
   if(t===1){r.raised=true;stair(g);g.lastSafe={...lift,y:top};api.bell()}
  }
  if(r.running)escort(g,dt,api);
+ if(r.running)keepTogether(g);
  r.release=max(0,r.release-dt);r.tide=max(0,r.tide-dt);
  if(r.jet&&(r.jet.t-=dt)<=0)r.jet=null;
  const e=r.engineer;
@@ -274,9 +335,7 @@ function step(g,dt,api){
   api.winAbbey();
  }
  g.cityDistrict=p.z<-1050?'Spillway Cloister':p.z<-547?'Hospice Bridge':p.z<-47?'Infirmary Roofs':p.z<301?'The High Mill':'Water Meadows';
- g.goalPos=s.won?(p.z<-500?home:start):!s.west?west:!s.water?east:!r.raised?lift:p.y<92?r.stairPad:
-  s.safe?(p.z>-1050?threshold:e):!r.running?ward:r.patients.every(a=>a.stage===path.length)?r.raiders.find(a=>!a.dead)||threshold:
-  path[min(...r.patients.map(a=>a.stage))];
+ g.goalPos=guide(g)[0]||(!s.won&&s.safe?e:null);
 }
 function fallback(g,box){
  const r=g.frontier;
@@ -287,7 +346,7 @@ function fallback(g,box){
  if(r.tide)box(0,top+3,wheel.z,850,6,208,'#5adddf');
  if(r.jet)for(let i=0;i<710;i+=21)box(r.jet.x+r.jet.dx*i,top+35,r.jet.z+r.jet.dz*i,24,16,24,'#75e3fe');
 }
-const api={shrines,missing,collect,build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
+const api={target,incline,shrines,missing,collect,build,step,interact,fallback,cue,defend,hit,tasks,objective,restore,record,unlocked,mill,start,west,east,lift,ward,wheel,home,name};
 root.BFSpringfall=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

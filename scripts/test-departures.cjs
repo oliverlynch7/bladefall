@@ -214,44 +214,59 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
 // The near bank must stay reachable before the Tidewatch bridge lowers,
 // including from each open road. The route belongs to this hub visit.
 {
- const F=require('../public/3d/frontier.js');
+ const F=require('../public/3d/frontier.js'),S=require('../public/3d/springfall.js');
  const marketFixtures=new vm.Script(entry.slice(begin,entry.indexOf('syncHubUpgradeFixtures();',finish)));
- let walks=0;
+ let walks=0,millWalks=0;
  for(let stage=1;stage<=8;stage++){
   const g={hubArt:{lamps:[]},hubNpcs:[{id:'drillmaster'},{id:'mirror',x:610,z:425},{id:'sparring'}],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
   const m={zoneMax:stage,bellbridge:true,zoneDone:{}};
   city.build(g,m);g.hubArt.city.crew=[];
   marketFixtures.runInNewContext({G:g,solid:(x,z,w,d,h,hubFixture)=>g.walls.push({x,z,w,d,h,hubFixture})});
   F.eastQuay(g,m);
+  if(S.unlocked(m))g.hubArt.westMill={...S.mill,id:'abbey',name:S.name};
+  else assert(!R.mill(g));
   const prior=g.departure||null;
-  assert(!R.markFerry(g,true));
+  assert(!R.markStop(g,true,R.ferry(g)));
   for(const key of ['_visit','_bellWar','riftHall','sparringRoom']){
-   g[key]=true;assert(!R.ferry(g));assert(!R.markFerry(g,false));delete g[key];
+   g[key]=true;assert(!R.ferry(g));assert(!R.mill(g));assert(!R.markStop(g,false,R.ferry(g)));assert(!R.markStop(g,false,g.hubArt.westMill));delete g[key];
   }
   assert.equal(g.departure||null,prior);
-  assert(R.markFerry(g,false));assert.equal(g.departure,g.hubArt.eastQuay);
+  assert(R.markStop(g,false,R.ferry(g)));assert.equal(g.departure,g.hubArt.eastQuay);
   assert.equal(R.list(g,zones).length,8);
   assert.equal(!!g.walls.find(o=>o.hubFixture==='bridge-winch'),stage<5);
-  for(let start=-2;start<=Math.min(stage,7);start++){
-   if(start<0)g.p={x:0,z:start===-1?500:126};else R.arrive(g,start);
-   const p=g.p;p.y=0;g.cityGuide=null;
-   for(let n=0;n<2300;n++){
-    const q=R.target(g),d=Math.hypot(q.x-p.x,q.z-p.z);
-    assert.equal(q.navLabel,'Chain ferry');
-    const blocked=g.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+13&&Math.abs(p.z-o.z)<o.d/2+13);
-    if(blocked||n===2299)assert.fail(JSON.stringify({stage,start,px:p.x,pz:p.z,q,hit:blocked?.hubFixture}));
-    if(F.interact(g,{}))break;
-    assert(d>0);
-    if(start===-1&&p.x>160&&p.x<330)assert(p.z<259,'keep clear of the market awning');
-    if(stage<5&&p.x>920)assert(p.z>28,'stay on the near bank');
-    p.x+=5*(q.x-p.x)/d;p.z+=5*(q.z-p.z)/d;
+  function approaches(stop,label){
+   let count=0;
+   for(let start=-2;start<=Math.min(stage,7);start++){
+    if(start<0)g.p={x:0,z:start===-1?500:126};else R.arrive(g,start);
+    const p=g.p;p.y=0;g.cityGuide=null;
+    for(let n=0;n<2300;n++){
+     const q=R.target(g),d=Math.hypot(q.x-p.x,q.z-p.z);
+     assert.equal(q.navLabel,label);
+     const blocked=g.walls.find(o=>Math.abs(p.x-o.x)<o.w/2+13&&Math.abs(p.z-o.z)<o.d/2+13);
+     if(blocked||n===2299)assert.fail(JSON.stringify({stage,start,px:p.x,pz:p.z,q,hit:blocked?.hubFixture}));
+     if(stop.interact(g,{}))break;
+     assert(d>0);
+     if(start===-1&&p.x>160&&p.x<330)assert(p.z<259,'keep clear of the market awning');
+     if(stage<5&&p.x>920)assert(p.z>28,'stay on the near bank');
+     p.x+=5*(q.x-p.x)/d;p.z+=5*(q.z-p.z)/d;
+    }
+    count++;
    }
-   walks++;
+   return count;
   }
-  assert(R.markFerry(g,false));assert.equal(g.departure,prior);
-  assert(R.pin(g,0));assert(R.markFerry(g,false));R.clearFerry(g);
+  walks+=approaches(F,'Chain ferry');
+  assert(R.markStop(g,false,R.ferry(g)));assert.equal(g.departure,prior);
+  assert(R.pin(g,0));assert(R.markStop(g,false,R.ferry(g)));R.clearStop(g,R.ferry(g));
   assert.equal(g.departure.zi,0);
-  assert(R.markFerry(g,false));assert(R.pin(g,1));R.clearFerry(g);assert.equal(g.departure.zi,1);
+  assert(R.markStop(g,false,R.ferry(g)));assert(R.pin(g,1));R.clearStop(g,R.ferry(g));assert.equal(g.departure.zi,1);
+  const mill=R.mill(g);
+  assert(!R.markStop(g,true,mill));
+  if(!mill)continue;
+  assert(R.markStop(g,false,R.ferry(g)));assert(R.markStop(g,false,mill));
+  R.clearStop(g,R.ferry(g));assert.equal(g.departure,mill);
+  millWalks+=approaches(S,S.name);
+  R.clearStop(g,mill);assert.equal(g.departure.zi,1);
  }
+ console.log('West mill · '+millWalks+' approaches and switching between optional trips passed.');
  console.log('East quay · '+walks+' approaches, bridge locks, party and chapter restoration passed.');
 }

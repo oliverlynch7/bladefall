@@ -37,3 +37,56 @@ g=world();r=abbey.build(g,meta,api);assert(!r.engineer);assert(!r.running);
 assert(r.patients.every(a=>a.z<-1800));assert(meta.frontier.drowned.won);
 assert.equal(wins,1);
 console.log('Springfall · gate, water, lift, field care, evacuation, two guard breaks, hospice, single award and independent voyages passed.');
+
+// Walk each visible bend without teleporting between interaction sites.
+// Keep the original channel and gate impassable. Revisit from an old save.
+global.window=global;
+require('../public/3d/walk-grades.js');
+require('../public/3d/party-navigation.js');
+const nav=global.BFPartyNavigation;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function walkTo(label){
+ for(let i=0;i<1800;i++){
+  const it=abbey.interact(g,api);
+  if(it?.label===label)return it;
+  const q=nav.target(g),p=g.p;
+  assert(q,'lost '+label+' at '+p.x+','+p.z);
+  const d=distance(p,q),k=Math.min(5,d)/d;
+  assert(d>0);
+  const x=p.x+(q.x-p.x)*k,z=p.z+(q.z-p.z)*k;
+  const contains=o=>Math.abs(o.x-x)<=o.w/2&&Math.abs(o.z-z)<=o.d/2;
+  const floor=r.walks.find(contains)||(contains(r.lift)?r.lift:r.streets.find(contains));
+  assert(floor,'water at '+x+','+z+' on path to '+label);
+  const y=BFWalkGrades.top(floor,x,z);
+  assert(Math.abs(y-p.y)<2.2,'step at '+x+','+z);
+  assert(!g.walls.some(o=>Math.abs(o.x-x)<o.w/2+13&&Math.abs(o.z-z)<o.d/2+13));
+  Object.assign(p,{x,z,y});tick(1);
+ }
+ assert.fail('missed '+label);
+}
+const first={frontier:voyages.restore()};
+g=world();g.side=true;r=abbey.build(g,first,api);
+assert(!r.stairPad);assert(!r.raised);
+for(const label of ['Open the west sluice','Turn the east wheel','Ride the mill lift'])walkTo(label).act();
+assert(!nav.target(g));tick(95);
+assert(r.raised);assert.equal(g.p.y,128);
+walkTo('Help Linn move the wounded').act();
+Object.assign(g.p,{x:0,z:-966});tick(300);
+assert(!r.state.safe&&g.walls.includes(r.gate));
+const back=nav.target(g);
+assert.equal(back.navLabel,'Rejoin the wounded');assert.equal(back.z,-704);
+assert(r.patients.includes(g.goalPos));
+Object.assign(g.p,{x:0,z:-704});tick(1);
+assert(nav.target(g).x>300,'go east around the channel to recover the patients');
+for(const flags of [{water:true},{won:true}]){
+ g=world();g.side=true;r=abbey.build(g,{frontier:{abbey:abbey.restore(flags)}},api);
+ assert(!r.running&&r.raised);
+ assert.equal(r.walks.filter(o=>o.marketSlope).length,15);
+ for(const z of [32,84,136])for(let x=-388;x<=-88;x++){
+  const deck=r.walks.find(o=>o.marketSlope&&Math.abs(x-o.x)<=10&&Math.abs(z-o.z)<=o.d/2);
+  assert(Math.abs(BFWalkGrades.top(deck,x,z)-(x+388)*128/300)<.001);
+ }
+ walkTo(flags.won?'Ride back to Bellbridge':'Help Linn move the wounded');
+ assert.equal(wins,1);
+}
+console.log('Springfall · switches, stranded patients, roof bends, return ramp and both prior saves passed.');

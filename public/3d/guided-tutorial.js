@@ -74,7 +74,7 @@ function fieldLesson(u,api){
  if(u.only==='way'){
   if(g.homecoming?.elapsed<9&&!g.homecoming.cut)return null;
   const gate=g.departure||g.gates?.find(q=>q.open&&!q.done&&!q.side);
-  if(gate?.id==='drowned')return null;
+  if(gate?.id==='drowned'||gate?.id==='abbey')return null;
   if(!done.has('welcome')){
    if(gate?.zi===1)return ['welcome',null,window.__BF3?.meta.objectiveArrows===false?
     'Bellbridge is safe. Cross the market to the north, then follow the blue flags west to Hollow Canyon.':
@@ -357,10 +357,12 @@ function map(g,mode){
     }
    }
    landmark({x:0,z:30},'#a4e8e8','◆');
-   if(g.hubArt?.westMill)landmark(g.hubArt.westMill,'#97efbe','✤');
+   if(g.hubArt?.westMill&&route?.id!=='abbey')landmark(g.hubArt.westMill,'#97efbe','✤');
    if(g.hubArt?.eastQuay&&route?.id!=='drowned')landmark(g.hubArt.eastQuay,'#81dfef','⚓');
    // The Enter prompt takes over at the gate. Keep the player visible.
-   if(pin&&route.id==='drowned'){
+   if(pin&&route.id==='abbey'){
+    if(Math.hypot(route.x-p.x,route.z-p.z)>96)landmark(pin,'#ffda76','✤');
+   }else if(pin&&route.id==='drowned'){
     if(Math.hypot(route.x-p.x,route.z-p.z)>110)landmark(pin,'#ffda76','⚓');
    }else if(pin&&route.id==='crownfall'){
     if(Math.hypot(route.tx-p.x,route.tz-p.z)>112)landmark(pin,'#ffda76','♛');
@@ -395,6 +397,7 @@ function map(g,mode){
  }else if(g.frontierId==='abbey'){
   const f=window.BFSpringfall;
   marker(f.start,'#a3e1ff',7);
+  if(g.frontier.state.won)marker(f.home,'#a3e1ff',7);
   if(g.frontier.running)for(const a of g.frontier.patients)marker(a,a.rest?'#ffaf86':'#9af6c1',5,true);
   if(g.frontier.engineer&&!g.frontier.state.won)marker(f.wheel,'#9becff',6,true);
  }else if(g.frontier){
@@ -404,7 +407,8 @@ function map(g,mode){
   if(!g.frontier.state.ringer)marker(f.skiff,'#9af6c1',6,true);
  }
  const trip=g.frontier?.id==='drowned';
- const objective=trip?(window.BFFrontier.target(g)||(!g.frontier.state.won&&g.goalPos)):
+ const objective=g.frontier?.id==='abbey'?(window.BFSpringfall.target(g)||g.goalPos):
+  trip?(window.BFFrontier.target(g)||(!g.frontier.state.won&&g.goalPos)):
   mentor||(g.frontier&&g.goalPos)||window.BFPartyNavigation?.target?.(g)||g.portal;
  // Follow the same bend as the gold arrow. Keep the distant quest target for the Journal.
  const pin=(g.cliffs||g.canyon)&&window.BFExpedition?window.BFExpedition.guide(g,objective):objective;

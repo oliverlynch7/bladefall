@@ -47,7 +47,21 @@ export function buildAbbey(r){
  // Layered limestone cut into walkable slabs. Continuous edges share one height.
  function floor(q,b){
   const {x,z,w,d,h=0,surface:k}=q,isLawn=k==='meadow'||k==='garden',tile=k==='roof';
-  if(k==='stair'){b.box(stone,x,h-8,z,w,16,d,0,'flagstone');b.box(ivory,x-8,h+.4,z,3,1,d);return}
+  if(k==='stair'){
+   // The ramp is built while hidden, before the lift creates collision.
+   const [[hi,rise],[lo]]=points.incline,slope=rise/(hi-lo),scale=Math.hypot(1,slope);
+   const mid=(x-lo)*slope,pitch=Math.atan(slope);
+   const slab=(c,offset,height,len,thick,width,side,finish)=>
+    b.part('box',finish,c,x+offset-height*slope/scale,mid+offset*slope+height/scale,z+side,len*scale,thick,width,0,0,pitch);
+   b.box(slate,x,mid*.5-10,z,w-.7,mid+1,d-.7);
+   slab(stone,0,-7,w,14,d,0,'flagstone');
+   slab(ivory,-9,.12,1.4,.28,d-18,0,'marble');
+   for(const side of [-49,49]){
+    slab(teal,0,.55,w,1.2,9,side,'masonry');
+    slab(brass,0,1.29,w-2,.4,2.5,side,'metal');
+   }
+   return;
+  }
   if(isLawn){
    b.box('#927b59',x,-22,z,w,33,d,0,'soil');
    b.box(herb,x,-3,z,w,6,d,0,'grass');
@@ -271,7 +285,25 @@ export function buildAbbey(r){
  function marker(x,y,z){
   post(oak,x,y+42,z,7,84,'wood');flag(x,y+83,z,teal,39,45);lamp(x,y+83,z,.7);
  }
- marker(-191,0,883);marker(-48,128,-1875);
+ marker(-191,0,883);
+ // Park the hospice carriage beyond the north lip, clear of the
+ // patients and their beds. Its lanterns light only after the rescue.
+ h.box(stone,0,110,-1938,124,36,36,0,'marble');
+ h.box(cedar,0,151,-1935,94,11,37,0,'wood');
+ h.box(oak,0,164,-1935,91,18,36,0,'wood');
+ for(const side of [-1,1]){
+  for(const z of [-1954,-1916]){
+   h.wheel(30*side,143,z,13);
+   h.post(cedar,39*side,184,z,4,54,'wood');
+  }
+  h.box(teal,side*35,193,-1915,12,36,3,0,'cloth');
+  h.lamp(48*side,171,-1928,.67);
+  h.part('box','cloth',teal,side*24,217,-1935,52,5,50,0,0,-side*.23);
+ }
+ h.box(cedar,0,223,-1935,4,4,52,0,'wood');
+ h.box(ivory,0,184,-1935,57,7,17,0,'cloth');
+ h.box(teal,0,165,-1916,20,20,3);
+ cross(h,0,165,-1914,15);
  const people=r.patients.map((p,i)=>{
   const q=node(),b=kit(q);
   b.person(0,0,0,i?'#9a5a34':'#9281ba',i?'#754737':'#d2b47f');

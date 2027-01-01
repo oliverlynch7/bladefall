@@ -51,3 +51,33 @@ for(const board of [true,false]){
 }
 assert.deepEqual(F.restore({drowned:{won:'yes',ringer:'no'}}),{drowned:{won:false,drained:false,ringer:false}});
 console.log('Drowned Kingdom · rescue orders, sluice, tide, unsafe arch, lantern, cover, anchor and barge checks passed.');
+
+// Test the same meshes as the browser, including the static instanced hull.
+// A correct interaction radius alone did not catch a ferry buried in turf.
+async function checkMoorings(){
+ const T=await import('../public/3d/three.module.js');
+ const {buildFerry,buildKingdom}=await import('../public/3d/frontier-art.js');
+ const city=new T.Group(),hub={hubArt:{},walls:[]};
+ F.eastQuay(hub,{});
+ buildFerry(city,hub.hubArt.eastQuay);
+ city.updateMatrixWorld(true);
+ const bounds=new T.Box3().setFromObject(city.getObjectByName('Chain ferry'));
+ assert(bounds.min.x>1100&&bounds.max.x<1280,'Keep the ferry between both banks');
+ assert(bounds.min.y< -86&&bounds.max.y> -86,'Hull must cross the harbor waterline');
+ const {r}=visit(),scene=buildKingdom(r);
+ const fleet=scene.getObjectByName('Chain Landing vessels'),skiff=scene.getObjectByName('Nessa');
+ for(const tide of [81,34,-13]){
+  r.water=tide;
+  scene.userData.animateFrontier();
+  assert.equal(fleet.position.y,tide);
+  assert(Math.abs(skiff.getWorldPosition(new T.Vector3()).y-tide-7)<2,'Skiff must follow the tide');
+ }
+ r.state.ringer=true;
+ r.castoff=r.clock;
+ const start=skiff.position.z;
+ r.clock+=2;
+ scene.userData.animateFrontier();
+ assert(skiff.visible&&skiff.position.z<start&&Math.abs(skiff.position.y-7)<2,'Sail away on the surface');
+ console.log('East quay and Chain Landing moorings passed at high, falling and low tide.');
+}
+checkMoorings().catch(error=>{console.error(error);process.exitCode=1});

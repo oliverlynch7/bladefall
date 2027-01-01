@@ -1356,13 +1356,13 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./bakers-row.js?v=2465"></script>
 <link rel="stylesheet" href="./departures.css?v=2456">
 <script src="lost-bell.js?v=2487"></script>
-<script src="./departures.js?v=2523"></script>
+<script src="./departures.js?v=2525"></script>
 <script src="./transit.js?v=2458"></script>
 <script src="./houses.js?v=2491"></script>
 <link rel="stylesheet" href="./fishing.css?v=2492">
 <script src="./fishing.js?v=2492"></script>
 <script src="./bell-war.js?v=2491"></script>
-<script src="./bellbridge.js?v=2523"></script>
+<script src="./bellbridge.js?v=2525"></script>
 <script src="./healer.js?v=2475"></script>
 <script src="./class-training.js?v=2474"></script>
 <script src="./prestige.js?v=2475"></script>
@@ -1370,14 +1370,14 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./springfall.js?v=2479"></script>
 <script src="./marsh.js?v=2460"></script>
 <script src="./isles.js?v=2461"></script>
-<script src="./frontier.js?v=2461"></script>
+<script src="./frontier.js?v=2525"></script>
 <script src="./homecoming.js?v=2487"></script>
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2499"></script>
 <link rel="stylesheet" href="./first-play.css?v=2501">
 <script src="./first-play.js?v=2502"></script>
-<script src="./guided-tutorial.js?v=2523"></script>
+<script src="./guided-tutorial.js?v=2525"></script>
 <script src="./menu-tour.js?v=2434"></script>
 <script src="./keep-beta.js?v=2113"></script>
 <script src="./briar-terrain.js?v=2120"></script>
@@ -1387,7 +1387,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./menu-atlas.css?v=2437">
 <link rel="stylesheet" href="./test-mode.css?v=2486b">
 <script src="./test-mode.js?v=2486"></script>
-<link rel="stylesheet" href="./desktop.css?v=2489"><script src="./desktop.js?v=2489"></script><script src="./menu-atlas.js?v=2489"></script><script src="./prologue.js?v=2437"></script>
+<link rel="stylesheet" href="./desktop.css?v=2489"><script src="./desktop.js?v=2525"></script><script src="./menu-atlas.js?v=2489"></script><script src="./prologue.js?v=2437"></script>
 <link rel="stylesheet" href="./progression-celebration.css?v=2284">
 <script src="encounter-rewards.js?v=2423"></script><script src="./progression-celebration.js?v=2440"></script>
 <script>
@@ -1400,7 +1400,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.524.0-tideglass';
+const VERSION3D='2.525.0-eastquay';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -4695,7 +4695,18 @@ function openJournal(focusId){
      }}:{})
     });
    }
-   add('Quests','Explore Bellbridge','City guide','Start at the blue Waystone. Take the west road for Hollow Canyon or the north stairs for the lift. The east bridge leads to the ships.',{action:'Take the city tour',run:()=>{BFGuidedTutorial.stop();hubTutorial()}});
+   const quay=BFDepartures.ferry(G);
+   if(quay){
+    const marked=G.departure===quay;
+    add('Quests',BFFrontier.name,'Optional · Chain ferry',
+     'From the Waystone, follow the blue road east. Turn right before the bridge. Look for the two brass lamps by the river.',{
+      detail:'<p>Bring Emberdeep gear. The guards stay at full strength. You can ring the bell where you land to come straight back.</p>'+(MP.active?'<p>Board in solo play.</p>':''),
+      ...(!MP.active&&(marked||meta.objectiveArrows!==false)?{action:marked?'Clear route':'Mark route',run:()=>{
+       if(BFDepartures.markFerry(G,MP.active))closeJournal();
+      }}:{})
+     });
+   }
+   add('Quests','Explore Bellbridge','City guide','Start at the blue Waystone. Take the west road for Hollow Canyon or the north stairs for the lift. The chain ferry leaves from the near bank, just south of the east bridge.',{action:'Take the city tour',run:()=>{BFGuidedTutorial.stop();hubTutorial()}});
   }
   for(const [i,q] of active.entries()){
    const clue=rescuing?BFGuidedTutorial.rescueClue(G):!i&&related?related.text:'';
@@ -6735,17 +6746,20 @@ function frontierOffer(back=wsResume){
  const scene=G,state=BFFrontier.record(meta);
  beginPause();mode='menu';showGameUI(false);
  const msg=state.won?'Your ship lantern hangs on the quay. The ferry is running again.':state.drained?'The market is dry. Take the steps below the east sluice and cross the twin arches to Admiral Voss.':'“There was a kingdom downriver once. Now the roofs are our streets. Get the sluice open and you’ll see what the tide left behind.”';
- showOverlayHTML(`<div class="card" style="max-width:570px;text-align:left">
- <p class="ovkicker">Bellbridge · East quay · Optional voyage</p><h2 class="ovh">The Drowned Kingdom</h2>
- <p class="ovsub">${msg}</p>
- <div class="hint" style="border-left:3px solid #c89959;padding:8px 14px;margin:16px 0;text-align:left;line-height:1.65">
- <b style="color:#efc788">${state.won?'Lantern ferry · Passage restored':'Danger · Bring Emberdeep equipment'}</b><br>
- ${state.won?'Explore the lower streets and revisit the royal court.':'The garrison stays at full strength, even on your first visit. The return bell is on the landing.'}<br>
+ showOverlayHTML(`<div class="card" style="max-width:720px;text-align:left">
+ <p class="ovkicker">Bellbridge · East quay · Optional voyage</p><h2 class="ovh" style="font-size:clamp(25px,4vw,46px)">The Drowned Kingdom</h2>
+ <p class="ovsub" style="font-size:clamp(15px,1.36vw,19px)">${msg}</p>
+ <div class="hint" style="font-size:clamp(15px,1.24vw,18px);border-left:3px solid #c89959;padding:8px 14px;margin:16px 0;text-align:left;line-height:1.65">
+ <b style="color:#efc788">${state.won?'Lantern ferry · Passage restored':'Danger · Bring Emberdeep gear'}</b><br>
+ ${state.won?'Explore the lower streets and revisit the royal court.':'The guards stay at full strength. Ring the bell where you land to come straight back.'}<br>
  ${isPermadeath()?'Death erases this character.':'Return by ferry to keep what you find. Defeat costs this trip’s loot.'}
  </div>
  ${MP.active?'<p class="hint">The chain ferry is a solo excursion. Return outside party play to board.</p>':'<button class="bigbtn" id="ferryGo">Board the chain ferry</button>'}
  <button class="bigbtn ghost" id="backBtn">Stay in Bellbridge</button></div>`);
- document.getElementById('backBtn').onclick=back;
+ document.getElementById('backBtn').onclick=()=>{
+  if(scene===G)BFDepartures.clearFerry(scene);
+  back();
+ };
  const go=document.getElementById('ferryGo');
  if(go)go.onclick=()=>{
   if(G!==scene||MP.active||go.disabled)return;
@@ -6821,9 +6835,12 @@ function startFrontier(id='drowned'){
  if(!testActive&&marsh&&!BFMarsh.unlocked(meta))return;
  if(!testActive&&abbey&&!BFSpringfall.unlocked(meta))return;
  if(!G?.hub||MP.active||beforeBellbridge())return;
+ // Keep a route choice through this round trip only. No gate objects in saves.
+ const route=G.departure===G.hubArt?.eastQuay?G.beforeFerry:G.departure;
  queueLevelUp=0;queueSubclass=false;meta.hero=snapOf(G.p);bankNow();
  const p=freshFromSnapshot(meta.hero);recomputeArmor(p);p.hp=effMaxHp(p);
  G=newG(p,{zone:abbey?1:isles?6:5,area:0,zoneTier:abbey?2:isles?7:marsh?6:5,side:true,frontierId:id,areaSeed:abbey?7560:isles?8624:marsh?8573:7452,areaName:frontierRules({frontierId:id}).name});
+ if(id==='drowned')G.ferryRoad=route?.zi??route?.id;
  BFAllies.start(G,meta,false);
  meta.run=null;persist();loadStage(11);resumePlay();
 }
@@ -6835,6 +6852,10 @@ function frontierReturn(){
   if(scene.frontier?.state?.won)BFAllyLines.returned(scene,meta,MP.active);
   meta.hero=snapOf(scene.p);meta.bank=null;persist();openHub();
   if(G?.hubArt?.city){
+   if(scene.frontierId==='drowned'){
+    if(Number.isInteger(scene.ferryRoad))BFDepartures.pin(G,scene.ferryRoad);
+    if(scene.ferryRoad==='crownfall')BFDepartures.markCourt(G,meta,MP.active);
+   }
    const spawn=isles?{x:BFIsles.dock.x,y:0,z:BFIsles.dock.z+139}:marsh?{x:BFMarsh.dock.x-133,y:0,z:BFMarsh.dock.z+69}:abbey?{x:-357,z:138,y:0}:{x:BFFrontier.dock.x-119,z:BFFrontier.dock.z-65,y:0};
    Object.assign(G.p,spawn,{yaw:marsh?2.05:Math.PI});G.lastSafe={...spawn};Object.assign(G.cam,spawn);
    if(isles){G.camYaw=G.p.yaw;if(scene.frontier.state.won)G._arrivalLine='The Windlass is flying again. Rook now runs an express from the kite loft.';}
@@ -21357,8 +21378,7 @@ function rebuildWaystationSanctum(){
   if(BFSpringfall.unlocked(meta))G.hubArt.westMill={...BFSpringfall.mill,flow:BFSpringfall.record(meta).water};
   if(BFIsles.unlocked(meta)&&G.hubArt.city?.port)G.hubArt.packetBoat={...BFIsles.dock,won:BFIsles.record(meta).won};
   if(BFMarsh.unlocked(meta)&&G.hubArt.city?.port)G.hubArt.mailBoat={...BFMarsh.dock,won:BFMarsh.record(meta).won};
-  G.hubArt.eastQuay={...BFFrontier.dock,lit:BFFrontier.record(meta).won};
-  G.walls.push({x:890,z:BFFrontier.dock.z,w:28,d:77,h:68,invisible:true,hubFixture:'chain-drum'});
+  BFFrontier.eastQuay(G,meta);
   const solid=(x,z,w,d,h,id)=>G.walls.push({x,z,w,d,h,invisible:true,hubFixture:id});
   solid(0,30,76,76,195,'waystone');
   for(const g of G.gates){
@@ -22779,7 +22799,7 @@ function guildService(j,back=wsResume){
   if(G===town&&card.isConnected&&c.built.includes(j.id))rows[+b.dataset.service].go?.();
  };
 }
-function openHubMenu(){
+function openHubMenu(returnListing){
   if(beforeBellbridge())return openHub();
   mode='menu'; musicPlay('hub');
   document.getElementById('questbox').classList.add('hide');
@@ -22804,13 +22824,12 @@ function openHubMenu(){
   document.getElementById('alliesBtn').onclick=()=>allyBoard(openHubMenu);
   const guildBtn=document.getElementById('guildBtn');
   if(guildBtn)guildBtn.onclick=()=>guildBoard(openHubMenu);
-  const packetCard=document.getElementById('packetListing');
-  if(packetCard)packetCard.onclick=()=>packetOffer(openHubMenu);
-  const mailCard=document.getElementById('mailListing');
-  if(mailCard)mailCard.onclick=()=>mailOffer(openHubMenu);
-  const abbeyCard=document.getElementById('abbeyListing');
-  if(abbeyCard)abbeyCard.onclick=()=>abbeyOffer(openHubMenu);
-  document.getElementById('ferryListing').onclick=()=>frontierOffer(openHubMenu);
+  for(const [id,offer] of Object.entries({ferryListing:frontierOffer,abbeyListing:abbeyOffer,mailListing:mailOffer,packetListing:packetOffer})){
+    const card=document.getElementById(id);
+    if(!card)continue;
+    if(returnListing===id)card.dataset.journeyReturn='';
+    card.onclick=()=>offer(()=>openHubMenu(id));
+  }
   document.querySelectorAll('.destcard[data-z]').forEach(r=>r.onclick=()=>{ initAudio(); openCampaignEntry(+r.dataset.z,openHubMenu); });
   if(document.getElementById('clearDetails'))document.getElementById('clearDetails').onclick=()=>{
     const s=G.homecoming;
@@ -28369,7 +28388,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2523","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./frontier-art.js?v=2443":"./frontier-art.js?v=2525","./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2523","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

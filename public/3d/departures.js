@@ -58,6 +58,24 @@
   g.cityGuide=null;
   return true;
  }
+ // Like the court, the ferry is an optional local stop. It is on the
+ // near bank and has no chapter number or Tidewatch gate requirement.
+ function ferry(g){
+  if(!g?.hubArt?.city||g._visit||g._bellWar||g.riftHall||g.sparringRoom)return;
+  return g.hubArt.eastQuay;
+ }
+ function clearFerry(g){
+  if(!g?.departure||g.departure!==g.hubArt?.eastQuay)return;
+  g.departure=g.beforeFerry||null;
+  g.beforeFerry=null;g.cityGuide=null
+ }
+ function markFerry(g,party){
+  const stop=ferry(g);
+  if(!stop||party)return false;
+  if(g.departure===stop)clearFerry(g);
+  else{g.beforeFerry=g.departure;g.departure=stop;g.cityGuide=null}
+  return true
+ }
  // The same destination can be approached from several streets. Route via
  // crossings and corners with a clear walking line, including the return trip.
  const signs=new WeakMap();
@@ -75,12 +93,21 @@
  // Windward Road is the signed way west. Favor that stretch over the
  // warehouse alley when both are close. Keep the alley for nearby walkers.
  function walkCost(gate,a,b,d=distance(a,b)){
+  if(gate.id==='drowned'){
+   // The food stalls have passable awnings but hide the player and arrows.
+   // Approach from the blue avenue, with the south path still available.
+   if((a.x<264)!==(b.x<264)){
+    const z=a.z+(b.z-a.z)*(264-a.x)/(b.x-a.x);
+    if(z>264&&z<600)return d+570;
+   }
+   if(Math.abs(a.z+63)<75&&Math.abs(b.z+63)<75)return d*.58;
+  }
   const signed=gate.zi===1&&Math.abs(a.z-gate.z)<80&&Math.abs(b.z-gate.z)<80;
   return signed ? d*.80 : d;
  }
  function streetPlan(g,gate){
   const market='Bellbridge Market',north='Watchtower stairs',bridge='Market bridge';
-  const points=[{x:gate.x,z:gate.z+(gate.road||gate.id==="crownfall"?0:81),left:0}];
+  const points=[{x:gate.x,z:gate.z+(gate.road||gate.id==="crownfall"||gate.id==="drowned"?0:81),left:0}];
   const sign=(x,z,label)=>points.push({x,z,label,left:Infinity});
   for(const [x,z] of [[1160,2430],[1160,2110],[1160,1410],[1160,748],[820,735],[477,734],[243,685],[0,513],[0,1004],[0,1450],[0,1930],[1157,2000],[-1720,1930],[-1900,1380],[-2005,800],[-2005,432],[-2005,-304],[-1100,-304],[-2830,-304],[-1900,2020],[-2420,2020],[-2950,427],[-1050,427],[-885,724],[-1920,-1140],[-860,-1140]])
    sign(x,z,z>900&&x>770?'Bell Bridge':x<-1750&&z>250?'Shield Causeway':x<-950?'Windward Road':market);
@@ -88,6 +115,10 @@
    sign(x,z,z>2260?'Orchard Green':x>1620?'South bank':'Lantern Market')
   }
   if(g.hubArt.city.watch)for(const [x,z] of [[-1742,-1520],[-1790,-1966],[-1683,-2440],[-2320,-2760],[-3110,-2370],[-2380,-2260],[-3020,-1860],[-2910,-1210],[-1230,-2080]])sign(x,z,'High Crescent');
+  if(gate.id==='drowned'){
+   sign(818,-63,market);sign(818,231,'East quay');
+   sign(358,356,market);sign(767,354,'East quay');
+  }
   if(gate.id==='crownfall'){
    sign(0,1345,'Challenge Court');sign(514,1355,'Crownfall');
   }
@@ -132,15 +163,15 @@
  }
  function target(g){
   const q=g?.departure;if(!q||!g.hubArt?.city)return null;
-  const local=q.id==='crownfall'&&q===court(g);
-  if(!local&&(!g.gates.includes(q)||!q.open))return null;
+  const local=q.id==='crownfall'&&q===court(g),quay=q===ferry(g);
+  if(!local&&!quay&&(!g.gates.includes(q)||!q.open))return null;
   const p=g.p,points=signs.get(q)||streetPlan(g,q);
   const cached=g.cityGuide;
   if(cached&&cached.q===q&&distance(p,cached)<7)return cached.answer;
   let next=null,cost=Infinity;
   // A player against the court rail stands exactly 13 units clear.
   // Leave a unit for turning away instead of falling back across the rail.
-  for(const padding of (local?[21,12]:[21,13])){
+  for(const padding of (local||quay?[21,12]:[21,13])){
    for(const a of points){
     if(a.left>=cost)break;
     const d=distance(p,a);
@@ -231,6 +262,6 @@
   <div class="pass-info" aria-live="polite"><b class="pass-title"></b><span class="pass-note"></span></div>
   <div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Back</button><button class="bigbtn" id="roadPin"></button></div></div>`;
  }
- const api={court,markCourt,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
+ const api={court,markCourt,ferry,markFerry,clearFerry,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
  if(typeof module==='object')module.exports=api;else root.BFDepartures=api;
 })(globalThis);

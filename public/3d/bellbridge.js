@@ -233,15 +233,15 @@ window.BFBellbridge=(()=>{
    return;
   }
   const c=g.hubArt.city,p=g.p;
-  const region=p.x<-3060&&p.z>108?'Lantern Market':p.z>2470?'Orchard Green':p.z<-1900?'High Crescent':p.z<-655?(p.x<-790?'High Ward':'Watchtower'):p.z>910?(p.x<-780?'Shieldfields':p.x>780?'Briar Gate':'Challenge Court'):p.x>935&&p.z<610?'Tidewatch':p.x<-950?'Windward Ward':'Bellbridge Market';
+  const region=p.x<-3060&&p.z>108?'Lantern Market':p.z>2470?'Orchard Green':p.z<-1900?'High Crescent':p.z<-655?(p.x<-790?'High Ward':'Watchtower'):p.z>910?(p.x<-780?'Shieldfields':p.x>780?'Briar Gate':'Challenge Court'):p.x>810&&p.x<1100&&p.z>90&&p.z<525?'East quay':p.x>935&&p.z<610?'Tidewatch':p.x<-950?'Windward Ward':'Bellbridge Market';
   if(region!==g.cityDistrict){
    g.cityDistrict=region;document.getElementById('stagetag').textContent=region.toUpperCase()+' · WAYSTATION';
   }
-  const near=!c.watch&&p.z<-475&&Math.abs(p.x)<170?'watch':!c.port&&p.x>751&&Math.abs(p.z+88)<130?'port':
+  const near=!c.watch&&p.z<-475&&Math.abs(p.x)<170?'watch':!c.port&&p.x>751&&Math.abs(p.z+88)<130&&g.departure?.id!=='drowned'?'port':
    !c.smith&&Math.hypot(p.x+555,p.z-348)<138?'smith':!c.watch&&Math.hypot(p.x+1470,p.z-428)<138?'stylist':'';
   if(near&&g._cityHint!==near)toast({
    watch:'Stairs collapsed · Free the masons in Ruined Keep to rebuild the high road.',
-   port:'Winch broken · Bring iron back from Emberdeep to lower the bridge.',
+   port:'Tidewatch bridge needs iron from Emberdeep. The chain ferry is south of the bridge.',
    smith:'Forge cold · Find the Smith among the prisoners in Hollow Canyon.',
    stylist:'Shop shuttered · The Stylist was taken to Ruined Keep.'
   }[near]);

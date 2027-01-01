@@ -4893,3 +4893,8 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2026-12-31 · 2.524.0-tideglass
 - The Sunken Fleet shows which light to swim to next, even in the current. R skips collected lights. After all three, surface to collect the first reward or use R to find either shortcut.
 - Early exits warn that lights reset and no longer replace the pickup under the pointer. Tested the optional lantern, all three landings and a reload and replay with one payout in a muted, assisted browser run.
+
+## 2027-01-01 · 2.525.0-eastquay
+- In Bellbridge, open the Journal with J and choose The Drowned Kingdom under Quests. Mark the route or follow the blue road east from the Waystone. Turn right before the bridge and look for two brass lamps. The ferry leaves from this side, even when the bridge is closed.
+- The boat now floats in the channel. Ring the bronze bell where you land to return. The wrecks and rescue boat move with the tide. Cancelling a trip at the Waystone returns you to the same card in Side adventures.
+- Verified both bridge states, a round trip with arrows off and the four Waystone cards in muted browser checks. Tested the drained landing with staged progress. The guards keep their existing strength.

@@ -70,7 +70,9 @@ window.BFDesk=(()=>{
    deck.forEach((el,i)=>{
     const b=make('button','');b.textContent=['Campaign','Side adventures','Class trials'][i];b.onclick=()=>select(i);nav.append(b)
    });
-   select(0);
+   const from=$('[data-journey-return]');
+   select(from?Math.max(0,deck.findIndex(row=>row.contains(from))):0);
+   from?.focus({preventScroll:true});
   }
  }
  return {pages,slice,settings,arrange,models:new Set(["archer", "blinkstalker", "bones", "bosscrystal", "brute", "caster", "chain", "charger", "choir", "colossus", "cragspitter", "dustjackal", "emberling", "embertotem", "engineer", "flyer", "frostling", "frostlobber", "frostshell", "galewisp", "goblin", "grunt", "king", "magmaskit", "marblecolossus", "marblestatue", "mimic", "officer-shield", "officer-spear", "pet_cinder", "pet_coinsprite", "pet_emberpup", "pet_gravewraith", "pet_mender", "pet_shepherd", "pet_spiritwolf", "pet_stonewhelp", "pet_sunwing", "pet_wisp", "prison_bell", "prison_guard", "prison_hound", "prison_maw", "prison_pike", "prison_unbound", "prison_vessel", "revenant", "royalarcanist", "sable", "sentinel", "shadeling", "siegeknight", "slime", "slimelet", "sorcerer", "sparkling", "sporeback", "sunpriest", "thornboar", "toxling", "tyrant", "voidtether", "voss", "warden"])};

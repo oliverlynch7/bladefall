@@ -104,20 +104,42 @@ export function yard(root){
 }
 export function buildFerry(root,q){
  if(!q)return;
- const {kit,node,batch}=yard(root),base=node(root,q.x+38,0,q.z);base.rotation.y=PI/2;
- const a=kit(base);
- for(const d of [-1,1]){
-  a.post(oak,d*29,30,0,11,60,'wood');a.post(gold,d*29,58,0,14,5);
-  a.lamp(d*70,0,0,1.65,q.lit?ice:light);
-  a.rope(iron,[d*27,29,0],[d*27,-10,245],5,'metal');
+ // The eastern strip is walking ground through x=1100. Moor lengthwise in
+ // the 180-unit channel, with the waterline at -86 on either bridge state.
+ const {kit,node,batch}=yard(root),base=node(root,q.x,0,q.z),a=kit(base);
+ base.name='East quay';
+ const hull=node(base,203,-74,0);hull.name='Chain ferry';
+ const vessel=kit(hull);
+ vessel.ship(0,0,0,94,186,true);
+ vessel.lamp(0,1,69,1.25,q.lit?ice:light);
+ for(const side of [-1,1]){
+  vessel.post(oak,-32,9,side*43,7,17,'wood');
+  vessel.post(gold,-32,18,side*43,8,3);
  }
- a.part('post','wood',wood,0,31,0,44,56,44,0,0,PI/2);
- for(let i=-4;i<=4;i++)a.part('ring','metal',iron,i*4,31,0,49,49,49,0,PI/2);
- a.wheel(0,39,-26,27);
- a.ship(0,-7,124,96,152,true);
- const boatman=node(base,93,0,-28);boatman.rotation.y=PI;
- kit(boatman).person(0,0,0,tile,slate,1.1);
- a.post(wood,-93,61,0,6,122,'wood');a.flag(-93,116,-1,q.lit?tile:silk,33,69);
+ // Boards meet the stone pavement. Keep the existing continuous rail.
+ for(let i=-7;i<=7;i++){
+  const z=16*i;
+  a.box([wood,copper,'#aa704a'][Math.abs(i)%3],16,1.13,z,164,1.35,15.4,0,'wood');
+  for(const x of [-57,88])a.post(iron,x,1.9,z,1.9,.45)
+ }
+ for(const x of [-63,93])a.box(oak,x,2.1,0,5,1.3,239,0,'wood');
+ // The chain passes over the rail, then drops to the two mooring posts.
+ const drum=node(base,q.drumX-q.x,2,0);drum.rotation.y=PI/2;
+ const rig=kit(drum);
+ for(const side of [-1,1]){
+  rig.post(oak,side*31,30,0,12,60,'wood');rig.post(gold,side*31,58,0,15,5);
+  rig.lamp(side*31,61,0,1.08,q.lit?ice:light);
+  rig.rope(iron,[side*19,49,0],[side*19,54,55],4,'metal');
+  rig.rope(iron,[side*19,54,55],[side*43,-58,103],4,'metal');
+  rig.part('bead','metal',gold,side*19,54,55,7);
+  rig.rope(oak,[side*19,28,0],[side*19,54,55],6)
+ }
+ rig.part('post','wood',wood,0,31,0,44,58,44,0,0,PI/2);
+ for(let i=-4;i<=4;i++)rig.part('ring','metal',iron,i*4,31,0,49,49,49,0,PI/2);
+ rig.wheel(0,33,-26,25);
+ const boatman=node(drum,78,0,-6);boatman.rotation.y=PI;
+ kit(boatman).person(0,0,0,tile,slate,1.14);
+ rig.post(wood,-83,62,0,7,124,'wood');rig.flag(-83,120,-2,q.lit?tile:silk,34,65);
  batch();
 }
 function river(group,own){
@@ -257,8 +279,9 @@ export function buildKingdom(r){
  for(const [x,z] of [[-311,-151],[125,-415],[-567,-461],[335,-90],[607,-535],[-502,-654],[342,-550]]){
   for(let j=0;j<10;j++)part('rock','masonry',j%3===0?'#408064':'#657d5b',x+44*hash(x+j),4,z+25*hash(z+j),13,8+hash(j)*14,13,0,sin(j));
  }
+ const vessels=node();vessels.name='Chain Landing vessels';
  for(const [x,z,h] of [[-230,640,82],[286,735,70],[-713,527,100],[697,423,74]]){
-  const q=node(group,x,h,z);q.rotation.set(.19,x*.01,-.33);
+  const q=node(vessels,x,h-81,z);q.rotation.set(.19,x*.01,-.33);
   kit(q).ship(0,0,0,105,182,true);
  }
  // Weather, masonry joints and tide marks unify the upper and lower visits.
@@ -378,10 +401,23 @@ export function buildKingdom(r){
  const wake=node(),suds=kit(wake);
  for(let j=0;j<66;j++)suds.part('bead','glow',j%3?foam:ice,(hash(j)-.5)*44,hash(141+j)*16,(hash(111+j)-.5)*111,3+hash(j+10)*6,3,4);
  // Moored return ferry, rescue skiff, bronze wheel and counterweight gate.
- a.ship(0,92,1002,112,176,true);a.wheel(0,133,914,26);post(iron,0,112,914,5,43);
- const skiff=node(group,-717,85,190),crew=kit(skiff);
+ kit(vessels).ship(69,11,1041,112,176,true);
+ // Hang the passage bell off the fixed pier, clear of the arrival lane.
+ const frame=node(group,-114,96,940),bell=kit(frame);
+ for(const side of [-1,1]){
+  bell.box(oak,side*29,0,1,11,10,42,0,'wood');
+  bell.post(wood,side*29,34,1,9,72,'wood');
+  bell.post(gold,side*29,57,1,11,5);
+ }
+ bell.box(oak,0,72,1,79,10,14,0,'wood');
+ bell.post(iron,0,64,1,7,16);
+ bell.part('bell','metal',gold,0,42,1,40,39,40);
+ bell.part('bead','metal',iron,0,22,1,10);
+ bell.rope(chalk,[0,22,1],[0,9,-8],3);
+ bell.lamp(-29,77,1,.8);
+ const skiff=node(vessels,-724,7,190),crew=kit(skiff);skiff.name='Nessa';
  crew.ship(0,0,0,84,132);crew.person(0,0,2,silk,'#482738',1.1);crew.lamp(-20,0,-22,.88);
- const tie=node(group,-580,103,202);kit(tie).rope(gold,[-116,0,-32],[23,0,22],5);
+ const tie=node(group,-556,110,225);kit(tie).rope(gold,[0,0,0],[0,0,1],4);
  post(wood,-556,103,225,8,25);
  const wheel=node(group,494,137,-418);kit(wheel).wheel(0,0,0,40);
  for(const s of [-1,1]){
@@ -418,14 +454,18 @@ export function buildKingdom(r){
  batch();
  group.userData.animateFrontier=()=>{
   const t=r.clock;
-  water.position.y=r.water;water.material.uniforms.clock.value=t;
+  vessels.position.y=water.position.y=r.water;water.material.uniforms.clock.value=t;
   flotsam.position.y=r.water+.51*sin(t*2.2);flotsam.visible=r.water>0;
   wake.visible=!!r.haul;
   if(r.haul){const {hull,from}=r.haul;wake.position.set(hull.x+Math.sign(from)*64,6+sin(t*13)*2,hull.z);}
   skiff.visible=!r.state.ringer||r.castoff!=null&&t-r.castoff<3.7;
   if(skiff.visible){
    const f=r.state.ringer?max(0,t-r.castoff):0;
-   skiff.position.set(-717-70*f,87+sin(t*2)*1.5-14*f*f,190-f*73);skiff.rotation.z=.042*sin(t*1.8);
+   skiff.position.set(-724,7+sin(t*2)*1.5,190-f*(60+68*f));skiff.rotation.z=.042*sin(t*1.8);
+   if(!r.state.ringer){
+    const end=v(skiff.position.x+36,r.water+skiff.position.y+9,skiff.position.z+18);
+    tie.scale.z=tie.position.distanceTo(end);tie.lookAt(end)
+   }
   }
   tie.visible=!r.state.ringer;
   wheel.rotation.z=r.drain*2.7;gate.position.y=r.water+39;

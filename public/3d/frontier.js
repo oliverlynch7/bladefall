@@ -5,7 +5,7 @@
 const {min,max,hypot,abs,sin,cos,atan2,PI}=Math;
 const near=(a,b,r)=>hypot(a.x-b.x,a.z-b.z)<r;
 const point=(x,z,y=0)=>({x,z,y});
-const dock=point(852,105),pier=point(0,866,96),drum=point(494,-386,96),
+const dock=point(987,319),pier=point(0,866,96),drum=point(494,-386,96),
  skiff=point(-567,220,96),court=point(0,-1500),home=point(0,-1850);
 const name='The Drowned Kingdom';
 function restore(data){
@@ -15,6 +15,12 @@ function restore(data){
 function record(meta){
  if(!meta.frontier?.drowned)meta.frontier=restore(meta.frontier);
  return meta.frontier.drowned;
+}
+// The same mooring drives the Journal, drum, interaction and safe return.
+function eastQuay(g,meta){
+ const drumX=dock.x+68;
+ g.hubArt.eastQuay={...dock,id:'drowned',name:'Chain ferry',drumX,lit:record(meta).won};
+ g.walls.push({x:drumX-5,z:dock.z,w:58,d:192,h:74,invisible:true,hubFixture:'chain-drum'});
 }
 // Identical coordinates drive collision, navigation and the art pass.
 function build(g,m,api){
@@ -118,9 +124,9 @@ function interact(g,api){
   if(!near(p,q,range)||abs(p.y-q.y)>50)return null;
   return {...q,y:q.y+55,label,act};
  }
- if(!r)return g.hubArt?.city?choice(dock,'Chain ferry · The Drowned Kingdom',api.board,110):null;
+ if(!r)return g.hubArt?.city?choice(dock,'Chain ferry to the Drowned Kingdom',api.board,110):null;
  const s=r.state;
- return choice(pier,'Ring for passage · Bellbridge',api.leave,112)||
+ return choice(pier,'Ring bell to return to Bellbridge',api.leave,112)||
   (!s.ringer&&choice(skiff,'Cut the bell ringer’s boat loose',()=>{
    if(s.ringer)return;
    s.ringer=true;r.castoff=r.clock;api.save();
@@ -268,7 +274,7 @@ function fallback(g,box){
   box(e.x+len*e.teleX,e.y+25,e.z+len*e.teleZ,15,28,14,'#ffd684');
  }
 }
-const api={restore,record,build,interact,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
+const api={restore,record,eastQuay,build,interact,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
 root.BFFrontier=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

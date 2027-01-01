@@ -11,6 +11,7 @@ function target(g,aimYaw){
  if(g?.rescue&&!g.rescue.escaped)return window.BFHomeRescue.target(g.rescue);
  if(g?.trial)return trialMentor(g);
  if(g?.devBriar)return window.BFBriarBeta?.navigation()||null;
+ if(g?.frontier?.id==='marsh')return root.BFMarsh.target(g);
  if(g?.frontier?.id==='abbey')return root.BFSpringfall.target(g);
  if(g?.frontier?.id==='drowned')return root.BFFrontier.target(g);
  if(!g||g.hub||g.trial||g.side||g.voyage)return null;

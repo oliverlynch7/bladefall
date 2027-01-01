@@ -38,3 +38,81 @@ for(const fps of [30,60,120]){
  assert(!again.beast);assert.equal(again.state.saved,3);
 }
 console.log('Marsh gates, 3 distinct muted signals, false knocks, duplicate use, two-way crossings, attack lock, three chamber breaks and repeat rescue passed at 30/60/120 Hz.');
+
+// Walk the actual visible bearings through each crossing, including a
+// resumed trip. A window's correct location never becomes a navigation pin.
+global.BFFrontier=require('../public/3d/frontier.js');
+global.window={};require('../public/3d/first-play.js');
+const {action}=window.BFFirstPlay;
+const make=(saved,won=false)=>{
+ const g={walls:[],segments:[],cam:{},p:{}};
+ M.build(g,{frontier:{marsh:{saved,won}}},{spawn:()=>({})});return g;
+};
+const walk=(g,start,until,label)=>{
+ Object.assign(g.p,start,{y:0,onGround:true});
+ for(let k=0;k<800;k++){
+  const p=g.p;
+  assert(g.segments.some(q=>Math.abs(p.x-q.x)<=q.w/2&&Math.abs(p.z-q.z)<=q.d/2),'dry footing at '+[p.x,p.z]);
+  assert(!g.walls.some(q=>Math.abs(p.x-q.x)<q.w/2+13&&Math.abs(p.z-q.z)<q.d/2+13),'clear path at '+[p.x,p.z]);
+  if(until(g))return;
+  const t=M.target(g);
+  assert(t,'no route to '+label+' at '+[p.x,p.z]);
+  const d=Math.hypot(t.x-p.x,t.z-p.z);
+  assert(d>0);
+  p.x+=(t.x-p.x)*Math.min(1,4/d);p.z+=(t.z-p.z)*Math.min(1,4/d);
+ }
+ assert.fail('stalled at '+label);
+};
+const has=pattern=>g=>pattern.test(M.interact(g,{})?.label||'');
+for(let saved=0;saved<=3;saved++){
+ const g=make(saved);
+ walk(g,M.start,has(/^Cross by skiff/),'post skiff');
+ if(!saved){
+  walk(g,M.skiff[1],g=>g.p.z<=363,'Rushbank');
+  walk(g,M.islands[1],g=>g.p.x<=-69,'return across willow');
+ }else if(saved===1)walk(g,M.skiff[1],g=>g.p.x>=171,'east bank');
+ else{
+  walk(g,M.skiff[1],has(/^Cross by rope/),'rope ferry');
+  walk(g,{x:571,z:205},has(/^Cross by rope/),'ferry from North window');
+  if(saved===2){
+   walk(g,M.rope[1],g=>g.p.z<=-483,'Chapel Reach');
+   walk(g,M.center,g=>g.p.x>=160,'back from the empty chapel');
+  }
+  else{
+   walk(g,M.rope[1],g=>g.p.z<=-985,'boardwalk from ferry');
+   walk(g,{x:246,z:-556},g=>g.p.z<=-985,'boardwalk from Bell');
+   assert.equal(M.target(g),null);
+  }
+ }
+ if(saved===3)continue;
+ const houses=g.frontier.houses.filter(h=>h.i===saved);
+ let echo;
+ for(const h of houses){
+  Object.assign(g.p,{x:h.x,z:h.z+37});
+  assert.equal(M.target(g),null);
+  const it=M.interact(g,{tell:(line,name,current)=>echo=current});
+  assert.equal(action(it),'Knock • '+M.patterns[h.pattern]);
+  if(h.pattern!==M.islands[saved].pattern){it.act();assert(echo(g))}
+ }
+ const matched=houses.find(h=>h.pattern===M.islands[saved].pattern);
+ Object.assign(g.p,{x:matched.x,z:matched.z+38});
+ M.interact(g,{tell(){},save(){},bell(){},spawn:()=>({})}).act();
+ assert(!echo(g));assert.equal(g.frontier.state.saved,saved+1);
+}
+const done=make(3,true);
+walk(done,{x:204,z:-1250},has(/^Deliver/),'chapel exit');
+walk(done,M.rope[0],has(/^Return by skiff/),'skiff home');
+walk(done,M.start,has(/^Return to Bellbridge/),'mail landing');
+for(let broken=0;broken<=3;broken++){
+ assert.equal(/exposed/i.test(M.cue({choir:{phase:'reel',broken}}).text),broken===3);
+ assert.match(M.cue({choir:{phase:'wind',broken}}).text,/Step aside/);
+}
+const fs=require('node:fs'),vm=require('node:vm');
+const entry=fs.readFileSync(require.resolve('../public/3d/index.html'),'utf8');
+const script=new vm.Script(entry.slice(entry.indexOf('function foeName('),entry.indexOf('function foeHit('))+';foeName(e)');
+for(const label of ['THE FALSE CHOIR','ORREN · SIEGE ENGINEER','ADMIRAL VOSS','CAPTAIN SABLE']){
+ const ctx={G:{frontier:{}},e:{boss:true,label},curZone:()=>({boss:{name:'Chapter boss'}})};
+ assert.equal(script.runInNewContext(ctx),label);
+ ctx.G.frontier=null;assert.equal(script.runInNewContext(ctx),'Chapter boss');
+}
+console.log('Marsh walking lines, local captions, aim cues, exits and side boss names passed.');

@@ -5,7 +5,7 @@
  const pt=(x,z)=>({x,y:0,z}),distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
  const name='Whispering Marsh',dock=pt(2346,120),start=pt(-312,985);
  const skiff=[pt(-312,864),pt(-312,453)],rope=[pt(506,21),pt(506,-408)];
- const shore=pt(0,-820),center=pt(0,-1390),home=pt(0,-1744);
+ const landing=pt(-423,1001),center=pt(0,-1390),home=pt(0,-1744);
  const patterns=['short, long','two short','long, short'],digits=[[1,2],[1,1],[2,1]];
  const islands=[
   {x:-312,z:279,who:'Pike',place:'Rushbank',pattern:1,call:'Both our lanterns went out. Two quick knocks!'},
@@ -69,57 +69,100 @@
  }
  function tasks(g){
   const s=g.frontier.state;
-  return [...islands.map((a,i)=>({title:a.place+' · The '+a.who+' family',done:s.saved>i})),
-    {title:'Silence the False Choir',done:s.won},{title:'Bring the letters home',done:s.won}];
+  return [...islands.map((a,i)=>({title:a.place+' · The '+a.who+' family',done:s.saved>i,
+    hint:['Take the skiff north from the mail landing.','Cross the fallen willow east from Rushbank.','Use the rope ferry behind the houses on the east bank.'][i]+
+     (s.saved===i?' Look for '+patterns[a.pattern]+' flashes.':'')})),
+    {title:'Silence the False Choir',done:s.won,hint:'Rescue all three families, then take the west boardwalk to the chapel.'}];
  }
- function objective(g){
-  const r=g.frontier,s=r.state,f=islands[s.saved],a=r.beast?.choir;
-  if(r.ride)return [r.ride.line==='skiff'?'Crossing by skiff':'Hauling the rope ferry','Follow the white mail flags'];
-  if(s.won)return ['Mail service restored','Take the post boat from either landing'];
-  if(g.p.z>663)return ['Board the post skiff','Follow the creek past the white flags'];
-  if(f){
-   if(s.saved===1&&g.p.x<100)return ['Cross the fallen willow','Find the North family on the east bank'];
-   if(s.saved===2&&g.p.z>-200)return ['Pull the ferry across','Follow the rope to Chapel Reach'];
-   return ['Find the '+f.who+' family · '+(s.saved+1)+'/3','Match the window flashes · '+patterns[f.pattern]];
+ // End the route at the bank. All three windows must be equally plausible.
+ // Keep the middle of the willow and the narrow gap between the stilt houses.
+ function course(r){
+  const bends=[[-312,925],[-312,372],[-312,297],[-114,294],[216,294],[492,281],
+   [492,189],[492,58],[506,-487],[396,-557],[196,-560],[41,-567],[37,-666],[0,-856],[0,-1050],
+   [-260,-1170],[260,-1170],[-225,-1630],[225,-1630]];
+  for(const a of islands){
+   for(const dx of [-211,-78.5,78.5,211])for(const dz of [-144,9])bends.push([a.x+dx,a.z+dz]);
   }
-  if(g.p.z>-990)return ['Follow the causeway west','Draw the mimic’s song into the bronze mouths'];
-  if(a.broken===3)return ['Finish the False Choir','The voices are gone. Its throat is exposed.'];
-  return ['Break the echo chambers · '+a.broken+'/3','Stand by a bronze mouth. Dodge as the throat turns white.'];
+  const covered=(x,z)=>r.streets.some(q=>abs(x-q.x)<=q.w/2&&abs(z-q.z)<=q.d/2);
+  const clearance=(x,z,m)=>covered(x-m,z)&&covered(x+m,z)&&covered(x,z-m)&&covered(x,z+m);
+  return {lower:true,walks:[],streets:r.streets,posts:r.posts,clearance,bends:bends.map(([x,z])=>pt(x,z))};
+ }
+ function guide(g){
+  const r=g.frontier,s=r.state,p=g.p;
+  if(r.ride)return [r.ride.line==='skiff'?'Crossing by skiff':'Hauling the rope ferry','Step onto the bank before turning.'];
+  if(p.z>663)return s.won?['Mail service restored','Take the mail boat west of the skiff.',landing,'Mail boat',81]:
+   ['Board the post skiff','Cross the creek to Rushbank.',skiff[0],'Skiff',68];
+  if(s.won){
+   if(p.z<-200)return ['Mail service restored','Board the mail boat behind the chapel.',home,'Mail boat',117];
+   return ['Mail service restored','Take the skiff south from Rushbank.',skiff[1],'Skiff',68];
+  }
+  if(p.z>413)return ['Step onto Rushbank','Walk straight off the skiff before turning.',pt(-312,333),'Rushbank',32];
+  if(p.z<-200&&p.z>-463)return ['Step onto Chapel Reach','Walk straight off the ferry before turning.',pt(506,-523),'Chapel Reach',32];
+  if(p.z>-200){
+   if(!s.saved&&p.x>-69)return ['Return to Rushbank','Cross the fallen willow west.',pt(-153,294),'Rushbank',45];
+   if(s.saved>0&&p.x<171)return ['Cross the fallen willow',s.saved===1?'Find the North family on the east bank.':'The rope ferry is on the east bank.',pt(247,294),'Fallen willow',46];
+   if(s.saved>=2)return ['Take the rope ferry','Go north between the middle and east houses.',rope[0],'Rope ferry',74];
+  }
+  const f=islands[s.saved];
+  if(f){
+   if(s.saved===2&&p.x<160)return ['Return to Chapel Reach','Take the boardwalk east to the Bell family.',pt(337,-544),f.place,50];
+   const approach=s.saved===0&&p.z>363?pt(-312,333):s.saved===2&&p.z>-483?pt(506,-523):null;
+   return ['Find the '+f.who+' family · '+(s.saved+1)+'/3','Match the flashes, then knock · '+patterns[f.pattern],approach,f.place,32];
+  }
+  if(p.z>-985)return ['Reach the chapel',p.z>-628?'Take the boardwalk west, then turn north.':'Follow the boardwalk north.',pt(0,-1060),'Chapel',50];
+  const a=r.beast.choir;
+  if(a.broken===3)return ['Finish the False Choir','All three horns are broken. Attack now.'];
+  return ['Break the bronze horns · '+a.broken+'/3','Line up with a horn. Step aside when the throat turns white.'];
+ }
+ function objective(g){return guide(g).slice(0,2)}
+ function target(g){
+  const [,,goal,label,range]=guide(g);
+  if(!goal||distance(g.p,goal)<range)return null;
+  const c=g.frontier.course||=course(g.frontier);
+  return root.BFFrontier.waypoint(c,g.p,goal,label,c.bends);
+ }
+ // Replace obsolete instructions, including a false echo still on screen
+ // when a faster player has already found the right window.
+ function call(r,api,line,who){
+  const key=r.call={},boss=r.beast?.active;
+  api.tell(line,who,g=>g.frontier===r&&r.call===key&&!r.state.won&&
+   (boss?r.beast.choir.phase==='reel':!r.beast?.active));
  }
  function interact(g,api){
   const r=g.frontier,p=g.p;
   function use(q,label,act,range=89){
    if(distance(q,p)<range&&abs(p.y)<51)return {...q,y:50,label,act};
   }
-  if(!r)return g.hubArt?.mailBoat?use(dock,'Postmaster Ina · '+name,api.mail,105):null;
+  if(!r)return g.hubArt?.mailBoat?use(dock,'Visit Whispering Marsh',api.mail,105):null;
   if(r.ride)return null;
   const s=r.state;
-  const exit=use(pt(-423,1001),'Mail boat · Bellbridge',api.leave,81)||s.won&&use(home,'Deliver the letters to Bellbridge',api.leave,117);
+  const exit=use(landing,'Return to Bellbridge',api.leave,81)||s.won&&use(home,'Deliver the letters to Bellbridge',api.leave,117);
   if(exit)return exit;
   for(const [line,ends] of [['skiff',skiff],['rope',rope]])for(const i of [0,1]){
    const blocked=line==='rope'&&s.saved<2;
    const q=use(ends[i],blocked?'Find the first two families':(i?'Return by ':'Cross by ')+(line==='rope'?'rope ferry':'skiff'),()=>{
     if(blocked||r.ride||!p.onGround||g.frontier!==r||p.dead)return;
     r.ride={line,from:i,a:{...pt(p.x,p.z)},b:ends[1-i],t:0};
-    g.interact=null;
+    g.interact=null;api.refresh?.();
    },line==='rope'?74:68);
    if(q)return q;
   }
-  for(const h of r.houses){
-   const f=islands[h.i];if(h.i!==s.saved)continue;
-   const q=use(h,'Window · '+patterns[h.pattern]+' · Knock',()=>{
+  let h;
+  for(const o of r.houses)if(o.i===s.saved&&(!h||distance(o,p)<distance(h,p)))h=o;
+  if(h){
+   const f=islands[h.i];
+   return use(h,'Knock • '+patterns[h.pattern],()=>{
     if(h.i!==s.saved||g.frontier!==r||r.ride||p.dead)return;
     if(h.pattern!==f.pattern){
-     api.tell('That knock came back from under the floor. Look for '+patterns[f.pattern]+'.','A hollow echo');
+     call(r,api,'That knock came back from under the floor. Look for '+patterns[f.pattern]+'.','A hollow echo');
      r.falseDoor=h;r.falseTime=1.5;
      return;
     }
     s.saved++;r.callTime=0;
     if(s.saved===3)choir(g,api);
     api.save();api.bell();
-    api.tell(['Take the willow east. The Norths are stranded across it.','The rope ferry still works. I’ll get everyone aboard.','Break the three bronze echoes in the chapel. It stole our voices and our mail.'][h.i],f.who+' family · Safe');
+    call(r,api,['Take the willow east. The Norths are stranded across it.','The rope ferry still works. I’ll get everyone aboard.','Break the three bronze horns in the chapel. It stole our voices and our mail.'][h.i],f.who+' family · Safe');
    });
-   if(q)return q;
   }
   return null;
  }
@@ -127,9 +170,9 @@
  // closes, a pressure wave continues along that line even if the player moves.
  function cue(e){
   const a=e.choir;
-  if(a.phase==='wind')return {text:'Move aside · the note is set'};
+  if(a.phase==='wind')return {text:'Step aside now!'};
   if(a.phase==='inhale')return {text:a.broken===3?'Watch its throat':['“Two quick knocks!”','“We’re in the loft!”','“My daughter’s voice…”'][a.broken]+' · Move to a horn'};
-  if(a.phase==='reel')return {text:'Throat exposed',safe:true};
+  if(a.phase==='reel')return {text:a.broken===3?'Throat exposed · Attack now':'Horn broken · '+a.broken+'/3',safe:true};
   return null;
  }
  function defend(g,e,dt,speed,api){
@@ -169,7 +212,8 @@
     e.hp=max(1,e.hp-Math.round(e.maxHp*.28));
     api.burst(q.x,56,q.z,'#fee28c',22);
     api.burst(e.x,65,e.z,'#a4ffec',18);api.bell();
-    api.tell(a.broken===3?'All three voices are free. Strike the throat!':'Another stolen voice falls quiet.','Echo chamber · '+a.broken+'/3');
+    api.refresh?.();
+    call(r,api,a.broken===3?'All three voices are free. Strike the throat!':'Another stolen voice falls quiet.','Bronze horn · '+a.broken+'/3');
    }else if(a.time<=0){a.phase='listen';a.time=.73;a.lash=0}
   }else if(a.phase==='reel'&&a.time<=0){a.phase='listen';a.time=.42}
   e.windT=a.phase==='wind'?a.time:a.phase==='inhale'?a.time+.63:0;
@@ -189,14 +233,14 @@
    r[c.line]=c.from?1-k:k;
    Object.assign(g.cam,{x,z,y:0});
    if(c.t===1){
-    r.ride=null;g.lastSafe={...c.b};
-    if(!c.from&&s.saved<3){const v=islands[s.saved];api.tell(v.call,v.who+' family · '+patterns[v.pattern]);r.callTime=s.saved+1}
+    r.ride=null;g.lastSafe={...c.b};api.refresh?.();
+    if(!c.from&&s.saved===(c.line==='skiff'?0:2)){const v=islands[s.saved];call(r,api,v.call,v.who+' family · '+patterns[v.pattern]);r.callTime=s.saved+1}
    }
    return true;
   }
   const f=islands[s.saved];
   if(f&&distance(p,f)<272){
-   if(r.callTime!==s.saved+1){api.tell(f.call,f.who+' family · '+patterns[f.pattern]);r.callTime=s.saved+1}
+   if(r.callTime!==s.saved+1){call(r,api,f.call,f.who+' family · '+patterns[f.pattern]);r.callTime=s.saved+1}
    const beat=r.clock%3.2;
    if(beat<dt||beat>=.95&&beat<.95+dt)api.knock(digits[f.pattern][beat<.95?0:1]);
   }
@@ -206,10 +250,8 @@
    api.winMarsh();
   }
   g.cityDistrict=p.z>675?'Post Landing':p.z>-225?(p.x<120?'Rushbank':'Fallen Willow'):p.z>-982?'Chapel Reach':'Sunken Choir';
-  if(p.z>675)g.goalPos=s.won?pt(-423,1001):skiff[0];
-  else if(s.won)g.goalPos=p.z<-850?home:p.z<-220?rope[1]:skiff[1];
-  else if(f)g.goalPos=s.saved===2&&p.z>-225?rope[0]:s.saved===1&&p.x<105?pt(18,294):pt(f.x,f.z);
-  else g.goalPos=p.z>-970?shore:r.chambers.find(q=>!q.broken)||center;
+  // Use the next crossing for progress and keep the window choice private.
+  g.goalPos=guide(g)[2]||null;
   return false;
  }
  function fallback(g,box){
@@ -226,7 +268,7 @@
    box(ends[0].x,-7,z,89,12,127,'#966137');
   }
  }
- const api={name,dock,unlocked,restore,record,build,interact,signal,skiff,rope,patterns,digits,islands,home,start,center,step,tasks,cue,objective,defend,fallback};
+ const api={name,dock,unlocked,restore,record,build,interact,signal,skiff,rope,patterns,digits,islands,home,landing,start,center,step,tasks,cue,objective,target,defend,fallback};
  root.BFMarsh=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

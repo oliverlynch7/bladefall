@@ -239,6 +239,24 @@ function requestModel(file){
 // Dungeon loading can fetch this floor's existing roster behind the loading curtain.
 window.__preloadMobTypes=types=>{if(!MOB3D.on)return;for(const type of new Set(types||[])){const file=MOB_CAST[type]?.file;if(file)requestModel(file);}};
 import {dressEnemy,trimRegalia} from './briar-foes.js?v=2459';
+// The white signal starts on the exact frame the Choir stops tracking.
+// Use the throat bone's skin weights so the light follows the swelling sac
+// at every mesh detail level without a second mesh or a floor indicator.
+function bindChoirSignal(mesh){
+  const sac=mesh.skeleton.bones.findIndex(b=>b.name==='sac');
+  if(sac<0)return;
+  const m=mesh.material,lock=m.userData.choirLock={value:0};
+  m.customProgramCacheKey=()=>'choir-signal-'+sac;
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.bfLock=lock;
+    shader.vertexShader='varying float bfThroat;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     `#include <begin_vertex>
+      bfThroat=dot(skinWeight,1.0-step(vec4(0.5),abs(skinIndex-vec4(${sac}.0))));`);
+    shader.fragmentShader='varying float bfThroat;uniform float bfLock;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
+     `#include <emissivemap_fragment>
+      totalEmissiveRadiance+=vec3(.66,.59,.67)*bfLock*smoothstep(0.18,0.86,bfThroat);`);
+  };
+}
 function acquireMob(type,e){
   const cast=MOB_CAST[type],src=cast&&kitModel(cast.file);if(!src)return null;
   const game=window.__BF3?.G;
@@ -254,6 +272,7 @@ function acquireMob(type,e){
       o.material.userData.baseEmissive=o.material.emissive.clone();
       o.material.userData.baseEmissiveIntensity=o.material.emissiveIntensity;
       o.material.userData.focus=/iris|blade|weapon|heart|horn|bow|staff|tooth|seam|tip/i.test(o.name);
+      if(type==='choir'&&o.isSkinnedMesh)bindChoirSignal(o);
       materials.push(o.material);
     }});
     const mixer=new THREE.AnimationMixer(root),actions={};
@@ -331,6 +350,8 @@ function syncMobsInner(scene,dt,camera){
     if(!rec&&!e.dead)rec=acquireMob(type,e);
     if(!rec)continue;
     if(rec.plant)unplant(rec);resetPerformance(rec);
+    const lock=rec.mesh?.material.userData.choirLock;
+    if(lock)lock.value=!e.dead&&e.choir?.phase==='wind'?1:0;
     const visibility=royalScene?1:eye?window.BFRenderMotion.eyeVisibility(eye,e):1;
     if(e.dead){
       if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}

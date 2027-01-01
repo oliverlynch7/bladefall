@@ -4909,3 +4909,7 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-01 · 2.528.0-wellspring
 - Open the Journal in Springfall to see which Healer shards you have and which landmarks to explore. Progress stays in the Bellbridge Journal after your first find. Once you have all five, choose **Mark Lionguard Academy** to find the Drillmaster. Healer appears first for that visit. Choose Equip to switch. Old saves, both optional gardens and the main route remain intact. Verified a four-shard reload, a fifth pickup, the return and first skill in an assisted Ruined Keep fight.
+
+## 2027-01-01 · 2.529.0-mailboat
+- In Bellbridge after Emberdeep, press J and mark the Whispering Marsh mail boat. The route stops at the banks so you can compare the windows. Knocks now show their rhythm, and a successful rescue clears the false echo.
+- The False Choir’s throat turns white when it stops aiming. The boss bar tells you when to step aside and when all three horns are broken. Fixed side boss names and the duplicate Marsh victory notice. The original payout, timing and saves are unchanged.

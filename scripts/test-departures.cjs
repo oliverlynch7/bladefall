@@ -217,7 +217,8 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
  const F=require('../public/3d/frontier.js'),S=require('../public/3d/springfall.js');
  const marketFixtures=new vm.Script(entry.slice(begin,entry.indexOf('syncHubUpgradeFixtures();',finish)));
  const doors=new vm.Script(entry.slice(entry.indexOf("G.hubArt.approaches=[",finish),entry.indexOf('\n}',entry.indexOf("G.hubArt.approaches=[",finish))));
- let walks=0,millWalks=0,schoolWalks=0;
+ const M=require('../public/3d/marsh.js');
+ let walks=0,millWalks=0,schoolWalks=0,mailWalks=0;
  for(let stage=1;stage<=8;stage++){
   const g={hubArt:{lamps:[]},hubNpcs:[{id:'drillmaster'},{id:'mirror',x:610,z:425},{id:'sparring'}],p:{},gates:zones.map((z,i)=>({zi:i,open:i<=stage,done:i<stage}))};
   const m={zoneMax:stage,bellbridge:true,zoneDone:{}};
@@ -229,10 +230,13 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
   assert(academy&&!R.markStop(g,true,academy));
   if(S.unlocked(m))g.hubArt.westMill={...S.mill,id:'abbey',name:S.name};
   else assert(!R.mill(g));
+  if(M.unlocked(m)&&g.hubArt.city?.port)g.hubArt.mailBoat={...M.dock,id:'marsh',name:'Mail boat'};
+  assert.equal(!!R.mail(g),stage>=5);
+  assert(!R.markStop(g,true,R.mail(g)));
   const prior=g.departure||null;
   assert(!R.markStop(g,true,R.ferry(g)));
   for(const key of ['_visit','_bellWar','riftHall','sparringRoom']){
-   g[key]=true;assert(!R.academy(g));assert(!R.markStop(g,false,academy));assert(!R.ferry(g));assert(!R.mill(g));assert(!R.markStop(g,false,R.ferry(g)));assert(!R.markStop(g,false,g.hubArt.westMill));delete g[key];
+   g[key]=true;assert(!R.mail(g));assert(!R.academy(g));assert(!R.markStop(g,false,academy));assert(!R.ferry(g));assert(!R.mill(g));assert(!R.markStop(g,false,R.ferry(g)));assert(!R.markStop(g,false,g.hubArt.westMill));delete g[key];
   }
   assert.equal(g.departure||null,prior);
   assert(R.markStop(g,false,R.ferry(g)));assert.equal(g.departure,g.hubArt.eastQuay);
@@ -274,7 +278,14 @@ console.log('All '+starts.length*8+' paths from the outer wards led to the pinne
   const school=g.hubArt.city.houses.find(o=>o.id==='drillmaster');
   schoolWalks+=approaches({interact:({p})=>Math.hypot(school.dx-p.x,school.dz-p.z)<109},school.name);
   R.clearStop(g,academy);assert.equal(g.departure.zi,1);
+  if(R.mail(g)){
+   assert(R.markStop(g,false,mill)&&R.markStop(g,false,R.mail(g)));
+   mailWalks+=approaches(M,'Mail boat');
+   R.clearStop(g,R.mail(g));assert.equal(g.departure.zi,1);
+  }
  }
+ assert.equal(mailWalks,37);
+ console.log('Marsh mail boat · '+mailWalks+' walks to Ina after the bridge unlocks passed.');
  console.log('Lionguard Academy · '+schoolWalks+' walks to the actual entrance and route restoration passed.');
  console.log('West mill · '+millWalks+' approaches and switching between optional trips passed.');
  console.log('East quay · '+walks+' approaches, bridge locks, party and chapter restoration passed.');

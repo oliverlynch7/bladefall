@@ -63,12 +63,13 @@
  // Marking another optional destination should still restore the
  // original road on arrival or cancellation.
  function ferry(g){if(outside(g))return g.hubArt.eastQuay}
+ function mail(g){if(outside(g))return g.hubArt.mailBoat}
  function mill(g){if(outside(g))return g.hubArt.westMill}
  function academy(g){
   if(outside(g))return g.hubArt.approaches?.find(a=>a.id==='drillmaster');
  }
  function optionalStop(g,q){
-  return !!q&&(q===ferry(g)||q===mill(g)||q.id==='drillmaster'&&q===academy(g));
+  return !!q&&(q===ferry(g)||q===mail(g)||q===mill(g)||q.id==='drillmaster'&&q===academy(g));
  }
  function clearStop(g,stop){
   if(!optionalStop(g,stop)||g.departure!==stop)return;
@@ -101,7 +102,7 @@
  // Windward Road is the signed way west. Favor that stretch over the
  // warehouse alley when both are close. Keep the alley for nearby walkers.
  function walkCost(gate,a,b,d=distance(a,b)){
-  if(gate.id==='drowned'){
+  if(gate.id==='drowned'||gate.id==='marsh'){
    // The food stalls have passable awnings but hide the player and arrows.
    // Approach from the blue avenue, with the south path still available.
    if((a.x<264)!==(b.x<264)){
@@ -159,6 +160,7 @@
    sign(817,-88,bridge);sign(1370,-88,bridge);
    sign(1730,-414,bridge);sign(1510,-416,'Tidewatch pier');sign(1870,-88,'Tidewatch');
    sign(1900,-440,'Sunspire berth');
+   if(gate.id==='marsh')sign(2275,-88,'Mail landing');
   }
   // Build distances back from the gate only once per pin in this city.
   const open=new Set(points);
@@ -277,6 +279,6 @@
   <div class="pass-info" aria-live="polite"><b class="pass-title"></b><span class="pass-note"></span></div>
   <div class="pass-actions"><button class="bigbtn ghost" id="backBtn">Back</button><button class="bigbtn" id="roadPin"></button></div></div>`;
  }
- const api={court,markCourt,ferry,mill,academy,optionalStop,markStop,clearStop,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
+ const api={court,markCourt,ferry,mail,mill,academy,optionalStop,markStop,clearStop,board,roads,sites,routes,list,arrive,crossing,pin,target,html,show};
  if(typeof module==='object')module.exports=api;else root.BFDepartures=api;
 })(globalThis);

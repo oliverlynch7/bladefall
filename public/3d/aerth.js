@@ -12,6 +12,7 @@ const themes={
  marble:['#fcda8d','Stone sentinel','Living marble','stone'],
  sorcerer:['#9abaff','Weaver of storms','Stormbound','bolt'],
  king:['#d6a0ff','The last throne','Crown of night','crown'],
+ choir:['#9debd8','Voices in the reeds','Echoes in the chapel','stone'],
  engineer:['#b2eac2','Warden of the stolen springs','Break the siege','stone'],
  admiral:['#76e1d9','Keeper of the drowned court','Break the moorings','stone'],
  brute:['#ffc28b','Siegebreaker','Fury unbound','stone'],
@@ -19,7 +20,7 @@ const themes={
 };
 for(const [key,[color,title,turn,form]] of Object.entries(themes))themes[key]={key,color,title,turn,form};
 function theme(e){
- return themes[e.gear?.phase&&e.label?.includes('ORREN')?'engineer':e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
+ return themes[e.choir?'choir':e.gear?.phase&&e.label?.includes('ORREN')?'engineer':e.hook?.admiral?'admiral':e.finalKing||/tyrant|king/.test(e.type)?'king':e.hydraChain?'hydra':e.marbleGuardian?'marble':e.frostOfficer?'frost':e.bruteOrchard?'orchard':e.marksmanCrossing?'archer':e.fallenDuel?'warden':e.furnaceColossus?'colossus':e.prisonFoe?'prison':e.type]||themes.brute;
 }
 let world,area,player,shot,queue=[],lastDodge=-1,stageStart=0,completed=false,sceneKey='',lastCombat=0,stageKills=0,evades=0;
 const events=[],seen=new WeakMap(),dead=new WeakSet();
@@ -62,7 +63,8 @@ function kill(g,e,label){
    node.querySelector('strong').textContent=({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
    node.style.setProperty('--theme',th.color);node.hidden=false;document.body.classList.add('ae-filming');
   }
-  finish(g,label||e.label||'Victory',theme(e).color);
+  // The mail boat already gives a single result with the lantern and payout.
+  if(!e.choir)finish(g,label||e.label||'Victory',theme(e).color);
  }
 }
 function finish(g,title,color='#f3d394'){
@@ -76,6 +78,8 @@ function finish(g,title,color='#f3d394'){
 function expired(q,g){
  const visit=q?.visit;
  if(!visit)return false;
+ // A new call can replace one already on screen as well as a queued one.
+ if(typeof visit==='function')return g!==q.g||!visit(g);
  if(g.expedition!==visit)return true;
  const f=g.storyState?.flags;
  return !!(visit.i===3&&(f?.['lc.orders']||f?.['lc.entry']||f?.['lc.gate.fight'])||
@@ -105,7 +109,10 @@ function drop(g,o,tier,col,x,y,z){
 }
 function mark(g,tag,title,note,color){
  const host=$('aerthGift');host.replaceChildren();
- host.classList.toggle('road-dispatch',tag==='New dispatch'||(g.canyon&&title===g.expedition?.story?.[0]));
+ // Keep the postmaster's captions above the flashing windows. Leave
+ // the top of the screen to the boss bar during the actual fight.
+ const mail=g.frontierId==='marsh'&&(!g.boss?.active||g.boss.dead);
+ host.classList.toggle('road-dispatch',g.frontierId==='marsh'?mail:tag==='New dispatch'||(g.canyon&&title===g.expedition?.story?.[0]));
  for(const [t,txt] of [['small',tag],['strong',title],['span',note]])if(txt){const c=document.createElement(t);c.textContent=txt;host.append(c)}
  host.style.setProperty('--gift',color);host.hidden=false;
 }

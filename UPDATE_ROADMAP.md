@@ -4927,3 +4927,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - Optional paths show the landmark, the next action and eligible classes at the interaction key. Step away to shoot the rope, walk to the ladder and ring the bell. The prompt says when to walk or hold still without asking for another press.
 - Open landings have room for the player. The ore sling and winch clear the canyon camera. The nearer usable action wins at the kiln and at the far end of a crossing. The second route to Sun and Moon follows the actual floor.
 - Verified the ten round trips, shared caches, a local two-client crossing, starter and hybrid input checks, loss of sight and interrupted casts. 178 selected scripts passed. Muted assisted checks only. Existing training, progression, story gates and rewards stay in place.
+
+## 2027-01-01 · 2.533.0-release
+- A tap or charged release in the last 80 ms of recovery can now land on the next available beat. The weapon keeps the strength it had on release. An actual dodge, swap, trip or menu cancels a waiting attack. No faster cooldowns or extra swings.
+- Bag Compare shows the current attack binding and separates weapon instructions from stats. Desktop comparisons give the model the space remaining after the text, including at shorter window heights.
+- Checked the first raider with standing, running, post-landing and post-Bag attacks. Compared taps, repeats, holds and interruptions on a prior save. Fixed an obsolete rescue fixture in the controls test. All 189 selected scripts passed. Automated muted evidence, including emulated touch and simulated gamepad.

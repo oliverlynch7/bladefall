@@ -143,6 +143,8 @@ export function inspectWeapon(w,name,tint,lookup){
  const extent=versus?2.05:1.23;
  view=new T.Group();info.replaceChildren();
  dialog.classList.toggle('paired',!!versus);
+ dialog.classList.toggle('weapons',!armor);
+ let attack;
  for(const [i,it] of items.entries()){
   const arch=armor?null:it===w?name:lookup?.(it);
   const q=armor?kit.cloth(kit.code(it),kit.polish(window.__BF3?.meta)):null;
@@ -172,9 +174,8 @@ export function inspectWeapon(w,name,tint,lookup){
    if(!it.trinket)row('p',window.BFArts?.detail(it,{gear})||'');
   }else{
    if(metrics){
-    row('p','Reach '+metrics.reach+' · Level '+metrics.level);
-    row('p',metrics.delay+'s per attack');
-    if(metrics.handling)row('p',metrics.handling,'gain');
+    attack=metrics.attack;
+    row('p','Reach '+metrics.reach+' · Level '+metrics.level+' · '+metrics.delay+'s per attack');
    }
    stat('Base hit',it.dmg,held?.dmg,1);
    stat('Base DPS',it.dmg/it.cd,held?.dmg/held?.cd,1);
@@ -182,6 +183,13 @@ export function inspectWeapon(w,name,tint,lookup){
    const note=window.BFArts?.detail(it,hero);if(note)row('p',note);
    const history=window.BFTreasures?.record(it);
    if(history)row('p',history.text,'find-history');
+   if(metrics?.handling){
+    const moves=document.createElement('aside');moves.className='weaponMoves';
+    for(const line of metrics.handling.split(' · ')){
+     const move=document.createElement('span');move.textContent=line;moves.append(move);
+    }
+    part.append(moves);
+   }
   }
   info.append(part);
  }
@@ -192,7 +200,9 @@ export function inspectWeapon(w,name,tint,lookup){
  }
  scene.add(view);if(model)model.visible=false;
  renderer.setSize(versus?1080:640,640,false);box.append(renderer.domElement);
- dialog.querySelector('small').textContent=armor?w.slot:'Weapon';
+ const heading=dialog.querySelector('small');
+ heading.textContent=armor?w.slot:attack?'Attack  ':'Weapon';
+ if(attack){const key=document.createElement('kbd');key.textContent=attack;heading.append(key)}
  dialog.style.setProperty('--gem',tint||'#f4cd89');
  dialog.querySelector('h2').textContent=versus?'Compare equipment':w.name;
  dialog.querySelector(':scope > p').textContent='Drag or use arrows to rotate · Scroll to zoom';

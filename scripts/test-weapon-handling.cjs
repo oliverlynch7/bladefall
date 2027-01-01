@@ -31,6 +31,44 @@ const w={art:'staff',chg:'bolt',cls:'ranged'};
 assert.equal(f.pattern(w),'charge');assert.equal(f.pattern(w,false),'repeat');
 assert.equal(f.pattern(w,true,true),'repeat');
 assert.match(f.handling(w),/brief ward.*pierce a line/);
+// Release weapons decide between a tap and a charge on button-up.
+// Both can arrive in the final 80 ms of recovery even though the
+// original press was too early. Check at the real game step and around it.
+for(const hz of [20,30,60,90,144])for(const hold of [.1,.64]){
+ const {p,tick,advance}=sim(hz,w);
+ p.atkCd=.25;advance(hold,0,true);
+ const strength=p.chargeAmt;
+ assert.equal(!!strength,hold>.22);
+ p.atkCd=.08;assert.equal(tick(),null);
+ assert(!p.attackHeld&&!p.charging);
+ while(p.atkCd>1/hz+1e-8){p.atkCd-=1/hz;assert.equal(tick(),null)}
+ p.atkCd=0;
+ assert.deepEqual(tick(),{charge:strength,running:false});
+ assert.equal(tick(),null);
+}
+for(const reason of ['early','dodge','menu','swap','mode','lock','skill','fresh','warp','timeout']){
+ const {g,p,i,tick,advance}=sim(60,w);
+ p.atkCd=.4;advance(.52,0,true);p.atkCd=reason==='early'?.081:.064;
+ assert.equal(tick(),null);
+ if(reason==='dodge')p.dodgeTimer=.2;
+ if(reason==='menu')f.resetControls(g);
+ if(reason==='swap')p.weapon={...w};
+ if(reason==='warp')p.warpSerial=1;
+ if(reason==='skill')p.combatPose={skill:true,remaining:.2};
+ if(reason==='fresh')i.attackEdge=true;
+ if(reason==='timeout')advance(.16,0);
+ if(reason==='lock'||reason==='mode')assert(!f.intent(g,p,i,1/60,0,0,reason==='mode'?'repeat':'charge',reason==='lock'));
+ else assert(!tick());
+ p.atkCd=0;p.dodgeTimer=0;p.combatPose=null;
+ const result=tick();
+ if(reason==='fresh')assert.deepEqual(result,{charge:0,running:false});
+ else assert.equal(result,null,reason);
+ assert.equal(tick(),null);
+}
+assert.match(f.handling({arche:'bow',chg:'powershot'}),/Tap to shoot.*Hold and release/);
+assert.doesNotMatch(f.handling({arche:'bow',chg:'powershot'},false),/pierce/);
+assert.match(f.handling({arche:'great',chg:'spin'},true,false,'RMB'),/Tap to swing.*RMB to brace/);
+assert.match(f.handling({art:'spellblade'},true,true),/Turn off auto/);
 for(const reason of ['dodge','menu','swap','lock','release']){
  const {p,g,i,tick,advance}=sim(60,w);
  advance(.45);advance(.8,190,true);assert(p.charging);
@@ -54,4 +92,4 @@ for(const k of a.keys)for(let i=0;i<=40;i++){
  const r=a.sample(k,i/40,false,0,null,true);
  assert([...r.right,...r.left,...r.torso].every(Number.isFinite));
 }
-console.log('Five frame rates, buffered taps, release and cancellation, recovery, replication and running poses passed.');
+console.log('Five frame rates, buffered taps and charged releases, cancellation, recovery, replication and running poses passed.');

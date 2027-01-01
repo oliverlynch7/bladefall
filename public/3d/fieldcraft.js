@@ -43,6 +43,7 @@ function readControls(g,p,input,dt,locked){
 }
 // A short tap in the last frames of recovery should produce one attack.
 // Keep it separate from the held input so we never start a phantom charge.
+const recoveryWindow=.08,bufferLifetime=.10;
 function attackTap(g,p,input,dt,locked,edge=false){
  const c=controls.get(g);
  if(!c||c.player!==p)return false;
@@ -51,7 +52,7 @@ function attackTap(g,p,input,dt,locked,edge=false){
  const delay=Math.max(p.atkCd||0,p.dodgeTimer||0);
  if(locked||p.charging||c.weapon!==p.weapon){c.tap=0;c.weapon=p.weapon;if(locked||p.charging)return false}
  c.tap=Math.max(0,(c.tap||0)-dt);
- if(pressed)c.tap=delay>0&&delay<=.08 ? .1 : 0;
+ if(pressed)c.tap=delay>0&&delay<=recoveryWindow ? bufferLifetime : 0;
  if(c.tap>0&&delay<=0){c.tap=0;return true}
  return false;
 }
@@ -72,18 +73,19 @@ function pattern(w,trained=true,auto=false){
 }
 function handling(w,trained=true,auto=false,bind='C'){
  const key=bind==='—'?'Assign Guard':bind;
- if(w.art==='spellblade'&&trained)return 'Tap to cut, tap again for a flying edge · '+(auto?'': 'Hold to sweep · ')+key+' for a brief guard';
- if(w.art==='staff'&&trained&&!auto)return 'Tap to cast · Hold for a brief ward, release to pierce a line · Run for a faster shot';
- if(w.art==='wand'&&trained)return 'Hold to cast on the move · '+(w.proj?.seek?'Seeking shots':'Run for a faster shot');
- if(w.arche==='shortbow')return 'Hold for quick arrows · Fire mid-jump · Run for a faster shot';
- if(w.arche==='bow')return (auto?'Turn off auto for a long draw':'Hold to draw, release to pierce')+' · Fire from the ground · Dodge to lower';
- if(w.arche==='crossbow')return 'Three bolts per volley · Ground only · Dodge while reloading';
- if(w.arche==='sword'&&trained)return 'Tap twice or hold to sweep · Run for a diagonal cut · '+key+' to guard';
- if(w.arche==='rapier'&&trained)return 'Hold to thrust · Run to lunge · '+key+' for a brief point guard';
- if(w.arche==='great'&&trained)return (auto?'Turn off auto for charge':'Hold to plant, release to cleave')+' · Run for an overhead · '+key+' to brace';
+ if(w.art==='spellblade'&&trained)return (auto?'Hold to alternate cuts and flying edges · Turn off auto to charge':'Tap to cut, tap again for a flying edge · Hold and release to sweep')+' · '+key+' for a brief guard';
+ if(w.art==='staff'&&trained&&!auto)return 'Tap to cast · Hold for a brief ward, release to pierce a line · Run then tap for a faster shot';
+ if(w.art==='wand'&&trained)return 'Hold to cast on the move · '+(w.proj?.seek?'Seeking shots':'Run then tap for a faster shot');
+ if(w.arche==='shortbow')return 'Hold for quick arrows · Fire mid-jump · Run then tap for a faster shot';
+ if(w.arche==='bow'&&!trained)return 'Hold to shoot · Ground only';
+ if(w.arche==='bow')return (auto?'Turn off auto for a long draw':'Tap to shoot · Hold and release to pierce')+' · Ground only · Dodge to cancel';
+ if(w.arche==='crossbow')return 'Hold to repeat three-bolt volleys · Ground only · Dodge while reloading';
+ if(w.arche==='sword'&&trained)return 'Tap to sweep · Hold to chain cuts · Run then tap for a diagonal cut · '+key+' to guard';
+ if(w.arche==='rapier'&&trained)return 'Hold to thrust · Run then tap to lunge · '+key+' for a brief point guard';
+ if(w.arche==='great'&&trained)return (auto?'Turn off auto to charge':'Tap to swing · Hold and release to cleave')+' · Run then tap for an overhead · '+key+' to brace';
  const mode=pattern(w,trained,auto);
  const contact=w.cls==='melee'||w.intrinsic==='pyromancer'||trained&&['javelin','knives'].includes(w.arche);
- const lead=contact?'Run for reach':'Run for a faster shot';
+ const lead=contact?'Run then tap for reach':'Run then tap for a faster shot';
  const tap=w.art==='scythe'&&trained?'Tap ×3 to reap':trained&&w.arche==='knives'?'Tap to stab':trained&&w.arche==='javelin'?'Tap to jab':w.intrinsic==='pirate'?'Tap to shoot':w.cls==='ranged'?'Tap to fire':'Tap to strike';
  const hint=mode==='charge'?tap+' · Hold and release for '+(signatures[w.chg]||'power'):
    mode==='chain'?'Tap in rhythm or hold to chain':w.art==='cross'?'Hold to repeat three-bolt volleys':'Hold to repeat';
@@ -121,9 +123,10 @@ function intent(g,p,input,dt,mx,mz,mode,locked){
  if(!c){cancelDraw(p);return null;}
  const changed=c.w&&c.w!==p.weapon;
  if(changed||c.mode!==mode||locked||p.dodgeTimer>0){
-   if(changed||locked||p.dodgeTimer>.08||c.mode!==mode&&c.mode)c.blocked=held;
+   c.release=null;
+   if(changed||locked||p.dodgeTimer>recoveryWindow||c.mode!==mode&&c.mode)c.blocked=held;
    c.mode=mode;c.w=p.weapon;c.run=0;c.distance=0;c.open=false;
-   if(changed||locked||p.dodgeTimer>.08)c.tap=0;
+   if(changed||locked||p.dodgeTimer>recoveryWindow)c.tap=0;
    cancelDraw(p);
  }
  if(!held)c.blocked=false;
@@ -135,6 +138,14 @@ function intent(g,p,input,dt,mx,mz,mode,locked){
  const ready=!(p.atkCd>0||p.dodgeTimer>0);
  if(pressed){c.open=running;c.run=0;}
  if(mode==='charge'){
+   // A drawn weapon commits on release. Keep that input through the
+   // last frames of recovery, without charging further or firing early.
+   if(c.release){
+     const queued=c.release;
+     queued.left-=dt;
+     if(pressed||queued.left< -1e-6||p.combatPose?.skill&&p.combatPose.remaining>0)c.release=null;
+     else if(ready){c.release=null;return {charge:queued.charge,running:false}}
+   }
    if(pressed&&!(p.dodgeTimer>0)){
      p.attackHeld=true;p.holdT=0;
    }
@@ -150,7 +161,10 @@ function intent(g,p,input,dt,mx,mz,mode,locked){
      const charge=p.charging?p.chargeAmt:0;
      cancelDraw(p);
      if(ready)return {charge,running:!charge&&c.open&&p.onGround&&hypot(mx,mz)>.65};
-     if(charge)c.tap=0;
+     // Transfer ownership from the press buffer, including for a short
+     // tap that began too early but ended in the same recovery window.
+     c.tap=0;
+     if(p.atkCd>0&&p.atkCd<=recoveryWindow)c.release={charge,left:bufferLifetime};
    }
    if(buffered&&ready)return {running:false};
    return null;

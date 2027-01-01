@@ -4922,3 +4922,8 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-01 · 2.531.0-loft
 - The live return trip exposed an awning covering both characters. Set the striped roof back and cleared the middle bay. Rook stands beside the rider at the same boarding point. Checked ordinary and express returns on disposable saves.
+
+## 2027-01-01 · 2.532.0-crossings
+- Optional paths show the landmark, the next action and eligible classes at the interaction key. Step away to shoot the rope, walk to the ladder and ring the bell. The prompt says when to walk or hold still without asking for another press.
+- Open landings have room for the player. The ore sling and winch clear the canyon camera. The nearer usable action wins at the kiln and at the far end of a crossing. The second route to Sun and Moon follows the actual floor.
+- Verified the ten round trips, shared caches, a local two-client crossing, starter and hybrid input checks, loss of sight and interrupted casts. 178 selected scripts passed. Muted assisted checks only. Existing training, progression, story gates and rewards stay in place.

@@ -8,6 +8,27 @@ const paint=new T.MeshStandardMaterial({roughness:.88,flatShading:true});
 const bright=new T.MeshBasicMaterial({toneMapped:false});
 const night='#272b43',birch='#efd4a1',gold='#e9a655',wood='#784638',blue='#3c6a77',fire='#ff853b';
 let active,land,live,batches;
+// Static instances share draw calls. Record the tower as one cutaway and
+// the long sling in short spans, restoring each installed matrix verbatim.
+let cover;
+const zero=new T.Matrix4().makeScale(0,0,0);
+function cutaway(x,z,w,d,base,top,pad){
+ cover={x,z,w,d,base,top,pad,hidden:false,parts:[]};
+ land.cutaways.push(cover);
+}
+function revealRoute(g){
+ if(!land.cutaways?.length)return;
+ const mode=window.__BF_META?.()?.camMode;
+ for(const q of land.cutaways){
+  const hide=!!window.BFCameraOcclusion?.blocks(g,q,q.base,q.top,mode,q.pad);
+  if(hide===q.hidden)continue;
+  for(const p of q.parts){
+   if(!p.matrix){p.matrix=new T.Matrix4();p.mesh.getMatrixAt(p.index,p.matrix)}
+   p.mesh.setMatrixAt(p.index,hide?zero:p.matrix);p.mesh.instanceMatrix.needsUpdate=true;
+  }
+  q.hidden=hide;
+ }
+}
 function emit(shape,c,x,y,z,w,h,b,a=0,tilt=0,glow=false,align){
  const k=shape+Number(glow);
  let batch=batches[k];
@@ -18,6 +39,7 @@ function emit(shape,c,x,y,z,w,h,b,a=0,tilt=0,glow=false,align){
  if(batch.count>=batch.instanceMatrix.count)return;
  at.position.set(x,y,z);at.scale.set(w,h,b);
  if(align)at.quaternion.setFromUnitVectors(up,align);else at.rotation.set(0,a,tilt,'YXZ');
+ if(cover)cover.parts.push({mesh:batch,index:batch.count});
  at.updateMatrix();batch.setMatrixAt(batch.count,at.matrix);batch.setColorAt(batch.count++,color.set(c));
 }
 function box(...args){emit('box',...args)}
@@ -274,7 +296,11 @@ function scenery(r){
  if(r.timber.length)bridges(r);
  for(const f of r.fixtures){
   const {x,y,z,w,d,h,kind}=f;
-  if(!w){if(kind!=='orrery')tower(f);continue}
+  if(!w){
+   if(kind==='winch'&&r.i===2)cutaway(x,z,228*f.size,205*f.size,y,y+700*f.size,14);
+   if(kind!=='orrery')tower(f);
+   cover=null;continue;
+  }
   if(kind==='pond'){
    box('#388389',x,1,z,w,3,d);
    for(let j=0;j<19;j++)box('#95d4ba',x+sin(j*8)*145,3,z+cos(j*5)*88,10+j%3*17,1.5,2);
@@ -329,7 +355,12 @@ function scenery(r){
    let last;
    for(let i=0;i<=28;i++){
     const u=i/28,p=[a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+105+q.arch*sin(u*PI),a.z+(b.z-a.z)*u];
-    if(last)line('#513934',...last,...p,5);last=p;
+    if(last){
+     if(r.i===2)cutaway((last[0]+p[0])/2,(last[2]+p[2])/2,Math.abs(last[0]-p[0])+6,
+      Math.abs(last[2]-p[2])+6,Math.min(last[1],p[1])-16,Math.max(last[1],p[1])+16,18);
+     line('#513934',...last,...p,5);cover=null;
+    }
+    last=p;
    }
   }
  }
@@ -491,12 +522,13 @@ export function paintJourney(scene,g,t){
  land.group.visible=!!identity;live.group.visible=!!r||hub||g.legendState?.scene===g.enemies;
  if(identity!==active){
   land.surfaces?.dispose();
-  active=identity;batches=land;for(const m of land.group.children)m.count=0;
+  active=identity;batches=land;land.cutaways=[];for(const m of land.group.children)m.count=0;
   if(r)scenery(r);
   if(site)furnish421(site);
   update(land);
   land.surfaces=stabilizeWorld(land.group)
  }
+ if(r)revealRoute(g);
  if(!live.group.visible)return;
  batches=live;for(const m of live.group.children)m.count=0;
  if(r)motion(r,g,t);

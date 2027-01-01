@@ -132,9 +132,13 @@ function interaction(g,m,api){
   },64);
  }
  if(q.kind==='pair')return action(q,'Read the paired stones',()=>api.say(q.title,'Stand on both stones together or dash between them before the first fades.',q.color));
- if(q.kind==='falls')return action({...q,z:q.z+68},w.rung>t?'Step through the water':'Sound the hidden bell',()=>{
-  w.rung=g.time+6;api.say(q.title,'Slip through the water while the bell rings.',q.color)
- });
+ if(q.kind==='falls'){
+  const bell=action({...q,z:q.z+68},'Sound the hidden bell',()=>{
+   w.rung=g.time+6;api.say(q.title,'Slip through the water while the bell rings.',q.color)
+  });
+  if(bell&&w.rung>t)bell.trail={prompt:'Walk through the waterfall now',move:true};
+  return bell;
+ }
  if(q.kind==='duel'&&!w.foe)return action(q,'Challenge '+q.title,()=>{w.foe=api.duel(q);api.say(q.title,q.story,q.color)});
 }
 root.BFWild={make,tick,weather,interaction};

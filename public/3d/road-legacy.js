@@ -6,7 +6,7 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const region=['Briar','Hollow Canyon','the Keep','Frostfell','Emberdeep','Storm Coast','Sunspire','Castle Duskmoor'];
 function read(raw){return extras(raw)}
 function book(m){return (m.fieldBook??=root.BFDeeds.read()).road??=read()}
-function award(g,tag,name,note,c='#efcb88'){root.BFAerth?.award(g,tag,name,note,c,.12)}
+function award(g,tag,name,note,c='#efcb88',current){root.BFAerth?.award(g,tag,name,note,c,.12,current)}
 function eligible(e){
  return !!e&&['grunt','caster'].includes(e.type)&&!e.boss&&!e.elite&&!e.dead&&e.hp>0&&!e.dummy&&!e.practice&&!e.bot&&!e._gilded&&!e._warden&&!e.spec&&!e.immobile&&
  !Object.keys(e).some(k=>/escort|officer|kingAdd|furnaceGate|furnaceOffice|libraryGuard|prisonFoe|canyonAlarm|hydraChain|homeRaid|cliffGuard|keepGuard|canyonGuard|gateGuard|shoreLookout|guardGroup|marchGuard|storyGuard/i.test(k)&&e[k]);
@@ -121,7 +121,7 @@ const colors={warrior:'#ffb25a',ranger:'#77f8af',mage:'#83ddff'};
 // and the original excursion reward. No story flag or door is changed here.
 const otherWays={
  3:['ranger','Release · Lower the ice ladder',[-929,-529,143]],
- 6:['warrior','Break · Topple the sun dial support',[529,-1151,200]]
+ 6:['warrior','Break · Topple the sun dial support',[529,-1151,181]]
 };
 const trained=(id,kind)=>Array.isArray(families[id])&&families[id].includes(kind);
 const point=([x,z,y])=>({x,z,y});
@@ -181,6 +181,7 @@ function routeTick(g,b,m,api){
  const group=sites(r.path);
  for(const [i,v] of group.entries()){
   v.allowed=trained(m.classId,v.kind);
+  if(v.inspect&&(v.allowed||v.opened||!valid(g.p,v,api)))v.inspect=false;
   if(api.guest){sync(g,v,g._roadPacket[i],api);continue}
   if(v.started==null)continue;
   const p=v.by?api.peer(v.by):g.p;
@@ -200,8 +201,25 @@ function routeTick(g,b,m,api){
   if(!api.landing(v.z)||!group.every(s=>api.landing(s.a)))return;
   for(const s of group){s.opened=true;s.openTime=g.time;}
   b.shortcuts|=1<<g.zone;api.spark(v.a,v.color);api.save();
-  award(g,'Passage opened',g._wild.place.title,'The way back is secure. Use the crossing to travel.',v.color);
+  // The local prompt changes immediately, even behind a story caption.
   return;
+ }
+}
+// The key dock normally abbreviates titles at the first dot. A crossing
+// needs the object, the next action and, when relevant, the missing training.
+const actions=[
+ 'Break the orchard wall','Shoot the ladder rope','Awaken the Gaoler’s seal','Awaken the iceway',
+ 'Break the kiln wall','Shoot the rigging','Awaken the sunway','Break the store wall'
+];
+const training={warrior:'Warrior',ranger:'Ranger',mage:'Mage'};
+function guidance(g){
+ const r=g?._road,v=r?.path,p=g?.p;
+ if(!v||r.scene!==g.enemies||p.dead||p.downed||!p.onGround||p.dragonRide)return;
+ for(const q of sites(v)){
+  if(q.started!=null&&!q.by&&q.origin&&gap(p,q.origin)<50)
+   return q.kind==='mage'?'Keep still while the seal lights up':q.kind==='ranger'?'Shooting the rope…':'Striking the stone…';
+  if(q.kind==='ranger'&&q.opened&&g.time-q.openTime<6&&Math.abs(p.y-q.a.y)<46&&gap(p,q.a)>83&&gap(p,q.a)<213)
+   return g.zone===5?'Walk to the loose rigging':'Walk to the lowered ladder';
  }
 }
 function interact(g,api){
@@ -218,22 +236,30 @@ function interact(g,api){
  if(!v)return;
  const q=back?v.z:v.a,dist=gap(q,p);
  if(back&&(Math.abs(p.y-q.y)>46||!api.clear(p,q)))return;
- const make=(label,act)=>({...q,y:q.y+69,label,act});
+ const make=(label,act,prompt=label,note='',move=false)=>({...q,y:q.y+69,label,act,trail:{prompt,note,move,back}});
+ const action=v===r.path?actions[g.zone]:v.kind==='ranger'?'Shoot the ice ladder rope':'Break the sundial support';
  if(v.opened){
   const dest=back?v.a:v.z,name=back?'Return to the road':g._wild.place.title;
   return make('Cross to '+(back?'the main road':name),()=>{
    if(!live(g,v)||!v.opened||p.dead||p.downed||!p.onGround||gap(p,q)>83||Math.abs(p.y-q.y)>46||!api.clear(p,q))return;
    if(g.enemies.some(e=>!e.dead&&e.hp>0&&e.active&&gap(p,e)<250&&Math.abs(p.y-e.y)<80)){
-    award(g,'Crossing','Finish the fight','The crossing is safe after combat.');return;
+    award(g,'Crossing','Finish the fight','The crossing is safe after combat.',v.color,world=>world===g&&live(g,v)&&gap(g.p,q)<100&&g.enemies.some(e=>e.active&&!e.dead&&gap(g.p,e)<250));return;
    }
    if(api.landing(dest))api.go(dest,name);
-  });
+  },back?'Return to the road':'Cross to '+name,back?g._wild.place.title:'Optional trail');
  }
- if(!v.allowed)return make('Inspect · '+v.label,()=>award(g,'Class technique',v.kind[0].toUpperCase()+v.kind.slice(1)+' training required','Return with '+Object.keys(families).filter(k=>trained(k,v.kind)).map(api.className).join(', ')+'.',v.color));
- if(v.kind==='ranger'&&dist<74)return make('Release · Step back for a clear shot',()=>award(g,'Ranger','Step back from the cord','Take a clear shot from several paces away.',v.color));
+ if(!v.allowed){
+  const need=training[v.kind]+' training';
+  const note=v.inspect?Object.keys(families).filter(k=>trained(k,v.kind)).map(api.className).join(' · '):'Requires '+need;
+  return make('Inspect · '+v.label,()=>{v.inspect=!v.inspect},
+   v.inspect?'Close class list':'Check eligible classes',note);
+ }
+ if(v.kind==='ranger'&&dist<74)return make('Release · Step back for a clear shot',()=>{},
+   'Step back for a clear shot','',true);
+ const tip=v.kind==='warrior'?'Two hits to open':v.kind==='ranger'?'Aims automatically':'Stand still until it lights up';
  return make(v.cracked?'Strike the exposed seam':v.label,()=>{
   if(v.allowed)begin(g,v,api,p);
- });
+ },v.cracked?'Strike the crack again':action,v.cracked?'':'Optional · '+tip);
 }
 // Each path is a sequence of reachable runes, followed by a physical crossing.
 // Attack styles plus secondary weapon disciplines. Exploration never depends on the equipped item.
@@ -362,6 +388,6 @@ function fieldNotes(d,node,b,m,api){
   node(art,'p','All paths reach the same page. You can also use the handwheel and lever or the crawl space.');
  }
 }
-root.BFRoad={read,book,tick,hall,open,interact,partyTick,peerBegin,wire,receive,sites,otherWays,families,techniques,crossings,paths,mark,friends,greet,petWin};
+root.BFRoad={read,book,tick,hall,open,interact,guidance,partyTick,peerBegin,wire,receive,sites,otherWays,families,techniques,crossings,paths,mark,friends,greet,petWin};
 if(typeof module!=='undefined')module.exports=root.BFRoad;
 })(globalThis);

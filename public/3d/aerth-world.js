@@ -44,6 +44,16 @@ function waymark(g,v,q,t){
  if(Math.hypot(x-g.p.x,z-g.p.z)>1230)return;
  const u=v.opened?back||still||v.openTime==null?1:clamp((g.time-v.openTime)/.72):0;
  const drop=u*u,flint='#474452',rim='#d59b54',pale='#ffe2a4',dark='#2b2530';
+ // Leave a clear landing. A pair of flush brass chevrons marks the
+ // return, not a duplicate solid wall, ladder or stone around the rider.
+ if(back){
+  for(const s of [-1,1]){
+   for(const offset of [-18,-5])line(wood,pale,x+s*19,y+2,z+offset,x,y+2,z+offset+11,3);
+   dab(wood,dark,x+s*37,y+5,z,6,5,12);
+   dab(glint,c,x+s*37,y+11,z,4,3,7);
+  }
+  return;
+ }
  if(v.kind==='warrior'){
   // The braces fall toward the trail, the two wedges kick out to the sides.
   const split=(v.cracked?4:0)+drop*25;
@@ -85,19 +95,20 @@ function waymark(g,v,q,t){
     line(wood,'#e4b676',m.x+dx*max(0,k-.26),m.y+39+26*k,m.z+dz*max(0,k-.26),m.x+dx*k,m.y+44+26*k,m.z+dz*k,1.6);
    }
   }
-  for(const s of [-1,1])line(wood,'#d6c190',x+s*14,y+95,z-7,x+s*14,y+83-drop*77,z-7,2);
-  for(let j=0;j<7;j++)dab(wood,j%2?'#be9351':'#83562e',x,y+88-j*(1.8+11.2*drop),z-7,17,2.2,3);
+  const toe=z-7-42*drop;
+  for(const s of [-1,1])line(wood,'#d6c190',x+s*14,y+95,z-7,x+s*14,y+83-drop*77,toe,2);
+  for(let j=0;j<7;j++)dab(wood,j%2?'#be9351':'#83562e',x,y+88-j*(1.8+11.2*drop),z-7-(j+1)*6*drop,17,2.2,3);
  }else{
   const lift=clamp(u*3);
   dab(round,flint,x,y+5,z,35,5,35);
   dab(round,rim,x,y+11,z,29,2,29);
   // Three split glyphs join one at a time as the channel completes.
   for(let j=-1;j<=1;j++){
-   const a=j*.27,l=v.opened?1:clamp(v.phase*3-j-1),X=x+j*18,h=j?42:59;
+   const a=j*.27,l=v.opened?1:clamp(v.phase*3-j-1),X=x+j*(18+23*lift),h=j?42:59-54*lift;
    dab(wood,'#34455a',X,y+12+h/2,z,8,h/2,8,-a);
-   dab(wood,dark,X+j*4,y+14+h*.55,z+9,5,16,1.6,-a);
-   for(const s of [-1,1])dab(l?glint:wood,l?c:'#c4ada0',X+j*4+s*(1-l)*2,y+14+h*.55+s*(9-l*3),z+11,2,6,2,-a);
-   if(j===0)dab(lift?glint:stone,lift?c:dark,x,y+73+lift*7,z,9,12,8,0,t);
+   dab(wood,dark,X+j*4,y+14+h*.55,z+9,5,min(16,h*.4),1.6,-a);
+   if(j||lift<.8)for(const s of [-1,1])dab(l?glint:wood,l?c:'#c4ada0',X+j*4+s*(1-l)*2,y+14+h*.55+s*(9-l*3),z+11,2,6,2,-a);
+   if(j===0)dab(lift?glint:stone,lift?c:dark,x,y+73-58*lift,z-29*lift,9,12-5*lift,8,0,t);
    if(v.opened){
     const h=clamp(u*3-j-1);
     dab(wood,'#344e69',x,y+2+h*(j+2)*6,z-52-j*20,22,3,9);
@@ -107,7 +118,7 @@ function waymark(g,v,q,t){
  }
  if(v.opened){
   for(const s of [-1,1])line(wood,pale,x+s*11,y+4,z+35,x,y+4,z+22,1.6);
-  for(let j=0;j<5;j++)dab(glint,c,x+sin(t+j*3)*18,y+14+(t*22+j*15)%70,z+cos(j*3)*16,1.8,3,1.8);
+  for(let j=0;j<5;j++)dab(glint,c,x+sin(t+j*3)*29,y+14+(t*22+j*15)%70,z-27+cos(j*3)*12,1.8,3,1.8);
  }
 }
 function spark(c,x,y,z,r){

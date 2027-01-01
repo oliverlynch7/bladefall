@@ -31,20 +31,49 @@ for(const [cid,skills] of Object.entries(expected))for(const zone of [0,1,2])for
 }
 {
  const {api,p,g,v,tick,use}=scene(1,'pirate');
- p.x=v.a.x+24;assert.match(R.interact(g,api).label,/Step back/);use();tick(1);assert(!v.opened);
+ p.x=v.a.x+24;assert.equal(R.interact(g,api).trail.move,true);assert.match(R.interact(g,api).label,/Step back/);use();tick(1);assert(!v.opened);
  p.x+=81;api.clear=()=>false;assert(!R.interact(g,api));
  api.clear=()=>true;use();api.clear=()=>false;tick(1);assert(!v.opened);
- api.clear=()=>true;use();tick(1);assert(v.opened);
+ api.clear=()=>true;
+ assert.match(R.interact(g,api).trail.prompt,/Shoot the ladder rope/);
+ use();tick(1);assert(v.opened);
+ assert.equal(R.guidance(g),'Walk to the lowered ladder');
+ p.x=v.a.x+45;assert.equal(R.guidance(g),undefined);
+ assert.equal(R.interact(g,api).trail.prompt,'Cross to Found');
+ use();assert.equal(R.interact(g,api).trail.back,true);
+ use();p.x=v.a.x+120;tick(7);assert.equal(R.guidance(g),undefined);
+}
+{
+ const {api,p,g,v,tick,use,m}=scene(0,'mage');
+ const hint=()=>R.interact(g,api).trail;
+ assert.equal(hint().note,'Requires Warrior training');
+ use();tick();assert.match(hint().note,/paladin/);assert.doesNotMatch(hint().note,/warlock/);
+ assert(!v.opened);p.x+=90;tick();p.x-=90;tick();assert.equal(hint().prompt,'Check eligible classes');
+ m.classId='paladin';tick();assert.match(hint().prompt,/orchard wall/);
+ use();tick(1);assert.match(hint().prompt,/again/);assert(!v.opened);
+}
+// The spring asks for movement while ringing. Missing the window must
+// bring the bell back without changing the excursion's discovery state.
+{
+ const wild=require('../public/3d/excursions.js');
+ const {g,p,api}=scene(1,'ranger');
+ Object.assign(g._wild,{zone:1,area:0,folk:[],home:{x:20,z:10},
+   place:{x:p.x,z:p.z-68,y:p.y,kind:'falls'}});
+ api.say=()=>{};
+ const bell=()=>wild.interaction(g,{},api);
+ bell().act();assert.equal(bell().trail.move,true);
+ g.time+=6;assert(!bell().trail);assert(!g._wild.found);
+ assert.equal(bell().label,'Sound the hidden bell');
 }
 for(const action of ['walk','jump','change','die','obstruct']){
- const {p,v,tick,use,m,api}=scene(2,'healer');
- use();tick(.7);assert(v.phase>.3&&!v.opened);
+ const {g,p,v,tick,use,m,api}=scene(2,'healer');
+ use();tick(.7);assert(v.phase>.3&&!v.opened);assert.match(R.guidance(g),/Keep still/);
  if(action==='walk')p.z+=12;
  if(action==='jump')p.onGround=false;
  if(action==='change')m.classId='warrior';
  if(action==='die')p.dead=true;
  if(action==='obstruct')api.clear=()=>false;
- tick(1);assert.equal(v.phase,0);assert(!v.opened);
+ tick(1);assert.equal(v.phase,0);assert(!v.opened);assert.equal(R.guidance(g),undefined);
 }
 for(const zone of [3,6]){
  const {g,p,v,tick,use,api}=scene(zone,zone===3?'ranger':'monk');

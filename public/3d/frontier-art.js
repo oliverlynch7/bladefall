@@ -177,7 +177,26 @@ export function buildKingdom(r){
  const edge=tile,planks=['#946043','#88583c','#a7754f','#99694c'],tiles=['#929899','#71878c','#8e9291','#809098','#7e8c90'];
  function floor(q,o){
   const {x,z,w,d,h=0,surface:k}=o,plank=k==='planks'||k==='pier',b=kit(q);
-  if(k==='stair'){b.box(chalk,x,h-7,z,w,14,d,0,'flagstone');return}
+  if(k==='stair'){
+   // Measure the face from the same two landings as collision. Offset the
+   // slab along its normal so the *top* ends flush with both landings.
+   const [[end,top],[start,base]]=o.deckProfile;
+   const slope=(top-base)/(end-start),scale=Math.hypot(1,slope),pitch=Math.atan(slope);
+   const along=o.across,mid=base+((along?x:z)-start)*slope;
+   const face=(c,t,height,len,thick,width,side,finish)=>{
+    const a=t-height*slope/scale;
+    b.part('box',finish,c,x+(along?a:side),mid+t*slope+height/scale,z+(along?side:a),
+     along?len*scale:width,thick,along?width:len*scale,along?0:-pitch,0,along?pitch:0);
+   };
+   b.box(slate,x,mid*.5-10,z,w-.6,mid+1,d-.6);
+   face(chalk,0,-7,24,14,116,0,'flagstone');
+   face(stone,-11.5,.14,.88,.26,99,0,'masonry');
+   for(const s of [-1,1]){
+    face(slate,0,.66,24,1.34,9,53*s,'masonry');
+    face(copper,0,1.53,21,.48,2.4,53*s,'metal');
+   }
+   return;
+  }
   b.box(plank?oak:slate,x,h-16,z,w-.5,26,d-.5);
   const nx=plank?1:Math.ceil(w/49),nz=Math.ceil(d/(plank?17:39)),tw=w/nx,td=d/nz;
   const pal=plank?planks:tiles;
@@ -335,10 +354,6 @@ export function buildKingdom(r){
     function link(f){return [x+(across?(f/3-.5)*(w-10):s*(w/2-6)),116-(f%1)*13,z+(across?s*(d/2-6):(f/3-.5)*(d-10))]}
     rope('#c6a673',link(j),link(j+.5),2.6);rope('#a88558',link(j+.5),link(j+1),2.6);
    }
-  }else if(k==='stair'){
-   const along=w<d;
-   box('#566371',x,o.h*.5-6,z,w-1,o.h,d-1);
-   box(copper,x,o.h+.67,z,along?3:w-3,.8,along?d-3:3);
   }
  }
  for(const s of [-1,1]){
@@ -429,7 +444,19 @@ export function buildKingdom(r){
  box(wood,494,200,-435,149,11,14);
  const gate=node(group,494,120,-471);
  for(let i=-4;i<=4;i++)kit(gate).box(iron,i*14,0,0,10,148,12);
- const ferry=node(group,0,4,-1905);kit(ferry).ship(0,0,0,120,184,true);kit(ferry).lamp(0,3,56,1.6,ice);
+ // Moor the ship outside the north wall of the playable court. The
+ // lanterns frame the boarding spot and leave the actual approach open.
+ const ferry=node(group,0,0,-2061);ferry.name='Lantern ferry';
+ const boat=kit(ferry);
+ boat.ship(0,0,0,120,184,true);boat.lamp(0,4,56,1.6,ice);
+ for(const s of [-1,1]){
+  boat.post(wood,s*57,13,116,11,46,'wood');
+  boat.post(copper,s*57,30,116,12,4);
+  boat.lamp(s*57,36,116,1.22,ice);
+  boat.rope(chalk,[s*57,27,116],[s*26,12,82],2.5);
+ }
+ boat.box(oak,0,-3,97,53,6,27,0,'wood');
+ for(let j=0;j<5;j++)boat.box(wood,0,.38,86+5*j,52,1,4.6,0,'wood');
  const hulls=r.barges.map(b=>{const q=node();const t=kit(q);q.rotation.y=PI/2;t.ship(0,0,0,110,152);
   t.post(wood,0,23,-37,7,56);t.flag(0,52,-37,silk,32,46);t.lamp(0,0,42,.94);return q});
  const warning=node(group,125,0,-857);

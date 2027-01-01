@@ -43,12 +43,20 @@ function build(g,m,api){
  high(468,-345,324,330);
  for(const x of [-134,134]){block(x,413,32,32,185,'bollard');block(x,203,40,40,256,'spire')}
  for(const [x,z,h] of [[-618,341,212],[389,305,220],[573,99,175],[574,-444,288],[372,-233,193]])block(x,z,40,40,h,'spire');
- // Stone steps are always present, including while water recedes. Their
- // upper landings connect to *both* halves of the rooftop circuit.
- for(let i=1;i<12;i++){
-  high(318-i*24,-375,24,116,'stair',96-i*8);
-  high(-514,96-i*24,116,24,'stair',96-i*8);
+ // Two stone slipways on the original stair footprints. Retain the individual
+ // masonry blocks for cover and the fallback renderer. A shared profile keeps
+ // feet on one plane all the way from the roof to the street in either direction.
+ function slipway(across,upper,center){
+  const run=264,width=116,profile=[[upper,96],[upper-run,0]];
+  for(let i=0;i<11;i++){
+   const along=upper-12-i*24;
+   const o=across?high(along,center,24,width,'stair',88-i*8):high(center,along,width,24,'stair',88-i*8);
+   Object.assign(o,{deckProfile:profile,across,marketSlope:true});
+  }
  }
+ slipway(true,306,-375);
+ slipway(false,84,-514);
+ root.BFWalkGrades?.build(g);
  low(0,-257,1420,814);
  block(-215,-278,164,174,430,'tower');
  for(const x of [-381,381])block(x,-578,132,118,245,'house');
@@ -95,14 +103,104 @@ function openStreets(g,api){
   r.admiral=hookFoe(g,api,true);
  }
 }
+// A bearing to the wheel from the landing cuts straight across open water.
+// Use roof corners, the two landings and the streets revealed by the tide.
+// Arches are a player choice until the bell or the collapse gives a clue.
+const highBends=[[0,795],[0,443],[0,288],[-219,298],[-515,295],[-514,130],[244,245],[468,238],[468,-336]];
+const streetBends=[[-514,-217],[-514,-406],[-107,-412],[-51,-141],[16,-375],[16,-600],[125,-696]];
+const span=(a,b)=>hypot(a.x-b.x,a.z-b.z);
+function clearWalk(r,a,b){
+ const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(span(a,b)/7);
+ if(!n)return true;
+ let h=a.y,prior;
+ for(let i=1;i<=n;i++){
+  const x=a.x+dx*i/n,z=a.z+dz*i/n;
+  if(r.posts.some(o=>abs(x-o.x)<o.w/2+21&&abs(z-o.z)<o.d/2+21))return false;
+  let y=-Infinity;
+  const deck=r.walks.find(o=>abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2);
+  if(deck){
+   if(!deck.marketSlope)y=deck.h;
+   else if(r.lower)y=root.BFWalkGrades.top(deck,x,z);
+  }else if(r.lower&&r.streets.some(o=>o!==r.arches[0]&&abs(x-o.x)<=o.w/2&&abs(z-o.z)<=o.d/2))y=0;
+  // A diagonal shortcut off the last tread still makes the player fall.
+  // Insist that the route crosses the end, never the side, of each slope.
+  const ramp=deck?.marketSlope?deck:null;
+  if(i>1&&!!prior!==!!ramp){
+   const o=ramp||prior,[[high],[low]]=o.deckProfile;
+   const outside=o.across?x-(ramp?dx/n:0):z-(ramp?dz/n:0);
+   if(outside>low&&outside<high)return false;
+  }
+  if(!Number.isFinite(y)||abs(h-y)>(i===1?5:3.5))return false;
+  h=y;prior=ramp;
+ }
+ return abs(h-b.y)<7;
+}
+function bearings(r,goal){
+ const bends=highBends.map(([x,z])=>point(x,z,96));
+ if(r.lower)bends.push(...streetBends.map(([x,z])=>point(x,z)));
+ if(r.state.won||r.broken||r.rang)bends.push(point(125,-1057));
+ if(r.state.won)bends.push(point(0,-1240),point(0,-1730),point(338,-1710),point(-338,-1710));
+ const open=bends.map(q=>({...q,left:Infinity})),plan=[];
+ open.push({...goal,left:0});
+ // Distances to this fixed stop only change when the objective changes.
+ while(open.length){
+  open.sort((a,b)=>b.left-a.left);
+  const q=open.pop();if(!Number.isFinite(q.left))break;
+  plan.push(q);
+  for(const n of open){
+   const cost=span(q,n)+q.left;
+   if(cost<n.left&&clearWalk(r,q,n))n.left=cost;
+  }
+ }
+ return plan;
+}
+function target(g){
+ const r=g.frontier,s=r.state,p=g.p;
+ let goal,label;
+ if(s.won){
+  if(!r.admiral||p.z>=-740)return null;
+  goal=home;label='Lantern ferry';
+ }else if(r.guard&&!r.guard.dead){
+  if(span(p,r.guard)<365)return null;
+  goal=point(0,297,96);label='Chain Warden';
+ }else if(!s.drained){
+  goal=drum;label='East sluice';
+ }else if(!r.lower||p.z<=-1050)return null;
+ else if(r.rang||r.broken){goal=point(125,-1100);label='East arch'}
+ else {
+  if(p.z< -663)return null;
+  goal=point(0,-700);label='Twin arches';
+ }
+ if(span(p,goal)<36)return null;
+ let route=r.route;
+ if(route?.label!==label)route=r.route={label,plan:bearings(r,goal)};
+ if(route.from&&span(p,route.from)<8&&abs(p.y-route.from.y)<5)return route.next;
+ if(p.onGround===false)return route.next||null;
+ let best=null,cost=Infinity;
+ for(const q of route.plan){
+  if(q.left>=cost)break;
+  const d=span(p,q),len=d+q.left;
+  // Prefer the farther bend on almost identical paths to avoid pointing
+  // back to a corner the character has already started rounding.
+  if((q.left&&d<17)||len>=cost-12||!clearWalk(r,p,q))continue;
+  best=q;cost=len;
+ }
+ route.from=point(p.x,p.z,p.y);
+ route.next=best?{x:best.x,z:best.z,y:best.y,navLabel:label}:null;
+ return route.next;
+}
 function objective(g){
  const r=g.frontier,s=r.state;
- if(s.won)return ['Take the lantern ferry home',g.p.z<-740?'Find the ship at the north quay':'Ring the bell at the south landing'];
- if(r.guard&&!r.guard.dead)return ['Defeat the Chain Warden','Bait his hook into a stone post'];
+ if(s.won){
+  if(!r.admiral)return ['Explore the Drowned Kingdom','Return by the north ferry or the south bell'];
+  return g.p.z<-740?['Return to Bellbridge','Board the lantern ferry at the north quay']:['Return to Bellbridge','Ring the bell at the south landing'];
+ }
+ if(r.guard&&!r.guard.dead)return ['Defeat the Chain Warden','Dodge his hook or hide behind a stone post'];
  if(!s.drained)return ['Open the east sluice',s.ringer?'The bell ringer is safe':'Optional · Cut the skiff loose to the west'];
- if(!r.lower)return ['Watch the water fall','Follow the steps down'];
- if(g.p.z>-600)return ['Cross the sunken market',s.ringer?'Find the twin arches north of the belfry':'Optional · Save the bell ringer on the west roof'];
- if(g.p.z>-1050)return ['Cross the twin arches',r.broken?'Take the eastern vault':r.rang?'Two bells · East is safe':'Watch for falling stone'];
+ if(!r.lower)return ['Watch the water fall','Wait for the street to clear'];
+ if(g.p.y>70)return ['Reach the sunken market',g.p.z>440?'Cross the roofs to either stone slope':'Follow the stone slope down'];
+ if(g.p.z>-600)return ['Cross the sunken market',s.ringer?'Find the twin arches north of the bell tower':'Optional · Save the bell ringer on the west roof'];
+ if(g.p.z>-1050)return ['Cross the twin arches',r.broken?'Take the east arch':r.rang?'Two bells · East is safe':'Watch for falling stone'];
  return ['Defeat Admiral Voss','Dodge the iron hook or ride a barge'];
 }
 function tasks(g){
@@ -130,13 +228,13 @@ function interact(g,api){
   (!s.ringer&&choice(skiff,'Cut the bell ringer’s boat loose',()=>{
    if(s.ringer)return;
    s.ringer=true;r.castoff=r.clock;api.save();
-   api.tell('Two bells means take the eastern arch. I’ll warn you.','Nessa · Bell ringer');
+   api.tell(s.won?'Thank you! I can sail home now.':'Two bells mean take the east arch. I’ll warn you.','Nessa · Bell ringer');
   },105))||
   (!s.drained&&choice(drum,r.guard&&!r.guard.dead?'Sluice locked · Defeat the Chain Warden':'Turn the sluice wheel',()=>{
    if(s.drained||r.guard&&!r.guard.dead)return;
-   s.drained=true;r.drain=3.2;api.save();api.sound('wallbreak');api.tell('The market is rising out of the water. Take the stairs down.','The sluice');
+   s.drained=true;r.drain=3.2;api.save();api.sound('wallbreak');api.tell('The water is draining. Take the stone path down to the market.','The sluice');
   },110))||
-  (s.won&&choice(home,'Lantern ferry · Return to Bellbridge',api.leave,148))||null;
+  (s.won&&choice(home,'Take the ferry to Bellbridge',api.leave,148))||null;
 }
 // Deliberately committed casts. The target bearing locks while the arm winds up.
 // Both cover and the player are tested against the moving hook, never a radius decal.
@@ -220,9 +318,9 @@ function step(g,dt,api){
  else if(p.z>-1050)g.goalPos=r.rang||r.broken?r.arches[1]:r.streets[1];
  else g.goalPos=r.admiral||court;
  if(!r.lower)return;
- if(p.z<-448&&p.z>-1000&&s.ringer&&!r.rang){
+ if(p.z<-448&&p.z>-1000&&s.ringer&&!s.won&&!r.rang){
   r.rang=true;r.echo=.48;api.bell();
-  api.tell('Two bells. Keep to the right of the broken crown.','Nessa · East arch');
+  api.tell('Two bells! Take the east arch. The west one is falling.','Nessa · East arch');
  }
  if(r.echo>0){r.echo-=dt;if(r.echo<=0)api.bell();}
  if(p.z<-684&&p.z>-1040&&!r.broken&&!r.warning&&!s.won){
@@ -234,11 +332,16 @@ function step(g,dt,api){
   if(r.warning<=0){
    r.broken=true;g.segments=g.segments.filter(o=>o!==r.arches[0]);
    g.shake=max(g.shake,6);api.sound('wallbreak');
-   // Never use the failed arch as the void rescue point.
-   if(g.lastSafe?.z<-742&&g.lastSafe.z>-1014)g.lastSafe=point(106,-697);
   }
  }
- if(r.broken)r.falls=min(1.4,r.falls+dt);
+ if(r.broken){
+  r.falls=min(1.4,r.falls+dt);
+  // The normal floor margin can write a checkpoint just off the bank
+  // even after the arch is gone. Keep both approaches on their own side.
+  const q=g.lastSafe;
+  if(q&&q.x<=0&&q.z< -724&&q.z> -1033)
+   g.lastSafe=q.z<=-1014?point(-125,-1055):point(106,-697);
+ }
  if(r.haul){
   const h=r.haul,b=h.hull;
   const rider=p.onGround&&abs(p.y-b.h)<3&&abs(b.x-p.x)<b.w/2+4&&abs(b.z-p.z)<b.d/2+4;
@@ -274,7 +377,7 @@ function fallback(g,box){
   box(e.x+len*e.teleX,e.y+25,e.z+len*e.teleZ,15,28,14,'#ffd684');
  }
 }
-const api={restore,record,eastQuay,build,interact,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
+const api={restore,record,eastQuay,build,interact,target,tasks,cue,objective,step,hookAI,fallback,dock,pier,skiff,drum,home,name};
 root.BFFrontier=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

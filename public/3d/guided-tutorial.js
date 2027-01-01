@@ -400,9 +400,12 @@ function map(g,mode){
  }else if(g.frontier){
   const f=window.BFFrontier;
   marker(f.pier,'#a3e1ff',7);
+  if(g.frontier.state.won)marker(f.home,'#a3e1ff',7);
   if(!g.frontier.state.ringer)marker(f.skiff,'#9af6c1',6,true);
  }
- const objective=mentor||(g.frontier&&g.goalPos)||window.BFPartyNavigation?.target?.(g)||g.portal;
+ const trip=g.frontier?.id==='drowned';
+ const objective=trip?(window.BFFrontier.target(g)||(!g.frontier.state.won&&g.goalPos)):
+  mentor||(g.frontier&&g.goalPos)||window.BFPartyNavigation?.target?.(g)||g.portal;
  // Follow the same bend as the gold arrow. Keep the distant quest target for the Journal.
  const pin=(g.cliffs||g.canyon)&&window.BFExpedition?window.BFExpedition.guide(g,objective):objective;
  marker(pin,mentor?'#6ff1c8':'#ffe047',mentor?9:7,true);

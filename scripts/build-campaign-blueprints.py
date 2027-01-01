@@ -399,6 +399,52 @@ SOUTH_COURT = [('Descent', -400), ('Dungeon', -200), ('Arena', 0),
                ('Gauntlet', 200), ('Sprint', 400), ('Crownfall', 610)]
 
 
+def drowned_plan():
+    """The same two 116-wide approaches serve both directions after drainage."""
+    import subprocess
+    code = """const f=require('./public/3d/frontier.js'),g={p:{},cam:{},walls:[],segments:[],obstacles:[]};
+    const r=f.build(g,{frontier:f.restore()},{spawn(){return {}}});
+    console.log(JSON.stringify([r.walks,r.streets,r.posts]))"""
+    walks, streets, posts = json.loads(subprocess.check_output(['node','-e',code],cwd=ROOT))
+    amber, mint = '#ffcf79', '#83f1d1'
+    page = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 860" font-family="system-ui, sans-serif" fill="#f4f7fb">',
+            '<rect width="990" height="860" fill="#102433"/>',
+            '<text x="42" y="52" font-size="30" font-weight="bold">The Drowned Kingdom</text>',
+            '<text x="42" y="84" font-size="17">Two routes down to the market · North is up</text>']
+    def line(points, color, dash=''):
+        path = ' '.join(f'{x},{z}' for x,z in points)
+        page.append(f'<polyline points="{path}" stroke="{color}" fill="none" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="{dash or "none"}"/>')
+    for x, y, title in [(242, 373, '1    Roofs · Height 96'), (737, 655, '2    Streets · Height 0')]:
+        left = x-204
+        upper = x==242
+        page.append(f'<text x="{left}" y="144" font-size="20" fill="{amber}" font-weight="bold">{title}</text>')
+        page.append(f'<g transform="translate({x} {y}) scale(.235)">')
+        for o in (walks if upper else streets+[a for a in walks if a['surface']=='stair'])+posts:
+            if (upper and o['z'] < -540) or (not upper and o['z'] > 100):
+                continue
+            c = '#e38f80' if 'frontierProp' in o else '#bb985e' if o.get('surface')=='stair' else '#325c72'
+            page.append(f'<rect x="{o["x"]-o["w"]/2}" y="{o["z"]-o["d"]/2}" width="{o["w"]}" height="{o["d"]}" fill="{c}" />')
+        if upper:
+            line([(0,866),(0,297),(264,245),(470,245),(470,-375),(42,-375)],amber)
+            line([(0,297),(-514,297),(-514,-180)],mint,'24 19')
+            notes = ['Enter at the south bell. Defeat the Warden.',
+                     'The wheel on the east roof drains the market.',
+                     'The west roof leads to Nessa. Rescue is optional.',
+                     'Both stone runs descend 96 over 264 units.']
+        else:
+            line([(306,-375),(0,-375),(0,-700),(125,-700),(125,-1055),(0,-1150),(0,-1850)],amber)
+            line([(-514,84),(-514,-408),(-145,-414),(0,-375)],mint,'24 19')
+            line([(-125,-748),(-125,-1006)],'#ff9488','24 19')
+            notes = ['Use either slope after the water drops.',
+                     'The west vault can fall. Preserve the gap.',
+                     'Keep the anchors and moving barges in the court.',
+                     'After Voss, use the north ferry or the south bell.']
+        page.append('</g>')
+        for i, note in enumerate(notes):
+            page.append(f'<text x="{left}" y="{733+i*27}" font-size="16">{note}</text>')
+    (OUT/'drowned-kingdom.svg').write_bytes(('\n'.join(page)+'</svg>\n').encode())
+
+
 def ascent_plan():
     """Separate the two tower circuits so a crossing in plan is never a shortcut."""
     import subprocess
@@ -832,6 +878,9 @@ def approach_plan(capture):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--drowned']:
+        drowned_plan()
+        sys.exit(0)
     if sys.argv[1:2] == ['--ascent']:
         ascent_plan()
         sys.exit(0)
@@ -857,6 +906,7 @@ if __name__ == '__main__':
         approach_plan(sys.argv[2])
         sys.exit(0)
     south_plan()
+    drowned_plan()
     ascent_plan()
     gates_plan()
     hall_plan()

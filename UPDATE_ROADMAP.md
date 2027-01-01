@@ -4898,3 +4898,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - In Bellbridge, open the Journal with J and choose The Drowned Kingdom under Quests. Mark the route or follow the blue road east from the Waystone. Turn right before the bridge and look for two brass lamps. The ferry leaves from this side, even when the bridge is closed.
 - The boat now floats in the channel. Ring the bronze bell where you land to return. The wrecks and rescue boat move with the tide. Cancelling a trip at the Waystone returns you to the same card in Side adventures.
 - Verified both bridge states, a round trip with arrows off and the four Waystone cards in muted browser checks. Tested the drained landing with staged progress. The guards keep their existing strength.
+
+## 2027-01-01 · 2.526.0-lowtide
+- Both paths down to the Drowned Kingdom market are smooth. The gold arrow follows the bridges around the spires and turns with the route as the water drops. Without a warning it stops at the fork so you still choose an arch.
+- Recover on solid ground if the west arch falls. The north ferry now floats beyond the quay. On a return visit, explore without a false alarm about the bridge.
+- A campaign Mage reached the court with earned gear and defeated Admiral Voss in assisted play. Verified both rescue orders, keyboard walks, one fall, and repeat travel with a single first-clear reward. [Route plan](public/design/campaign-geography/drowned-kingdom.svg)

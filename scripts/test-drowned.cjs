@@ -24,6 +24,9 @@ for(const first of [true,false]){
  assert(!g.segments.includes(r.arches[0]));
  assert(g.segments.includes(r.arches[1]));
  assert(g.lastSafe.z>-742);
+ for(const [x,z,expected] of [[-143,-744,-697],[-137,-1018,-1055],[122,-917,-917]]){
+  g.lastSafe={x,z,y:0};tick(.04);assert.equal(g.lastSafe.z,expected);
+ }
  r.admiral.dead=true;tick(2);assert.deepEqual(counts(),[2,1,0]);
  const back=visit({drowned:r.state});assert(back.r.lower);assert(!back.g.boss);back.tick(1);
  assert.deepEqual(back.counts(),[0,0,0]);
@@ -52,6 +55,71 @@ for(const board of [true,false]){
 assert.deepEqual(F.restore({drowned:{won:'yes',ringer:'no'}}),{drowned:{won:false,drained:false,ringer:false}});
 console.log('Drowned Kingdom · rescue orders, sluice, tide, unsafe arch, lantern, cover, anchor and barge checks passed.');
 
+// Follow the indicated heading across real support. Never cut a corner
+// through a column, jump a missing span or teach the vault answer early.
+global.window=global;
+require('../public/3d/walk-grades.js');
+require('../public/3d/party-navigation.js');
+const target=g=>global.BFPartyNavigation.target(g);
+function trace(g,x,z,y,done){
+ const r=g.frontier,p=g.p;
+ Object.assign(p,{x,z,y,onGround:true});r.route=null;
+ const log=[];
+ for(let i=0;i<1500;i++){
+  const q=target(g);
+  if(done(p,q))return;
+  if(!q)break;
+  const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+  if(!log.length||log.at(-1)[2]!==q.x||log.at(-1)[3]!==q.z)log.push([~~p.x,~~p.z,q.x,q.z]);
+  if(d<1)break;
+  p.x+=dx*3.3/d;p.z+=dz*3.3/d;
+  const contains=o=>Math.abs(o.x-p.x)<=o.w/2&&Math.abs(o.z-p.z)<=o.d/2;
+  const deck=r.walks.find(contains),h=deck?BFWalkGrades.top(deck,p.x,p.z):g.segments.some(contains)?0:-Infinity;
+  assert(Math.abs(p.y-h)<4,'Discontinuity '+JSON.stringify(log));p.y=h;
+  assert(!r.posts.some(o=>Math.abs(o.x-p.x)<o.w/2+13&&Math.abs(o.z-p.z)<o.d/2+13),'Post '+JSON.stringify(log));
+ }
+ assert.fail('Stalled '+JSON.stringify([x,z,y,~~p.x,~~p.z,log]));
+}
+const roofs=[[0,866],[0,500],[0,297],[-534,207],[-326,302],[290,262],[472,261],[473,-23],[486,-326]];
+{
+ const {g,r}=visit();
+ assert(!r.lower&&g.segments.length===0);
+ assert.equal(target(g).navLabel,'Chain Warden');
+ r.guard.dead=true;
+ for(const [x,z] of roofs)trace(g,x,z,96,(p,q)=>Math.hypot(p.x-F.drum.x,p.z-F.drum.z)<104);
+}
+{
+ const {g,r}=visit({drowned:{drained:true}});
+ const slopes=r.walks.filter(o=>o.marketSlope);
+ assert.equal(slopes.length,22);
+ for(const o of slopes){
+  for(const offset of [-12,0,12]){
+   const x=o.x+(o.across?offset:0),z=o.z+(o.across?0:offset);
+   const expected=(o.across?x-42:z+180)*96/264;
+   assert(Math.abs(BFWalkGrades.top(o,x,z)-expected)<1e-6);
+  }
+ }
+ for(const [x,z] of roofs)trace(g,x,z,96,(p,q)=>p.z< -663&&Math.abs(p.x)<62&&!q);
+ for(const [x,z] of [[-514,-220],[-384,-393],[-1,-81],[23,-372],[292,-260],[-109,-570]])trace(g,x,z,0,(p,q)=>p.z< -663&&Math.abs(p.x)<62&&!q);
+ trace(g,292,-345,96*(292-42)/264,(p,q)=>p.z< -663&&Math.abs(p.x)<62&&!q);
+ assert.equal(target(g),null);
+ Object.assign(g.p,{x:-129,z:-705});assert.equal(target(g),null);
+ r.rang=true;
+ for(const [x,z] of [[35,-492],[-110,-610],[0,-700],[-514,-229]])trace(g,x,z,0,p=>p.z< -1018);
+ r.state.won=true;
+ for(const [x,z] of [[353,-1332],[-263,-1312],[15,-1184],[-5,-1622]])trace(g,x,z,0,p=>Math.hypot(p.x,p.z+1850)<136);
+}
+
+{
+ const {g,r,tick,move}=visit({drowned:{drained:true,ringer:true,won:true}});
+ assert(!r.guard&&!r.admiral);
+ assert.equal(target(g),null);
+ assert.equal(F.objective(g)[0],'Explore the Drowned Kingdom');
+ move({x:-125,z:-780,y:0});tick(3);
+ assert(!r.rang&&!r.broken&&g.segments.includes(r.arches[0]));
+}
+console.log('Drowned Kingdom · rooftop, market, vault, ferry and return paths passed.');
+
 // Test the same meshes as the browser, including the static instanced hull.
 // A correct interaction radius alone did not catch a ferry buried in turf.
 async function checkMoorings(){
@@ -65,6 +133,10 @@ async function checkMoorings(){
  assert(bounds.min.x>1100&&bounds.max.x<1280,'Keep the ferry between both banks');
  assert(bounds.min.y< -86&&bounds.max.y> -86,'Hull must cross the harbor waterline');
  const {r}=visit(),scene=buildKingdom(r);
+ scene.updateMatrixWorld(true);
+ const north=scene.getObjectByName('Lantern ferry');
+ const ship=new T.Box3().setFromObject(north);
+ assert(ship.max.z<F.home.z-45&&ship.min.y< -13,'The north ferry must float clear of the boarding point');
  const fleet=scene.getObjectByName('Chain Landing vessels'),skiff=scene.getObjectByName('Nessa');
  for(const tide of [81,34,-13]){
   r.water=tide;

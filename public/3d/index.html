@@ -1138,6 +1138,41 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./render-precision.js?v=2432"></script>
 <script src="./aerth.js?v=2505"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
+<style>
+/* The sword and the two figures occupy the center of the final shot. */
+#finalCharge{position:fixed;z-index:90;right:clamp(12px,4vw,86px);top:50%;transform:translateY(-50%);width:min(36vw,408px);box-sizing:border-box;
+ padding:clamp(16px,1.7vw,28px);border:1px solid #c6a266;border-radius:14px;background:linear-gradient(150deg,#2f2647f7,#101526fa 65%);
+ box-shadow:0 13px 46px #080313a3,inset 0 0 0 4px #15162a,inset 0 0 0 5px #a58c5a40;color:#f9edd6;text-align:left;font:500 clamp(15px,1.13vw,18px)/1.4 system-ui}
+#finalCharge strong{display:block;font:700 clamp(22px,1.9vw,31px)/1.14 Georgia;color:#ffdc93}
+#finalCharge [data-charge-copy]{margin:.7em 0 1em;color:#eeeaf6}
+#finalCharge [data-charge-stats]{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums;color:#ffe4aa}
+#finalCharge [data-charge-time]{color:#e9e0fa}
+#finalCharge progress{display:block;width:100%;height:12px;appearance:none;border:0;background:#0b0b15;border-radius:5px;overflow:hidden;margin:7px 0 16px;accent-color:#ffc756}
+#finalCharge progress::-webkit-progress-bar{background:#090916}
+#finalCharge progress::-webkit-progress-value{background:linear-gradient(90deg,#bf762e,#ffe598)}
+#finalCharge [data-beat]{position:relative;height:15px;background:#090916;border:1px solid #827391;border-radius:3px;margin:12px 0 19px}
+#finalCharge [data-beat] i{position:absolute;left:49%;width:38%;inset-block:0;background:#d7a044;box-shadow:inset 0 0 0 1px #ffdf93}
+#finalCharge [data-tick]{position:absolute;top:-5px;bottom:-5px;width:4px;transform:translateX(-50%);background:white;box-shadow:0 0 8px white,0 0 3px #000}
+#finalCharge button{font:700 16px system-ui;box-sizing:border-box;width:100%;padding:12px 6px;cursor:pointer;border:1px solid #dfbf82;border-radius:8px;background:#372f52;color:#fff4ce;touch-action:manipulation}
+#finalCharge button[hidden],#finalCharge [data-beat][hidden]{display:none!important}
+#finalCharge button:hover{border-color:white}
+#finalCharge button:focus-visible{outline:2px solid white;outline-offset:3px}
+#finalCharge button:not(:disabled):is([data-charge-start],.onBeat){background:linear-gradient(#ffe6a3,#e6aa52);color:#2a1923;box-shadow:0 0 20px #e8b65a29}
+#finalCharge [data-charge-skip]{margin-top:9px}
+@media(max-width:740px) and (orientation:portrait){
+ #finalCharge{inset:10px 10px auto;transform:none;width:auto;padding:14px 18px}
+}
+@media(max-height:510px),(max-width:740px){
+ #finalCharge{padding:12px 14px;font-size:14px}
+ #finalCharge strong{font-size:20px}
+ #finalCharge [data-charge-copy]{margin:5px 0 8px}
+ #finalCharge progress,#finalCharge [data-beat]{margin:5px 0 10px}
+ #finalCharge button{padding:8px 4px;font-size:14px}
+}
+@media(max-width:740px) and (orientation:landscape){
+ #finalCharge{width:42vw;right:8px}
+}
+</style>
 </head>
 <body class="adventure-hud">
 <div hidden id="bellWarHud" style="position:fixed;z-index:29;pointer-events:none;left:50%;top:13%;transform:translateX(-50%);padding:10px 47px 10px 21px;background:linear-gradient(115deg,#15172aed,#43222aed);border:1px solid #bf9257;border-radius:6px;color:#ffe6ad;text-align:center;font:700 19px Georgia"><strong></strong><div style="font:600 15px system-ui;color:#ffede0"></div><b style="position:absolute;right:13px;top:16px;font-size:28px">↑</b></div>
@@ -1276,7 +1311,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./castle-gates.js?v=2520"></script>
 <script src="./last-hall.js?v=2521"></script>
 <script src="./long-ascent.js?v=2521"></script>
-<script src="./final-king.js?v=2485"></script>
+<script src="./final-king.js?v=2522"></script>
 <script src="./return-adventures.js?v=2356"></script>
 <script src="./return-visits.js?v=2356"></script>
 <script src="./palace-courtyard.js?v=2517"></script>
@@ -1305,7 +1340,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2521"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2520"></script>
+<script src="./party-navigation.js?v=2522"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2444"></script>
@@ -1365,7 +1400,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.521.0-ascent';
+const VERSION3D='2.522.0-binding';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3445,7 +3480,7 @@ const ZONES=[
   {id:'castle',name:'Castle Duskmoor',icon:'🏯',tier:8,haz:'gloom',mus:'apex_darkdescent',blurb:'The last gate. Ascend the towers, and end the cycle.',
     areas:[{stage:15,name:'The Castle Gates',quests:[{id:'ct1',k:'kill',mob:'siegeknight',n:10,d:'Break 10 Siege Knights'},{id:'ct4',k:'kindle',n:5,d:'Kindle 5 gate-fires'}]},
            {stage:15,name:'The Long Ascent',seed:2,quests:[{id:'ct2',k:'kill',mob:'royalarcanist',n:14,d:'Silence 14 Royal Arcanists'},{id:'ct3',k:'find',d:'Reach the Throne Room'}]}],
-    boss:{stage:16,name:'The Abyss King, Awakened',mus:'apex_darkdescent'}}
+    boss:{stage:16,name:'The Abyss King',mus:'apex_darkdescent'}}
 ];
 const TIERBAND=[1,1,2,2,3,3,4,4];                               // max rarity INDEX (0=common..4=legendary) by zone tier (8 tiers now)
 /* Signature hazards: one per zone, so each zone PLAYS different, not just looks different. */
@@ -3560,7 +3595,7 @@ function zoneTier(){ return (G&&G.zoneTier)||curZone().tier; }
 function rarityCap(bonus){ return Math.min(4,(TIERBAND[zoneTier()-1]||1)+(bonus||0)); }
 function bandedRarity(bonus){ let rid=rollRarity(); const cap=rarityCap(bonus);
   while(RARITY[rid].tier>cap) rid=RORDER[RARITY[rid].tier-1]; return rid; }   // rarity is banded by zone tier: no legendaries in the shallows
-function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.combat(G.boss)?(G.boss.phase===1?"Defeat the half-infused King":"Defeat the fully infused King"):G.boss.akStage==="intro"?"Face the Abyss King":"Break the binding and free the souls"}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLastHall.quest(G)||BFLongAscent.quest(adventureStoryState(),G.ascent?.remote||(G.ascent?BFLongAscent.status(G):undefined))}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFColumn.quest(G)||BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState(),G)}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState(),G)}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState(),G)}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState(),G)}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState(),G.p)}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G),G)}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal at the crank or upper cable':'Reach the north shelter on the Bellbridge road'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
+function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:BFFinalKing.objective(G.boss)}]; if(inLongAscent())return [{id:"la.ascent",k:"story",n:1,d:BFLastHall.quest(G)||BFLongAscent.quest(adventureStoryState(),G.ascent?.remote||(G.ascent?BFLongAscent.status(G):undefined))}]; if(inCastleGates())return [{id:"cg.gates",k:"story",n:1,d:BFColumn.quest(G)||BFCastleGates.quest(adventureStoryState(),G.castleGates?.remote||BFCastleGates.status(G))}]; if(inSkyLibrary())return [{id:"sl.library",k:"story",n:1,d:BFSkyLibrary.quest(adventureStoryState(),G)}]; if(inPalaceCourtyard())return [{id:"pc.courtyard",k:"story",n:1,d:BFPalaceCourtyard.quest(adventureStoryState())}]; if(inThunderCliffs())return [{id:"tc.ascent",k:"story",n:1,d:BFThunderCliffs.quest(adventureStoryState(),G)}]; if(inShipwreck())return [{id:"sc.crossing",k:"story",n:1,d:G.voyage?BFShipCrossing.view(G.voyage).title:BFShipwreckShore.quest(adventureStoryState(),G)}]; if(inGreatFurnace()&&(ai==null||ai===1))return [{id:"gf.furnace",k:"story",n:1,d:BFGreatFurnace.quest(adventureStoryState(),G)}]; if(inIronHalls()&&(ai==null||ai===0))return [{id:"ih.halls",k:"story",n:1,d:BFIronHalls.quest(adventureStoryState(),G)}]; if(inIceCaves()&&(ai==null||ai===1))return [{id:"ic.caves",k:"story",n:1,d:BFIceCaves.quest(adventureStoryState(),G)}]; if(inSnowbound()&&(ai==null||ai===0))return [{id:"ff.peaks",k:"story",n:1,d:BFSnowbound.quest(adventureStoryState(),G.p)}]; if(inPrison()&&(ai==null||ai===1))return [{id:"kd.rescue",k:"story",n:1,d:BFPrison.quest(adventureStoryState(),G.prison?.remote||BFPrison.status(G))}]; if(inBrokenWalls()&&(ai==null||ai===0))return [{id:"rk.keep",k:"story",n:1,d:BFBrokenWalls.quest(adventureStoryState(),G.keep?.remote||BFBrokenWalls.status(G),G)}]; if(inLostCanyon()&&(ai==null||ai===1))return [{id:"lc.rescue",k:"story",n:1,d:BFLostCanyon.quest(adventureStoryState(),G)}]; if(inWindingCliffs()&&(ai==null||ai===0))return [{id:"hp.cliffs",k:"story",n:1,d:BFHollowCliffs.quest(adventureStoryState(),G,MP.active&&!MP.isHost?G._cliffGuards:undefined)}]; if(inBlackWoods()&&(ai==null||ai===1))return [{id:'woods.signal',k:'story',n:1,d:!G.storyState?.flags['woods.ready']?'Speak to Lewis at the forest entrance':!G.storyState?.flags['woods.signal']?'Silence the signal at the crank or upper cable':'Reach the north shelter on the Bellbridge road'}]; if(inBriar()&&(ai==null||ai===0))return briarQuest(); if(G&&(G.trial||G.side||G.hub||G.delve)) return [];    // trials, side zones and the delve run on their own objective
   const Z=curZone(); const a=Z.areas[ai==null?G.area:ai]; return (a&&a.quests)?a.quests:[]; }
 // Relevant current-region notes and quest items are checkpointed with the route.
 // Journal defaults to J and N. Only the previous default pair is migrated.
@@ -3644,7 +3679,7 @@ function briarReceive(request,actor,position){
  const gripBusy=inSkyLibrary()&&request?.event?.type==='world'&&request.event.key==='sl.display.grip'&&G.library.gripOwner&&G.library.gripOwner!==actor;
  const winchBusy=inPrison()&&request?.event?.type==='world'&&request.event.key==='kd.lift.winch'&&G.prison.winch.owner&&G.prison.winch.owner!==actor;
  const millBusy=inBriar()&&['briar.water','briar.mill.reset'].includes(request?.event?.key)&&G.briarMill?.owner&&G.briarMill.owner!==actor;
- const r=gripBusy||winchBusy||millBusy?{changed:false,state:s}:BFStoryAuthority.apply(s,briarBook,request,{epoch:briarEpoch(),world:G,actor,position,alive:!!position&&!position.dead&&!position.downed&&(position.hp==null||position.hp>0),canInteract:actor!==briarId()||mode==='play'||!!backgroundMenuMode||mode==='inspection'&&request?.event?.key==='sc.code.fire'&&BFShipwreckShore.aiming(),npcs:G.storyNpcs||[],objects:briarObjects(),party,canReach:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
+ const r=gripBusy||winchBusy||millBusy?{changed:false,state:s}:BFStoryAuthority.apply(s,briarBook,request,{epoch:briarEpoch(),world:G,actor,position,alive:!!position&&!position.dead&&!position.downed&&(position.hp==null||position.hp>0),canInteract:actor!==briarId()||mode==='play'||!!backgroundMenuMode||mode==='inspection'&&request?.event?.key==='sc.code.fire'&&BFShipwreckShore.aiming(),npcs:G.kingFinal&&request?.event?.type==='open'?BFFinalKing.resumeTargets(G,actor,finalCrew()[0],position,request.event):G.storyNpcs||[],objects:briarObjects(),party,canReach:(p,o)=>BFCampaignInteraction.reachable(G,p,o)});
   if(r.changed){if(inShipwreck()&&request.event.type==='world'&&request.event.key==='sc.hull.release')G.shore.releaseAt=G.shore.clock;if(MP.active&&JSON.stringify(s.quests)!==JSON.stringify(r.state.quests))toast('Shared quest progress updated');journalNoticeSync();for(const [id,n]of Object.entries(r.state.notes))if(JSON.stringify(n)!==JSON.stringify(s.notes[id])){n.part=G.area;n.order=Math.max(r.state.revision,...Object.values(s.notes).map(n=>Number(n.order)||0))+1;}G.storyState=r.state;if(inBriar()&&request.event.type==='world'){if(request.event.key==='briar.water'){BFBriarJourney.grip(G,actor,position);if(actor===briarId())toast(G.briarMill.owner?'Walk to move the crate. '+controlHint('interact')+' releases it.':'Crate released.');}if(request.event.key==='briar.mill.reset')BFBriarJourney.reset(G,actor);}if(inSkyLibrary()&&request.event.type==='world'&&request.event.key==='sl.display.grip')BFSkyLibrary.grip(G,actor);if(inPrison()&&request.event.type==='world'&&request.event.key==='kd.lift.winch')BFPrison.grip(G,actor,position);briarSync();if(request.event.type==='hunt'){autosaveRun();persist();}if(request.event.type==='world'&&['home.bell.alarm','home.bell.cache'].includes(request.event.key))secureHomeBellProgress();
   if(request.event.type==='world'&&!G.colossusArena&&!/^(?:mc\.screen\.|mc\.shade\.|mc\.crown$)/.test(request.event.key)&&!['sl.display.grip','kd.lift.winch','briar.water','briar.mill.reset','ff.heater','ff.reflect.3','ff.cave','ic.free','ih.workers','ih.handles','ih.cart','gf.gate','gf.transport','gf.evac.call','gf.reverse','gf.horn'].includes(request.event.key)){
    const key=request.event.key,event=briarBook.events[key],notesChanged=JSON.stringify(s.notes)!==JSON.stringify(r.state.notes);
@@ -3760,6 +3795,16 @@ function briarDisconnect(actor){if(inSkyLibrary()&&G.library?.gripOwner===actor)
 function briarInteract(){
  if(G?.rescue&&!G.rescue.escaped)return BFHomeRescue.interact(G,questUpdate)||BFBakery.early(G,briarRequest);
  if(!inBriarStory())return null;const p=G.p,s=adventureStoryState(),yaw=playerAimYaw(p);let best=null,score=Infinity;
+ if(G.kingFinal){
+  const e=G.boss,speaker=BFFinalKing.dialogue(e);
+  if(!speaker||!briarBook)return null;
+  const leader=finalCrew()[0],active=s.conversation;
+  if(!active&&leader!==briarId())return null;
+  const stage=e.akStage;
+  return {x:p.x,y:p.y,z:p.z,button:'TALK',label:speaker.action,act:()=>{
+   if(G.boss===e&&e.akStage===stage)briarRequest('open',{npc:speaker.npc,finalStage:stage});
+  }};
+ }
  const consider=(o,label,act)=>{const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>(o.range||108)||Math.abs((o.y||0)-p.y)>65||!BFCampaignInteraction.reachable(G,p,o))return;if(o.bounds&&(p.x<o.bounds.minX||p.x>o.bounds.maxX||p.z<o.bounds.minZ||p.z>o.bounds.maxZ))return;const k=d-45*Math.max(0,(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1));if(k<score){score=k;best={anchorNpc:(G.storyNpcs||[]).includes(o)?o:null,x:o.x,z:o.z,y:(o.y||0)+BFCampaignObjects.anchor(o),label,act};}};
  if(inBlackWoods()&&G.bellbridgeVisit&&!s.flags['woods.signal']){
   const keeper=G.storyNpcs.find(n=>n.id==='beastkeeper');
@@ -4614,7 +4659,7 @@ function openJournal(focusId){
   _journalCaptured=document.pointerLockElement===canvas;_journalFrom=mode;mode='journal';showGameUI(false);document.getElementById('toast')?.classList.remove('show');for(const k in input)if(typeof input[k]==='boolean')input[k]=false;
   if(document.pointerLockElement)document.exitPointerLock();
   const region=curZone(),campaign=isCampaignAdventure(),state=adventureStoryState(),esc=journalEscape;
-  const main=campaign?(G.area<0?[{title:'Defeat '+region.boss.name,done:!!G.boss?.dead}]:areaQuests().map(q=>({title:q.d,progress:questProgressText(q),done:questDone(q)}))):[];
+  const main=campaign?(G.area<0?[{title:G.kingFinal?BFFinalKing.objective(G.boss):'Defeat '+region.boss.name,done:!!G.boss?.dead}]:areaQuests().map(q=>({title:q.d,progress:questProgressText(q),done:questDone(q)}))):[];
   if(G.frontier){
     const [title,progress]=frontierRules(G).objective(G);
     main.push({title,progress});
@@ -9730,9 +9775,18 @@ function finalCrew(){return campaignParty(true);}
 function finalCommand(actor,c){if(!G?.kingFinal||MP.guest()||!campaignWorldLive()||!campaignActor(actor)||c?.epoch!==briarEpoch()||G.boss.akStage!=='charge')return false;return BFFinalKing.command(G.boss.akCharge,actor,c,finalCrew());}
 function sendFinalCommand(type){const c={type,epoch:briarEpoch(),seq:G.kingFinal.seq=(G.kingFinal.seq||0)+1};if(MP.guest())MP.hostConn?.send({t:'endingCommand',command:c});else finalCommand(briarId(),c);}
 function prepareFinalScene(){if(!G?.kingFinal)return;const e=G.boss;updateBossBar(e);const voidStage=['ian','charge','cut','restored','home'].includes(e.akStage);
- if(voidStage&&!G.kingFinal.void){G.kingFinal.void=true;G.segments=[];G.obstacles=[];G.walls=[];G.deco=[];G.rooms=[];G.pickups=[];G.projectiles=[];G.healpads=[];vplat(0,0,0,1200,1200,{slab:30,checkpoint:true});G.bounds={minX:-600,maxX:600,minZ:-600,maxZ:600};Object.assign(G.p,{x:0,z:180,y:0,vy:0,vx:0,vz:0});G.lastSafe={x:0,z:180,y:0};e.y=-3000;}
+ if(voidStage&&!G.kingFinal.void){G.areaName='The Abyssal Void';G.kingFinal.void=true;G.segments=[];G.obstacles=[];G.walls=[];G.deco=[];G.rooms=[];G.pickups=[];G.projectiles=[];G.healpads=[];vplat(0,0,0,1200,1200,{slab:30,checkpoint:true});G.bounds={minX:-600,maxX:600,minZ:-600,maxZ:600};Object.assign(G.p,{x:0,z:180,y:0,vy:0,vx:0,vz:0});G.lastSafe={x:0,z:180,y:0};e.y=-3000;}
  G.storyNpcs=voidStage?[{id:'ian',name:'Ian',x:0,z:-120,y:0}]:['intro','recognition'].includes(e.akStage)?[{id:'abyss_king',name:'The Abyss King',x:e.x,z:e.z,y:e.y+35}]:[];
- if(voidStage){showGameUI(false);document.getElementById('questbox').classList.add('hide');document.getElementById('stagetag').textContent='The Abyssal Void';}
+ const cinema=voidStage||e.akStage==='collapse'||e.akStage==='plunge';
+ if(cinema){
+  if(!G.kingFinal.cinema)for(const t of worldTexts.splice(0))t.el.remove();
+  G.kingFinal.cinema=true;
+  showGameUI(false);
+ }else if(G.kingFinal.cinema&&mode==='play'){
+  G.kingFinal.cinema=false;
+  showGameUI(true);questUpdate();hudUpdate();
+ }
+ if(voidStage){document.getElementById('questbox').classList.add('hide');document.getElementById('stagetag').textContent='The Abyssal Void';}
  const cue=e.akStage==='plunge'?'legion_procession':e.akStage==='collapse'?'void_arrival':e.akStage==='ian'?'ian_spirit':e.akStage==='charge'?'void_charge':e.akStage==='cut'?'void_cut':['restored','home'].includes(e.akStage)?'restoration':null;
  if(G.kingFinal.music!==e.akStage){G.kingFinal.music=e.akStage;if(cue)musicCue(cue);else musicForScene();}
 }
@@ -9742,7 +9796,7 @@ function syncFinalKingStory(s){const e=G.boss;if(!e?.finalKing)return;let advanc
  if(e.akStage==='recognition'&&s.flags['ak.plunge']){BFFinalKing.beginPlunge(e);advance=true;}
  if(e.akStage==='ian'&&s.flags['ak.charge']){e.akStage='charge';e.akCharge=BFFinalKing.newCharge();advance=true;}
  if(e.akStage==='restored'&&s.flags['ak.home']){e.akStage='home';advance=true;}
- if(advance)s.conversation=null;prepareFinalScene();
+ if(advance){s.conversation=null;G.interact=null;updateInteractPrompt();}prepareFinalScene();
 }
 function finalChargeAction(act,repeat=false){
  if(mode!=='play'||!G?.kingFinal||G.boss?.akStage!=='charge'||!['interact','jump','skill1'].includes(act))return false;
@@ -9757,10 +9811,14 @@ function finalChargeAction(act,repeat=false){
 function finalChargeHud(){let el=document.getElementById('finalCharge');if(!G?.kingFinal||G.boss.akStage!=='charge'){el?.remove();return;}const c=G.boss.akCharge;if(!c)return;if(!MP.guest())c.leader=finalCrew()[0]||null;const leader=c.leader?c.leader===briarId():!MP.guest();
  if(!el){
   el=document.createElement('section');el.id='finalCharge';
-  el.style.cssText='position:fixed;z-index:90;bottom:clamp(12px,12vh,134px);left:50%;transform:translateX(-50%);width:440px;max-width:calc(100vw - 24px);max-height:89vh;overflow:auto;box-sizing:border-box;padding:18px 23px;border:1px solid #bc955d;border-radius:14px;background:linear-gradient(155deg,#2e2548f5,#101021fa 70%);box-shadow:0 10px 50px #0b061a90,inset 0 0 0 4px #20192c;color:#fff0ca;text-align:center;font:15px/1.35 system-ui';
-  el.innerHTML='<strong style="font:700 23px Georgia;color:#ffdf9e">Charge Ian’s Blade</strong><p data-charge-copy></p><progress aria-label="Blade charge" max="60" value="0" style="width:100%;height:12px;accent-color:#ffd483"></progress><div data-beat style="position:relative;height:9px;background:#0a0817;margin:11px 0;border:1px solid #927db2;border-radius:8px"><i style="position:absolute;left:49%;width:38%;height:100%;background:#dbaf6c"></i><i data-tick style="position:absolute;top:-5px;height:19px;width:4px;background:white;box-shadow:0 0 9px white"></i></div><p data-charge-count></p><button data-charge-start>Begin charge</button> <button data-charge-press>Strike</button> <button data-charge-skip>Skip charge</button>';
+  el.setAttribute('aria-labelledby','chargeTitle');
+  el.innerHTML=`<strong id="chargeTitle">Charge Ian’s Blade</strong>
+   <p data-charge-copy></p>
+   <div data-charge-stats><span data-charge-count></span><span data-charge-time></span></div>
+   <progress aria-label="Blade charge" value="0"></progress>
+   <div data-beat aria-hidden="true"><i></i><b data-tick></b></div>
+   <button data-charge-start></button><button data-charge-press></button><button data-charge-skip></button>`;
   document.body.append(el);
-  for(const b of el.querySelectorAll('button'))b.style.cssText='background:#2c2945;color:#fff0ca;border:1px solid #d3ae70;border-radius:7px;padding:11px 18px;margin:3px;font:700 14px system-ui;min-width:140px';
   el.querySelector('[data-charge-start]').onclick=()=>sendFinalCommand('start');
   el.querySelector('[data-charge-skip]').onclick=()=>sendFinalCommand('skip');
   const press=el.querySelector('[data-charge-press]');
@@ -9768,25 +9826,34 @@ function finalChargeHud(){let el=document.getElementById('finalCharge');if(!G?.k
   press.onclick=ev=>{if(ev.detail===0)sendFinalCommand('press')};
   if(document.pointerLockElement)document.exitPointerLock();
  }
- const active=c.state==='charging',pulse=BFFinalKing.pulse(c),beat=el.querySelector('[data-beat]');
+ const active=c.state==='charging',pulse=BFFinalKing.pulse(c)&&c.elapsed-(c.last[briarId()]??-10)>=.4,beat=el.querySelector('[data-beat]');
  beat.hidden=!active;
  if(active)beat.querySelector('[data-tick]').style.left=(100*(c.elapsed%1))+'%';
- el.querySelector('progress').value=c.presses;
- el.querySelector('[data-charge-count]').textContent=c.presses+' / '+c.target+' · '+c.remaining.toFixed(1)+' seconds';
- el.querySelector('[data-charge-copy]').textContent=c.state==='failed'?'Try again. Watch the gold band.':c.state==='ready'?'Strike once in each gold beat for extra power, or tap quickly. Teammates can help.':'Wait for gold, then strike once. Rapid taps also work.';
+ const meter=el.querySelector('progress');
+ meter.max=c.target;meter.value=c.presses;
+ const line=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
+ line(el.querySelector('[data-charge-count]'),c.presses+' / '+c.target);
+ line(el.querySelector('[data-charge-time]'),c.remaining.toFixed(1)+' s');
+ const key=controlHint('jump');
+ const hint=active?'Strike when the white line enters gold, or tap quickly.':
+  c.state==='failed'?'The fight is over. Retry just the charge. Strike once per gold beat for extra power.':
+  'Fill the bar in 10 seconds. Tap '+key+' quickly or strike once per gold beat.'+(MP.active?' Your party can help.':'');
+ line(el.querySelector('[data-charge-copy]'),hint);
  const start=el.querySelector('[data-charge-start]'),press=el.querySelector('[data-charge-press]'),skip=el.querySelector('[data-charge-skip]');
  start.hidden=active||c.state==='won';start.disabled=!leader;
- start.textContent=leader?(c.state==='failed'?'Retry charge':'Begin charge')+' · '+controlHint('interact'):'Waiting for leader';
- press.hidden=!active;press.disabled=!active;press.textContent=(pulse?'Strike now':'Strike')+' · '+controlHint('jump');
- press.style.background=pulse?'#ffcf74':'#2c2945';press.style.color=pulse?'#271327':'#fff0ca';
- skip.textContent='Skip charge · '+controlHint('skill1');skip.hidden=!(c.state==='failed'&&c.failures>=5);skip.disabled=!leader;
+ line(start,leader?(c.state==='failed'?'Retry charge':'Begin charge')+' · '+controlHint('interact'):'Waiting for leader');
+ press.hidden=!active;press.disabled=!active;press.classList.toggle('onBeat',pulse);
+ line(press,(pulse?'Strike now':'Strike')+' · '+key);
+ line(skip,'Skip charge · '+controlHint('skill1'));skip.hidden=!(c.state==='failed'&&c.failures>=5);skip.disabled=!leader;
 }
 
 function completeFinalKing(){if(G.kingFinal.rewarded)return;sealChapter();if(MP.active)MP.completeSurvival();G.kingFinal.rewarded=true;G._winPending=true;const found=BFLegends.clear(meta,7);const D=curDiff();window.BFDeeds?.earn(G,meta,'clear');meta.zoneDone.castle=true;meta.zoneMax=ZONES.length-1;meta['beat'+D.id.charAt(0).toUpperCase()+D.id.slice(1)]=true;meta.bossKills=(meta.bossKills||0)+1;meta.tyrantKills=(meta.tyrantKills||0)+1;meta.totalKills=(meta.totalKills||0)+1;if(G.p.weapon.sch==='mag')meta.magicBossKills=(meta.magicBossKills||0)+1;if(G.p.weapon.cls==='ranged')meta.rangedBossKills=(meta.rangedBossKills||0)+1;const earned=enemyKillXp(G.boss);gainXp(earned);const bonus=awardGold(500+Math.max(1,Math.round(earned*3.5)));meta.hero=snapOf(G.p);meta.bank=null;meta.run=null;persist();checkAchievements();checkCosmetics();SFX.win();showGameUI(false);winScreen(bonus,D);if(found)toast('Legendary relic · '+found.name);}
 function finalKingTick(dt){if(!G?.kingFinal){document.getElementById('finalCharge')?.remove();return false;}const e=G.boss;if(['collapse','ian','charge','cut','restored','home'].includes(e.akStage)&&MP.active)MP.completeSurvival();prepareFinalScene();finalChargeHud();
  if(e.akStage==='home'){completeFinalKing();return true;}
- const dialogue={intro:['abyss_king','ak.king.offer'],recognition:['abyss_king','ak.king.recognize'],ian:['ian','ak.ian.welcome'],restored:['ian','ak.ian.restored']}[e.akStage];
- if(dialogue&&!MP.guest()&&G.kingFinal.auto!==e.akStage&&briarBook){G.kingFinal.auto=e.akStage;finalDialogue(...dialogue);return true;}
+ const dialogue=BFFinalKing.dialogue(e);
+ if(dialogue&&!MP.guest()&&G.kingFinal.auto!==e.akStage&&briarBook&&!G.storyState?.conversation){
+  G.kingFinal.auto=e.akStage;finalDialogue(dialogue.npc,dialogue.line);return true;
+ }
  if(['plunge','collapse','cut','charge'].includes(e.akStage)){
   if(!MP.guest()){
    if(e.akStage==='charge'){BFFinalKing.chargeStep(e.akCharge,dt);if(e.akCharge.state==='won'){e.akStage='cut';e.akClock=8;}}
@@ -9934,7 +10001,7 @@ function drawBruteOrchard(t){
 }
 
 function buildCampaignArena(ctx){
-  const zone=curZone().id;if(zone==='castle'&&isCampaignAdventure()){BFFinalKing.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The King’s Hall';return true;}if(zone==='palace'&&isCampaignAdventure()){BFMarbleGuardian.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Guardian Hall';return true;}if(zone==='abyss'&&isCampaignAdventure()){BFHydra.build({G,plat:vplat,spawn:spawnEnemy,attackDamage:scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Hydra Ledges';return true;}if(zone==='ember'){BFFurnaceColossus.build({G,seg:vseg,plat:vplat,spawn:ctx.mkMonster});BFFurnaceColossus.rig(G);briarPending=null;G._storyEpoch=null;briarEpoch();snapWorldInteractables();document.getElementById('stagetag').textContent='Ember Colossus';return true;}if(zone==='frost'){BFFrostOfficers.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Hollowed Officers';return true;}if(zone==='keep'){BFFallen.build({G,seg:vseg,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Fallen · The Release Hall';return true;}if(zone==='outskirts')return buildBruteOrchard(ctx);if(zone==='hollow'){BFMarksman.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();if(isCampaignAdventure())BFQuarry.install(G);document.getElementById('stagetag').textContent='Hollow Marksman · The Last Crossing';return true;}
+  const zone=curZone().id;if(zone==='castle'&&isCampaignAdventure()){G.areaName='The King’s Hall';BFFinalKing.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The King’s Hall';return true;}if(zone==='palace'&&isCampaignAdventure()){BFMarbleGuardian.build({G,plat:vplat,spawn:ctx.mkMonster});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Guardian Hall';return true;}if(zone==='abyss'&&isCampaignAdventure()){BFHydra.build({G,plat:vplat,spawn:spawnEnemy,attackDamage:scaledEnemyDamage(ENEMY.grunt.dmg,true)*1.8});briarPending=null;G._storyEpoch=null;briarEpoch();document.getElementById('stagetag').textContent='The Hydra Ledges';return true;}if(zone==='ember'){BFFurnaceColossus.build({G,seg:vseg,plat:vplat,spawn:ctx.mkMonster});BFFurnaceColossus.rig(G);briarPending=null;G._storyEpoch=null;briarEpoch();snapWorldInteractables();document.getElementById('stagetag').textContent='Ember Colossus';return true;}if(zone==='frost'){BFFrostOfficers.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Hollowed Officers';return true;}if(zone==='keep'){BFFallen.build({G,seg:vseg,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();document.getElementById('stagetag').textContent='The Fallen · The Release Hall';return true;}if(zone==='outskirts')return buildBruteOrchard(ctx);if(zone==='hollow'){BFMarksman.build({G,seg:vseg,plat:vplat,col:vcol,spawn:ctx.mkMonster});snapWorldInteractables();if(isCampaignAdventure())BFQuarry.install(G);document.getElementById('stagetag').textContent='Hollow Marksman · The Last Crossing';return true;}
   const specs={
     outskirts:{name:'Trampled Orchard',rows:[[0,0,1080,600],[0,-360,840,180],[0,360,840,180]],cover:[[-330,-200,32,32,120],[370,180,32,32,110]],color:'#725a38'},
     hollow:{name:'The Crossfire Bowl',rows:[[0,0,1180,620],[0,-400,900,220],[0,400,900,220]],cover:[[-240,100,62,100,125],[240,-110,62,100,125],[-360,-300,58,80,110],[360,310,58,80,110]],color:'#987749'},
@@ -16034,6 +16101,7 @@ function checkStageClear(){ if(G?.kingFinal||G?.escape||G?.frontier)return;
   }
 }
 function foeName(e){ if(G?.escape?.layoutVersion>=12&&e?.boss)return BFPrisonDungeon.boss(G.floor)?.name||e.label;if(e?.prisonFoe)return e.label;if((e?.briarRole||e?.campaignRole||e?.homeRaid||e?.patrolGroup)&&e.label)return e.label;if(e?.frostOfficer)return e.label;if(!e) return 'an unseen foe';
+  if(e.finalKing)return BFFinalKing.title(e);
   if(e.boss){ try{ if(curZone().boss) return curZone().boss.name; }catch(x){} }
   return (typeof BESTIARY_INFO!=='undefined'&&BESTIARY_INFO[e.type]&&BESTIARY_INFO[e.type].name) || e.label || e.type || 'a creature'; }
 /* `src:e` carries the BODY beside the words. Everything that reads this reads `.name` and
@@ -19423,7 +19491,7 @@ function updateBossBar(e){
  updateBossTactic(e);
  const cueNode=document.getElementById('bosscue'),cue=e.captain?BFIsles.cue(e):e.choir?BFMarsh.cue(e):e.gear&&G.frontierId==='abbey'?BFSpringfall.cue(e):e.hook?BFFrontier.cue(e):isCampaignAdventure()?(e.bruteOrchard?BFBruteEncounter.cue(e,{jump:controlHint('jump'),dodge:controlHint('dodge')}):BFBossTactics.cue(G,e,{jump:controlHint('jump'),dodge:controlHint('dodge')})):null;
  if(cueNode){cueNode.hidden=!cue||cue.safe&&document.getElementById('bossOpening')?.dataset.state==='open'||cue.text===document.getElementById('bossTactic')?.textContent;if(cue){if(cueNode.textContent!==cue.text)cueNode.textContent=cue.text;cueNode.style.color=cue.safe?'#c4efa1':'#ffcf8c';}}
- if(e.hydraChain)return;if(e.finalKing){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Officers · '+live.length+' / 3';setBossHealth(team.reduce((n,q)=>n+(q.dead?0:Math.max(0,q.hp)),0),team.reduce((n,q)=>n+q.maxHp,0));return;}
+ if(e.hydraChain)return;if(e.finalKing){e.label=BFFinalKing.title(e);document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',BFFinalKing.combat(e));document.getElementById('bossnametx').textContent=e.label;}if(e.marbleGuardian){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Marble Colossus'+(e.mcExposed>0?' · Armor seal open':e.mcFractures?' · Cracked':' · Sealed armor');} if(e.furnaceColossus){document.getElementById('bosshpwrap').classList.add('officer-team');document.getElementById('bosshpwrap').classList.toggle('on',!e.dead&&e.hp>0);document.getElementById('bossnametx').textContent='Ember Colossus'+(e.fcExposed>0?' · Armor cooled':' · Heated armor');}if(e.frostOfficer){document.getElementById('bosshpwrap').classList.add('officer-team');const team=G.enemies.filter(q=>q.frostOfficer),live=team.filter(q=>!q.dead&&q.hp>0);document.getElementById('bosshpwrap').classList.toggle('on',!!live.length);document.getElementById('bossnametx').textContent='Officers · '+live.length+' / 3';setBossHealth(team.reduce((n,q)=>n+(q.dead?0:Math.max(0,q.hp)),0),team.reduce((n,q)=>n+q.maxHp,0));return;}
  setBossHealth(e.hp,e.maxHp); }
 function dangerRing(x,y,z,r,color,alpha=1,arc=Math.PI,dx=0,dz=1){
   const n=Math.max(8,Math.ceil(28*arc/Math.PI)),base=Math.atan2(dz,dx),step=arc*2/n;
@@ -26260,6 +26328,7 @@ function updateHubTags(){
 function drawHpBars(){
   if(hpCanvas.width!==VW)hpCanvas.width=VW;if(hpCanvas.height!==VH)hpCanvas.height=VH;
   const c=hpCanvas.getContext('2d');c.clearRect(0,0,VW,VH);
+  if(G?.kingFinal?.cinema){navigationLabels.length=0;return;}
   for(const b of hpBars){
     if(b.escort){
       c.save();c.translate(b.x,b.y);c.scale(DPR,DPR);c.textAlign='center';c.textBaseline='alphabetic';
@@ -26354,7 +26423,7 @@ function partyHud(){
 const navigationLabels=[];
 function drawNavigation(c){
  navigationLabels.length=0;
- if(G?.iceRun?.active||window.BFAerth?.shot)return;
+ if(G?.iceRun?.active||window.BFAerth?.shot||G?.kingFinal&&!BFFinalKing.combat(G.boss))return;
  if(!G||mode!=='play')return;
  let main=meta.objectiveArrows!==false?(G.bonusActive?sprintGuideTarget():BFDepartures.target(G)||BFExpedition.guide(G,BFPartyNavigation.target(G))):null;
  // The nearby action dock replaces the direction marker once you reach this target.
@@ -27014,10 +27083,11 @@ function render(t){
   drawHpBars();
   updateHubTags();
   updateInteractPrompt(); // One stable action dock; NPC identity follows the rendered head.
-  window.BFNpcNames?.update({g:G,mode,reserved:navigationLabels,project,anchor:n=>npcLabelAnchor(n,6),intersects:BFCampaignInteraction.intersects,width:VW,height:VH});
+  if(G?.kingFinal?.cinema)window.BFNpcNames?.clear();
+  else window.BFNpcNames?.update({g:G,mode,reserved:navigationLabels,project,anchor:n=>npcLabelAnchor(n,6),intersects:BFCampaignInteraction.intersects,width:VW,height:VH});
   // combo DOM
   const cb=document.getElementById('combo');
-  if(mode==='play'&&G.combo>=3){ cb.textContent=G.combo+' HITS'; cb.style.opacity=Math.min(1,G.comboT); cb.style.fontSize=(15+Math.min(6,G.combo*0.2))+'px'; }
+  if(mode==='play'&&G.combo>=3&&(!G.kingFinal||BFFinalKing.combat(G.boss))){ cb.textContent=G.combo+' HITS'; cb.style.opacity=Math.min(1,G.comboT); cb.style.fontSize=(15+Math.min(6,G.combo*0.2))+'px'; }
   else cb.style.opacity=0;
   const pf=document.getElementById('progfill'); if(pf&&G.goalPos&&G.startPos){ const d0=Math.hypot(G.goalPos.x-G.startPos.x,G.goalPos.z-G.startPos.z)||1, dd=Math.hypot(G.goalPos.x-G.p.x,G.goalPos.z-G.p.z); pf.style.width=Math.min(100,Math.max(0,(1-dd/d0)*100))+'%'; }
   const jw=document.getElementById('jetwrap'), jf=document.getElementById('jetfill');
@@ -27321,10 +27391,11 @@ function frame(ts){
   window.BFRichSfx?.tick();
   window.BFWorldSfx?.tick(G,mode,{queue:queueSkillFx,play:playFx},performance.now()/1000,document.hidden||!!window.BF_LOADING?.active);
   window.BFCombatDetailSfx?.tick(G,backgroundMenuMode||mode,document.hidden||!!window.BF_LOADING?.active,performance.now()/1000,meta.combatDetailAudio!==false);
-  BFGuidedTutorial.map(G,mode);
+  const finalScene=G?.kingFinal&&!BFFinalKing.combat(G.boss);
+  BFGuidedTutorial.map(finalScene?null:G,mode);
   window.BFPlaytest?.frame();
   window.BFProgressCelebration?.tick(G,mode,(x,y,z)=>{const p=project(x,y,z);return p?[p[0],p[1]]:null;},{hidden:document.hidden,blocked:window.BFFieldFocus?.busy(G)||window.BFProgressCelebration?.active&&window.BFFieldFocus?.choice(G),reduceMotion:meta.reduceMotion,particles:meta.particles});
-  const mapCaption=document.getElementById('mapCaption');mapCaption.classList.toggle('hide',mode!=='play'||!G||!!G.bonusActive||!!G.sparringRoom);if(G&&mode==='play')document.getElementById('mapPlace').textContent=G.cityDistrict||BFCrossroads.place(G)||curZone().name;
+  const mapCaption=document.getElementById('mapCaption');mapCaption.classList.toggle('hide',mode!=='play'||!G||!!finalScene||!!G.bonusActive||!!G.sparringRoom);if(G&&mode==='play')document.getElementById('mapPlace').textContent=G.cityDistrict||BFCrossroads.place(G)||curZone().name;
   requestAnimationFrame(frame);
 }
 window.BFPlaytest?.configure({
@@ -28283,7 +28354,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2485","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2481","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2481","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2480","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2480","./mob3d.js?v=2471":"./mob3d.js?v=2485","./mob3d.js?v=2469":"./mob3d.js?v=2485","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2513","./briar-vista.js?v=2426":"./briar-vista.js?v=2465","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2485","./mob3d.js?v=2418f":"./mob3d.js?v=2485","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2507","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2459","./mob3d.js?v=2339":"./mob3d.js?v=2485","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2485","./mob3d.js?v=2216":"./mob3d.js?v=2485","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2485","./mob3d.js?v=2311":"./mob3d.js?v=2485","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

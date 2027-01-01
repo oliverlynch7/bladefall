@@ -13,4 +13,31 @@ c=fixture();peer(c,'g');c.G.p.downed=true;c.G.p.hp=0;c.G.kingFinal={};c.G.boss={
 c=fixture();c.G.zone=2;c.G.area=1;c.G.runSeed=9;c.G._storyEpoch='scene';c.G.prison={};c.G.storyState=E.create();c.isCampaignAdventure=()=>true;c.checkpointClone=clone;c.presentStoryNotice=()=>{};c.BFPrison={apply:(g,p)=>g.prison.remote=p};c.inShipwreck=()=>false;c.inPrison=()=>true;let seen;c.briarSync=()=>seen=c.G.prison.remote;vm.runInContext(fn('briarApply'),c);c.briarApply({scene:'campaign',epoch:'scene',run:9,zone:2,area:1,state:E.create(),prisonStatus:{rescueT:8}},false);ok(seen?.rescueT===8,'new prison snapshot precedes story UI rebuild');
 c=fixture();peer(c,'g');c.G.p.hp=0;c.G.p.downed=true;c.G.kingFinal={auto:'ian'};c.briarBook={npcs:{ian:{start:'welcome'}},nodes:{welcome:{text:'Welcome',choices:[]}}};c.BFStoryState=E;vm.runInContext(fn('finalDialogue')+fn('briarDisconnect'),c);c.finalDialogue('ian','welcome');ok(c.G.storyState.conversation.owner==='g','living guest owns finale dialogue if host downed');c.briarDisconnect('g');ok(!c.G.storyState.conversation&&c.G.kingFinal.auto===null,'disconnect releases finale owner and permits restart');c.finalDialogue('ian','welcome');ok(!!c.G.storyState.conversation,'finale can reopen with fresh transaction identity');
 ok(src.includes("['collapse','ian','charge','cut','restored','home'].includes(e.akStage)&&MP.active)MP.completeSurvival()"),'defeated final boss restores teammates for ending');
+// A mandatory scene opened from across the hall can be resumed there.
+// Neither a second player nor an old request can steal the dialogue.
+const book=require('../public/3d/story/final-king.json');
+for(const [stage,npc,line] of [
+ ['intro','abyss_king','ak.king.price'],['recognition','abyss_king','ak.king.plunge'],
+ ['ian','ian','ak.ian.family'],['restored','ian','ak.ian.legacy']
+]){
+ c=fixture();peer(c,'g');c.briarBook=book;c.G.kingFinal={auto:stage};
+ c.G.boss={finalKing:true,akStage:stage};
+ c.G.storyNpcs=[{id:npc,x:0,y:0,z:-1200}];
+ c.G.storyState.cursors[npc]={npc,node:line};
+ const open={epoch:'scene',event:{id:'open-'+stage,type:'open',npc,revision:0,finalStage:stage}};
+ ok(!c.briarReceive(open,'g'),'guest cannot take lead');
+ ok(!c.briarReceive({...open,event:{...open.event,finalStage:'fight2'}},'h'),'wrong stage');
+ ok(!c.briarReceive({...open,event:{...open.event,npc:'unknown'}},'h'),'wrong speaker');
+ ok(!c.briarReceive({...open,event:{...open.event,revision:1}},'h'),'wrong revision');
+ ok(c.briarReceive(open,'h'),'leader can return to '+line);
+ const talk=c.G.storyState.conversation;
+ ok(talk.owner==='h'&&talk.node===line&&talk.origin.z===0,'same line at player position');
+ ok(!c.briarReceive(open,'h'),'no duplicate open');
+ ok(!c.briarReceive({epoch:'scene',event:{id:'close',type:'close'}},'g'),'guest cannot close for owner');
+ ok(!Object.keys(c.G.storyState.flags).length,'no advance from resuming');
+}
+c=fixture();peer(c,'g');c.G.p.downed=true;c.G.p.hp=0;
+c.briarBook=book;c.G.kingFinal={auto:'ian'};c.G.boss={finalKing:true,akStage:'ian'};
+c.G.storyState.cursors.ian={npc:'ian',node:'ak.ian.blade'};
+ok(c.briarReceive({epoch:'scene',event:{id:'takeover',type:'open',npc:'ian',finalStage:'ian',revision:0}},'g'),'living guest leader can resume');
 console.log(n+' campaign scene authority, downed reward, host-menu continuity, final controls and guest snapshot-order checks passed.');

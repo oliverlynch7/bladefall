@@ -57,3 +57,29 @@ for(const [x,y,z] of [[-812,130,210],[0,0,-450],[521,0,-1081]]){
  K.startFight(k,2);assert.equal(k.akStage,'fight2');assert(k.maxHp>1000);assert(!K.gateCamera(k,1));
  K.lethal(k);K.beginPlunge(k);assert.equal(k.akStage,'collapse')
 }
+
+// A retired boss must never send the party Below during Ian's story.
+{
+ const window={BFFinalKing:K};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../public/3d/party-navigation.js'),'utf8'),{window});
+ const k={finalKing:true,x:0,z:-450,y:0,phase:1};
+ const room={area:-1,zone:7,p,kingFinal:{},boss:k};
+ for(const stage of ['intro','recognition','plunge','collapse','ian','charge','cut','restored','home']){
+  k.akStage=stage;
+  assert.equal(window.BFPartyNavigation.target(room),null,stage);
+  const speaker=K.dialogue(k);
+  if(['intro','recognition','ian','restored'].includes(stage)){
+   assert.equal(speaker.npc,['ian','restored'].includes(stage)?'ian':'abyss_king');
+   assert.equal(K.objective(k),speaker.action);
+   assert(book.nodes[speaker.line]);
+  }else assert.equal(speaker,null);
+ }
+ for(const phase of [1,2]){
+  Object.assign(k,{akStage:'fight'+phase,phase});
+  assert.equal(window.BFPartyNavigation.target(room),k);
+  assert.equal(K.dialogue(k),null);
+  assert.equal(K.title(k),phase===1?'The Abyss King':'The Abyss King, Awakened');
+  assert.match(K.objective(k),phase===1?/half-infused/:/fully infused/);
+ }
+ assert.equal(K.dialogue({akStage:'intro'}),null);
+}

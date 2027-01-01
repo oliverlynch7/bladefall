@@ -14,6 +14,7 @@ function target(g,aimYaw){
  if(!g||g.hub||g.trial||g.side||g.voyage)return null;
  if(g.escape||g.delve||g.endless||g.bossRush)return g.portal?{...g.portal,navLabel:'Exit portal'}:null;
  if(g.arena||g.bonusActive)return null;
+ if(g.kingFinal&&!root.BFFinalKing.combat(g.boss))return null;
  const s=g.storyState||{},f=s.flags||{},i=s.items||{},q=s.quests||{};
  const obj=k=>(g.storyObjects||[]).find(o=>o.key===k),npc=k=>(g.storyNpcs||[]).find(o=>o.id===k);
  const nearest=a=>{

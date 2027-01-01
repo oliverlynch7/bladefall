@@ -6,6 +6,29 @@ const fields=['finalKing','akStage','akClock','akState','akKind','akBeat','akSeq
 const sweepReach=365;
 const waveClearances=new WeakMap();
 const combat=e=>e&&['fight1','fight2'].includes(e.akStage);
+// These four conversations interrupt the scene wherever the party is.
+// Leaving pauses the dialogue. The same leader can resume the saved
+// line without walking back to a speaker or advancing the encounter.
+const dialogues={
+ intro:{npc:'abyss_king',line:'ak.king.offer',action:'Speak to the Abyss King'},
+ recognition:{npc:'abyss_king',line:'ak.king.recognize',action:'Answer the Abyss King'},
+ ian:{npc:'ian',line:'ak.ian.welcome',action:'Speak to Ian'},
+ restored:{npc:'ian',line:'ak.ian.restored',action:'Say goodbye to Ian'}
+};
+const dialogue=e=>e?.finalKing&&Object.hasOwn(dialogues,e.akStage)?dialogues[e.akStage]:null;
+const title=e=>e.phase===2?'The Abyss King, Awakened':'The Abyss King';
+function objective(e){
+ if(combat(e))return e.phase===1?'Defeat the half-infused King':'Defeat the fully infused King';
+ return dialogue(e)?.action||({plunge:'Watch the Hollow Gate',collapse:'The binding is breaking',charge:'Charge Ian’s Blade',cut:'Cut the binding',home:'Return to Bellbridge'})[e.akStage]||'Face the Abyss King';
+}
+function resumeTargets(g,actor,leader,position,event){
+ const speaker=dialogue(g.boss);
+ if(!speaker||!leader||actor!==leader||event?.npc!==speaker.npc||event.finalStage!==g.boss.akStage||
+    g.kingFinal.auto!==event.finalStage||!g.storyState?.cursors?.[speaker.npc]||g.storyState.conversation)return [];
+ // Use only the host's current position. The normal story transaction
+ // still checks actor, life, epoch and revision and restores the cursor.
+ return [{id:speaker.npc,x:position.x,y:position.y,z:position.z}];
+}
 function build({G,plat,spawn}){for(const k of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','pads','shockwaves','trails','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates'])G[k]=[];
 Object.assign(G,{kingFinal:{},boss:null,haz:null,npc:null,secret:null,secretTrigger:null,waystone:null,beam:null,collapse:[],optionalMissions:[],portal:null,bonusPortal:null,bonusActive:false,vertical:true,thorns:[],vents:[],phasers:[],debris:[],lights:[],spireRY:null,storyObjects:[],storyNpcs:[]});
 const floor=(x,z,y,w,d)=>plat(x,z,y,w,d,{slab:32,checkpoint:true,arenaWalk:true});// A broken nave tapering to the throne with two staggered screens of pillars.
@@ -18,7 +41,7 @@ G.rooms=[{name:'The King’s Hall',x:0,z:0,y:0,w:1900,d:2200,encounter:false,cle
 const e=spawn('tyrant',0,-450,false);Object.assign(e,{finalKing:true,boss:true,kind:'boss',h:125,r:43,y:0,sx:0,sz:-450,active:true,dropT:0,immobile:true,role:null,spec:null,home:null,ranged:false,shot:null,label:'The Abyss King',phase:1,akStage:'intro',akClock:0,akState:'recover',akKind:'sweep',akBeat:0,akSeq:0,akBaseHP:e.maxHp,akCharge:null,akSummoned:false,untargetable:true});G.boss=e;Object.assign(G.p,{...G.startPos,vy:0,vx:0,vz:0,onGround:true});}
 function startFight(e,phase){
  Object.assign(e,{akCounters:0,akPursuit:0,akEnvSeq:0,akEnvPhase:0,akSummoned:false,akBlades:[],akBladeId:0,akLastStand:false,akGuardCount:0,akPillar:-1,akSeq:e.akSeq||0,_bladeHit:0});
- e.phase=phase;e.akStage=phase===1?'fight1':'fight2';e.label=phase===1?'The Abyss King':'The Abyss King, Awakened';e.maxHp=Math.round(e.akBaseHP*(phase===2?1.15:1));e.hp=e.maxHp;e.akState='approach';e.akClock=3;e.akBeat=0;e.akSeq++;e.untargetable=false;e.x=0;e.z=-450;e.y=0;e.slamW=e.meleeActive=0;}
+ e.phase=phase;e.akStage=phase===1?'fight1':'fight2';e.label=title(e);e.maxHp=Math.round(e.akBaseHP*(phase===2?1.15:1));e.hp=e.maxHp;e.akState='approach';e.akClock=3;e.akBeat=0;e.akSeq++;e.untargetable=false;e.x=0;e.z=-450;e.y=0;e.slamW=e.meleeActive=0;}
 // Both clients use the host's five-second clock. Reuse the replicated aim
 // fields for the takeoff point and heading while combat is suspended.
 const clamp01=x=>Math.max(0,Math.min(1,x));
@@ -264,5 +287,5 @@ function draw({G,bx,ring},t){
   }
  }
 }
-const api={beginPlunge,plungePose,gateCamera,pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,pulse,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
+const api={dialogue,title,objective,resumeTargets,beginPlunge,plungePose,gateCamera,pillars,fields,guardPosts,choose,bladeHit,beamStop,build,combat,startFight,lethal,step,inAttack,trackWaveJump,environmentalCounter,pulse,newCharge,command,chargeStep,draw,snapshot:e=>Object.fromEntries(fields.map(k=>[k,e[k]??0]))};root.BFFinalKing=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

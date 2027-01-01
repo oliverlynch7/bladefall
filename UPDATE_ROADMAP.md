@@ -4881,3 +4881,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Climb the two circuits of The Long Ascent on continuous sloped stone. Gold edges mark the four real breaks. The arrow holds on the landing as you jump and shows you the way back from the shelf below.
 - The tracker counts the throne guards still blocking the doors. If the floor gives way in the command hall, take the center ramp back up and the arrow will lead you around the collapse to the throne latch.
 - In Test Mode, choose Castle Duskmoor → The Long Ascent. Try walking the spiral in both directions, missing a jump and climbing back up. The [tower plan](public/design/campaign-geography/long-ascent.svg) shows both circuits and the crossing.
+
+## 2026-12-31 · 2.522.0-binding
+- Resume the King's or Ian's conversation from the line you left with E or a click. The compass, objectives and defeat screen follow the actual fight.
+- Charge Ian's Blade with the timing bar beside the action. The blade lights as it fills, cuts above the stone and opens a trail of light as the spirits rise. The charge, retry, skip and victory rules are unchanged.

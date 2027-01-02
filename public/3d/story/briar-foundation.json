@@ -122,7 +122,71 @@
       "name": "Lewis",
       "role": "Village scout",
       "start": "briar.lewis.first",
-      "availability": "live"
+      "availability": "live",
+      "revisits": [
+        {
+          "node": "briar.lewis.safe",
+          "when": [
+            {
+              "flag": "event.woods.ferry",
+              "is": true
+            },
+            {
+              "flag": "woods.counted",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.lewis.away",
+          "when": [
+            {
+              "flag": "event.woods.ferry",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.lewis.banks",
+          "when": [
+            {
+              "flag": "woods.directions",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.lewis.last",
+          "when": [
+            {
+              "flag": "woods.counted",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.lewis.missing",
+          "when": [
+            {
+              "flag": "woods.signal",
+              "is": true
+            },
+            {
+              "flag": "woods.counting",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.lewis.count",
+          "when": [
+            {
+              "flag": "woods.signal",
+              "is": true
+            }
+          ]
+        }
+      ]
     },
     "beth": {
       "name": "Beth",
@@ -1145,6 +1209,179 @@
         "context": "The signal is disabled and the neighbors have reached shelter. The Brute still blocks their escape."
       }
     },
+    "briar.lewis.count": {
+      "text": "Twenty, twenty-one, twenty-two. No. Someone's missing.",
+      "choices": [
+        {
+          "id": "who",
+          "text": "Who are you looking for?",
+          "next": "briar.lewis.missing",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "woods.counting"
+            }
+          ],
+          "when": [],
+          "category": "main",
+          "retired": false,
+          "priority": 0
+        },
+        {
+          "id": "route",
+          "text": "Which way to Bellbridge?",
+          "next": "briar.lewis.banks",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "woods.directions"
+            }
+          ],
+          "when": [],
+          "category": "lore",
+          "retired": false,
+          "priority": 0
+        }
+      ],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 6,
+        "status": "script-revised",
+        "direction": "Quietly count heads, then catch your breath.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.missing": {
+      "text": "Your dad got twenty-three of us across the bridge. I've counted everybody here twice.",
+      "choices": [
+        {
+          "id": "you",
+          "text": "Lewis. Did you count yourself?",
+          "next": "briar.lewis.last",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "woods.counted"
+            }
+          ],
+          "when": [],
+          "category": "main",
+          "retired": false,
+          "priority": 0
+        }
+      ],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 7,
+        "status": "script-revised",
+        "direction": "Still searching the crowd. You dread having to tell Thomas.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.last": {
+      "text": "Oh. Twenty-three. I was about to go back into those woods and look for myself.",
+      "choices": [
+        {
+          "id": "keep",
+          "text": "I won't tell Dad. What about the wounded?",
+          "next": "briar.lewis.banks",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "woods.directions"
+            }
+          ],
+          "when": [],
+          "category": "main",
+          "retired": false,
+          "priority": 0
+        }
+      ],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 8,
+        "status": "script-revised",
+        "direction": "Let the relief escape in a little laugh.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.banks": {
+      "text": "Both banks lead to Bellbridge. There's a footbridge halfway along. If you take the left bank, would you cast off the ferry? The wounded are aboard.",
+      "choices": [],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 9,
+        "status": "script-revised",
+        "direction": "Point downriver. Give the directions plainly.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.safe": {
+      "text": "I counted the people on that boat twice. Left myself out on purpose this time.",
+      "choices": [
+        {
+          "id": "home",
+          "text": "Will they get to Bellbridge before us?",
+          "next": "briar.lewis.away",
+          "effects": [],
+          "when": [],
+          "category": "main",
+          "retired": false,
+          "priority": 0
+        },
+        {
+          "id": "may",
+          "text": "Did May get her family on board?",
+          "next": "briar.lewis.may",
+          "effects": [],
+          "when": [
+            {
+              "flag": "event.home.awning",
+              "is": true
+            }
+          ],
+          "category": "lore",
+          "retired": false,
+          "priority": 1
+        }
+      ],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 10,
+        "status": "script-revised",
+        "direction": "A private joke between you and the person who caught your mistake.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.away": {
+      "text": "They'll beat us to the landing. I promised them we'd get the city gate open. Follow the gold lanterns.",
+      "choices": [],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 11,
+        "status": "script-revised",
+        "direction": "Tell a friend some good news.",
+        "context": "The horn has fallen silent. Lewis is counting the people who came up the forest road with Thomas."
+      }
+    },
+    "briar.lewis.may": {
+      "text": "She gave their seats to the wounded. Said her boy could walk. Guess who carried him all the way up here.",
+      "choices": [],
+      "voice": {
+        "speaker": "lewis",
+        "scene": "North shelter",
+        "order": 12,
+        "status": "script-revised",
+        "direction": "You're out of breath. You like the boy. Let the last sentence tease your friend.",
+        "context": "May and her family escaped over the baker's awning. She gave their places on the boat to the wounded."
+      }
+    },
     "briar.beth.first": {
       "topicMenu": true,
       "npc": "beth",
@@ -1842,6 +2079,24 @@
           "region": "outskirts",
           "title": "The orchard lookout",
           "text": "Someone left their savings in the lookout chest. The walkway and the far steps make a loop back through the orchard."
+        }
+      ]
+    },
+    "woods.ferry": {
+      "once": true,
+      "when": [
+        {
+          "flag": "woods.signal",
+          "is": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "note",
+          "id": "woods.ferry",
+          "title": "The last ferry",
+          "region": "outskirts",
+          "text": "The wounded left Lantern Bend by boat. Both banks lead to Bellbridge Gate."
         }
       ]
     },

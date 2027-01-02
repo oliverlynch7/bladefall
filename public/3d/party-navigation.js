@@ -34,7 +34,7 @@ function target(g,aimYaw){
  if(g.area<0){t=g.marbleArena&&f['mc.defeated']&&!f['mc.answer']?npc('sunspire_orb'):g.boss&&!g.boss.dead?g.boss:exit();}
  else switch(g.zone+':'+g.area){
  case '0:0':t=!f['thomas.ready']?npc('thomas'):!f['mara.healing']?(q['briar.supplies']!=='active'?npc('mara'):(i.tangle_root||0)<3||(i.dressings||0)<1?nearest((g.storyObjects||[]).filter(o=>!f['event.'+o.key]&&(/root/.test(o.key)&&(i.tangle_root||0)<3||/dressing/.test(o.key)&&(i.tangle_root||0)>=3&&(i.dressings||0)<1))):npc('mara')):q['briar.escape']!=='active'&&!f['briar.depart']?npc('mara'):first([['briar.water','briar.water'],['briar.jam','briar.jam'],['briar.bridge','briar.bridge'],['briar.depart','briar.depart']]);break;
- case '0:1':t=!f['woods.ready']?npc('lewis'):!f['woods.signal']?nearest([obj('woods.signal.crank'),obj('woods.signal.cable')]):exit();break;
+ case '0:1':t=!f['woods.ready']?npc('lewis'):!f['woods.signal']?nearest([obj('woods.signal.crank'),obj('woods.signal.cable')]):g.blackWoods?.bend?root.BFLanternBend.guide(g):exit();break;
  case '1:0':t=first([['hp.trail','@caleb'],['hp.bridge','hp.bridge.clue'],['hp.descent','hp.lift']]);break;
  case '1:1':t=root.BFLostCanyon?.destination(g);break;
  case '2:0':t=root.BFBrokenWalls?.destination(g);break;

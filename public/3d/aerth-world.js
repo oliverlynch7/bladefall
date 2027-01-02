@@ -532,6 +532,8 @@ function verges(g,w,t){
    const a=xx*85+zz*41,u=sin(a*47.34),b=cos(a*7.12);
    if(u<-.16)continue;
    const x=xx*154+70+u*47,z=zz*154+78+b*58;
+   // Lantern Bend has authored verge plants. Keep generated soil off its wooden deck and landing.
+   if(g.blackWoods?.bend&&window.BFLanternBend?.contains(g,z))continue;
    const y=window.__BF3.floorAt(x,z,6,v*65+66);
    if(!Number.isFinite(y)||abs(y-p.y)>64||abs(window.__BF3.floorAt(x+19,z,4,y+11)-y)>8)continue;
    if(!w.zone&&g.area===0&&abs(x)<95)continue;

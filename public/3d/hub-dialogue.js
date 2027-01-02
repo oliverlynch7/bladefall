@@ -37,16 +37,69 @@
   try{Promise.resolve(clip.play()).then(()=>{voiceUnlocked=true;if(!audio&&clip.src===silentVoice){clip.pause();clip.removeAttribute('src');clip.load();}}).catch(()=>{}).finally(()=>{voicePriming=false;});}catch(_){voicePriming=false;}
  }
  document.addEventListener('pointerdown',primeVoice,true);document.addEventListener('keydown',primeVoice,true);
- function cancelVoice(){playingSource='';voiceGeneration++;clearTimeout(voiceTimer);speaking=false;window.BFPerformance?.stop();if(audio){const old=audio;audio=null;old.onplaying=old.onpause=old.onwaiting=old.onended=old.onerror=null;old.pause();old.removeAttribute('src');old.load();}if(utterance){speechSynthesis.cancel();utterance=null;}}
+ function cancelVoice(){playingSource='';voiceGeneration++;clearTimeout(voiceTimer);speaking=false;window.BFPerformance?.stop();if(audio){const old=audio;audio=null;old.onplaying=old.onpause=old.onwaiting=old.onended=old.onerror=null;old.pause();old.removeAttribute('src');old.load();}if(utterance){utterance.onstart=utterance.onend=utterance.onerror=utterance.onboundary=null;speechSynthesis.cancel();utterance=null;}}
  function stopVoice(){generation++;clearTimeout(timer);cancelAnimationFrame(frame);cancelVoice();}
  function voiceVolume(meta){const value=meta.dialogueVol==null?.85:Number(meta.dialogueVol);return Number.isFinite(value)?Math.max(0,Math.min(1,value)):.85;}
  function voiceControls(){return '<div class="hub-voice-controls"><button id="hubVoiceReplay" type="button" aria-label="Replay this NPC voice">▶ Replay voice</button><span id="hubVoiceStatus" role="status" aria-live="polite"></span></div>';}
  function wireVoice(id,node,autoplay=true){const button=el('hubVoiceReplay');if(!button)return;button.onclick=()=>playVoice(id,node);if(autoplay)playVoice(id,node);else el('hubVoiceStatus').textContent=speaking?'Playing voice':'Replay this line';}
+ const voiceAllowed=meta=>meta.soundOn!==false&&(/[?&]npcVoices=1(?:&|$)/.test(location.search)||!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname||''))&&!/[?&]mute=1\b/.test(location.search);
+ // Only a fresh spoken choice starts a hero turn. The saved cursor is a
+ // transcript, never a request to play the old answer on reopen or resync.
+ const greetings={
+  quartermaster:"Can I trade some gear?",anvil:"Can you make my gear stronger?",
+  keeper:"Could I try a different look?",drillmaster:"What can I learn here?",
+  beastkeeper:"Is there a little one who needs a home?"
+ };
+ function replyText(choice){
+  if(!choice||choice.end||choice.id?.startsWith('__')||choice.category==='topics')return '';
+  const words=choice.text?.trim();
+  return words&&/[.?!…]["’”']?$/.test(words)?words:'';
+ }
+ function heroTurn(words,id,node){
+  const owner=active,meta=owner.a.meta;
+  const transcript=el('hubHeroReply');
+  if(!transcript||!words){wireVoice(id,node);return;}
+  transcript.hidden=false;transcript.textContent=words;
+  const answer=()=>wireVoice(id,node);
+  if(meta.dialogueTTS===false||meta.soundOn===false||!voiceVolume(meta)||!voiceAllowed(meta)||
+     !window.speechSynthesis||!window.BFDialogueSpeech){answer();return;}
+  const seq=voiceGeneration;
+  let finished=false;
+  const current=()=>!finished&&seq===voiceGeneration&&owner===active;
+  const finish=()=>{
+   if(!current())return;
+   finished=true;clearTimeout(voiceTimer);
+   transcript.classList.remove('hero-speaking');
+   answer();
+  };
+  // Reply timing never gates the buttons or host progress. Slow speech
+  // engines, rejected speech, leaving and fast selection all cancel cleanly.
+  const button=el('hubVoiceReplay');
+  const status=el('hubVoiceStatus');
+  if(button){button.textContent='Skip your line';button.onclick=()=>{if(current())finish();else answer()};}
+  if(status)status.textContent='Your reply';
+  const gender=meta.gender==='female'?'female':'male';
+  const speaker='hero_'+gender;
+  voiceTimer=setTimeout(finish,1500);
+  BFDialogueSpeech.prepare(words,speaker,{gender},voiceVolume(meta)).then(u=>{
+   if(!current())return;
+   if(!u){finish();return;}
+   utterance=u;
+   u.onend=u.onerror=finish;
+   u.onstart=()=>{
+    if(!current())return;
+    clearTimeout(voiceTimer);
+    transcript.classList.add('hero-speaking');
+    voiceTimer=setTimeout(finish,Math.max(5500,words.length*120+1500));
+   };
+   speechSynthesis.speak(u);
+  }).catch(finish);
+ }
  function playVoice(id,node){
   cancelVoice();window.BFPerformance?.warm();const token=voiceGeneration,owner=active,{a}=owner,still=()=>token===voiceGeneration&&active===owner;
   const status=text=>{if(still()&&el('hubVoiceStatus'))el('hubVoiceStatus').textContent=text;};
   const button=text=>{if(still()&&el('hubVoiceReplay'))el('hubVoiceReplay').textContent=text;};
-  const allowed=a.meta.soundOn!==false&&(/[?&]npcVoices=1(?:&|$)/.test(location.search)||!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname||''))&&!/[?&]mute=1\b/.test(location.search);
+  const allowed=voiceAllowed(a.meta);
   if(!allowed){status('Voices muted');button('▶ Play voice');return;}
   if(!voiceVolume(a.meta)){status('NPC voice volume is zero in Settings');button('▶ Play voice');return;}
   let ttsStarted=false;
@@ -105,11 +158,11 @@
  function greet(){
   if(!active)return;const {n,a}=active,service=enterLabel[n.id],hello=greetingLine(n,a)||(service&&{node:{text:'Welcome. How can I help?'}});if(!hello){landing();return;}
   stopVoice();const token=++generation;active.greeting=true;active.lineId=hello.id;active.voiceText=hello.node.text;active.greeted=true;
-  shell(`<p class="hub-dialogue-welcome">${esc(book?.npcs[n.id]?.role||n.role||'')}</p><div class="hub-greeting-first"><p class="hub-dialogue-label">${a.recognition?esc(a.recognition):'A MOMENT WITH '+esc(n.name)}</p><p id="hubLine" class="hub-dialogue-line">${esc(hello.node.text)}</p>${voiceControls()}</div><button id="hubGreetingContinue" class="hub-greeting-continue" disabled>${service||'Continue'}${service&&a.returnInfo?.(n)?' &amp; quests':''} <kbd>${esc(window.__BF3?.controlHint?.('interact')||'E')}</kbd><span aria-hidden="true">›</span></button>`);
+  shell(`<p class="hub-dialogue-welcome">${esc(book?.npcs[n.id]?.role||n.role||'')}</p><div class="hub-greeting-first"><p class="hub-dialogue-label">${a.recognition?esc(a.recognition):'A MOMENT WITH '+esc(n.name)}</p><p id="hubHeroReply" hidden></p><p id="hubLine" class="hub-dialogue-line">${esc(hello.node.text)}</p>${voiceControls()}</div><button id="hubGreetingContinue" class="hub-greeting-continue" disabled>${service||'Continue'}${service&&a.returnInfo?.(n)?' &amp; quests':''} <kbd>${esc(window.__BF3?.controlHint?.('interact')||'E')}</kbd><span aria-hidden="true">›</span></button>`);
   const button=el('hubGreetingContinue');button.onclick=()=>{if(!active||token!==generation||button.disabled)return;state(a,n.id).introduced=true;commit();if(service){close(true);return}landing(true);};
   el('hubDialogue').dataset.dialogueArming='true';timer=setTimeout(()=>{if(!active||token!==generation)return;button.disabled=false;delete el('hubDialogue').dataset.dialogueArming;button.focus({preventScroll:true});},250);
   if(service)el('hubDialogue').classList.add('singleGreeting');
-  if(hello.id)wireVoice(hello.id,hello.node);
+  if(hello.id)heroTurn(greetings[n.id],hello.id,hello.node);
  }
  function landing(keepVoice=false){
   if(!active)return;if(keepVoice){generation++;clearTimeout(timer);cancelAnimationFrame(frame);}else stopVoice();active.greeting=false;active.lineId=null;const {n,a}=active,s=state(a,n.id),def=book?.npcs[n.id]||{role:n.role||'Requests'};s.cursor=null;commit();const hello=greetingLine(n,a),greeting=hello?.node;
@@ -204,11 +257,11 @@
  }
  function showLine(id,node,lastChoice,choose,finish,finishLabel,canChoose=true,keepVoice=false){
   if(keepVoice){generation++;clearTimeout(timer);cancelAnimationFrame(frame);}else stopVoice();const token=++generation,{a}=active;active.lineId=id;active.voiceText=node.text;active.started=performance.now();
-  shell(`<p id="hubLine" class="hub-dialogue-line"></p><button id="hubReveal">Show full line</button>${voiceControls()}${window.BFQuestPanels?.render(node.questPanels)||''}${!canChoose?'<p class="hub-dialogue-label">Your teammate is choosing. You can both leave at any time.</p>':''}<div id="hubChoices" class="hub-dialogue-options"></div>`);
+  shell(`<p id="hubHeroReply" hidden></p><p id="hubLine" class="hub-dialogue-line"></p><button id="hubReveal">Show full line</button>${voiceControls()}${window.BFQuestPanels?.render(node.questPanels)||''}${!canChoose?'<p class="hub-dialogue-label">Your teammate is choosing. You can both leave at any time.</p>':''}<div id="hubChoices" class="hub-dialogue-options"></div>`);
   const choices=el('hubChoices'),responseButtons=()=>[...el('hubDialogue').querySelectorAll('#hubChoices button,.quest-facts-actions button')];let revealed=false;
   function unlock(){if(token!==generation||!active||revealed)return;revealed=true;cancelAnimationFrame(frame);el('hubLine').textContent=node.text;el('hubReveal').hidden=true;
    const entries=[];
-   for(const choice of node.choices){if(!canChoose&&choice.end)continue;const btn=document.createElement('button');btn.textContent=choice.text;if(choice.questProgress)markQuestButton(btn,choice.text);btn.onclick=()=>{for(const b of responseButtons())b.disabled=true;choose(choice)};entries.push({choice,button:btn})}
+   for(const choice of node.choices){if(!canChoose&&choice.end)continue;const btn=document.createElement('button');btn.textContent=choice.text;if(choice.questProgress)markQuestButton(btn,choice.text);btn.onclick=()=>{for(const b of responseButtons())b.disabled=true;active.heroChoice=replyText(choice);choose(choice)};entries.push({choice,button:btn})}
    const grouped=[];for(const row of entries){const panel=node.questPanels?.find(p=>p.choiceIds?.includes(row.choice.id)),slot=panel&&[...el('hubDialogue').querySelectorAll('[data-quest-actions]')].find(e=>e.dataset.questActions===panel.id);if(slot){row.button.dataset.dialogueCategory='side';slot.append(row.button);}else grouped.push(row);}choiceGroups(choices,grouped);
    if(!node.choices.length){const btn=document.createElement('button');btn.textContent=finishLabel;btn.onclick=finish;choices.append(btn)}
    if(!node.choices.length||canChoose&&node.choices.some(c=>c.end)){el('hubLeave').hidden=true;const ending=[...choices.querySelectorAll('button')].find(b=>b.textContent===finishLabel||b.textContent==='Leave conversation');if(ending)ending.dataset.dialogueEnd='true';}
@@ -223,7 +276,11 @@
   el('hubReveal').onclick=unlock;
   unlock(); // Read and choose immediately; narration never gates interaction.
 
-  wireVoice(id,node,!keepVoice);for(const choice of node.choices.slice(0,2))warmLine((active.source||book)?.nodes?.[choice.next],a.meta);
+  const fresh=active.heroChoice&&active.heroChoice===lastChoice;
+  active.heroChoice='';
+  if(fresh&&!keepVoice)heroTurn(lastChoice,id,node);
+  else wireVoice(id,node,!keepVoice);
+  for(const choice of node.choices.slice(0,2))warmLine((active.source||book)?.nodes?.[choice.next],a.meta);
  }
  async function open(n,a){
   if(active)close();const token=++generation;active={n,a,lineId:null,start:performance.now(),eye:a.eye()};a.enter();document.body.classList.add('npc-conversation');shell('<p>Opening conversation…</p>');

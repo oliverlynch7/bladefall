@@ -140,11 +140,12 @@ body:has(#overlay:not(.hide) .journal-card) #journalNotice{visibility:hidden}
  }
  body #hubDialogue .hub-dialogue-panel:has(.quest-facts){
   display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);column-gap:20px;
-  grid-template-areas:"region region" "name name" "speech speech" "voice voice" "talk facts" "keys facts" "leave facts";
+  grid-template-areas:"region region" "reply reply" "name name" "speech speech" "voice voice" "talk facts" "keys facts" "leave facts";
   width:min(850px,65vw);max-height:94dvh;padding:21px 24px;align-items:start;
  }
  #hubDialogue .hub-dialogue-panel:has(.quest-facts)>.hub-dialogue-label:first-of-type{grid-area:region;margin:0 48px 3px 0}
  #hubDialogue:has(.quest-facts) .menu-close-corner{grid-area:region;align-self:start;top:0}
+ #hubDialogue:has(.quest-facts) #hubHeroReply{grid-area:reply;margin:5px 0}
  #hubDialogue:has(.quest-facts) #hubSpeaker{grid-area:name;margin:0 50px 0 0}
  #hubDialogue:has(.quest-facts) #hubLine{grid-area:speech;margin:10px 0 0;line-height:1.35}
  #hubDialogue:has(.quest-facts) .hub-voice-controls{grid-area:voice;margin:8px 0 12px}

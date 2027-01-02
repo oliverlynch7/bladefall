@@ -57,7 +57,7 @@
       "area": 1,
       "name": "Briar Town · Black Woods",
       "title": "Forest clearings and concealed hollows",
-      "intent": "Frame the signal camp, eastern rescue and western dogs with woodland instead of inviting empty lawns; preserve both ground/canopy signal routes and Beth’s rescue.",
+      "intent": "Forest camp and canopy meet at the shelter. Continue north past Lewis through Lantern Bend to Bellbridge. See lantern-bend.svg for the river banks and footbridge.",
       "blocks": [
         {
           "name": "Southern woodland",
@@ -234,6 +234,14 @@
               -4980
             ],
             [
+              630,
+              -4980
+            ],
+            [
+              -630,
+              -4980
+            ],
+            [
               -900,
               -4980
             ],
@@ -277,6 +285,9 @@
               -800,
               -650
             ]
+          ],
+          "openEdges": [
+            11
           ]
         }
       ],

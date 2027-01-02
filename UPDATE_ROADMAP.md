@@ -4949,3 +4949,8 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.537.0-homeward
 - Revisit Thomas and Mara as the wounded leave Briar Town. After opening the wagon gate you can step aside to hear from Thomas, or keep walking straight into the Black Woods. His goodbye reflects what happened to May's family and the cart. The dialogue uses existing save flags. No extra objective or reward.
 - Simulate mouse capture in browser tests only. Cover Playwright and direct Chrome targets. The normal game still handles its own mouse capture.
+
+## 2027-01-01 · 2.538.0-lantern
+- After silencing the Black Woods horn, stop at the shelter. Help Lewis count the evacuees or ask for directions. The ferry on the left bank can carry the wounded. If you helped May, ask Lewis about her family when you come back.
+- Follow the riverside path, climb the exposed bluff or change banks at the timber bridge. The new crossing, mill and watchtowers lead to Bellbridge Gate. The [route map](public/design/campaign-geography/lantern-bend.svg) shows both paths.
+- Your character can speak selected replies and open five service conversations using the optional device voice. You can skip ahead at any time. Voice availability depends on browser and device.

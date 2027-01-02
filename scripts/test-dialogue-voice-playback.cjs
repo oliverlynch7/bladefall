@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 let checks=0;const ok=(v,m)=>{assert(v,m);checks++;};
-const source=fs.readFileSync('public/3d/hub-dialogue.js','utf8').replace('window.BFHubDialogue={','window.BFHubDialogue={_set:n=>active=n,_play:playVoice,_prime:primeVoice,_arm:n=>timer=n,');
+const source=fs.readFileSync('public/3d/hub-dialogue.js','utf8').replace('window.BFHubDialogue={','window.BFHubDialogue={_set:n=>active=n,_hero:heroTurn,_reply:replyText,_play:playVoice,_prime:primeVoice,_arm:n=>timer=n,');
 async function fixture(captureLine=false){
  const nodes={hubVoiceStatus:{textContent:''},hubVoiceReplay:{textContent:''}},clips=[],spoken=[],cancelled=[],timers=new Map(),cleared=[];let serial=0,mediaMode='ok',attachment=async b=>b,prepared=async()=>({});
  class Audio{constructor(src){this.src=src;this.pauses=0;this.plays=0;clips.push(this);}play(){this.plays++;if(mediaMode==='blocked')return Promise.reject(Object.assign(Error('gesture required'),{name:'NotAllowedError'}));this.onplaying?.();return Promise.resolve();}pause(){this.pauses++;this.onpause?.();}removeAttribute(){this.src='';}load(){}}
@@ -39,5 +39,28 @@ const line=()=>({text:'The road is open.',recordedAudio:'./npc-voices/test.mp3',
  const H=require('../public/3d/campaign-hunts.js'),d=H.definitions[0],world={zone:0,area:0,patrolWork:{contract:{...d,target:'Farm raider',place:'western supply wagon'}}},gs={quests:{},items:{}},gv=H.decorate(world,gs,{npc:'gus',lineId:gusId,text:gusNode.text,choices:[]},gusBook);
  f.api.present(f.owner.n,f.owner.a,gusBook,gv,true);ok(f.c.window.capturedLine.recordedAudio===gusTake.audio&&f.c.window.capturedLine.questPanels[0].gold===120,'Gus quest panel preserves exact approved C recording');f.api._play(gusId,f.c.window.capturedLine);await flush();ok(f.clips.length===1&&f.clips[0].src===gusTake.audio&&f.spoken.length===0,'Gus uses his recorded voice rather than device-reading quest facts');
  f.owner.lineId=gusId;f.owner.voiceText=gusNode.text;gv.questPanels[0].progress='1 / 10';f.api.present(f.owner.n,f.owner.a,gusBook,gv,true);ok(f.c.window.capturedKeepVoice===true,'shared quest progress update does not restart the NPC sentence');
+  // No sound is produced. Drive the browser speech callbacks by hand.
+  for(const gender of ['male','female']){
+   const h=await fixture();let person,req;
+   h.nodes.hubHeroReply={hidden:true,classList:{add(){},remove(){}}};
+   h.c.window.speechSynthesis=h.c.speechSynthesis;
+   h.meta.gender=gender;
+   h.c.window.BFDialogueSpeech=h.c.BFDialogueSpeech={prepare:async(text,id,opts,v)=>{person=id;req={text,gender:opts.gender,v};return {}}};
+   h.api._hero("Who are you looking for?",'reply',line());await flush();
+   ok(person==='hero_'+gender&&req.gender===gender&&req.v===.85,'selected character profile and volume');
+   ok(!h.nodes.hubHeroReply.hidden&&h.nodes.hubHeroReply.textContent===req.text,'render what is spoken');
+   ok(h.spoken.length===1&&!h.clips.length,'player speaks first');
+   const finish=h.spoken[0].onend;finish();finish();await flush();
+   ok(h.clips.length===1&&h.clips[0].plays===1,'NPC answers exactly once');
+   h.api._hero("Who are you looking for?",'second',line());await flush();
+   const late=h.spoken.at(-1).onend;
+   h.api._play('skip',line());await flush();const count=h.clips[0].plays;
+   late();await flush();ok(h.clips[0].plays===count,'interrupted hero cannot restart the old NPC');
+   h.meta.dialogueTTS=false;const spoken=h.spoken.length;
+   h.api._hero("Who are you looking for?",'muted',line());await flush();ok(h.spoken.length===spoken,'device voices off');
+   h.meta.dialogueTTS=true;h.meta.soundOn=false;
+   h.api._hero("Who are you looking for?",'mute',line());await flush();ok(h.spoken.length===spoken,'system mute');
+   ok(!h.api._reply({text:"Other questions",id:"__topics"})&&!h.api._reply({text:"Leave.",end:true}),'never speak UI actions');
+  }
  console.log(checks+' NPC volume, recorded playback, replay, mute, blocked/error recovery and stale-async checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

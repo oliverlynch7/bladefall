@@ -4932,3 +4932,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - A tap or charged release in the last 80 ms of recovery can now land on the next available beat. The weapon keeps the strength it had on release. An actual dodge, swap, trip or menu cancels a waiting attack. No faster cooldowns or extra swings.
 - Bag Compare shows the current attack binding and separates weapon instructions from stats. Desktop comparisons give the model the space remaining after the text, including at shorter window heights.
 - Checked the first raider with standing, running, post-landing and post-Bag attacks. Compared taps, repeats, holds and interruptions on a prior save. Fixed an obsolete rescue fixture in the controls test. All 189 selected scripts passed. Automated muted evidence, including emulated touch and simulated gamepad.
+
+## 2027-01-01 · 2.534.0-swordplay
+- Start a rapier thrust or a sword cut and sidestep. The weapon keeps the direction of the hit through contact, then follows you through recovery. The 3D guard stays raised for as long as the weapon can block. No balance or save changes.
+- Checked the three swords against mixed campaign enemies, cover, braced shields and misses. Assisted solo tests and 190 regression scripts passed. Human feel and multiplayer play remain untested.

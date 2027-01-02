@@ -15,7 +15,9 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  if(key==='scythe'&&!charging&&!action.charged&&(p.swingCombo??-1)>=0)return clear();
  if(!preview&&key!=='bash'&&key!==api.key(p.weapon,charging||action.charged))return clear();
  let phase=preview?.phase||0;
- if(!preview&&!charging){let t=a.weaponPlayback;if(!t||t.serial!==action.serial||t.key!==key)t=a.weaponPlayback={serial:action.serial,key,elapsed:action.duration-action.remaining};else if(dt>0)t.elapsed=Math.max(t.elapsed+dt,action.duration-action.remaining);phase=Math.min(1,t.elapsed/action.duration);if(phase>=1){a.weaponCompleted=action.serial;return clear();}}
+ // A guard is a sustained stance. Combat renews it while the block is
+ // available, so the one-shot animation clock must never finish it early.
+ if(!preview&&!charging&&!action.guarding){let t=a.weaponPlayback;if(!t||t.serial!==action.serial||t.key!==key)t=a.weaponPlayback={serial:action.serial,key,elapsed:action.duration-action.remaining};else if(dt>0)t.elapsed=Math.max(t.elapsed+dt,action.duration-action.remaining);phase=Math.min(1,t.elapsed/action.duration);if(phase>=1){a.weaponCompleted=action.serial;return clear();}}
  const amount=preview?.amount??p.chargeAmt??0,s=api.sample(key,phase,charging||action.charged,action?.alt||0,charging?amount:null,!charging&&action?.running,!charging&&action?.guarding);if(!s)return clear();
  if(!charging&&action?.thrown&&phase>.30)s.support=false;
  const weight=s.weight;if(weight<=0){api.clear(id);return s;}

@@ -1,7 +1,27 @@
 /* Render the latest fixed-step movement smoothly without changing simulation or packets. */
 (function(root){'use strict';
  let previous=null,step=null;
- function capture(world){const p=world?.p;previous=p?{world,p,x:p.x,y:p.y,z:p.z,yaw:p.yaw,warp:p.warpSerial||0}:null;}
+ // resolveSwing tests the committed cut for the first 156 ms. Show that
+ // direction even if the player is already running the other way. Ease out
+ // from the previous fixed pose so crossing +/-pi cannot flip the recovery.
+ function swordPose(p,last){
+  const a=p.weaponAction;
+  if(!a||!Number.isFinite(a.duration)||a.charged||a.guarding||!(a.remaining>0)||p.charging||p.dodgeTimer>0||
+     p.combatPose?.skill&&p.combatPose.remaining>0||p.cutId!==p.swingId||
+     !Number.isFinite(p.cutYaw)||p.cutHand?.weapon!==p.weapon||
+     !['sword','rapier','great'].includes(a.key)||a.key!==p.weapon?.arche)return null;
+  const t=Math.min(1,Math.max(0,(a.duration-a.remaining-.156)/.16));
+  if(t>=1)return null;
+  const blend=t*t*(3-2*t),prior=last?.action===a?last:null;
+  // Turn through the remaining fraction of the easing curve each tick.
+  const from=prior?.yaw??p.cutYaw,weight=prior?.blend??0;
+  const delta=Math.atan2(Math.sin(p.yaw-from),Math.cos(p.yaw-from));
+  return {action:a,blend,yaw:from+delta*(blend-weight)/(1-weight)};
+ }
+ function capture(world){
+  const p=world?.p;
+  previous=p?{world,p,x:p.x,y:p.y,z:p.z,yaw:p.yaw,warp:p.warpSerial||0,stroke:swordPose(p,previous?.stroke)}:null;
+ }
  function begin(world,alpha,enabled=true,eyeDt=null){
   const last=step;step=null;
   const p=world?.p,old=previous;
@@ -10,7 +30,10 @@
   if(![old.x,old.y,old.z,old.yaw,now.x,now.y,now.z,now.yaw].every(Number.isFinite)||Math.hypot(now.x-old.x,now.y-old.y,now.z-old.z)>80)return ()=>{};
   const a=Math.max(0,Math.min(1,Number.isFinite(alpha)?alpha:1));
   p.x=old.x+(now.x-old.x)*a;p.y=old.y+(now.y-old.y)*a;p.z=old.z+(now.z-old.z)*a;
-  p.yaw=old.yaw+Math.atan2(Math.sin(now.yaw-old.yaw),Math.cos(now.yaw-old.yaw))*a;
+  const stroke=swordPose(p,old.stroke);
+  const from=stroke&&stroke.action===old.stroke?.action?old.stroke.yaw:old.yaw;
+  const to=stroke?.yaw??now.yaw;
+  p.yaw=from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*a;
   // Move the eye and weapon together over steps. Only filter the rendered
   // height on foot, never aim, jumping, landings, teleports or simulation.
   if(eyeDt!=null&&p.onGround&&!p.vy&&!p.climb&&!p.dragonRide&&!p.spectating){

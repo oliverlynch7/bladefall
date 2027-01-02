@@ -5027,3 +5027,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-02 · 2.557.0-lifeline
 - Frostfell · Follow the orange flags around the east wall of Deep Ice Caves or descend to Hugo first. Brace the winch, bring down the coil from his camp and lower the line. Space skips the climb. Speak to him on the path to the waterworks for a Rift Shard and directions to the hidden channel.
+
+## 2027-01-02 · 2.558.0-clearview
+- NPC Rift Shards count when you earn them. The crystal rises after the conversation, so it no longer covers the speaker or the Rift Keeper. Open a dialogue during the effect to hide the crystal until you return to play.

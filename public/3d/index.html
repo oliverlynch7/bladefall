@@ -1406,7 +1406,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.557.0-lifeline';
+const VERSION3D='2.558.0-clearview';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -7367,13 +7367,26 @@ function drawRiftShardCrystal(o,t,spent=false,scale=1){
  for(let j=0;j<3;j++){const a=t*.35+j*Math.PI*2/3;pushM();mv(Math.cos(a)*25,Math.sin(a*2)*8,Math.sin(a)*25);rotZ(.55+j);box(5,13,5,col,spent?null:'#8741c0');popM();}
  popM();
 }
+// Award inside the transaction, but let the speaker finish before putting
+// the pickup at the player's feet. Story time can be paused mid-sentence.
+function showShardPickup(g,r){
+ const {x,y,z}=g.p;
+ g.riftReveal={id:r.id,first:r.first,start:g.time,x,y,z};
+ burst(x,y+34,z,'#bd83f0',20);addText(x,y+85,z,'RIFT SHARD','#d9baff',true);
+}
 function drawRiftShardDiscovery(t){
+ const talking=!!window.BFHubDialogue?.active||mode==='npc';
+ const gift=G?.shardGift;
+ if(gift&&!talking&&mode==='play'&&!window.BFRiftWelcome?.active){
+  G.shardGift=null;
+  if(gift.player===G.p&&gift.area===G.area&&gift.zone===G.zone&&isCampaignAdventure())showShardPickup(G,gift);
+ }
  for(const o of worldRiftShards()){
   const spent=meta.riftShards.includes(o.id),taken=riftShardTaken(o.id);
   if(!taken&&!window.__riftShard3dDrawn?.has(o.id))drawRiftShardCrystal(o,t,spent);
  }
  const r=G?.riftReveal,age=r?G.time-r.start:99;
- if(r&&age<1.1&&!window.__riftShard3dDrawn?.has('pickup')){const f=age/1.1;drawRiftShardCrystal({x:r.x,z:r.z,y:r.y+f*55},t,false,1-f*.8);}
+ if(!talking&&r&&age<1.1&&!window.__riftShard3dDrawn?.has('pickup')){const f=age/1.1;drawRiftShardCrystal({x:r.x,z:r.z,y:r.y+f*55},t,false,1-f*.8);}
  let card=document.getElementById('riftDiscovery');
  if(!card){card=document.createElement('aside');card.id='riftDiscovery';card.setAttribute('role','status');card.style.cssText='position:fixed;right:18px;bottom:185px;width:min(280px,calc(100vw - 28px));box-sizing:border-box;padding:10px 12px;border:1px solid #b582de;border-radius:12px;background:rgba(27,17,40,.96);color:#ecddff;font:14px/1.5 system-ui;z-index:35;pointer-events:none;box-shadow:0 0 28px #a258c544';document.body.appendChild(card);}
  if(r&&r.noticeAt==null)r.noticeAt=performance.now();
@@ -7399,9 +7412,10 @@ function collectRiftShard(id){
  if(result.outcome==='found'){
   playFx('secretget');toast('Rift Shard found — finish this part to keep it.','#c47bff','event-secret-rift');
   const first=!G._riftIntroShown&&!BFRiftShards.normalize(meta.riftShards).length;
-  G.riftReveal={id,start:G.time,first,x:G.p.x,y:G.p.y,z:G.p.z};G._riftIntroShown=true;
+  G._riftIntroShown=true;
+  if(mode==='npc'||window.BFHubDialogue?.active)G.shardGift={id,first,player:G.p,zone:G.zone,area:G.area};
+  else showShardPickup(G,{id,first});
   if(first&&!meta.riftWelcomeSeen){const region=BFRiftShards.regions.find(r=>id.startsWith(r.prefix+'-'));G.riftWelcomePending={id,region:ZONES[BFRiftShards.regions.indexOf(region)]?.name||'this region',className:CLASSES[region?.classId]?.disp||'a new fighting class'};}
-  burst(G.p.x,G.p.y+34,G.p.z,'#bd83f0',20);addText(G.p.x,G.p.y+85,G.p.z,'RIFT SHARD','#d9baff',true);
  }
  else if(result.outcome==='echo'){const gold=awardGold(120);toast('A shard you already saved — +'+gold+' gold.','#c9b6ff','event-secret-rift');}
  if(result.outcome==='found'||result.outcome==='echo')questUpdate();
@@ -28644,7 +28658,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2557"></script>
+<script type="module" src="./hero3d.js?v=2558"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

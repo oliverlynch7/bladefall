@@ -74,7 +74,7 @@ export function syncRiftShards(scene){
   const sites=b.worldRiftShards().filter(o=>!pending.found.includes(o.id)&&!pending.echoes.includes(o.id));
   const reveal=g.riftReveal,age=reveal?time-reveal.start:99;
   const t=b.meta.reduceMotion?0:time;
-  if(reveal&&age>=0&&age<1.1)sites.push({...reveal,id:'pickup',y:reveal.y+age*50,shrink:1-age*.72});
+  if(reveal&&age>=0&&age<1.1&&b.mode!=='npc'&&!window.BFHubDialogue?.active)sites.push({...reveal,id:'pickup',y:reveal.y+age*50,shrink:1-age*.72});
   for(const o of sites){
     seen.add(o.id);
     let r=records.get(o.id);

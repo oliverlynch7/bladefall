@@ -228,13 +228,46 @@
    :panels.length===1&&job.status==='active'?name+' progress':name;
   return '<details id="hubQuestPage"><summary><span>'+label+'</span><span>Back to conversation</span></summary>'+BFQuestPanels.render(panels)+'</details>';
  }
- // A glance along the actual road, then down to the mooring. Only the
- // camera moves. Leaving, orbiting or switching speakers cancels the cue.
+ // The desk is across a drop. Keep the walk back toward the lift in
+ // view before settling on the orders. Never aim through the closed gate.
+ function showRecords(g,s,eye,aim){
+  const f=g.storyState?.flags;
+  if(s.lineId!=='lc.ward.rules'||f?.['lc.orders']||f?.['lc.gate.fight']||f?.['lc.entry'])return false;
+  const t=(performance.now()-(s.routeAt||s.started))/1000;
+  if(t<.86)return false;
+  const desk=g.storyObjects.find(o=>o.key==='lc.orders');
+  if(!desk)return false;
+  const d=Math.max(0,Math.min(1,(t-1.42)/3.18)),u=d*d*(3-2*d);
+  eye.x=desk.x+383-328*u;eye.z=desk.z+634-353*u;eye.y=desk.y+671-482*u;
+  aim[0]=desk.x+453-412*u;aim[1]=desk.y+43;aim[2]=desk.z+155-144*u;
+  s.roadEye={x:eye.x,z:eye.z};return true;
+ }
+ function showTrail(g,s,eye,aim){
+  const f=g.storyState?.flags;
+  if(f?.['hp.orders']||f?.['hp.bridge']||s.lineId!=='hp.caleb.trail')return false;
+  const t=(performance.now()-(s.routeAt||s.started))/1000;
+  if(t<.58)return false;
+  const cart=g.storyObjects.find(o=>o.key==='hp.orders');
+  if(!cart)return false;
+  const road=t<2.97,d=Math.min(1,(t-(road ? .58 : 2.97))/2.4);
+  const u=d*d*(3-2*d);
+  if(road){
+   eye.x=-1930-119*u;eye.y=163-47*u;eye.z=836-87*u;
+   aim[0]=-2915;aim[1]=177;aim[2]=-46;
+  }else{
+   eye.x=cart.x+23-44*u;eye.y=138-28*u;eye.z=cart.z+396-54*u;
+   aim[0]=cart.x-24;aim[1]=56;aim[2]=cart.z;
+  }
+  s.roadEye={x:eye.x,z:eye.z};return true;
+ }
  function frameRoute(eye,aim){
   const s=active,r=window.__BF3,g=r?.G;
-  if(!s||s.heroVoice||s.routeStopped||!g?.blackWoods?.bend||s.orbit||s.drag||s.a.meta.reduceMotion||
+  if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
+  if(g.canyon)return showRecords(g,s,eye,aim);
+  if(g.cliffs)return showTrail(g,s,eye,aim);
+  if(!g.blackWoods?.bend)return false;
   const first=s.lineId==='briar.lewis.routes'&&!g.storyState?.flags?.['woods.signal'];
   const last=s.lineId==='briar.lewis.banks'&&!g.storyState?.flags?.['event.woods.ferry'];
   if(!first&&!last)return false;

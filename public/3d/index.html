@@ -1105,7 +1105,7 @@ body.dragon-riding #bLMB,body.dragon-riding #bSk0,body.dragon-riding #bSk1,body.
 <script src="./hidden-legends.js?v=2423"></script>
 <script src="./living-events.js?v=2487"></script>
 <script src="./afterlight.js?v=2489"></script>
-<script src="./expeditions.js?v=2520"></script>
+<script src="./expeditions.js?v=2541"></script>
 <script src="./road-legacy.js?v=2532"></script>
 <script src="./refuges.js?v=2418f"></script>
 <script src="./attire.js?v=2418f"></script>
@@ -1252,7 +1252,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./render-motion.js?v=2534"></script>
 <script src="./quest-panels.js?v=2365"></script>
 <script src="./npc-performance.js?v=2421h"></script>
-<script src="./hub-dialogue.js?v=2540"></script>
+<script src="./hub-dialogue.js?v=2541"></script>
 <link rel="stylesheet" href="./hub-tour.css?v=2434">
 <script src="./hub-tour.js?v=2487"></script>
 <script src="./controller.js?v=2323"></script>
@@ -1282,14 +1282,14 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-placement.js?v=2183a"></script>
 <script src="./walk-grades.js?v=2521"></script>
 <script src="./campaign-geography.js?v=2539"></script>
-<script src="./campaign-district-data.js?v=2538"></script>
+<script src="./campaign-district-data.js?v=2541"></script>
 <script src="./campaign-districts.js?v=2357"></script>
 <script src="./campaign-patrols.js?v=2479"></script>
 <script src="./campaign-hunts.js?v=2365"></script>
 <script src="./home-bell-defense.js?v=2153"></script>
 <script src="./briar-combat.js?v=2342"></script>
 <script src="./campaign-elites.js?v=2496"></script>
-<script src="./campaign-encounters.js?v=2440"></script>
+<script src="./campaign-encounters.js?v=2541"></script>
 <script src="./enemy-navigation.js?v=2103"></script>
 <script src="./campaign-objects.js?v=2319"></script>
 <script src="./old-stone-data.js?v=2539"></script>
@@ -1300,7 +1300,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./world-plan.js?v=2500"></script><script src="./crossroads.js?v=2511"></script>
 <script src="./briar-district.js?v=2482"></script>
 <script src="./campaign-interaction.js?v=2505"></script>
-<script src="./hollow-cliffs.js?v=2500"></script>
+<script src="./hollow-cliffs.js?v=2541"></script>
 <script src="./hanging-survey.js?v=2466"></script>
 <script src="./lost-canyon.js?v=2501"></script>
 <script src="./keep-siege.js?v=2504"></script>
@@ -1345,7 +1345,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./campaign-journey.js?v=2521"></script>
 <script src="./bag-browser.js?v=2445"></script>
 <link rel="stylesheet" href="./party-feedback.css?v=2297"><script src="./party-feedback.js?v=2297"></script>
-<script src="./party-navigation.js?v=2539"></script>
+<script src="./party-navigation.js?v=2541"></script>
 <script src="./skill-motion.js?v=2444"></script><script src="./weapon-actions.js?v=2450"></script>
 <script src="./reaper-combo.js?v=2355"></script>
 <script src="./combat-art.js?v=2536"></script>
@@ -1405,7 +1405,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.540.0-crossing';
+const VERSION3D='2.541.0-cloth';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -3606,7 +3606,7 @@ function areaQuests(ai){ if(G?.kingFinal)return [{id:"ak.final",k:"story",n:1,d:
 // Journal defaults to J and N. Only the previous default pair is migrated.
 // Live Briar opening. Authored actions are shared; inventory and reward receipts stay personal.
 let briarBook=null,briarPending=null,briarSequence=0;
-async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='lost-canyon'?'2501':id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':id==='great-furnace'?'2512':id==='iron-halls'?'2469':id==='snowbound-peaks'?'2468':id==='broken-walls'?'2504':id==='prison-dungeons'?'2467':id==='briar-foundation'?'2539':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
+async function loadStoryBook(id){for(let attempt=0;attempt<3;attempt++){try{const r=await fetch('./story/'+id+'.json?v='+(id==='hollow-cliffs'?'2541':id==='lost-canyon'?'2541':id==='long-ascent'?'2473':id==='castle-gates'?'2472':['sky-library','sunspire-orb'].includes(id)?'2471':id==='shipwreck-shore'?'2470':id==='great-furnace'?'2512':id==='iron-halls'?'2469':id==='snowbound-peaks'?'2468':id==='broken-walls'?'2504':id==='prison-dungeons'?'2467':id==='briar-foundation'?'2539':id==='return-visits'?'2356':'2421h'));if(!r.ok)throw Error('Story dialogue '+id+' unavailable ('+r.status+')');return BFVoiceContent.apply(await r.json());}catch(e){if(attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}}
 const briarReady=Promise.all(['briar-foundation','rift-hall','hollow-cliffs','lost-canyon','broken-walls','prison-dungeons','snowbound-peaks','deep-ice-caves','iron-halls','great-furnace','shipwreck-shore','thunder-cliffs','palace-courtyard','sky-library','sunspire-orb','castle-gates','long-ascent','final-king','return-visits'].map(loadStoryBook)).then(books=>{briarBook={...books[0],npcs:Object.assign({},...books.map(b=>b.npcs)),nodes:Object.assign({},...books.map(b=>b.nodes)),events:Object.assign({},...books.map(b=>b.events))};return briarBook}).catch(e=>{console.warn(e);return null});
 function inBlackWoods(){return isCampaignAdventure()&&G.zone===0&&G.area===1;}
 function inLongAscent(){return isCampaignAdventure()&&G.zone===7&&G.area===1;}
@@ -4605,6 +4605,7 @@ function journalNoticeSync(seed=false){
  // and still show the new clue once the signal actually stops.
  if(inBlackWoods()&&G.storyState?.flags?.['woods.ready']&&!G.storyState.flags['woods.signal'])
    BFJournalNotice.queue.dismiss('woods.signal');
+ if(inWindingCliffs()&&G.storyState?.flags?.['hp.trail'])BFJournalNotice.queue.dismiss('hp.trail');
 }
 BFJournalNotice.configure(id=>openJournal(id));
 function addJournalNote(id,title,text){
@@ -9431,6 +9432,7 @@ function canyonWindInteract(){
   }};
 }
 function drawCanyonWind(c){
+  if(window.BFHubDialogue?.active||G?.cliffs&&G.p.x<180)return;
   const w=canyonWindState();if(!w)return;
   const label=inSnowbound()?(w.sheltered?'Rock shelter · protected from wind':w.phase==='calm'?'Wind quiet · cross now':w.phase==='warning'?'Cloth lifting · gust coming':'Strong gust · wait behind the rock'):inWindingCliffs()&&G.storyState?.flags['hp.wind.safe']?'Windbreak tied · upper crossing sheltered':w.sheltered?'Canyon shelter · protected from gusts':w.left>0?'Windbreak steady · '+Math.ceil(w.left)+'s':Math.abs(w.push)>.55?'Crosswind · brace a windbreak or wait for the lull':'Wind easing · a good time to cross';
   c.save();c.font='600 12px system-ui';c.textAlign='center';c.textBaseline='middle';const width=c.measureText(label).width+24,y=VH-160;
@@ -22390,7 +22392,7 @@ function expeditionKit(){
   },
   notice:(title,body,visit)=>{
     // The rescue and the quest card already explain the first objective.
-    if((G.rescue||inBlackWoods())&&title===G.expedition?.story?.[0])return;
+    if((G.rescue||inBlackWoods()||inWindingCliffs())&&title===G.expedition?.story?.[0])return;
     return window.BFSiege?.warning(G,title,body)||window.BFAerth?.award(G,G.areaName,title,body,'#ffcf83',.1,visit);
   },
   hit:(f,x,z,name)=>hurtPlayer(Math.ceil(f*effMaxHp(G.p)),x,z,name),
@@ -28551,7 +28553,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./coastal-city.js?v=2491":"./coastal-city.js?v=2539","./aerth-gallery.js?v=2489":"./aerth-gallery.js?v=2533","./springfall-art.js?v=2479":"./springfall-art.js?v=2527","./frontier-art.js?v=2443":"./frontier-art.js?v=2526","./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2532","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2539","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2531","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2539","./mob3d.js?v=2469":"./mob3d.js?v=2539","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2539","./briar-vista.js?v=2426":"./briar-vista.js?v=2539","./briar-vista.js?v=2535":"./briar-vista.js?v=2539","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2539","./mob3d.js?v=2418f":"./mob3d.js?v=2539","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2540","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2540","./mob3d.js?v=2339":"./mob3d.js?v=2539","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2514","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2539","./mob3d.js?v=2216":"./mob3d.js?v=2539","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2539","./mob3d.js?v=2311":"./mob3d.js?v=2539","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2479","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./coastal-city.js?v=2491":"./coastal-city.js?v=2539","./aerth-gallery.js?v=2489":"./aerth-gallery.js?v=2533","./springfall-art.js?v=2479":"./springfall-art.js?v=2527","./frontier-art.js?v=2443":"./frontier-art.js?v=2526","./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2504","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2491","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2492","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2492","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2532","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2539","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2531","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2539","./mob3d.js?v=2469":"./mob3d.js?v=2539","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2539","./briar-vista.js?v=2426":"./briar-vista.js?v=2539","./briar-vista.js?v=2535":"./briar-vista.js?v=2539","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2539","./mob3d.js?v=2418f":"./mob3d.js?v=2539","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2540","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2540","./mob3d.js?v=2339":"./mob3d.js?v=2539","./keep-art.js?v=2342":"./keep-art.js?v=2506","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2541","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2539","./mob3d.js?v=2216":"./mob3d.js?v=2539","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2539","./mob3d.js?v=2311":"./mob3d.js?v=2539","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2541","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.

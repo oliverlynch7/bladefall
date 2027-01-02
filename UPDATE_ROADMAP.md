@@ -4964,3 +4964,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.540.0-crossing
 - Ask Lewis how to get through the Black Woods. He shows you the guarded camp, the high path and the crank under the horn. Drag to take the camera back. The tracker stays clear of duplicate notices.
 - After the Brute falls, the people crossing the gate with you reflect your rescues in Briar Town and the woods. The first entrance to Bellbridge carries the same group onto the street.
+
+## 2027-01-01 · 2.541.0-cloth
+- Ask Caleb how he escaped. The camera follows the white cloth on the lower road through a sandstone arch to the wreck. You can also cut over the timber spur or take the high shelves.
+- Read the transport orders and your conversation with Captain Ward changes. He shows the way to the separate shift papers at the records desk. You can still choose another way into the holding yard.

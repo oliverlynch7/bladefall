@@ -1,5 +1,5 @@
 import {loadKit,ownKit} from './region-kits.js?v=2459';
-import {buildHollowJourneyArt} from './hollow-journey-art.js?v=2342';
+import {buildHollowJourneyArt} from './hollow-journey-art.js?v=2541';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
@@ -39,7 +39,10 @@ export function buildHollow(scene,w){
   }
   function rawSurface(o,base,top,wood=false){
     const ww=o.w||20,dd=o.d||ww,height=Math.max(1,top-base),r=hash(o.x,o.z),c=palette[Math.floor(r*5)];
-    if(o.canyonCliff){add('column',o.x,base,o.z,ww,height,dd,'#b78954',r*.22);return;}
+    if(o.canyonCliff){
+      if(w.zone==='hollow'&&w.area===0&&o.x< -1100&&o.z> -1350)
+        add('cliffFace',o.x,-226,o.z,ww*.98,460,dd*.98,'#815239');
+      add('column',o.x,base,o.z,ww,height,dd,'#b78954',r*.22);return;}
     if(o.cargoBracket){
       // The optional hoist route consists of thin brackets with open air beneath.
       // The generic canyon rule extends every shelf into the abyss, which turned
@@ -105,7 +108,7 @@ export function buildHollow(scene,w){
     // Highest surface owns each footprint. Subtract lower overlaps before adding cliff faces,
     // preventing coplanar sidewalls and caps along the switchbacks.
     const entries=[...tops.map(o=>({o,base:o.y0??Math.min(0,o.h-18),top:o.h,solid:true})),
-      ...(w.segments||[]).filter(o=>!o.nofloor).map(o=>({o,base:-25,top:0}))].sort((a,b)=>b.top-a.top);
+      ...(w.segments||[]).filter(o=>!o.nofloor&&!o.windShelf).map(o=>({o,base:-25,top:0}))].sort((a,b)=>b.top-a.top);
     for(const e of entries){source=e.solid?e.o:null;surface(e.o,e.base,e.top,!!e.o.bridge);if(e.solid)obstacles.add(e.o);}
   }else{
   const laid=[];
@@ -165,7 +168,7 @@ export function buildHollow(scene,w){
   root.userData.dispose=()=>{journey?.userData.dispose?.();scene.fog=oldFog;sun.shadow.map?.dispose();for(const o of owned)o.dispose();if(active?.root===root)active=null;window.__HOLLOW_ART_ACTIVE=false;};return {group:root,counts};
 }
 export function updateHollow(w){
-  if(!active||!w.p)return;const a=active,p=w.p,low=window.__BF_META?.().quality==='low',range=low?750:1200;let tris=0,calls=0;
+  if(!active||!w.p)return;const a=active,p=window.BFHubDialogue?.active?.roadEye||w.p,low=window.__BF_META?.().quality==='low',range=low?750:1200;let tris=0,calls=0;
   a.journey?.userData.tick?.(w);
   for(const [cell,g] of a.groups){const [x,z]=cell.split(',').map(Number);g.visible=Math.hypot((x+.5)*CHUNK-p.x,(z+.5)*CHUNK-p.z)<range+CHUNK*.72;if(g.visible)for(const m of g.children){tris+=m.userData.tri;calls++}}
   // Cut away only the cliff pieces between the camera and hero. The collider never changes.

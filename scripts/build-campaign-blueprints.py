@@ -34,7 +34,7 @@ dict(title='Briar Town · Black Woods',module='index.html',main=['campTrail'],
  protect='Preserve the gaps between canopy perches and the tower descent. Trees frame clearings, not invisible barriers across the walking lanes.',
  review='Briar journey pass implemented: signed ground and canopy approaches, ground-storey signal guards and joined forest trails. Physical traversal checks cover both signal routes and the loft shard, followed by the Brute encounter. Existing side rescues and perch gaps remain. This is not a human playtest.'),
 dict(title='Hollow Canyon · Winding Cliffs',module='hollow-cliffs.js',main=['approach','lookout'],
- idea='Wreck spur climbs from the fork to a level 88-unit corner and descends to the wagon road. Keep the trestle between the two tracks clear of the tall columns. Cross the freight ravine only after the deck settles. Leave room west of the lookout turn for the cliff wall.',
+ idea='Follow Caleb’s cloth around the western mesa, under the arch and back to the transport. The optional Wreck spur climbs from the fork to a level 88-unit corner and descends to the wagon road. Keep the trestle between the two tracks clear of the tall columns. Cross the freight ravine only after the deck settles. Leave room west of the lookout turn for the cliff wall.',
  steps=[('caleb','Reach the refuge','Get bearings before leaving cover.'),('hp.orders','Follow the transport','The wreck and its papers point deeper into the canyon.'),('hp.cart.push','Load the bridge plate','Move the freight cart onto its plate.'),('hp.brake.right','Release the crossing','The winch controls the visible bridge over the ravine.'),('hp.lift','Descend into the canyon','Pass the lookout by combat or the quiet upper approach.')],
  branches=[('hp.quiet','Quiet approach','An elevated rope route bypasses the lookout fight.'),('hp.rope','Climber loop','Retrieve rope along a side ledge.'),('hp.code.release','Freight cache','Use the high cargo route to reach the release above the cache.')],
  protect='No ground across the freight ravine; the two land masses stay separate. Preserve upper-route gaps and access to the bridge controls.',
@@ -998,7 +998,47 @@ def bridge_map(data):
         out.append(f'<text x="{x}" y="{y}" font-size="17" font-weight="bold">{t}</text>')
     return ''.join(out)+'<text x="50" y="605" font-size="16" fill="#ffdda3">Gold   /   Guard route in either direction      •      Red   /   Legion guards      •      Blue   /   Direct return</text></g></svg>\n'
 
+def winding_cliffs_plan():
+    """The x/z coordinates here are the survey, independent of the runtime."""
+    road=[[0,300,0],[81,81,0],[66,-190,0],[-137,-301,0],[-330,-470,0],[-553,-510,0],[-606,-700,0],[-900,-690,0],[-1080,-528,0],[-1120,-205,0],[-1010,143,0],[-1130,456,0],[-1440,655,0],[-1890,716,0],[-2315,515,0],[-2550,198,0],[-2730,88,0],[-2930,-44,0],[-3080,-332,0],[-2960,-625,0],[-2570,-824,0],[-2180,-747,0],[-1830,-610,0],[-1610,-710,0],[-1550,-1020,0],[-1220,-1140,0],[-1000,-1450,0],[-740,-1570,0],[-440,-1500,0],[-300,-1770,0],[-670,-2070,0],[-390,-2395,0],[0,-2450,0]]
+    cliffs=[[-1260,-850,128,213,390],[-1790,-423,150,161,300],[-2010,267,140,230,550],[-2330,-232,235,200,650],[-3170,176,186,242,400],[-1980,-1074,160,150,386]]
+    skin=json.loads((OUT/'restructure-plan.json').read_text(encoding='utf8'))
+    edge=next(m for m in skin['maps'] if m['id']=='1.0')['boundaries'][0]['points']
+    out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 1160" font-family="system-ui" fill="#e8ddc2"><rect width="1450" height="1160" fill="#101e26"/>',
+         '<text x="45" y="61" font-size="33">Hollow Canyon  /  Winding Cliffs</text><text x="45" y="95" fill="#99bcba" font-size="19">Caleb’s trail   •   North is up   •   Each square is 500 units</text>',
+         '<g transform="translate(597 922) scale(.15)"><path stroke="#243741" stroke-width="6" d="' + ''.join(f'M{x} -5200v6400' for x in range(-3500,2300,500))+''.join(f'M-3500 {z}h5900' for z in range(-5000,1250,500))+'"/>']
+    def route(points,color,width,more=''):
+        xy=' '.join(f'{x},{z}' for x,z,*_ in points)
+        out.append(f'<polyline points="{xy}" stroke="{color}" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="{width}" {more}/>')
+    route(edge[7:]+edge[:7],'#624435',110)
+    route([[-1450,-3070],[-1450,-5070],[1450,-5070],[1450,-3070]],'#624435',110)
+    for x,z,w,d,h in cliffs+[[-1600,50,690,760,420]]:
+        out.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" rx="48" fill="#ac7246"/>')
+    route(road,'#98693e',242)
+    route(road,'#ffe097',27)
+    route([[-760,-686],[-760,-1120],[-1210,-1120]],'#9af1e4',61)
+    route([[0,-330],[380,-320],[730,-540],[730,-920],[850,-1150],[1170,-1490],[880,-1710],[410,-1740],[100,-2010],[0,-2450]],'#9af1e4',57)
+    route([[730,-920],[1270,-740],[1610,-925],[1530,-1300]],'#9af1e4',42)
+    route([[900,-1670],[1230,-1770],[1530,-1930],[1730,-2210]],'#a594df',54,'stroke-dasharray="68 71"')
+    route([[-1000,-1450],[-1610,-1360],[-1770,-1630],[-1620,-1710],[-1440,-2070],[-1280,-2140]],'#a594df',54,'stroke-dasharray="68 71"')
+    route([[-1000,-1450],[-1500,-1750],[-1620,-2140],[-1340,-2660],[-550,-2440]],'#9af1e4',29)
+    route([[0,-2450],[0,-3050]],'#eb785b',97,'stroke-dasharray="65 74"')
+    route([[0,-3050],[-480,-3100],[-1000,-3320],[-1060,-3660],[-450,-3900],[-370,-4210],[0,-4600],[0,-4780]],'#f0c271',69)
+    route([[150,-3200],[410,-3500],[920,-3540],[850,-3900],[610,-4280],[220,-4340],[0,-4500]],'#9af1e4',54)
+    labels=[(0,300,'Refuge  ·  Caleb'),(-770,-686,'Timber spur  +88'),(-1940,700,'Western bend  ·  cloth and broken wheels'),(-2890,-19,'Sandstone arch  ·  scavengers'),(-1060,-1510,'Wreck  ·  read the transport orders'),(940,-1140,'Skip  +150  ·  rope and high ridge'),(-530,-2610,'Siding  ·  push the cart, then use the winch'),(0,-2840,'Ravine  ·  wait for the bridge to lower'),(-1000,-3320,'Lookout or high rope path  +180'),(40,-4600,'Lift down to Lost Canyon')]
+    for i,(x,z,_) in enumerate(labels,1):
+        out.append(f'<circle cx="{x}" cy="{z}" r="101" fill="#f5e3b9"/><text x="{x}" y="{z+40}" font-size="125" text-anchor="middle" fill="#0c2127">{i}</text>')
+    out.append('</g><g transform="translate(965 182)" font-size="19"><text font-size="24" fill="#ffce81">THE PRISONER ROAD</text>')
+    for i,(_,_,name) in enumerate(labels,1):
+        out.append(f'<text y="{i*58}">{i:02}     {name}</text>')
+    out.append('<text y="700" fill="#9af1e4">Blue · alternative approach or return</text><text y="740" fill="#a594df">Violet · protected shard climbs and gaps</text><text y="780" fill="#eb785b">Red · gated deck over open space</text></g></svg>')
+    (OUT/'caleb-trail.svg').write_text(''.join(out),encoding='utf8')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2]==['--caleb']:
+        winding_cliffs_plan()
+        sys.exit(0)
     if sys.argv[1:2]==['--old-bridge']:
         old_bridge_plan()
         sys.exit(0)

@@ -2,6 +2,138 @@ import * as T from './three.module.js';
 import {craftBuilder} from './campaign-craft-models.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
 
+// Build both edges from the same samples that support the travelling hero.
+// One continuous cap replaces the stair-stepped sides of overlapping squares.
+function windShelf(root,cliffs,geos,mats){
+ const points=cliffs.shelf,positions=[],colors=[],indices=[];
+ const bands=[[0,1.4,0xc09259],[.79,1.4,0xc69a61],[1,0,0xae7947],[1.01,-14,0x976337],
+  [.94,-29,0x7a442d],[.95,-67,0xb8744b],[.87,-110,0x81543a],[.91,-130,0x9d6343],[.83,-244,0x643c32],[.92,-460,0x583d3a]];
+ const span=bands.length;
+ for(const side of [-1,1]){
+  for(let i=0;i<points.length;i++){
+   const [x,z]=points[i],p=points[Math.max(0,i-1)],q=points[Math.min(points.length-1,i+1)];
+   const len=Math.hypot(q[0]-p[0],q[1]-p[1]),nx=(q[1]-p[1])/len,nz=(p[0]-q[0])/len;
+   const radius=130*(Math.abs(nx)+Math.abs(nz))-Math.abs(nx*nz)*23;
+   for(let k=0;k<span;k++){
+    const [width,h,tint]=bands[k],flare=Math.sin(x*.016+z*.041+k*.7)*Math.min(9,2*k);
+    const distance=side*(radius*width+flare),v=positions.length/3;
+    positions.push(x+nx*distance,h+(h<0?7*Math.sin((x+z)*.007+k*.3):0),z+nz*distance);
+    const c=new T.Color(tint).multiplyScalar(.97+.05*Math.sin(x+z+k));colors.push(c.r,c.g,c.b);
+    if(i&&k)indices.push(v-span-1,v-span,v,v-span-1,v,v-1);
+   }
+  }
+ }
+ const geo=new T.BufferGeometry(),mat=new T.MeshStandardMaterial({side:T.DoubleSide,flatShading:true,roughness:1,vertexColors:true});
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,mat);mesh.name='Wind-carved sandstone';mesh.receiveShadow=true;
+ root.add(mesh);geos.push(geo);mats.push(mat);
+}
+
+// The scraps are torn from the same bolt as the cloth on the wreck.
+// They point down the lower road, including where it doubles back.
+function prisonerRoad(root,game,geos,mats){
+ windShelf(root,game.cliffs,geos,mats);
+ const waypoints=[
+  [-40,-371,-.9],[-515,-607,-1.9],[-983,-715,-.6],[-1036,-168,.23],
+  [-1115,371,-.68],[-1635,587,-1.5],[-2210,643,-2.28],[-2640,235,-2.3],
+  [-3022,-418,2.72],[-2580,-726,1.39],[-1856,-699,1.5],[-1639,-964,2.15],[-1198,-1439,-.4]
+ ];
+ const kit=craftBuilder('hollow'),scraps=[],parts=new T.Group();
+ root.add(parts);
+ const canvas=new T.MeshStandardMaterial({side:T.DoubleSide,color:0xfff8ed,emissive:0x756859,roughness:1});
+ mats.push(canvas);
+ for(const [x,z,angle] of waypoints){
+  const h=69+(scraps.length*17)%28;
+  kit.rod([x,-4,z],[x,h+8,z],4,'wood',2.7);
+  kit.cyl(x,h-7,z,5,13,'#ead8b4');
+  for(const k of [-1,1])kit.ball(x+k*5,4,z+3*k,6,'#9f7451',1.24,.88,1.42);
+  const geo=new T.BufferGeometry(),index=[];
+  const positions=new T.BufferAttribute(new Float32Array(17*2*3),3);
+  for(let i=0;i<32;i+=2)index.push(i,i+1,i+2,i+1,i+3,i+2);
+  geo.setAttribute('position',positions);geo.setIndex(index);
+  geo.boundingSphere=new T.Sphere(new T.Vector3(24,-6,0),48);
+  geos.push(geo);
+  const cloth=new T.Mesh(geo,canvas);cloth.position.set(x,h,z);cloth.rotation.y=Math.PI/2-angle;
+  parts.add(cloth);scraps.push(cloth);
+ }
+ // The escaped prisoner's trail begins in a spill of broken freight.
+ for(const [x,z] of [[-2140,506],[-2815,-669]]){
+  kit.wheel(x,32,z,31);
+  kit.rod([x-8,20,z-30],[x+54,4,z+10],6,'wood',3);
+  for(let i=0;i<4;i++)kit.box(x+30+i*14,4+i%2*2,z-21+i*12,10,7,48-i*5,'wood',.06,i*.51);
+ }
+ // Continue the mesa below the playable ledge. The old refuge only
+ // showed its upper face, before the road turned behind it.
+ kit.cyl(-1600,-208,50,327,443,'#874e36',438,0,0,10);
+ kit.cyl(-1600,-97,50,354,28,'#ae7146',361,0,0,10);
+ kit.cyl(-1600,-246,50,394,58,'#9e6341',406,0,0,10);
+ // A lower row of pinnacles closes the view under the distant skyline.
+ for(let i=0;i<8;i++){
+  const h=220+110*Math.sin(4*i)+38*i;
+  kit.cyl(-3820-102*Math.sin(8*i),h/2-390,640-i*331,82+19*(i%3),h+780,'#985d44',276,0,0,8);
+ }
+ for(const p of kit.finish()){
+  const m=new T.Mesh(p.geo,p.material);geos.push(p.geo);m.castShadow=true;m.receiveShadow=true;parts.add(m);
+ }
+
+ // Layers of weathered sandstone wrap the arch. Its feet sit outside the
+ // walkable road. Remove the overhang if the gameplay camera crosses it.
+ const arch=new T.Group(),stone=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,roughness:1});
+ arch.position.set(-2786,0,53);arch.rotation.y=.94;parts.add(arch);mats.push(stone);
+ const strata=[[-490,169,154],[5,183,123],[54,197,105],[92,208,92],[100,218,93],[166,200,83],[180,193,86],[220,187,85],[255,163,91],[287,118,99],[313,61,108],[328,0,110],[383,0,103],[398,0,96],[419,0,72]];
+ const colors=[0x935639,0xc38b58,0xb57a4b,0xe3b475,0xab663f,0xe0a66a,0xc68a5a,0xaf7046,0xcf9157,0xb87550,0xd49759,0xba7a51,0xf0be79,0xc4915f];
+ const blocks=[];
+ for(const side of [-1,1])for(const [lo,hi] of [[0,6],[6,strata.length-1]]){
+  const pos=[],rgb=[],idx=[],n=12;
+  for(let j=lo;j<hi;j++){
+   const color=new T.Color(colors[j]);
+   for(const level of [j,j+1]){
+    const [y,l,r]=strata[level],edge=336+13*Math.sin(level*.8+side)-Math.max(0,level-10)*11;
+    for(let i=0;i<n;i++){
+     const a=2*Math.PI*i/n,bulge=.95+.07*Math.sin(i*1.87+level*.47);
+     const x=l===0&&i>=4&&i<=8?0:l+(edge-l)*(.5+.5*Math.cos(a))*bulge;
+     pos.push(side*x,y+6*Math.sin(a*2+level*.4),r*Math.sin(a)*bulge);
+     rgb.push(color.r,color.g,color.b);
+    }
+   }
+   for(let i=0;i<n;i++){
+    const a=(j-lo)*2*n+i,b=(j-lo)*2*n+(i+1)%n;
+    idx.push(a,b,a+n,a+n,b,b+n);
+    if(j===hi-1&&hi===strata.length-1&&i>0&&i<n-1)idx.push(a+n-i,a+n,b+n);
+   }
+  }
+  const geo=new T.BufferGeometry();
+  for(const [id,arr] of [['position',pos],['color',rgb]])geo.setAttribute(id,new T.Float32BufferAttribute(arr,3));
+  geo.setIndex(idx);geo.computeVertexNormals();geos.push(geo);
+  const m=new T.Mesh(geo,stone);m.receiveShadow=true;arch.add(m);blocks.push({m,side,top:lo>0});
+ }
+ let prior=-1;
+ return focus=>{
+  const t=window.__BF3.meta.reduceMotion||document.body.classList.contains('ae-still')?0:Math.floor(performance.now()/50)/20;
+  for(const cloth of scraps){
+   const d=Math.hypot(focus.x-cloth.position.x,focus.z-cloth.position.z);
+   const enter=!cloth.visible;cloth.visible=d<990;
+   if(!cloth.visible||(!enter&&t===prior))continue;
+   const a=cloth.geometry.attributes.position;
+   for(let i=0;i<=16;i++){
+    const u=i/16,v=5*u-t*4+cloth.position.x*.01;
+    for(let j=0;j<2;j++)a.setXYZ(i*2+j,58*u-(j?11:0)*u**8,(j?-19:0)-u*10+4*u*Math.sin(v),u*(6*Math.cos(v)+j*2));
+   }
+   a.needsUpdate=true;cloth.geometry.computeVertexNormals();
+  }
+  prior=t;
+  arch.visible=Math.hypot(focus.x-arch.position.x,focus.z-arch.position.z)<1550;
+  if(!arch.visible)return;
+  const eye=game.eye;
+  for(const b of blocks){
+   const r=b.top?110:247,x=arch.position.x+.59*r*b.side,z=arch.position.z-.81*r*b.side;
+   b.m.visible=!eye||!window.BFCameraOcclusion?.blocks(game,{x,z,w:b.top?388:182,d:b.top?388:182},b.top?170:0,b.top?430:190,window.__BF3.meta.camMode,6);
+  }
+ };
+}
+
 // The trade road follows authored ground routes. Its surface is visual only;
 // the ravine, elevated shelves and optional jumps retain their real collision.
 export function buildHollowJourneyArt(w){
@@ -74,8 +206,10 @@ export function buildHollowJourneyArt(w){
    const lightMat=new T.MeshBasicMaterial({color:'#70695b',toneMapped:false});ownedMat.push(lightMat);const core=new T.Mesh(coreGeo,lightMat);core.position.y=y;n.add(core);signals.push({node:n,core});
   }
  }
+ const trail=canyon?null:prisonerRoad(root,g,ownedGeo,ownedMat);
  const state={root,pathMesh,signs,signals,cables,triangles:positions.length/9},key=canyon?'__CANYON_JOURNEY_ART':'__HOLLOW_JOURNEY_ART';window[key]=state;
  root.userData.tick=world=>{
+  trail?.(window.BFHubDialogue?.active?.roadEye||world.p);
   for(const s of signs)s.visible=Math.hypot(s.position.x-world.p.x,s.position.z-world.p.z)<1150;
   const f=g.storyState?.flags||{},lit=f['lc.alarm.called']&&!f['lc.alarm'];
   for(const cable of cables)cable.node.visible=cable.cut===!!f['lc.alarm'];

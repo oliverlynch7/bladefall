@@ -78,12 +78,32 @@
           "priority": 3
         },
         {
+          "id": "manifest",
+          "text": "I’ve got the route to Ruined Keep. Where do I get my work orders?",
+          "next": "lc.ward.rules",
+          "category": "main",
+          "retired": false,
+          "priority": 1,
+          "when": [
+            {
+              "flag": "hp.orders",
+              "is": true
+            }
+          ]
+        },
+        {
           "id": "ask",
           "text": "What work details are allowed?",
           "next": "lc.ward.rules",
           "category": "main",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "hp.orders",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {

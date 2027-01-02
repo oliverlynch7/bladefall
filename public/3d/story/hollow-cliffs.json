@@ -6,7 +6,18 @@
     "caleb": {
       "name": "Caleb",
       "role": "Escaped prisoner who helps you follow the transport trail",
-      "start": "hp.caleb.first"
+      "start": "hp.caleb.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "hp.orders",
+              "is": true
+            }
+          ],
+          "node": "hp.caleb.keep"
+        }
+      ]
     },
     "skip": {
       "name": "Skip",
@@ -20,7 +31,7 @@
       "choices": [
         {
           "id": "help",
-          "text": "Then let's make the trip back count.",
+          "text": "I’ll get them out. Which way did you come?",
           "next": "hp.caleb.trail",
           "effects": [
             {
@@ -33,7 +44,7 @@
               "id": "hp.trail",
               "region": "hollow",
               "title": "The prisoner trail",
-              "text": "Caleb escaped from a broken wagon. Follow the wheel tracks past the split trail. Look for scraps of pale cloth."
+              "text": "Caleb escaped from a broken wagon. Follow the white cloth on the lower road to the wreck. Read the orders beside the wagon."
             }
           ],
           "category": "main",
@@ -101,7 +112,7 @@
       "choices": [
         {
           "id": "timing",
-          "text": "How far ahead are they?",
+          "text": "What’s between the wagon and the cages?",
           "next": "hp.caleb.timing",
           "category": "main",
           "retired": false,
@@ -181,7 +192,27 @@
           "next": "hp.caleb.trail",
           "category": "main",
           "retired": false,
-          "priority": 0
+          "priority": 0,
+          "when": [
+            {
+              "flag": "hp.orders",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "text": "I'll look for her.",
+          "next": "hp.caleb.keep",
+          "category": "main",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "hp.orders",
+              "is": true
+            }
+          ]
         }
       ],
       "voice": {
@@ -199,8 +230,8 @@
       "choices": [
         {
           "id": "back",
-          "text": "I'll open the way down.",
-          "next": "hp.caleb.trail",
+          "text": "What can you tell me about Ruth?",
+          "next": "hp.caleb.ruth",
           "category": "main",
           "retired": false,
           "priority": 0

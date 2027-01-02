@@ -250,6 +250,7 @@ function guide(g,t){
  if(r.active)return null;
  // A moving mechanism is not a route. Wait for the same conditions as interaction and collision.
  if(r.i===2&&g.cliffs){
+  if(t.key==='hp.orders')return root.BFHollowCliffs.trailBend(g,t);
   if(f['hp.bridge']&&!g.cliffs.bridgeWalkable)return null;
   if(!f['hp.bridge']&&f['hp.weight.open']&&root.BFHollowCliffs.cartProgress(g)<1)return null;
  }

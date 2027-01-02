@@ -14,7 +14,7 @@ const plans={
   ['rescue-clearing','Rescue predators remain at Beth’s brother, away from the safe path.',500,[['thornboar',2370,-1550,'predator'],['thornboar',2740,-1600,'predator']]]
  ],
  '1.0':[
-  ['cliff-hunt','Predators defend the lower path; the spitter stays behind the first pair.',650,[['dustjackal',-630,-920,'predator',-660,-1060],['dustjackal',-800,-1030,'predator',-870,-1210],['cragspitter',-900,-1780,'caster']]],
+  ['cliff-hunt','Jackals follow the scattered freight around the arch. The spitter holds the far bend.',720,[['dustjackal',-2350,498,'predator',-2405,389],['dustjackal',-2860,22,'predator',-2935,-73],['cragspitter',-3030,-490,'caster']]],
   ['freight-landing','Finite freight guards hold the crossing exit with a rear caster.',650,[['grunt',-660,-3850,'guard'],['caster',-380,-4100,'caster'],['siegeknight',-280,-3740,'guard']]]
  ],
  '1.1':[

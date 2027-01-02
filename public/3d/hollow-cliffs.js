@@ -2,7 +2,8 @@
 (function(root){
  'use strict';
  const paths={
-  approach:[[0,300,0],[81,81,0],[66,-190,0],[-137,-301,0],[-330,-470,0],[-553,-510,0],[-606,-700,0],[-910,-660,0],[-1200,-830,0],[-1250,-1140,0],[-1000,-1450,0],[-740,-1570,0],[-440,-1500,0],[-300,-1770,0],[-670,-2070,0],[-390,-2395,0],[0,-2450,0]],
+  // The timber spur cuts across this horseshoe to the wreck.
+  approach:[[0,300,0],[81,81,0],[66,-190,0],[-137,-301,0],[-330,-470,0],[-553,-510,0],[-606,-700,0],[-900,-690,0],[-1080,-528,0],[-1120,-205,0],[-1010,143,0],[-1130,456,0],[-1440,655,0],[-1890,716,0],[-2315,515,0],[-2550,198,0],[-2730,88,0],[-2930,-44,0],[-3080,-332,0],[-2960,-625,0],[-2570,-824,0],[-2180,-747,0],[-1830,-610,0],[-1610,-710,0],[-1550,-1020,0],[-1220,-1140,0],[-1000,-1450,0],[-740,-1570,0],[-440,-1500,0],[-300,-1770,0],[-670,-2070,0],[-390,-2395,0],[0,-2450,0]],
   shelves:[[0,-330,0],[380,-320,45],[730,-540,110],[730,-920,120],[850,-1150,150],[1170,-1490,180],[880,-1710,200],[410,-1740,190],[100,-2010,100],[0,-2450,0]],
   lookout:[[0,-3050,0],[-480,-3100,0],[-1000,-3320,0],[-1060,-3660,0],[-450,-3900,0],[-370,-4210,0],[0,-4600,0]],
   quiet:[[150,-3200,0],[410,-3500,65],[920,-3540,130],[850,-3900,180],[610,-4280,126],[220,-4340,54],[0,-4500,0]],
@@ -46,7 +47,28 @@
   seg(-455,freight.z,340,280,{freightSiding:true});
   G.cliffs.cartCollider={kind:'col',x:freight.startX,z:freight.z,w:94,d:76,h:57,invisible:true,freightCart:true};
   G.obstacles.push(G.cliffs.cartCollider);
-  function route(route,width=240){const points=[];for(let j=1;j<route.length;j++){const p=route[j-1],q=route[j],n=Math.ceil(Math.max(Math.hypot(q[0]-p[0],q[1]-p[1])/100,Math.abs(q[2]-p[2])/18));for(let k=0;k<=n;k++){const r=p.map((v,i)=>v+(q[i]-v)*k/n);if(r[2]<1)seg(r[0],r[1],width,width);else plat(r[0],r[1],r[2],width,width,{slab:20,checkpoint:true});points.push(r);}}return points;}
+  // Only the bend uses the continuous stone lip. Start and finish
+  // inside the landings of the old timber shortcut.
+  const shelf=G.cliffs.shelf=[];
+  const west=paths.approach.findIndex(p=>p[0]===-900);
+  const east=paths.approach.findIndex(p=>p[0]===-1220);
+  function route(route,width=240){
+   const points=[];
+   for(let j=1;j<route.length;j++){
+    const p=route[j-1],q=route[j],bend=route===paths.approach&&j>west&&j<=east;
+    const n=Math.ceil(Math.max(Math.hypot(q[0]-p[0],q[1]-p[1])/(bend?52:100),Math.abs(q[2]-p[2])/18));
+    for(let k=0;k<=n;k++){
+     const r=p.map((v,i)=>v+(q[i]-v)*k/n);
+     if(bend){
+      if(!k&&shelf.length)continue;
+      shelf.push(r);seg(r[0],r[1],width,width,{windShelf:true});
+     }else if(r[2]<1)seg(r[0],r[1],width,width);
+     else plat(r[0],r[1],r[2],width,width,{slab:20,checkpoint:true});
+     points.push(r);
+    }
+   }
+   return points;
+  }
   G.cliffs.walks={};for(const [id,p]of Object.entries(paths))if(id!=='ridge')G.cliffs.walks[id]=route(p,id==='quiet'?190:id==='cloth'?185:260);
   // The high route has real gaps; a lower recovery shelf avoids repeated long falls.
   G.cliffs.ridgeSteps=[];G.cliffs.ropeSteps=[];for(let j=1;j<paths.ridge.length;j++){const p=paths.ridge[j-1],q=paths.ridge[j],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/155);for(let k=0;k<=n;k++){const r=p.map((v,i)=>v+(q[i]-v)*k/n);if(j===1&&k>0&&k<n)G.cliffs.ropeSteps.push(r);else plat(r[0],r[1],r[2],115,115,{slab:24,checkpoint:true});G.cliffs.ridgeSteps.push(r);}}
@@ -54,7 +76,7 @@
   plat(850,-1150,150,560,500,{slab:25,checkpoint:true});plat(1730,-2210,400,240,230,{slab:22,checkpoint:true});
   for(const step of cargoSteps)plat(step.x,step.z,step.y,step.w,step.d,{slab:14,checkpoint:true,cargoBracket:true});
   // Tall columns remain outside route widths. They frame landmarks without hiding controls.
-  for(const [x,z,w,d,h]of [[-500,270,160,500,370],[500,200,180,430,440],[-220,-788,230,300,620],[316,-824,167,295,560],[-1320,-850,150,230,390],[-2050,-1460,240,500,570],[-2000,-2290,210,650,620],[1200,-560,220,420,470],[1850,-1120,220,500,490],[2090,-2340,180,340,690],[450,-2720,130,260,500],[-760,-2810,160,200,300],[-1430,-3550,260,600,550],[-1000,-4350,230,480,640],[1200,-3920,260,600,670],[610,-4700,180,270,460],[-600,-4800,210,360,580]])plat(x,z,h,w,d,{canyonCliff:true});
+  for(const [x,z,w,d,h]of [[-500,270,160,500,370],[500,200,180,430,440],[-220,-788,230,300,620],[316,-824,167,295,560],[-1260,-850,128,213,390],[-1790,-423,150,161,300],[-2010,267,140,230,550],[-2330,-232,235,200,650],[-3170,176,186,242,400],[-1980,-1074,160,150,386],[-2050,-1460,240,500,570],[-2000,-2290,210,650,620],[1200,-560,220,420,470],[1850,-1120,220,500,490],[2090,-2340,180,340,690],[450,-2720,130,260,500],[-760,-2810,160,200,300],[-1430,-3550,260,600,550],[-1000,-4350,230,480,640],[1200,-3920,260,600,670],[610,-4700,180,270,460],[-600,-4800,210,360,580]])plat(x,z,h,w,d,{canyonCliff:true});
   // Cart, supply stacks, shade posts and sandstone arches are individually placed landmarks.
   G.deco.push({kind:'craft',craftId:'abandoned-wagon',model:'wagon',x:-1160,z:-1500,y0:0,rot:Math.PI/2,scale:1.2,options:{}});
   G.obstacles.push({kind:'col',x:-1160,z:-1500,w:88,d:127,h:117,invisible:true,freightWreck:true});
@@ -71,14 +93,14 @@
    obj('hp.windbreak','Tie the windbreak shut',680,-813,120),obj('hp.quiet','Tie the lookout rope',790,-3900,180,'rope'),obj('hp.lift','Release the canyon lift',40,-4600),obj('hp.code.clue','Read the cargo plate',-1610,-2110,0,'plate'),
    obj('hp.code.release','Pull the cargo release',-1770,-2390,186,'release'),obj('hp.code.claim','Open the cliff chest',-1550,-2160,0,'chest')];
   for(const [x,z]of [[-35,-2223],[-180,-3330],[341,-4476]])G.healpads.push({x,z,y:0,r:32,charge:1,_acc:0});
-  for(const [type,x,z]of [['dustjackal',-630,-920],['dustjackal',-800,-1030],['cragspitter',-900,-1780],['galewisp',1165,-995],['dustjackal',1510,-1300],['bones',-1680,-2230],['grunt',-660,-3850],['caster',-380,-4100]]){const e=spawn(type,x,z,false);if(z<-3400)e.cliffGuard=true;}
+  for(const [type,x,z]of [['dustjackal',-2350,498],['dustjackal',-2860,22],['cragspitter',-3030,-490],['galewisp',1165,-995],['dustjackal',1510,-1300],['bones',-1680,-2230],['grunt',-660,-3850],['caster',-380,-4100]]){const e=spawn(type,x,z,false);if(z<-3400)e.cliffGuard=true;}
   // The last guard stands on the broad lookout, where a dodge has room to land.
   // Its long, readable cleave is a distinct final fight before the canyon lift.
   const warden=spawn('siegeknight',-280,-3740,false);
   if(warden){Object.assign(warden,{cliffGuard:true,elite:true,campaignElite:true,label:'Cliff warden',color:'#638c91',hp:Math.round(warden.hp*1.12),dmg:Math.round(warden.dmg*.9),xp:Math.round(warden.xp*2),r:warden.r*1.12,h:warden.h*1.18,speed:warden.speed*1.08});warden.maxHp=warden.hp;root.BFCampaignElites?.setup(warden,1);}
   // Wind only affects this exposed shelf. Main lower routes and puzzle controls are sheltered.
   G.canyonWind.vanes=[{x:570,z:-880,y:90,until:0}];G.canyonWind.zones=[{x:850,z:-1710,y:200,r:280,vane:0}];G.deco.push({x:570,z:-880,y0:90,w:20,h:70,d:20,c:'#a58355',kind:'windbreak'});
-  G.bounds={minX:-2240,maxX:2250,minZ:-5000,maxZ:650};G.progressEnd=-4900;G.portalPos={x:0,z:-4780,y:0};G.goalPos={...G.portalPos};G.startPos={x:0,z:330};G.lastSafe={x:0,z:330,y:0};Object.assign(G.p,{x:0,z:330,y:0,vy:0});
+  G.bounds={minX:-3480,maxX:2250,minZ:-5100,maxZ:1140};G.progressEnd=-4900;G.portalPos={x:0,z:-4780,y:0};G.goalPos={...G.portalPos};G.startPos={x:0,z:330};G.lastSafe={x:0,z:330,y:0};Object.assign(G.p,{x:0,z:330,y:0,vy:0});
  }
  function sync(a){const {G,state:s,seg,plat,openWay}=a,f=s.flags;if(!G.cliffs)return;
   const cartReady=!!(f['hp.weight.open']||f['hp.bridge']);
@@ -93,6 +115,8 @@
   const ropeNote=s.notes['hp.rope'];if(ropeNote&&f['hp.skip.returned']){ropeNote.title="Skip's rope returned";ropeNote.text='Skip has his rope. His high ridge crossing is open, and Cliff Runner is yours.';}
   const winch=G.storyObjects.find(o=>o.key==='hp.brake.right');if(winch)winch.blockedText=cartReady?'The cart is still rolling. Wait for it to settle on the plate.':'The plate needs the loaded cart. Push it along the left rail and wait for it to dock.';
   if(f['hp.bridge'])for(const id of ['inspect.hp.brake.right','hp.cart'])root.BFJournalNotice?.queue.dismiss(id);
+  const trail=s.notes['hp.trail'];
+  if(trail)trail.text=f['hp.orders']?'The orders name Ruined Keep as the next stop after the holding yard.':f['hp.bridge']?'The bridge is open. The lift beyond the lookout leads to the holding yard.':'Follow the white cloth on the lower road to the wreck. Read the orders beside the wagon.';
   const bridgeNote=s.notes['hp.bridge'];if(bridgeNote){bridgeNote.title='Freight bridge';bridgeNote.text=f['hp.bridge']?'The bridge is released. Once its deck settles, cross to the lookout.':cartReady?'The cart is on its way to the plate. Once it settles, release the bridge winch across the works.':'Push the loaded cart along the left rail onto the plate. When the cable pulls tight, release the bridge winch across the works.';}
   const cartNote=s.notes['hp.cart'];if(cartNote&&f['hp.bridge'])cartNote.text='The cart loaded the plate and the bridge lowered. Cross to the lookout.';
   if(!G.cliffs.cargoInitialized){G.cliffs.cargoInitialized=true;G.cliffs.cargoOpen=!!f['hp.code.open'];}
@@ -101,7 +125,33 @@
   if(f['hp.descent']){G.qs['hp.cliffs']=1;openWay();}
  }
  function tick(G,toast,seg){const settled=settleBridge(G,seg);if(settled)toast?.('Bridge ready. Cross to the lookout.');const c=G?.cliffs;if(!c?.cartCollider)return;c.cartCollider.x=cartX(G);if(c.cartReady&&c.cartMoveAt!==-Infinity&&!c.cartDockNoticed&&cartProgress(G)>=1){c.cartDockNoticed=true;root.BFJournalNotice?.queue.dismiss('inspect.hp.brake.right');toast?.('The cart settles on the plate. The bridge winch is ready.');}return settled;}
- function quest(s,G,remote){const f=s.flags;return !f['hp.trail']?'Speak to Caleb at the cliff refuge':!f['hp.bridge']?f['hp.weight.open']?(G?.cliffs&&cartProgress(G)<1?'Wait for the cart to reach the plate':'Release the bridge winch on the right'):'Push the loaded cart onto the plate':G?.cliffs&&!G.cliffs.bridgeWalkable?'Wait for the bridge to lower':!f['hp.descent']?f['hp.quiet']||!guards(G,remote)?'Release the canyon lift':`Clear the lookout (${guards(G,remote)} left) or take the high rope route`:'Take the lift down into Lost Canyon';}
+ // The orders are a lead, never a lock. The high road can reach the
+ // bridge without reading them. Never send a player past the wreck back.
+ function followingCloth(f,p){
+  return !!(p&&f['hp.trail']&&!f['hp.orders']&&!f['hp.weight.open']&&!f['hp.bridge']&&
+   p.z>-1600&&(p.x<195||p.z>-260)&&(p.y||0)<110);
+ }
+ // Shortest-distance routing prefers the eastern ridge, then immediately
+ // abandons the wagon. Follow the marked trail until the player chooses a cut.
+ function trailBend(g,t){
+  const p=g.p,line=g.cliffs?.walks?.approach;
+  if(!line||t?.key!=='hp.orders'||Math.hypot(t.x-p.x,t.z-p.z)<235)return t;
+  const via=(x,z,y=0)=>({...t,x,z,y,journeyVia:true});
+  if(p.z< -800&&p.z> -1240&&p.x< -605&&p.x> -1110){
+   if(p.z> -1060)return via(-760,-1120,88);
+   return via(-1210,-1120);
+  }
+  let near=0,dist=Infinity;
+  for(let i=0;i<line.length;i++){
+   const [x,z]=line[i],d=(x-p.x)**2+(z-p.z)**2;
+   if(d<dist){near=i;dist=d}
+   if(x===-1000&&z===-1450)break;
+  }
+  let j=near;
+  while(j<line.length-1&&Math.hypot(line[j][0]-p.x,line[j][1]-p.z)<195)j++;
+  return via(...line[j]);
+ }
+ function quest(s,G,remote){const f=s.flags;return !f['hp.trail']?'Speak to Caleb at the cliff refuge':followingCloth(f,G?.p)?'Follow the white cloth to the wreck and read the orders':!f['hp.bridge']?f['hp.weight.open']?(G?.cliffs&&cartProgress(G)<1?'Wait for the cart to reach the plate':'Release the bridge winch on the right'):'Push the loaded cart onto the plate':G?.cliffs&&!G.cliffs.bridgeWalkable?'Wait for the bridge to lower':!f['hp.descent']?f['hp.quiet']||!guards(G,remote)?'Release the canyon lift':`Clear the lookout (${guards(G,remote)} left) or take the high rope route`:'Take the lift down into Lost Canyon';}
  function shards(s){return [{id:'HP-01',x:-1770,z:-1630,y:0},...(s.flags['hp.skip.returned']?[{id:'HP-02',x:1730,z:-2210,y:400}]:[])];}
  function available(key,s,G){if(key==='hp.code.release')return !s.flags['hp.code.open'];if(key==='hp.code.claim')return !!s.flags['hp.code.open']&&!s.flags['hp.code.claimed'];if(key==='hp.cart.push')return !s.flags['hp.weight.open']&&!s.flags['hp.bridge'];if(key==='hp.brake.right')return !!s.flags['hp.weight.open']&&(!G?.cliffs||cartProgress(G)>=1);return true;}
  function draw(a,t){const {G,state:s,bx,pushM,popM,mv,rotY,rotX,box}=a;if(!G.cliffs)return;const f=s.flags;
@@ -167,5 +217,5 @@
   for(const x of [-120,120])bx(x,75,-4730,12,150,12,'#795638');bx(0,155,-4730,265,15,20,'#be965c');
   for(const n of G.storyNpcs){const ready=n.id==='caleb'?!f['hp.trail']:!f['hp.skip.returned'];if(ready){const col=n.id==='skip'&&f['hp.rope']?'#9ee0b3':'#eac582';bx(n.x,n.y+83+Math.sin(t*2)*2,n.z,5,12,5,col);bx(n.x,n.y+72+Math.sin(t*2)*2,n.z,5,4,5,col);}}
  }
- const api={build,sync,tick,quest,shards,available,draw,paths,signs,cargoSteps,cartProgress,cartX,freight,bridgeProgress,guards};root.BFHollowCliffs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={build,sync,tick,quest,followingCloth,trailBend,shards,available,draw,paths,signs,cargoSteps,cartProgress,cartX,freight,bridgeProgress,guards};root.BFHollowCliffs=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

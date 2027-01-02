@@ -18,3 +18,45 @@ assert(!world('lc.rail.north'),'removed direction handles must not unlock the st
 for(const [id,n]of Object.entries(book.nodes)){assert(n.voice.speaker in book.npcs);assert(n.voice.context&&n.voice.direction);for(const c of n.choices)assert(c.next in book.nodes,id+': '+c.next);}
 assert(!C.available('lc.cage.south',{enemies:[{canyonGuard:'south',hp:10}]},s));assert(C.available('lc.cage.south',{enemies:[{canyonGuard:'south',hp:0,dead:true}]},s));
 console.log('Lost Canyon: order/bluff/side routes, required rescues, alarm order, Ruth consequence/repair, single shard reward, one-time freight brake and guard gates passed.');
+
+// A corner must never swing a companion across the path in one frame.
+// Use the positions the host and guest actually draw, including both stops.
+const crew={canyon:{},canyonPrisoners:[{group:'north',escortIndex:0},{follow:'north',escortIndex:1}]};
+const guest=structuredClone(crew),progress=S.create();
+let previous;
+for(let i=0;i<=1200;i++){
+ const clock={northT:i/60,northActive:true,northWaiting:'moving'};
+ Object.assign(crew.canyon,clock);C.actors(crew,progress);C.actors(guest,progress,clock);
+ const pair=crew.canyonPrisoners;
+ assert.deepEqual(pair,guest.canyonPrisoners);
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ assert(dist(...pair)>46&&dist(...pair)<110);
+ for(const [j,p] of pair.entries()){
+  if(previous){
+   assert(dist(p,previous[j])<2,'jump at '+i);
+   assert(Math.cos(p._yaw-previous[j]._yaw)>.99,'snap at '+i);
+  }
+  for(const [x,z,w,d]of [[640,-3645,113,6],[535,-3550,6,95],[745,-3550,6,95],[220,-3940,7,7],[220,-4220,7,7]])
+   assert(Math.hypot(Math.max(0,Math.abs(p.x-x)-w),Math.max(0,Math.abs(p.z-z)-d))>18,'cage or post at '+i);
+ }
+ previous=pair.map(p=>({...p}));
+}
+progress.flags['lc.north']=true;C.actors(crew,progress);
+assert(crew.canyonPrisoners.every((p,i)=>!p.walking&&p.x===previous[i].x&&p.z===previous[i].z));
+const line=()=>S.view(s,book).text;
+const visit=()=>{s=S.restore(s);assert(open('ruth'));return line()};
+s=S.create();open('ruth');assert(!line().includes('Caleb'));choose('help');close();
+world('lc.cage.south');world('lc.cage.extra');
+assert.match(visit(),/signal fires/);
+assert(choose('reward'));assert(!line().includes("Everyone's free"));close();
+assert(s.rewards['lc.ruth.HP-03']);
+world('lc.alarm');assert.match(visit(),/north cage/);assert(!choose('reward'));close();
+world('lc.cage.north');assert.match(visit(),/stay with them/i);close();
+world('lc.north.complete');assert.match(visit(),/Pull the chain/);close();
+world('lc.escape');assert.match(visit(),/gate’s open/);close();
+s=S.create();world('lc.alarm');assert.match(visit(),/scaffold/);choose('help');assert(!line().includes('Cut'));close();
+world('lc.cage.north');world('lc.north.complete');assert.match(visit(),/south cage/);close();
+world('lc.cage.south');world('lc.cage.extra');visit();assert(choose('reward'));assert.match(line(),/Everyone's free/);
+const manifest=JSON.parse(fs.readFileSync('public/3d/npc-voices/manifest.json')).lines;
+for(const [id,n] of Object.entries(book.nodes))if(id.startsWith('lc.ruth.')&&manifest[id])assert.equal(manifest[id].text,n.text);
+console.log('Ruth responses, early and late turn-ins, voice matches and 1,201 paired escort samples passed.');

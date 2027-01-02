@@ -242,6 +242,40 @@
   aim[0]=desk.x+453-412*u;aim[1]=desk.y+43;aim[2]=desk.z+155-144*u;
   s.roadEye={x:eye.x,z:eye.z};return true;
  }
+ // Show Ruth’s landmarks in the order she names them. Cut across
+ // the spine instead of sending the camera through it.
+ function showYard(g,s,eye,aim){
+  const f=g.storyState?.flags,c=g.canyon;
+  if(!f||!c?.cages)return false;
+  const t=(performance.now()-(s.routeAt||s.started))/1000;
+  if(t<.78)return false;
+  let id,at=.78;
+  if(s.lineId==='lc.ruth.extra'&&!f['lc.extra'])id='extra';
+  else if(s.lineId==='lc.ruth.plan'){
+   if(f['lc.escape'])return false;
+   if(f['lc.alarm.called']&&!f['lc.alarm'])id='cable';
+   else if(f['lc.north']&&f['lc.south'])id='gate';
+   else if(f['lc.north.open']&&!f['lc.north'])id='escort';
+   else if(!f['lc.alarm']&&t<3.5)id='cable';
+   else{
+    at=f['lc.alarm'] ? .78 : 3.5;
+    if(!f['lc.south']&&(f['lc.north']||t<at+2.1))id='south';
+    else{id='north';if(!f['lc.south'])at+=2.1;}
+   }
+  }else return false;
+  const v=Math.max(0,Math.min(1,(t-at)/2.6)),u=v*v*(3-2*v);
+  const post=(p,dx,h,dz,ax,ay,az)=>{
+   if(!p)return false;
+   eye.x=p.x+dx;eye.y=(p.y||0)+h;eye.z=p.z+dz;
+   aim[0]=p.x+ax;aim[1]=(p.y||0)+ay;aim[2]=p.z+az;
+   s.roadEye={x:eye.x,z:eye.z};return true;
+  };
+  if(id==='gate')return post(g.storyObjects.find(o=>o.key==='lc.escape'),80-56*u,208-58*u,432-105*u,0,65,-35);
+  if(id==='escort')return post(g.canyonPrisoners?.find(n=>n.group==='north'),150-60*u,262,460-120*u,90,36,0);
+  if(id==='cable')return post(g.storyObjects.find(o=>o.key==='lc.alarm'),910-467*u,395-127*u,786-215*u,620-440*u,-36+80*u,20);
+  if(id==='south')return post(c.cages.south,105-74*u,188-71*u,348-38*u,6,57,4);
+  return post(c.cages[id],153-94*u,261-109*u,506-126*u,15,54,4);
+ }
  function showTrail(g,s,eye,aim){
   const f=g.storyState?.flags;
   if(f?.['hp.orders']||f?.['hp.bridge']||s.lineId!=='hp.caleb.trail')return false;
@@ -265,7 +299,7 @@
   if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
-  if(g.canyon)return showRecords(g,s,eye,aim);
+  if(g.canyon)return showRecords(g,s,eye,aim)||showYard(g,s,eye,aim);
   if(g.cliffs)return showTrail(g,s,eye,aim);
   if(!g.blackWoods?.bend)return false;
   const first=s.lineId==='briar.lewis.routes'&&!g.storyState?.flags?.['woods.signal'];
@@ -311,6 +345,14 @@
   active.roadEye=null;
   if(!orbit){
    if(frameRoute(eye,aim)){active.view={eye:desired,aim:subject};return 3;}
+   // The open side faces down the trail. A reverse shot here otherwise
+   // looks straight through the canvas, especially on reduced motion.
+   if(active.n.id==='ruth'&&f.z< -3600){
+    const p=active.a.player?.(),side=p?.x>f.x?-1:1;
+    eye.x=f.x+side*142;eye.y=by+81;eye.z=f.z+148;
+    aim[0]=f.x;aim[1]=by+(height||78)*.64;aim[2]=f.z+5;
+    active.view={eye,aim};return 3;
+   }
    active.view=f.blend<1?{eye:desired,aim:subject}:{eye,aim};
    return 3;
   }

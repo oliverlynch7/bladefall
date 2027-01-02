@@ -161,7 +161,10 @@
     }
     if(!handIns.length&&!endShown&&(c.browsingTopics||!choices.some(x=>!x.optional)))choices.unshift({id:'__leave',text:'Leave conversation',end:true});
     if(topicTarget(s,book))choices.push({id:'__topics',text:'Other quests & questions',category:'topics',optional:true});
-    return {npc:c.npc,lineId:c.node,text:n.text,lastChoice:c.lastChoice||'',choices};
+    // Keep the choice ID and authority checks stable when an NPC reacts
+    // to progress. The presenter only attaches a take with matching text.
+    const line=n.responses?.find(r=>matches(s,r.when));
+    return {npc:c.npc,lineId:c.node,text:line?.text??n.text,lastChoice:c.lastChoice||'',choices};
   }
   function transact(original,book,event){
     // Return the original on invalid/stale input. All effects commit together.

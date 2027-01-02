@@ -4968,3 +4968,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.541.0-cloth
 - Ask Caleb how he escaped. The camera follows the white cloth on the lower road through a sandstone arch to the wreck. You can also cut over the timber spur or take the high shelves.
 - Read the transport orders and your conversation with Captain Ward changes. He shows the way to the separate shift papers at the records desk. You can still choose another way into the holding yard.
+
+## 2027-01-01 · 2.542.0-shelter
+- Ask Ruth where to start. She shows the actual scaffold and cages. Ask who else needs help to see the west shelf. Visit her at the shelter to see the gate chain.
+- The Smith and his fellow prisoner now turn on separate paths. The other groups enter the shelter clear of its posts. Ruth responds to the alarm, open locks and people still on the road. The old cage pays the same shard even if you free its prisoners first.

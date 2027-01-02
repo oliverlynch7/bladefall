@@ -11,7 +11,22 @@
     "ruth": {
       "name": "Ruth",
       "role": "Prisoner organizer who keeps people together",
-      "start": "lc.ruth.first"
+      "start": "lc.ruth.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "lc.rescue",
+              "is": true
+            },
+            {
+              "flag": "lc.ruth.curt",
+              "is": false
+            }
+          ],
+          "node": "lc.ruth.plan"
+        }
+      ]
     }
   },
   "nodes": {
@@ -255,7 +270,7 @@
       "choices": [
         {
           "id": "help",
-          "text": "Let's get them out. Tell me what you need.",
+          "text": "You know this yard. Where do I start?",
           "next": "lc.ruth.plan",
           "effects": [
             {
@@ -321,7 +336,27 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Lost Canyon. Prisoners await transport to Ruined Keep. No one knows the player is Bladeborn. A rescue with people behind it",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "lc.alarm",
+              "is": true
+            }
+          ],
+          "text": "That was you up on the scaffold? I’ve been waiting all day for someone to cut that cable."
+        },
+        {
+          "when": [
+            {
+              "flag": "hp.trail",
+              "is": false
+            }
+          ],
+          "text": "Keep your voice down. The next cart out of here takes two of us. I want it leaving empty."
+        }
+      ]
     },
     "lc.ruth.curt": {
       "text": "You need the gates open to reach the north crossing. Help with those; I'll help the people.",
@@ -351,7 +386,7 @@
       "choices": [
         {
           "id": "others",
-          "text": "Is that everyone?",
+          "text": "Anyone else I should look for?",
           "next": "lc.ruth.extra",
           "effects": [
             {
@@ -398,7 +433,7 @@
         {
           "id": "reward",
           "turnIn": true,
-          "text": "The old cage is open. They are coming back.",
+          "text": "The two on the west shelf are out.",
           "next": "lc.ruth.reward",
           "effects": [
             {
@@ -433,7 +468,7 @@
         },
         {
           "id": "crossing",
-          "text": "What is waiting at the crossing?",
+          "text": "Who’s guarding the crossing?",
           "next": "lc.ruth.marksman",
           "category": "lore",
           "retired": false,
@@ -448,7 +483,96 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Lost Canyon. Prisoners await transport to Ruined Keep. No one knows the player is Bladeborn. Clear plan, free choice of task order",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "lc.escape",
+              "is": true
+            }
+          ],
+          "text": "The gate’s open. We’ll stay under cover until you clear the crossing."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.south",
+              "is": true
+            },
+            {
+              "flag": "lc.north",
+              "is": true
+            },
+            {
+              "flag": "lc.alarm",
+              "is": true
+            }
+          ],
+          "text": "Both cages are open. See that gate past the shelter? Pull the chain and we’ve got a way out."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.alarm.called",
+              "is": true
+            },
+            {
+              "flag": "lc.alarm",
+              "is": false
+            }
+          ],
+          "text": "The signal fires are up. More guards are coming. Climb the east scaffold and cut the cable."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.north.open",
+              "is": true
+            },
+            {
+              "flag": "lc.north",
+              "is": false
+            }
+          ],
+          "text": "The north lock’s off, but those two still need you. Stay with them all the way to shelter."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.north",
+              "is": true
+            },
+            {
+              "flag": "lc.south",
+              "is": false
+            }
+          ],
+          "text": "The north pair made it. The south cage is just behind me. Get the guards away from the door."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.south",
+              "is": true
+            },
+            {
+              "flag": "lc.north",
+              "is": false
+            }
+          ],
+          "text": "I’ve got the south group. Go round the rock to the east. The two in the north cage need you to walk them to shelter."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.alarm",
+              "is": true
+            }
+          ],
+          "text": "Start here, at the south cage. Then go up the east path. Walk the north pair to shelter and open the gate beyond it."
+        }
+      ]
     },
     "lc.ruth.extra": {
       "text": "More prisoners are in the old cage on the west shelf. Please rescue them too.",
@@ -470,7 +594,18 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Lost Canyon. Prisoners await transport to Ruined Keep. No one knows the player is Bladeborn. Optional rescue of overlooked prisoners",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "lc.extra",
+              "is": true
+            }
+          ],
+          "text": "The west shelf is clear. I’ve counted those two already."
+        }
+      ]
     },
     "lc.ruth.repair": {
       "text": "A prisoner needs water. Fill these flasks at the clean spring beyond the loaded wagon.",
@@ -567,7 +702,7 @@
       "choices": [
         {
           "id": "back",
-          "text": "Keep everyone together.",
+          "text": "Keep them close. I’ll take the lead.",
           "next": "lc.ruth.safe",
           "category": "main",
           "retired": false,
@@ -582,7 +717,27 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Lost Canyon. Prisoners await transport to Ruined Keep. No one knows the player is Bladeborn. Optional rescue earns a Rift Shard",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "lc.south",
+              "is": false
+            }
+          ],
+          "text": "The two on the west shelf are free. Here, take this Rift Shard. I’ll go count heads again."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.north",
+              "is": false
+            }
+          ],
+          "text": "You got them out of that old cage. Take this Rift Shard. We still need to bring the north pair in."
+        }
+      ]
     },
     "lc.ruth.safe": {
       "text": "We'll wait under cover until the crossing is safe.",
@@ -604,7 +759,27 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Lost Canyon. Prisoners await transport to Ruined Keep. No one knows the player is Bladeborn. After the optional reward",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "lc.south",
+              "is": false
+            }
+          ],
+          "text": "I’ll keep them out of sight. The south cage still needs opening."
+        },
+        {
+          "when": [
+            {
+              "flag": "lc.north",
+              "is": false
+            }
+          ],
+          "text": "I’ll keep them under cover. Stay with the north pair until they reach us."
+        }
+      ]
     },
     "lc.ruth.marksman": {
       "text": "A Hollowed marksman guards the last crossing. Use cover and alternate paths. Beyond it, follow the records to Ruined Keep.",

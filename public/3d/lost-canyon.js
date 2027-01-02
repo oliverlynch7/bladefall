@@ -36,9 +36,27 @@
  // and swings behind them on an eastward turn. Both need room outside the bars.
  const NORTH_ROUTE=[[640,-3550],[640,-3300],[850,-3350],[850,-3750],[600,-4050],[100,-4150]];
  const NORTH_SECONDS=20,NORTH_HP=110;
- const northLengths=NORTH_ROUTE.slice(1).map((p,i)=>Math.hypot(p[0]-NORTH_ROUTE[i][0],p[1]-NORTH_ROUTE[i][1]));
- const northLength=northLengths.reduce((a,b)=>a+b,0);
- function northAt(t){let left=Math.max(0,Math.min(1,t/NORTH_SECONDS))*northLength;for(let i=0;i<northLengths.length;i++){const length=northLengths[i];if(left<=length){const a=NORTH_ROUTE[i],b=NORTH_ROUTE[i+1],u=left/length;return {x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};}left-=length;}const p=NORTH_ROUTE.at(-1);return {x:p[0],z:p[1],yaw:Math.PI};}
+ // Both walkers share a clock. Giving each a lane avoids swinging the
+ // second walker across the road when the first turns through a corner.
+ const partner=[[640+northSpacing,-3550],[708,-3364],[789,-3391],[789,-3720],[560,-3990],[87,-4083]];
+ const distances=[0];
+ for(const [i,p] of NORTH_ROUTE.slice(1).entries())distances.push(distances[i]+Math.hypot(p[0]-NORTH_ROUTE[i][0],p[1]-NORTH_ROUTE[i][1]));
+ const northLength=distances.at(-1);
+ function northAt(t,second=false){
+  const lane=second?partner:NORTH_ROUTE,d=Math.max(0,Math.min(1,t/NORTH_SECONDS))*northLength;
+  let i=1;while(i<lane.length-1&&d>distances[i])i++;
+  // Round off the last and first 56 units of adjoining legs. Integrate
+  // the linear blend of their velocities for continuous position and yaw.
+  const r=56,k=d<distances[i-1]+r?i-1:d>distances[i]-r?i:0;
+  if(k>0&&k<lane.length-1){
+   const a=lane[k-1],b=lane[k],c=lane[k+1],prev=distances[k]-distances[k-1],next=distances[k+1]-distances[k];
+   const x=(b[0]-a[0])/prev,z=(b[1]-a[1])/prev,u=(c[0]-b[0])/next,v=(c[1]-b[1])/next;
+   const delta=d-distances[k],blend=(delta+r)/(2*r),offset=r*blend*blend;
+   return {x:b[0]+x*delta+(u-x)*offset,z:b[1]+z*delta+(v-z)*offset,yaw:Math.atan2(x+(u-x)*blend,z+(v-z)*blend)};
+  }
+  const a=lane[i-1],b=lane[i],u=(d-distances[i-1])/(distances[i]-distances[i-1]);
+  return {x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};
+ }
  function cartAt(t){
   let remaining=Math.max(0,Math.min(1,t))*1260;
   for(let i=1;i<railPath.length;i++){
@@ -239,13 +257,22 @@
   c.initialSync=true;
   for(const [id,cell]of Object.entries(cages)){
    if(!c.prisoners[id]){const n={id:'canyon_'+id,name:id==='extra'?'Freed worker':'Prisoner',x:cell.x-25,z:cell.z,y:cell.y,group:id};c.prisoners[id]=n;G.canyonPrisoners.push(n,{...(id==='north'&&G.bellbridgeVisit?{id:'anvil',name:'The Smith'}:{id:n.id+'_b',name:'Prisoner'}),x:n.x+45,z:n.z+25,y:n.y,follow:id});if(id==='north')for(const [i,p]of [n,G.canyonPrisoners.at(-1)].entries())Object.assign(p,{escortIndex:i,r:18,h:105,hp:NORTH_HP,maxHp:NORTH_HP});}
-   const n=c.prisoners[id];if(id!=='north'&&f['lc.'+id]&&!n.route){n.route=id==='south'?[[cell.x,cell.z,cell.y],[-950,-2500,0],[-1000,-2800,0],[-650,-3400,0],[-140,-4060,0]]:[[cell.x,cell.z,cell.y],[-2000,-2600,90],[-1500,-2780,40],[-1000,-2800,0],[-650,-3400,0],[170,-4050,0]];n.route.splice(1,0,[cell.x,cell.z+175,cell.y],[cell.x+170,cell.z+175,cell.y],[cell.x+170,cell.z-170,cell.y]);n.step=1;n.walking=true;}
+   const n=c.prisoners[id];if(id!=='north'&&f['lc.'+id]&&!n.route){n.route=id==='south'?[[cell.x,cell.z,cell.y],[-950,-2500,0],[-1000,-2800,0],[-943,-3220,0],[-430,-3650,0],[-142,-3830,0],[-142,-4060,0]]:[[cell.x,cell.z,cell.y],[-2000,-2600,90],[-1500,-2780,40],[-1000,-2800,0],[-1030,-3240,0],[-441,-3720,0],[-60,-3800,0],[137,-3850,0],[137,-3995,0]];n.route.splice(1,0,[cell.x,cell.z+175,cell.y],[cell.x+170,cell.z+175,cell.y],[cell.x+170,cell.z-170,cell.y]);n.step=1;n.walking=true;}
   }
   actors(G,s,host?null:c.remote);
   for(const [key,message]of [['lc.entry','The holding yard is open. Find Ruth beside the south cages.'],['lc.wagon','The cave passage is clear. A lower trail loops around the prison.'],['lc.rail.open','The freight cart rolls aside, revealing a hidden store.']])if(f[key]&&!c.seen[key]){c.seen[key]=true;toast(message);}
   if(ready(s)){G.qs['lc.rescue']=1;openWay();}
  }
- function actors(G,s,remote){const c=remote||G.canyon,p=northAt(s.flags['lc.north']?NORTH_SECONDS:c.northActive?c.northT||0:0);for(const n of G.canyonPrisoners||[]){if(n.group!=='north'&&n.follow!=='north')continue;const i=n.escortIndex||0;n.x=p.x+(i?Math.cos(p.yaw)*northSpacing:0);n.z=p.z-(i?Math.sin(p.yaw)*northSpacing:0);n.y=0;n._yaw=p.yaw;n.walking=!!c.northActive&&!s.flags['lc.north']&&c.northWaiting!=='fight'&&c.northWaiting!=='follow';n.hp=(c.northHp||[])[i]??NORTH_HP;n.maxHp=NORTH_HP;}}
+ function actors(G,s,remote){
+  const c=remote||G.canyon,done=s.flags['lc.north'],t=done?NORTH_SECONDS:c.northActive?c.northT||0:0;
+  for(const n of G.canyonPrisoners||[]){
+   if(n.group!=='north'&&n.follow!=='north')continue;
+   const i=n.escortIndex||0,p=northAt(t,i===1);
+   n.x=p.x;n.z=p.z;n.y=0;n._yaw=p.yaw;
+   n.walking=!!c.northActive&&!done&&c.northWaiting!=='fight'&&c.northWaiting!=='follow';
+   n.hp=c.northHp?.[i]??NORTH_HP;n.maxHp=NORTH_HP;
+  }
+ }
  function tick(a,dt){const {G,spawn,host}=a,c=G.canyon;if(!c)return;
   if(c.cartOpen)c.cartT=Math.min(1,c.cartT+dt/2.8);
   const flags=G.storyState?.flags||{};

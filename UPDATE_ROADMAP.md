@@ -4945,3 +4945,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Keep bows in view when sidestepping or backing away in first person and over the shoulder. Local strings, arrows and bolts follow the actual release, including crossbow recovery through a dodge. Volley and Piercing Shot keep the camera sightline after a sidestep.
 - Enter the Briar Town dispensary from the herb garden and leave through the south door. The roof opens as a unit, and the beam no longer forces the overhead camera into the player.
 - Checked in disposable solo play at both quality settings. Timing and combat comparisons used staged positions. No changes to combat numbers, world collisions, player saves or co-op messages.
+
+## 2027-01-01 · 2.537.0-homeward
+- Revisit Thomas and Mara as the wounded leave Briar Town. After opening the wagon gate you can step aside to hear from Thomas, or keep walking straight into the Black Woods. His goodbye reflects what happened to May's family and the cart. The dialogue uses existing save flags. No extra objective or reward.
+- Simulate mouse capture in browser tests only. Cover Playwright and direct Chrome targets. The normal game still handles its own mouse capture.

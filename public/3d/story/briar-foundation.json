@@ -6,7 +6,79 @@
     "thomas": {
       "name": "Thomas",
       "role": "Your father",
-      "start": "briar.thomas.first"
+      "start": "briar.thomas.first",
+      "revisits": [
+        {
+          "node": "briar.thomas.both",
+          "when": [
+            {
+              "flag": "briar.depart",
+              "is": true
+            },
+            {
+              "flag": "event.home.awning",
+              "is": true
+            },
+            {
+              "flag": "event.home.cart",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.thomas.may",
+          "when": [
+            {
+              "flag": "briar.depart",
+              "is": true
+            },
+            {
+              "flag": "event.home.awning",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.thomas.cart",
+          "when": [
+            {
+              "flag": "briar.depart",
+              "is": true
+            },
+            {
+              "flag": "event.home.cart",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.thomas.gate",
+          "when": [
+            {
+              "flag": "briar.depart",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.thomas.road",
+          "when": [
+            {
+              "flag": "briar.bridge",
+              "is": true
+            }
+          ]
+        },
+        {
+          "node": "briar.thomas.beds",
+          "when": [
+            {
+              "flag": "mara.healing",
+              "is": true
+            }
+          ]
+        }
+      ]
     },
     "mara": {
       "name": "Mara",
@@ -16,6 +88,21 @@
         {
           "flag": "thomas.ready",
           "is": true
+        }
+      ],
+      "revisits": [
+        {
+          "node": "briar.mara.open",
+          "when": [
+            {
+              "flag": "mara.healing",
+              "is": true
+            },
+            {
+              "flag": "briar.bridge",
+              "is": true
+            }
+          ]
         }
       ]
     },
@@ -478,6 +565,90 @@
         "status": "script-revised",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Your neighbors are wounded as the Legion reaches the village. Supplies let you treat them and reopen the large healing pad."
+      }
+    },
+    "briar.thomas.beds": {
+      "text": "Mara's got the bleeding stopped. I've taken a door off its hinges for a stretcher. Can you get the crossing down at the mill?",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "A stretcher",
+        "order": 6,
+        "status": "script-revised",
+        "direction": "Keep working as you speak. You trust your child with the crossing.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.thomas.road": {
+      "text": "We can carry them across now. Get that wagon gate open on the far rise. I'll bring everyone through.",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "A way out",
+        "order": 7,
+        "status": "script-revised",
+        "direction": "Give a clear direction, with relief in the last few words.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.mara.open": {
+      "text": "I told them the crossing was clear. Now they all want their boots back. Help your father get that wagon gate open.",
+      "choices": [],
+      "voice": {
+        "speaker": "mara",
+        "scene": "Room for the Wounded",
+        "order": 13,
+        "status": "script-revised",
+        "direction": "A little dry amusement as the patients start getting up.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.thomas.gate": {
+      "text": "Hold still. Let me check that strap again… It's fine. I just wanted another minute with you.",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "At the wagon gate",
+        "order": 8,
+        "status": "script-revised",
+        "direction": "You have everyone out safely. Take a breath before letting your child go.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.thomas.may": {
+      "text": "May keeps counting her family. They're all here. I keep looking back for you, too.",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "At the wagon gate",
+        "order": 9,
+        "status": "script-revised",
+        "direction": "You have everyone out safely. Take a breath before letting your child go.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.thomas.cart": {
+      "text": "I sent that cart you freed on ahead to Bellbridge. I'd feel a lot better if you were on it.",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "At the wagon gate",
+        "order": 10,
+        "status": "script-revised",
+        "direction": "You have everyone out safely. Take a breath before letting your child go.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
+      }
+    },
+    "briar.thomas.both": {
+      "text": "May's family is safe. The cart you freed is on its way to Bellbridge. That just leaves you. Come home to me, will you?",
+      "choices": [],
+      "voice": {
+        "speaker": "thomas",
+        "scene": "At the wagon gate",
+        "order": 11,
+        "status": "script-revised",
+        "direction": "You have everyone out safely. Take a breath before letting your child go.",
+        "context": "The wounded have been treated. The village is evacuating Briar Town."
       }
     },
     "briar.gus.first": {

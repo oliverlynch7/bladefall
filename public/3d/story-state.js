@@ -173,7 +173,9 @@
       if(event.type==='open'){
         if(s.conversation||!own(book.npcs,event.npc))return {state:original,changed:false};
         const def=book.npcs[event.npc],saved=s.cursors[event.npc];
-        const start=readyNode(s,book,saved?.node||def.start);if(!node(book,start))return {state:original,changed:false};
+        // A completed milestone can supersede an old conversation saved before it.
+        const revisit=def.revisits?.find(r=>matches(s,r.when));
+        const start=readyNode(s,book,revisit?.node||saved?.node||def.start);if(!node(book,start))return {state:original,changed:false};
         if(!matches(s,def.when))return {state:original,changed:false};
         s.conversation={npc:event.npc,node:start,lastChoice:saved?.lastChoice||'',trail:[start],topics:topicHistory(book,event.npc,saved,start)};
       }else if(event.type==='close'){

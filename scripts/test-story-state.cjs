@@ -12,6 +12,33 @@ for(const key of Object.keys(book.events).filter(k=>k.startsWith('briar.root.')|
 assert.equal(state.items.tangle_root,3);assert(act('open',{npc:'mara'}));assert(choose('deliver'));assert(state.flags['mara.healing']);assert.equal(state.items.tangle_root,0);assert.equal(Object.keys(state.rewards).length,1);assert(choose('next'));assert(act('close'));
 assert.equal(engine.restore(baseline).flags['mara.healing'],undefined,'rollback removes unfinished reward');
 assert.equal(engine.restore(state).quests['briar.escape'],'active','completed checkpoint preserves progression');
+// Reopen conversations from old saves at each milestone. Optional lines
+// cannot award supplies, reopen quests or require a reply to leave.
+{
+  const healed=engine.restore(state);
+  function revisit(npc,expected,...flags) {
+    state=engine.restore(healed);
+    for(const key of flags)state.flags[key]=true;
+    const progress=()=>[state.flags,state.quests,state.items,state.rewards];
+    const snapshot=structuredClone(progress());
+    for(let i=0;i<2;i++){
+      assert(act('open',{npc}));
+      assert.equal(state.conversation.node,'briar.'+npc+'.'+expected);
+      assert.deepEqual(book.nodes[state.conversation.node].choices,[]);
+      assert(act('close'));
+      state=engine.restore(state);
+      assert.deepEqual(progress(),snapshot);
+    }
+  }
+  revisit('thomas','beds');
+  revisit('mara','next');
+  revisit('thomas','road','briar.bridge');
+  revisit('mara','open','briar.bridge');
+  for(const [id,...extras] of [['gate'],['cart','event.home.cart'],['may','event.home.awning'],['both','event.home.awning','event.home.cart']]){
+    revisit('thomas',id,'briar.bridge','briar.depart',...extras);
+  }
+  state=healed;
+}
 const before=JSON.stringify(state);assert.equal(act('world',{key:'unknown'}),false);assert.equal(JSON.stringify(state),before);
 assert.equal(engine.transact(state,book,{id:'stale',type:'open',npc:'thomas',revision:0}).changed,false);
 const first=engine.transact(engine.create(),book,{id:'same',type:'open',npc:'thomas'});assert.equal(engine.transact(first.state,book,{id:'same',type:'open',npc:'thomas'}).changed,false);

@@ -166,6 +166,17 @@ function mount(){
 }
 function stop(){
  if(!shot)return;
+ if(shot.peak){
+  shot.peak.corniceDone=true;delete shot.peak.corniceFilm;
+  // Only the natural finish fades back. Skip releases the scene instantly.
+  if(shot.veil){
+   const veil=shot.veil;
+   if(shot.fadeBack&&veil.animate){
+    const fade=veil.animate([{opacity:1},{opacity:0}],{duration:210,fill:'both'});
+    fade.onfinish=fade.oncancel=()=>veil.remove();
+   }else veil.remove();
+  }
+ }
  shot=null;$('aerthCinema').hidden=true;document.body.classList.remove('ae-filming');
 }
 function begin(g,b,phase,name){
@@ -186,6 +197,33 @@ function cityScene(g,meta,title,b,kind){
  node.querySelector('strong').textContent=title;
  node.style.setProperty('--theme','#ffcf82');node.hidden=false;document.body.classList.add('ae-filming');
 }
+// The release is already committed. The film owns only its presentation
+// time, so loading a save and receiving a party update never replay it.
+function revealCornice(g,meta,mp,impact){
+ const peak=g?.peaks;
+ if(!peak||peak.corniceDone||!g.storyState?.flags?.['ff.reflect.open'])return false;
+ if(meta.reduceMotion||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  peak.corniceDone=true;return false;
+ }
+ if(mp||shot||root.BF_LOADING?.active||document.hidden)return false;
+ if(!$('aerthCinema'))mount();
+ const node=$('aerthCinema');
+ peak.corniceFilm=0;
+ shot={g,b:g.p,th:{form:'ice'},kind:'cornice',peak,start:now(),length:3.35,impact};
+ const veil=shot.veil=document.createElement('div');
+ veil.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1399;background:#112131;opacity:0';
+ document.body.append(veil);
+ node.querySelector('small').textContent='';
+ node.querySelector('strong').textContent='';
+ node.hidden=false;document.body.classList.add('ae-filming');
+ return true;
+}
+function followCornice(age){
+ // Stay outside the west edge of the rock shelf as the cable falls.
+ const down=ease((age-.44)/1.39),settle=ease((age-1.78)/1.57);
+ return {from:[-325-113*down+141*settle,1077-226*down-26*settle,-5057+50*down+23*settle],
+  look:[-181-64*down-15*settle,1003-211*down+8*settle,-5195-51*down-62*settle],fov:39+13*down-7*settle};
+}
 // This second shot runs on the presentation clock. Keep the death
 // clip at its original speed and let Space end both beats in one press.
 function hold(g){return !!shot&&shot.g===g&&now()-shot.start<shot.length+(shot.after||0)&&(shot.victory||!shot.b.dead)}
@@ -193,6 +231,7 @@ function camera(g,eye){
  if(!hold(g))return;
  const {b,phase,th,start,length,yaw}=shot,t=clamp((now()-start)/length),s=ease(t);
  const h=Math.max(54,b.h||80),wide=th.form==='feather'||th.form==='blade',low=['stone','wood','cinder'].includes(th.form);
+ if(shot.kind==='cornice')return followCornice(shot.peak.corniceFilm);
  if(shot.kind==='landing'){
   return {from:[1450+s*125,229-s*133,-252+s*93],look:[1764+85*s,36,-112],fov:55-7*s};
  }
@@ -344,7 +383,16 @@ function frame(g,live,mp,meta,zone){
  for(let i=events.length-1;i>=0;i--)if(events[i].g!==g||time-events[i].at>events[i].life)events.splice(i,1);
  body.classList.toggle('ae-still',!!reduce);
  const ready=live&&g?.p&&!root.BF_LOADING?.active&&!document.hidden;
+ if(shot?.peak)shot.fadeBack=ready&&!mp&&!reduce&&time-shot.start>=shot.length&&g.peaks===shot.peak;
  if(!ready||mp||reduce||!hold(g))stop();
+ if(shot?.peak){
+  if(g.peaks!==shot.peak)stop();
+  else {
+   const elapsed=shot.peak.corniceFilm=time-shot.start;
+   shot.veil.style.opacity=String(Math.max(1-ease(elapsed/.19),ease((elapsed-shot.length+.26)/.26)));
+   if(shot.impact&&shot.peak.corniceFilm>=1.62){shot.impact();shot.impact=null}
+  }
+ }
  if(shot?.after&&time>=shot.start+shot.length){
   if(!shot.release){
    shot.release=true;
@@ -438,5 +486,5 @@ function landmarks(g,c,xy,turn){
 function shownChests(g){
  return (shot?.ending||shot?.release)&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
 }
-root.BFAerth={shownChests,cityScene,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+root.BFAerth={shownChests,cityScene,revealCornice,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

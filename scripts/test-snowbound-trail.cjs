@@ -166,3 +166,18 @@ assert(!peaks.onDeck(310,93));
  step(q.x+111,q.z,q.y);
  assert.equal(team.count,1,'existing discoveries do not grant another reward');
 }
+
+// Solo has a presentation clock, shared play has simulation time.
+// Skip and a pre-opened save never replay the bank breaking apart.
+{
+ const timing={corniceReleaseAt:29};
+ assert.equal(peaks.breakaway({},0,false),0);
+ assert.equal(peaks.breakaway({},0,true),1);
+ assert.equal(peaks.breakaway(timing,30,true),1);
+ timing.corniceFilm=1;
+ assert.equal(peaks.breakaway(timing,30,true),0);
+ timing.corniceFilm=1.9;
+ assert.ok(Math.abs(peaks.breakaway(timing,29,true)-.53)<.01);
+ timing.corniceDone=true;
+ assert.equal(peaks.breakaway(timing,29,true),1);
+}

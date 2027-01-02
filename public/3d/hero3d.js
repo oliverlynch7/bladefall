@@ -7,7 +7,7 @@ import {syncNave} from './nave-art.js?v=2471';
 import {syncGallery} from './gallery-art.js?v=2471';
 import {syncPilotage} from './pilot-art.js?v=2470';
 import {syncShift} from './shift-art.js?v=2469';
-import {syncWhiteout} from './whiteout-art.js?v=2553';
+import {syncWhiteout} from './whiteout-art.js?v=2554';
 import {syncSortie} from './keep-siege-art.js?v=2467';
 import {syncQuarry} from './quarry-art.js?v=2466';
 import {syncSurvey} from './hanging-survey-art.js?v=2466';
@@ -2246,7 +2246,8 @@ export function drawHero3D(p, t, firstPass=true){
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);
-    const localView=_isLocal&&!p.pausedSafe&&!journey&&!angling&&!window.BFHubDialogue?.active&&!window.__BF3.G.expedition?.active;
+    const release=_isLocal&&!p._portrait&&window.BFAerth?.shot?.kind==='cornice'?window.BFAerth.shot.peak.corniceFilm:null;
+    const localView=release==null&&_isLocal&&!p.pausedSafe&&!journey&&!angling&&!window.BFHubDialogue?.active&&!window.__BF3.G.expedition?.active;
     anim.bowYaw=localView?window.BFArchery?.viewYaw(p,window.__BF3.meta.camMode,window.__BF3.G.camYaw):null;
     wrap.rotation.set(0,(anim.bowYaw??p.yaw??0) + HERO3D.yawOff,0);
     const portalPose=window.BFPortalTravel?.pose(p);if(portalPose){wrap.scale.multiplyScalar(portalPose.scale);wrap.position.y+=portalPose.lift;wrap.rotation.y+=portalPose.turn;}
@@ -2300,6 +2301,16 @@ export function drawHero3D(p, t, firstPass=true){
     applyReaperPose(p,wrap,anim,rec?rec.model:HERO3D.model,dt);
     applyWeaponAction(p,wrap,anim,rec?rec.model:HERO3D.model,dt);
     applyEmotePose(p,wrap,anim);
+    if(release!=null){
+      // Move only the displayed rig to the operating side of the winch.
+      // The next normal grip pass restores the arm, including on skip.
+      const weight=Math.sin(Math.PI*Math.min(1,(release+.12)/1.08));
+      wrap.position.x=-160;wrap.position.z=-5173;
+      wrap.rotation.y=Math.atan2(-25,-27)+HERO3D.yawOff;
+      wrap.rotateX(.08+.13*weight);
+      armTo(wrap,'L',new THREE.Vector3(-185,1013-9*weight,-5195),
+        new THREE.Vector3(-186,1001,-5152),null,weight);
+    }
     downedPose(p,wrap,anim,dt);
     if(!p._portrait&&(p.climb||p.skating||Number.isFinite(p.balance)))poseTraversal(p,wrap,anim,window.__BF3?.meta.reduceMotion);
     else if(!angling&&!p._portrait&&window.__BF3?.meta.camMode!=='fps')
@@ -2337,7 +2348,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(!firstPass)scene.background=null;
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
-    const fp=_isLocal&&!window.__BF3?.G?.marbleArena?.nave?.rider&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
+    const fp=release==null&&_isLocal&&!window.__BF3?.G?.marbleArena?.nave?.rider&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
     if(fp&&p.climb&&wrap.visible){hidden.push(wrap);wrap.visible=false;}
     const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;

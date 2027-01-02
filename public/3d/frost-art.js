@@ -117,8 +117,10 @@ export function buildFrost(scene,w){
     snowCover=new THREE.Group();snowCover.name='Buried cave · sliding cornice';
     const geo=new THREE.IcosahedronGeometry(1,1),colors=['#d9e9ed','#edf3ed','#bed7df','#e5f0ef'];
     for(const [j,dx,dy,dz,sx,sy,sz]of [[0,0,0,0,148,72,47],[1,-79,29,9,72,49,39],[2,80,20,-5,75,52,40],[3,3,55,12,92,36,35]]){
-      const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:colors[j],flatShading:true}));mesh.position.set(dx,dy,dz);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;snowCover.add(mesh);
+      const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:colors[j],flatShading:true}));mesh.position.set(dx,dy,dz);mesh.scale.set(sx,sy,sz);mesh.userData.rest=mesh.position.clone();mesh.castShadow=true;mesh.receiveShadow=true;snowCover.add(mesh);
     }
+    const dust=new THREE.InstancedMesh(geo,snowCover.children[1].material,42);
+    dust.frustumCulled=false;dust.visible=false;snowCover.add(dust);
     root.add(snowCover);
   }
   const groups=new Map();let triangles=0,instances=0;
@@ -140,8 +142,34 @@ export function buildFrost(scene,w){
 export function updateFrost(w){
   if(!active||!w.p)return;const a=active,insert=w.peaks&&window.BFHubDialogue?.active?.roadEye,p=insert||w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
   a.station?.(w.p,w.eye);
-  if(a.snowCover){const released=!!w.storyState?.flags?.['ff.reflect.open'],at=w.peaks?.corniceReleaseAt,slide=released?(at===undefined?1:Math.max(0,Math.min(1,((w.peaksTime??w.time??0)-at)/.9))):0;
-    a.snowCover.visible=slide<1&&!window.BFSnowbound.snowBlocksView(w);a.snowCover.position.set(-260+slide*205,795-slide*128,-5245+slide*25);
+  if(a.snowCover){
+    const slide=window.BFSnowbound.breakaway(w.peaks,w.peaksTime??w.time,!!w.storyState?.flags?.['ff.reflect.open']);
+    const bank=a.snowCover;
+    bank.visible=slide<1&&!window.BFSnowbound.snowBlocksView(w);
+    if(bank.visible){
+      // The cable lets go of the upper bank first. Break the load into
+      // tumbling pieces instead of translating the whole drift as a block.
+      bank.position.set(-260,795,-5245);
+      for(let i=0;i<4;i++){
+        const lump=bank.children[i],start=lump.userData.rest;
+        const u=Math.min(1,Math.max(0,(slide-[.16,.08,.12,0][i])*1.25));
+        const fall=u*u,side=i===1?-1:1;
+        lump.rotation.set(-.76*u,side*.31*u,side*-.83*u);
+        lump.position.set(start.x+side*(89*u+106*fall),start.y+Math.sin(Math.PI*u)*13-184*fall,start.z+u*(43+12*i));
+      }
+      const cloud=bank.children[4];
+      cloud.visible=slide>.2;
+      if(cloud.visible){
+        for(let j=0;j<cloud.count;j++){
+          const t=Math.min(1,Math.max(0,(slide-.21-(j*17%31)*.01)*2.12));
+          const r=(j%3?6:19)*Math.sin(Math.PI*t);
+          dummy.position.set(j*83%218-108+(j%2?1:-1)*101*t,-23+Math.sin(t*Math.PI)*(50+j*9%78)-56*t*t,39+96*t);
+          dummy.scale.set(r*1.34,r,r);dummy.rotation.set(t,j+t*2,j);
+          dummy.updateMatrix();cloud.setMatrixAt(j,dummy.matrix);
+        }
+        cloud.instanceMatrix.needsUpdate=true;
+      }
+    }
   }
   for(const [cell,g] of a.groups){const roof=g.userData.roof,[cx,cz]=roof?[roof.x,roof.z]:cell.split(',').map(n=>(+n+.5)*CHUNK);g.visible=Math.hypot(cx-p.x,cz-p.z)<range+CHUNK*.72;
     if(g.visible&&roof&&!fps&&w.eye&&w.eye.y>roof.y0-30&&(!roof.underPlayerOnly||p.y<roof.y0-10)&&Math.abs(p.x-roof.x)<roof.w/2+180&&Math.abs(p.z-roof.z)<roof.d/2+230)g.visible=false;
@@ -153,7 +181,7 @@ export function updateFrost(w){
     const o=f.o;
     const underRoof=o.roofShard&&p.y<o.h-50&&Math.abs(p.x-o.x)<o.w/2+90&&Math.abs(p.z-o.z)<o.d/2+230;
     const deck=tunnel&&o.arenaWalk&&o.y0>p.y+41&&Math.abs(o.x-p.x)<o.w/2+238&&o.z-o.d/2<p.z+315;
-    const hidden=deck||!!(below&&o.overCave)||underRoof||!insert&&window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
+    const hidden=deck||!!(below&&o.overCave)||underRoof||!insert&&w.peaks?.corniceFilm==null&&window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;
   updateLocalLights(a,a.glows,p,300,800,low,false);
   const x=Math.round(p.x/250)*250,z=Math.round(p.z/250)*250,y=Math.round(p.y/200)*200,key=x+','+z+','+low+','+y;if(a.shadow!==key){a.sun.position.set(x-450,y+1200,z+500);a.sun.target.position.set(x,y,z);a.sun.target.updateMatrixWorld();a.shadow=key;window.__FROST_SHADOW_DIRTY=true;}

@@ -58,7 +58,10 @@ function draw(g,kit,still,low){
    case 'shelter':{
     const side=x< -500?1:-1;
     for(let j=-2;j<=2;j++){
-     const h=50+12*cos(j*4);
+     // Keep the base of the wall but cut the section between the hero
+     // and camera. A player in the lee must still be able to see their feet.
+     const cut=y>600&&root.BFCameraOcclusion?.blocks(g,{x:x-side*35,z:z+40*j,w:32,d:34},y,y+131,root.__BF_META?.().camMode,16);
+     const h=cut?4:50+12*cos(j*4);
      dab(wood,'#617489',x-side*35,y+h,z+40*j,19,h,19);
      dab(stone,pale,x-side*35,y+h*2,z+j*40,31,11,32);
     }
@@ -161,6 +164,7 @@ function draw(g,kit,still,low){
    }
    case 'spill':for(let j=0;j<10;j++)flame(x+sin(j*5)*min(u*242,155),y,z+cos(j*5)*min(u*242,155),4,min(1,k*4));break;
    case 'gale':{
+    if(f.warning&&(f.t<f.warning||still||g.storyState?.flags?.['ff.stay.ridge']))break;
     for(let j=0;j<(low?20:52);j++){
      const X=x+f.sign*((t*490+j*141)%1150-570),Y=y+12+(j*31)%109,Z=z+sin(j*71)*356;
      line(glint,j%2?pale:blue,X,Y,Z,X-f.sign*64,Y+4,Z+5,1.45);

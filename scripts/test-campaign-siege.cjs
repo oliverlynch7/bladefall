@@ -30,9 +30,20 @@ for(const [i,x,z,y]of [[4,548,-1070,150],[5,-1070,-2050,180],[9,-1000,-3470,120]
  const e=actor(x+50,z,y,'guard');w=scene(i,actor(x,z,y),[e]);w.p.swingId++;w.run(1);assert(e.stunT>0);assert(w.s.props[0].spent);
  assert.equal(S.strike(w.g,e,w.p,()=>{}),1.45);assert.equal(S.strike(w.g,e,w.p,()=>{}),1);
 }
-w=scene(6,actor(176,-4520,740));w.run();assert(w.s.dx);const x=w.p.x;
+// Signal Crown gives time to read the wind before it pushes. The
+// safe pocket includes the sign and all six jumping shelves stay clear.
+w=scene(6,actor(176,-4520,740));w.run(1);assert(!w.s.dx);
+assert(w.s.effects.some(f=>f.kind==='gale'));
+w.run(.3);assert(w.s.dx<0);const x=w.p.x;
 S.drift(w.g,.05,()=>-Infinity);assert.equal(w.p.x,x);S.drift(w.g,.05,()=>740);assert(w.p.x<x);
 w.p.x=-50;w.run();assert(!w.s.dx);
+for(const [x,z,y] of [[0,-4570,740],[0,-4770,740],[110,-4880,775],[245,-4990,810]]){
+ Object.assign(w.p,{x,z,y});w.run();assert(!w.s.dx);
+}
+w=scene(6,actor(282,-4580,740));w.g.storyState.flags['ff.stay.ridge']=true;w.run(2);
+assert(!w.s.dx&&!w.s.cue&&!w.s.effects.some(f=>f.kind==='gale'));
+w=scene(6,actor(282,-4580,740));w.g.storyState.flags['ff.stay.camp']=true;w.run(2);
+assert(w.s.dx<0);w.run(7);assert.equal(w.s.dx,0);
 w=scene(7,actor(110,-1430,240));w.run(1);w.p.onGround=false;w.run(1);assert(!w.hits.length);
 w=scene(7,actor(110,-1430,240));w.run(2);assert.equal(w.hits.length,1);
 w=scene(8,actor(-80,-1540,100));w.run(7.9);assert.equal(w.hits.length,1);

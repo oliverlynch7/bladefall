@@ -244,8 +244,73 @@ function icefallArt(mesh,g){
   }
  };
 }
+// The wind runs west to east across the approach, ending before the first jump.
+function crownFlags(mesh,g){
+ const sites=[[-148,-4632],[245,-4488]];
+ const poles=mesh(({box,drum,gem})=>{
+  for(const [x,z] of sites){
+   box(oak,x,779,z,8,90,9);
+   for(const y of [751,803])drum(brass,x,y,z,12,8,12);
+   gem(snow,x,825,z,16,10,17);
+  }
+ });
+ const streamers=sites.map(([x,z])=>mesh(({box})=>{
+  box(red,32,0,0,62,17,4);box(amber,48,0,0,7,18,5);
+  box(trim,12,0,0,6,18,5);
+  for(const s of [-1,1])box(red,72,s*6,0,21,6,4,0,0,s*.14);
+ },x-5,816,z));
+ return reduced=>{
+  const f=g.storyState?.flags;
+  poles.visible=Math.abs(g.p.x)<1120&&g.p.z< -3530;
+  if(!poles.visible){for(const q of streamers)q.visible=false;return}
+  const w=g._siege?.props?.find(q=>q.kind==='shelter'&&q.y>600)?.gale;
+  const blowing=w&&w.t<w.life&&!f?.['ff.stay.ridge'];
+  const tilt=!blowing?1.38:w.t<w.warning?.72:.11;
+  for(const [i,q] of streamers.entries()){
+   q.visible=poles.visible;
+   q.rotation.y=Math.PI;
+   q.rotation.z=-tilt+(reduced?0:(blowing?.11:.018)*Math.sin(g.time*11+i));
+  }
+ };
+}
+// Stone markers on the upper road lead to two lamps at the tunnel.
+// The falling bank uncovers the lights in order, pointing into the pass.
+function caveLights(mesh,g){
+ const stone='#3f5267',slate='#7890a5';
+ const gate=mesh(({box,drum,gem,rail})=>{
+  for(const s of [-1,1]){
+   const x=-260+s*110;
+   for(const [y,w,h,d,c] of [[747,66,18,74,stone],[757,59,6,68,slate],[824,55,7,63,stone],[830,59,5,68,brass]]){
+    box(c,x,y,-5286,w,h,d);
+   }
+   for(const j of [-1,1])box(stone,x+20*j,791,-5254,6,64,6);
+   for(const j of [-1,1])rail(rope,[x+16*j,854,-5266],[x+28*j,847,-5310],3);
+   for(let i=0;i<4;i++)gem(snow,x-22+i*15,853,-5261,20,7+i%3*5,17);
+   // A hood and a pair of brass straps around each amber pane.
+   for(const [y,w] of [[788,22],[813,22],[818,10]])box(brass,x,y,-5250,w,5,13);
+   for(const j of [-1,1])box(dark,x+8*j,801,-5248,4,26,9);
+   gem(stone,x,818,-5249,29,10,18);
+   const u=-260+s*99;
+   drum(oak,u,774,-5451,10,79,10);
+   for(const y of [797,821])drum(brass,u,y,-5451,22,6,22);
+   gem(snow,u,827,-5451,28,11,26);
+  }
+ });
+ const pairs=[0,1].map(i=>mesh(({box,gem})=>{
+  for(const s of [-1,1]){
+   const x=-260+s*(i?99:110),y=i?809:801,z=i?-5451:-5245;
+   box(amber,x,y,z,i?15:13,22,11);
+   gem('#ffefad',x,y,z+6,12,19,8);
+  }
+ }));
+ return ()=>{
+  gate.visible=g.p.z< -4280&&Math.abs(g.p.x+260)<1000;
+  const slide=window.BFSnowbound.breakaway(g.peaks,g.time,g.storyState?.flags?.['ff.reflect.open']);
+  for(const [i,m] of pairs.entries())m.visible=gate.visible&&slide>(i?.87:.59);
+ };
+}
 function ridge({person,mesh},g,k){
- const updateLift=oldLift({mesh},g,k),updateIcefall=icefallArt(mesh,g);
+ const updateLift=oldLift({mesh},g,k),updateIcefall=icefallArt(mesh,g),updateFlags=crownFlags(mesh,g),updateLights=caveLights(mesh,g);
  const W=window.BFWhiteout;
  mesh(parts=>{
   const {box,rail,drum,gem}=parts;
@@ -285,11 +350,11 @@ function ridge({person,mesh},g,k){
   drum(brass,0,-18,0,31,31,31);drum(trim,0,-36,0,42,8,42);
   drum(rope,0,-4,0,17,10,17);gem(dark,0,-44,0,14,17,14);
  },-2024,342,-1127);
- const screens=[[-2332,220,-1350],[-299,740,-4750]].map(([x,y,z],j)=>mesh(({box,rail,gem})=>{
+ const screens=[[-2332,220,-1350],[319,740,-4750]].map(([x,y,z],j)=>mesh(({box,rail,gem})=>{
   for(let i=0;i<5;i++){
    const h=104+10*Math.cos(i);
    box(oak,x,y+h/2,z+i*73,9,h,9);gem(brass,x,y+h+5,z+i*73,13,16,13);
-   rail(rope,[x,y+h-6,z+i*73],[x-54,y+1,z+i*73-21],2.2);
+   rail(rope,[x,y+h-6,z+i*73],[x+(j?54:-54),y+1,z+i*73-21],2.2);
    if(i<4){
     box(i%2?fir:green,x,y+49,z+i*73+37,6,84,72);
     box(trim,x+3,y+64,z+i*73+37,5,7,73);
@@ -299,12 +364,12 @@ function ridge({person,mesh},g,k){
   if(!j)for(let i=0;i<5;i++)gem(i%2?amber:trim,-2179+i*8,244,-1377,22,30+11*(i%3),28);
  }));
  return (dt,reduced)=>{
-  updateLift(dt,reduced);updateIcefall(reduced);
+  updateLift(dt,reduced);updateIcefall(reduced);updateFlags(reduced);updateLights();
   const f=g.storyState.flags,camp=f['ff.stay.camp'],ridge=f['ff.stay.ridge'];
   bell.rotation.z=reduced||!k.last||f['ff.staked']?0:.45*Math.sin((k.age-k.last)*14)*(1-clamp((k.age-k.last)/1.2));
   screens[0].visible=!!camp;screens[1].visible=!!ridge;
   for(let i=0;i<2;i++){
-   const p=ridge?{x:-228,y:740,z:-4600+65*i,yaw:1.6}:{x:(camp?-2240:-2076)+i*94,y:220,z:camp?-1352:-1185,yaw:camp?3:0};
+   const p=ridge?{x:269,y:740,z:-4670+65*i,yaw:-1.6}:{x:(camp?-2240:-2076)+i*94,y:220,z:camp?-1352:-1185,yaw:camp?3:0};
    person('scout'+i,i?'iron_worker1':'iron_worker0',p,dt,{expression:f['ff.staked']?'h':'w',work:f['ff.staked']?.4:0},
     {hat:'hood',coat:'wool',cloth:i?'#b64824':'#1b596a',prop:i?'bandage':'pick'});
   }

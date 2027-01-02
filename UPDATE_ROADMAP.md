@@ -5013,3 +5013,8 @@ Campaign squads and side guards now change their approach by position and role. 
 - Beyond Heath’s bridge, take the west trail to the survey camp or wait behind red flags for the eastern avalanche. Follow the lantern rope around the glacier or jump the two broken ice shelves. Both trails reach Signal Crown. The camp chest is optional.
 - The avalanche waits until you turn east. The compass follows the chosen trail. A tent no longer sticks through the second survey ledge and the chest leaves space to land.
 - 196 local regression scripts passed. Assisted movement without combat or dialogue from the far bank to the summit took about 39 seconds on the outer trail, 28 via the ice and 38 with the west cache. These estimates omit stationary waits. Checked the new patrol separately, with damage disabled. Summit wind, avalanche release at the cave and Ellis follow separately.
+
+## 2027-01-02 · 2.554.0-cornice
+- Signal Crown’s canvas and flags now face the existing crosswind. Exposed players get a warning and can take cover at the trail sign. The six jumps are outside the shove. The ridge team no longer warns about an incoming gust when they already blocked it.
+- Press E at the summit anchor. The solo shot follows the release down to the snow breaking apart and two pairs of lamps leading into Deep Ice Caves. Space or Skip returns control immediately. Reduced motion, shared play and a restored open cave do not take the camera.
+- 196 local scripts passed, plus muted assisted WebGL checks through cave entry and a two-client local release. No save format changes. The rescue inside the cave and the chapter ending remain separate.

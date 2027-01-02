@@ -145,17 +145,26 @@ const corniceRidge=[
  function wind(time){const t=((time%12)+12)%12;return t<5?{push:0,phase:'calm'}:t<7?{push:0,phase:'warning'}:{push:Math.sin((t-7)/5*Math.PI)*.9,phase:'gust'};}
  // The final shelf is also the ceiling of the exit. Its props and rope
  // must clear with it, while the shelf stays visible on the jump line.
+ // A closed passage and an already-open save have no animation clock.
+ // Multiplayer keeps moving under game time. Solo film time keeps running
+ // while the action simulation is held. Both views drive the same meshes.
+ function breakaway(peak,time,open){
+  if(!open)return 0;
+  if(peak?.corniceDone||peak?.corniceReleaseAt==null)return 1;
+  const t=peak.corniceFilm==null?(time-peak.corniceReleaseAt)/.9:(peak.corniceFilm-1.16)/1.39;
+  return Math.min(1,Math.max(0,t));
+ }
  function underAnchor(p){
   const lip=corniceRidge[corniceRidge.length-1];
   return !!p&&p.y<lip.y-50&&p.z<lip.z+lip.d/2&&p.x<lip.x+lip.w/2;
  }
  const snowFace={x:-260,z:-5260,w:300,d:104};
  function snowBlocksView(g){
-  return !!root.BFCameraOcclusion?.blocks(g,snowFace,728,888,root.__BF_META?.().camMode,6);
+  return g.peaks?.corniceFilm==null&&!!root.BFCameraOcclusion?.blocks(g,snowFace,728,888,root.__BF_META?.().camMode,6);
  }
  function draw({G,state:s,bx,pushM,mv,rotY,rotX,popM},t){if(!G.peaks)return;const f=s.flags;
   for(const [x,z,y]of G.peaks.trailMarks){for(const dx of [-17,17])for(let j=0;j<4;j++)bx(x+dx,y+3,z-j*24,7,3,14,'#557788');}
-  const below=underAnchor(G.p);
+  const below=underAnchor(G.p),slide=breakaway(G.peaks,G.time,f['ff.reflect.open']);
   for(const o of G.storyObjects){if(o.kind==='stays'||below&&o.key==='ff.reflect.3')continue;if(root.BFCampaignObjects?.drawn(o)&&o.kind!=='chest')continue;const y=o.y;
    if(o.kind==='part'){if(!f['ff.part']){bx(o.x,y+18,o.z,86,30,65,'#695c50');for(let j=0;j<4;j++)bx(o.x-27+j*18,y+41,o.z,10,18,32,'#bea06b');bx(o.x,y+54,o.z,60,5,35,'#d9bd79');}}
    else if(o.kind==='heater')continue;
@@ -175,7 +184,7 @@ const corniceRidge=[
    else if(o.kind==='entrance'){
     // The exit continues through this doorway. Leave a clear view of the
     // character beneath the shelf and through the opening as they enter.
-    const open=f['ff.reflect.open'];
+    const open=slide>.6;
     for(const side of [-1,1]){
      const x=o.x+side*110;
      bx(x,y+52,o.z-6,50,104,60,'#627e90');
@@ -188,8 +197,8 @@ const corniceRidge=[
      bx(o.x,y+55,o.z+24,171,108,5,'#102a3a');
     }
     bx(o.x,y+79,o.z-304,277,160,8,'#122839');
-    if(!root.__FROST_ART_ACTIVE&&!snowBlocksView(G)&&(!f['ff.reflect.open']||G.peaks.corniceReleaseAt!==undefined&&G.time-G.peaks.corniceReleaseAt<.9)){
-     const drop=f['ff.reflect.open']?Math.max(0,Math.min(1,(G.time-G.peaks.corniceReleaseAt)/.9)):0;
+    if(!root.__FROST_ART_ACTIVE&&!snowBlocksView(G)&&slide<1){
+     const drop=slide*slide;
      const sx=o.x+drop*210,sy=y+58-drop*125,sz=o.z+35+drop*25;
      bx(sx,sy,sz,270,125,63,'#d6e7ec');bx(sx-72,sy+58,sz+12,118,34,48,'#eef4f1');bx(sx+73,sy+53,sz+5,105,30,44,'#f1f5f0');
     }
@@ -225,7 +234,10 @@ const corniceRidge=[
    bx(q.x+q.w*.32,q.y+39,q.z,10,55,10,'#806951');bx(q.x+q.w*.32,q.y+68,q.z,24,8,21,'#d5b679');
    if(i<corniceRidge.length-(below?2:1)){const next=corniceRidge[i+1],dx=next.x-q.x,dz=next.z-q.z,dy=next.y-q.y,h=Math.hypot(dx,dz);pushM();mv((q.x+next.x)/2+q.w*.32,(q.y+next.y)/2+70,(q.z+next.z)/2);rotY(Math.atan2(dx,dz));rotX(-Math.atan2(dy,h));bx(0,0,0,3,3,Math.hypot(h,dy),'#b39970');popM();}
   }
-  if(!below&&!f['ff.reflect.open'])for(let j=0;j<11;j++){const a=j/10;bx(-185+a*(-260+185),1000-a*205,-5200+a*(-5280+5200),5,6,5,'#c9aa75');}
+  if(!below&&slide<.5)for(let j=0;j<15;j++){
+   const a=j/14,slack=slide*2;
+   bx(-185-75*a+slack*a*52,1000-a*184-slack*a*78,-5200-45*a+slack*a*34,5,10,5,'#c9aa75');
+  }
   const w=wind(G.time);for(let j=0;j<5;j++)bx(-2200+j*22,370+Math.sin(t*2+j*.3)*3,-1750+(w.phase==='calm'?3:w.phase==='warning'?14:32)*j/5,25,13,3,'#cbb998');
   if(!f['ff.heater']){bx(0,467+Math.sin(t*2)*2,-1960,5,13,5,f['ff.part']?'#b4e5ad':'#efce86');bx(0,455+Math.sin(t*2)*2,-1960,5,4,5,'#efce86');}
  }
@@ -236,5 +248,5 @@ const corniceRidge=[
   return Math.abs(x)<157&&Math.abs(z+2370)<340||
    !!landing&&Math.abs(x-landing.x)<120&&z>landing.z-223;
  }
- const api={icefall,floes,onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={breakaway,icefall,floes,onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

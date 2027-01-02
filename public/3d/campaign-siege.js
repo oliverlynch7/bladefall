@@ -43,7 +43,7 @@ function install(g,party){
   case 3: prop('crag',-958,-1860);prop('crag',1050,-3650);break;
   case 4: prop('brazier',548,-1070,150);prop('brazier',-416,-3640);break;
   case 5: prop('chain',-1070,-2050,180);prop('chain',258,-3820,0);break;
-  case 6: prop('shelter',-2010,-1372,220);prop('shelter',-18,-4520,740);break;
+  case 6: prop('shelter',-2010,-1372,220);prop('shelter',165,-4560,740);break;
   case 7: prop('ice',100,-1430,240);prop('ice',-1295,-2270,300);prop('ice',-30,-3530,180);break;
   case 8: prop('sluice',-80,-1540,100);prop('sluice',-25,-3890,100);break;
   case 9: prop('valve',-1000,-3470,120);prop('valve',1180,-3190,260);prop('valve',2250,-4790,400);break;
@@ -294,10 +294,18 @@ function frost(g,s,api){
  const p=g.p;
  for(const q of s.props){
   if(q.kind==='shelter'){
-   if(!near(p,q,630,94))continue;
-   if(!q.gale){q.gale=fx(s,'gale',q,8,{sign:q.x< -500?1:-1});cue(s,'Move behind the broken wall to escape the crosswind.')}
-   if(q.gale.t>=8||root.BFWhiteout?.sheltered(g))continue;
-   const sign=q.gale.sign,wake=a=>abs(a.z-q.z)<105&&(a.x-q.x)*sign>-30&&(a.x-q.x)*sign<255;
+   const crown=q.y>600;
+   // This is the existing single gust at each shelter. Never start a
+   // second timer in the lift wind system or shove a jumping climber.
+   if(!near(p,q,630,94)||crown&&(p.y>760||p.z< -4755))continue;
+   const screened=crown&&g.storyState?.flags?.['ff.stay.ridge'];
+   if(screened||root.BFWhiteout?.sheltered(g))continue;
+   if(!q.gale){
+    q.gale=fx(s,'gale',q,8,{sign:crown?-1:1,warning:crown?1.15:0});
+    cue(s,crown?'Crosswind! Take cover by the trail sign.':'Move behind the broken wall to escape the crosswind.');
+   }
+   if(q.gale.t>=q.gale.life||q.gale.t<q.gale.warning)continue;
+   const sign=q.gale.sign,wake=a=>abs(a.z-q.z)<105&&(a.x-q.x)*sign>(crown?4:-30)&&(a.x-q.x)*sign<255;
    s.danger=true;
    if(wake(p)){if(!s.cover)text(api,p,'SHELTER',ice);s.cover=true}
    else {s.cover=false;s.dx=sign*104*(.62+.38*cos(s.age*2.7))}

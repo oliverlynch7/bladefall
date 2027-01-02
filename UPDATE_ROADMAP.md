@@ -4980,3 +4980,6 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.544.0-shields
 - Follow the red shields out of Bellbridge. The stone causeway now continues under the arch. The equipped hero comes into Broken Walls on foot, then the camera hands back control.
 - Talk to Grant about the people behind the gate. He shows the stairs and bow, or the ram and kitchen route if you ask. He remembers the gate, the bell and who made it through. Asking about the masons now leads straight into accepting the rescue.
+
+## 2027-01-01 · 2.545.0-masons
+- Speak to Grant by the breach bell in Ruined Keep. He shows you the bell and the people waiting at the east ramp. Escort the three masons over the Siege Gallery, past the convoy and around to the inner ward. The arrow-post approach now has room to pass the kitchen stairs. A retreat points you back to the group. All three approaches keep their existing rewards and the shared rescue timer.

@@ -12,6 +12,28 @@ function siege(art,g,k){
    box(i%2?ash:oak,x,h-3*cos,z-3*sin,w,6,span-.6,angle);
    for(const side of [-1,1])box(honey,x+side*(w/2-8),h+.4*cos,z+.4*sin,4,1,7,angle);
   }
+  if(k.pen){
+   const {x,w}=k.pen;
+   box(iron,x,20,-1351,w-4,44,195);
+   for(const side of [-1,1]){
+    const px=x+side*(w/2-7);
+    for(const z of [-1260,-1354,-1444]){
+     box(deep,px,58,z,14,116,14);
+     box(band,px,110,z,17,9,17);
+     box(honey,px,117,z,12,4,12);
+    }
+    for(const y of [78,103])box(oak,px,y,-1351,9,10,195);
+    box(deep,x+side*90,89,-1260,13,172,13);
+    drum(honey,x+side*90,174,-1260,17,9,17);
+   }
+   for(const y of [78,103])box(oak,x,y,-1260,w,10,10);
+   box(deep,x,161,-1260,196,10,11);
+   for(const side of [-1,1]){
+    const px=x+side*73;
+    box(red,px,125,-1269,29,71,4);
+    box(honey,px,99,-1272,29,4,2);
+   }
+  }
   // Oven with glowing grate and staggered brickwork, copper pans on hooks.
   box(iron,-852,45,-568,74,90,118);
   box('#ff9140',-813,33,-568,4,46,65);
@@ -85,7 +107,7 @@ function siege(art,g,k){
  });
  return dt=>{
   const f=g.storyState.flags;
-  art.root.visible=g.p.z>-2170;
+  art.root.visible=g.p.z>-3200;
   chain.visible=!f['rk.gate'];
   const z=window.BFKeepSiege.ramZ(k);
   cart.position.set(44,0,z);

@@ -15,6 +15,41 @@ const paths={
   sally:[[-305,-430,0],[-860,-400,0],[-1080,-660,0],[-1210,-1150,0],[-1590,-1230,88],[-1800,-1500,170],[-1850,-1850,110]]
 };
 const ESCORT_HP=90;
+// The prisoners and the walkable planks read the same heights. The centre
+// span of the second profile already exists as the stone Siege Gallery.
+const ramps=[
+ {x:438,w:308,profile:[[-1252,60],[-1450,60],[-1658,0]]},
+ {x:0,w:418,profile:[[-1860,0],[-1972,36],[-2088,36],[-2196,0]],gallery:true}
+];
+const crossing=[[0,438,-1358],[3.7,438,-1654],[7.8,146,-1812],[10,65,-1972],[13.3,68,-2235],[17.6,55,-2588],[19,1,-2686],[21.8,-246,-2712],[24,-428,-2795],[26,-501,-2933],[28,-465,-3080],[30,-333,-3176]];
+function crossingHeight(x,z){
+ for(const {x:cx,w,profile} of ramps){
+  if(Math.abs(x-cx)>w/2||z>profile[0][0])continue;
+  for(let j=1;j<profile.length;j++){
+   const [a,h]=profile[j-1],[b,end]=profile[j];
+   if(z>=b)return h+(end-h)*(z-a)/(b-a);
+  }
+ }
+ return 0;
+}
+// Time-based cubic interpolation keeps turns smooth on both the host and
+// guests without sending three additional transforms over the network.
+function crossingPoint(t,i=1){
+ const r=crossing,last=r.length-1;
+ let j=0;
+ while(j<last-1&&r[j+1][0]<t)j++;
+ const a=r[j],b=r[j+1],before=r[Math.max(0,j-1)],after=r[Math.min(last,j+2)];
+ const dt=b[0]-a[0],u=Math.min(1,Math.max(0,(t-a[0])/dt)),v=1-u;
+ function axis(c){
+  const m=dt*(b[c]-before[c])/(b[0]-before[0]),n=dt*(after[c]-a[c])/(after[0]-a[0]);
+  return [a[c]+(b[c]-a[c])*u*u*(1+2*v)+u*v*(v*m-u*n),
+   6*u*v*(b[c]-a[c])+v*(1-3*u)*m+u*(3*u-2)*n];
+ }
+ const [cx,dx]=axis(1),[cz,dz]=axis(2);
+ const x=cx+(i-1)*53,z=cz+(i===1?-24:15);
+ return {x,z,y:crossingHeight(x,z),_yaw:Math.atan2(dx,dz)};
+}
+
 const towers=[[-540,420,0],[540,420,0],[-930,-2640,0],[930,-2640,0],[-1860,-3750,80],[420,-4360,0]];
 const latchReady=clock=>{let t=clock%5;if(t<0)t+=5;return t>.15&&t<2.25;};
 // One definition for the warning and the actual spawn, including its side and height.
@@ -36,7 +71,7 @@ function kitchenRoute(g,f){
  }else if(f['rk.gate']&&x< -68&&y>5&&z< -555&&z> -1284){
   if(z> -850&&x< -640)return via(-727,-908,333,'Climb the scullery stairs');
   if(z> -976&&(x< -396||z> -946))return via(-378,-963,333,'Cross to the inner stairs');
-  return via(-147,-1284,0,'Go down the stairs to the breach bell');
+  return via(-210,-1284,0,'Go down the stairs to the breach bell');
  }
 }
 function gateRoute(g,f){
@@ -71,7 +106,15 @@ function destination(G){
  if(p.y<100)return {x:850,z:-350,y:28,navLabel:'Stairs to the arrow post'};const e=guards('arrow');return e?{x:e.x,z:e.z,y:e.y,navLabel:'Clear the arrow-post guards'}:ob('rk.arrow');}
  if(!f['rk.gate'])return ob('rk.gate');
  if(!f['rk.breach.start'])return ob('rk.breach');
- if(!f['rk.breach.done']){if(k.retryT>0||k.away>0)return {x:0,z:-1900,y:0,navLabel:'Return to protect the prisoners'};if(k.elapsed>=30){const e=guards('breach');if(e)return {x:e.x,z:e.z,y:e.y,navLabel:'Clear the remaining attackers'};}const z=-1650-Math.min(1,(k.elapsed||0)/30)*1250;return Math.hypot(p.x,p.z-z)>360?{x:0,z,y:0,navLabel:'Protect the escaping group'}:null;}
+ if(!f['rk.breach.done']){
+  if(k.elapsed>=30){const e=guards('breach');if(e)return {x:e.x,z:e.z,y:e.y,navLabel:'Clear the remaining attackers'};}
+  // Lead defenders to the open end of the ramp instead of the pen rails.
+  if((k.retryT>0||k.elapsed<3.5)&&Math.hypot(p.x-438,p.z+1658)>250)
+   return {x:438,y:0,z:-1658,navLabel:'Meet the prisoners at the east ramp'};
+  const {x,y,z}=crossingPoint(k.retryT>0?0:k.elapsed||0);
+  if(k.retryT>0||k.away>0)return {x,y,z,navLabel:'Regroup with the prisoners'};
+  return Math.hypot(p.x-x,p.z-z)>360?{x,y,z,navLabel:'Protect the escaping group'}:null;
+ }
  if(!f['rk.cells']){
   const wheel=ob('rk.wheel');
   // Follow the low entry and round the tower before turning east. The
@@ -99,7 +142,7 @@ function available(key,G,remote){const s=remote||status(G);if(key==='rk.arrow')r
 function ready(s){return s.flags['rk.breach.done']&&s.flags['rk.cells'];}
 function quest(s,k,g){
  const f=s.flags,via=gateRoute(g,f);if(via)return via.navLabel;
- return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']&&f['rk.ram']?'Walk behind the ram · stay by the crossbar':!f['rk.arrow']&&f['rk.sapper']?'Choose a breach · ram, scullery stairs or arrow post':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'The group retreated. Return to the bell to try again':k?.away>.1?'Stay in the breach court to protect the group':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
+ return !f['rk.help']?'Speak to Grant in the outer court':!f['rk.arrow']&&f['rk.ram']?'Walk behind the ram · stay by the crossbar':!f['rk.arrow']&&f['rk.sapper']?'Choose a breach · ram, scullery stairs or arrow post':!f['rk.arrow']?'Clear the upper arrow post'+(k?.arrow>0?' · '+k.arrow+' guards remain':' and cut its bow cord'):!f['rk.gate']?'Open Grant’s side gate below the arrow post':!f['rk.breach.start']?'Ring the breach bell when you are ready':!f['rk.breach.done']?(k?.retryT>0?'Regroup at the east ramp · the crossing restarts':k?.away>.1?'Return to the prisoners':(k?.elapsed||0)>=30?'Clear the remaining attackers · '+(k?.breach||0)+' left':'Protect all three prisoners · '+Math.floor(k?.elapsed||0)+' / 30 seconds'):!f['rk.cells']?'Open the dungeon gate: guard-post key or east battlement wheel':'Go through the dungeon gate and down to the cells';}
 
 function target(G,e,fallback){
  if(!e.keepEscort||!G.storyState?.flags?.['rk.breach.start']||G.storyState.flags['rk.breach.done']||(G.keep?.remote||G.keep)?.retryT>0)return fallback;
@@ -139,12 +182,13 @@ if(f['rk.breach.start']&&!f['rk.breach.done']){
  if(k.retryT<=0&&k.escortHp.some(h=>h<=0)){
   k.retryT=3;k.elapsed=0;k.away=0;k.waves=0;
   for(const e of G.enemies)if(e.keepGuard==='breach')e.dead=true;
-  toast('A prisoner was hurt. The group has retreated to cover. Try the breach again.');
+  toast('A prisoner was hurt. Regroup at the east ramp.');
  }
  if(k.retryT>0){k.retryT=Math.max(0,k.retryT-dt);if(k.retryT===0)k.escortHp.fill(ESCORT_HP);}
  else {
-  const inside=players.some(p=>p.hp>0&&!p.downed&&Math.hypot(p.x,p.z+2150)<800);k.away=inside?0:k.away+dt;
-  if(k.away>4&&(k.elapsed>0||k.waves>0)){k.away=0;k.elapsed=0;k.waves=0;k.escortHp.fill(ESCORT_HP);k.retryT=2;for(const e of G.enemies)if(e.keepGuard==='breach')e.dead=true;toast('The group pulled back to cover. Return to the breach to try again.');}
+  const lead=crossingPoint(k.elapsed);
+  const inside=players.some(p=>p.hp>0&&!p.downed&&(Math.hypot(p.x,p.z+2150)<800||Math.hypot(p.x-lead.x,p.z-lead.z)<420));k.away=inside?0:k.away+dt;
+  if(k.away>4&&(k.elapsed>0||k.waves>0)){k.away=0;k.elapsed=0;k.waves=0;k.escortHp.fill(ESCORT_HP);k.retryT=2;for(const e of G.enemies)if(e.keepGuard==='breach')e.dead=true;toast('The group pulled back. Rejoin them at the east ramp.');}
   else if(inside){
    k.elapsed=Math.min(30,k.elapsed+dt);const wave=k.elapsed>=21?3:k.elapsed>=11?2:k.elapsed>=1.5?1:0;
    if(wave>k.waves){k.waves=wave;const {side,z:entryZ}=waveEntry(wave,k.flank);
@@ -157,7 +201,14 @@ if(f['rk.breach.start']&&!f['rk.breach.done']){
 }
 if(f['rk.trial.start']&&!f['rk.trial.done']&&!k.trialSpawned){k.trialSpawned=true;k.trialWarn=1.5;toast('The chamber guards are waking. Make room to dodge.');}if(k.trialWarn>0){k.trialWarn-=dt;if(k.trialWarn<=0)for(const [i,type]of ['siegeknight','caster','grunt','caster'].entries()){const e=spawn(type,-1720+i*160,-3770,false);e.y=80;e.keepGuard='trial';e.active=true;e.dropT=0;}}else if(k.trialSpawned&&!f['rk.trial.done']&&!live(G,'trial'))complete('rk.trial.complete');
 }
-function actors(G,s,remote){const k=remote||G.keep,f=s.flags,t=f['rk.breach.done']?1:k.retryT>0?0:Math.min(1,(k.elapsed||0)/30);for(const [i,n]of G.keepPrisoners.entries()){n.x=-60+i*60;n.z=-1650-t*1250;n.walking=t>0&&t<1;n._yaw=Math.PI;n.hp=(k.escortHp||[])[i]??ESCORT_HP;n.maxHp=ESCORT_HP;}}
+function actors(G,s,remote){
+ const k=remote||G.keep,t=s.flags['rk.breach.done']?30:k.retryT>0?0:k.elapsed||0;
+ for(const [i,n]of G.keepPrisoners.entries()){
+  Object.assign(n,crossingPoint(t,i));
+  n.walking=t>0&&t<30&&!k.away;
+  n.hp=(k.escortHp||[])[i]??ESCORT_HP;n.maxHp=ESCORT_HP;
+ }
+}
 function shards(s){return [{id:'RK-01',x:-1710,z:-1640,y:320},...(s.flags['rk.trial.done']?[{id:'RK-02',x:-1470,z:-3890,y:80}]:[])];}
 function draw(a,t){const {G,state:s,bx,remote}=a;if(!G.keep)return;const f=s.flags,k=remote||G.keep;for(const [id,x,z,y,w,h]of [['gate',0,-930,0,440,180],['cells',0,-4100,0,450,220],['workshop',1450,-2770,0,300,150]]){for(const dx of [-w/2,w/2])bx(x+dx,y+h/2,z,18,h,20,'#565b50');bx(x,y+h,z,w+20,14,25,'#b5a17c');if(!f['rk.'+(id==='gate'?'gate':id)]&&!root.BFCampaignCraft?.has('keep-portcullis-'+id))for(let i=0;i<10;i++)bx(x-w/2+20+i*(w-40)/9,y+h/2,z,8,h,8,'#50574e');}
 if(!f['rk.chamber']){for(let i=0;i<9;i++)bx(-1050,160,-3540+i*35,8,160,8,'#50574e');bx(-1050,244,-3400,24,16,330,'#b5a17c');}
@@ -169,5 +220,5 @@ if(f['rk.breach.start']&&!f['rk.breach.done']&&!root.__KEEP_JOURNEY_ART){const a
 if(k.trialWarn>0)for(let i=0;i<4;i++)bx(-1720+i*160,84,-3770,75,5,75,'#bc9074');
 for(const n of G.storyNpcs){const active=n.id==='grant'?!f['rk.help']||f['rk.gate']&&!f['rk.breach.start']:!f['rk.felix.returned'];if(active){bx(n.x,n.y+86,n.z,5,15,5,'#ddc185');bx(n.x,n.y+74,n.z,5,4,5,'#ddc185');}}
 }
-root.BFBrokenWalls={build,sync,tick,status,available,actors,ready,quest,shards,draw,target,hitEscort,paths,destination,latchReady,warning,waveEntry,towers};if(typeof module!=='undefined')module.exports=root.BFBrokenWalls;
+root.BFBrokenWalls={build,sync,tick,status,available,actors,ramps,crossingPoint,ready,quest,shards,draw,target,hitEscort,paths,destination,latchReady,warning,waveEntry,towers};if(typeof module!=='undefined')module.exports=root.BFBrokenWalls;
 })(typeof window!=='undefined'?window:globalThis);

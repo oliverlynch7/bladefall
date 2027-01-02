@@ -37,3 +37,47 @@ const P=require('../public/3d/puzzle-feedback.js'),beforeLatch=S.create(),afterL
 assert.equal(P.notice(book.events['rk.timing'],beforeLatch,afterLatch,{key:'rk.timing'},'latch').title,'Workshop gate opened');
 assert.equal(P.notice(book.events['rk.timing'],afterLatch,afterLatch,{key:'rk.timing'},'again'),null,'repeated state must not reannounce a completed latch');
 console.log('Broken Walls: lifecycle-safe status, both route choices, guard guidance, exact timing boundaries, matching wave warning/spawn, restored gates, host-owned health/retry, tower clearance and original scale passed.');
+
+// A send/receive replay guards the raised pen, both ends of the gallery,
+// the open gap between the walls and the parked prison convoy.
+vm.runInNewContext(fs.readFileSync('public/3d/walk-grades.js','utf8'),ctx);
+const escort=fixture({'rk.help':true,'rk.arrow':true,'rk.gate':true,'rk.breach.start':true});
+const troop=escort.G,team=troop.keepPrisoners;
+let distance=0,previous;
+const clearOf=(p,x,z,w,d)=>Math.abs(p.x-x)>w/2+18||Math.abs(p.z-z)>d/2+18;
+for(let j=0;j<=1800;j++){
+ const elapsed=j/60,point=K.crossingPoint(elapsed);
+ if(previous){
+  const step=Math.hypot(point.x-previous.x,point.z-previous.z);
+  assert(step*60>=60&&step*60<=100,'steady walk through bends');
+  distance+=step;
+ }
+ previous=point;
+ K.actors(troop,escort.state,{elapsed,escortHp:[53,67,90]});
+ for(const [i,npc] of team.entries()){
+  const q=K.crossingPoint(elapsed,i);
+  assert.deepEqual([npc.x,npc.y,npc.z,npc._yaw],[q.x,q.y,q.z,q._yaw]);
+  assert.equal(npc.hp,[53,67,90][i]);
+  assert.ok(Number.isFinite(npc._yaw));
+  const ramp=K.ramps.find(r=>npc.z<=r.profile[0][0]&&npc.z>=r.profile.at(-1)[0]);
+  if(ramp)assert(Math.abs(npc.x-ramp.x)+18<ramp.w/2);
+  const ground=ramp?ctx.window.BFWalkGrades.top({deckProfile:ramp.profile},npc.x,npc.z):0;
+  assert(Math.abs(npc.y-ground)<1e-6);
+  if(j)assert(Math.abs(npc.y-K.crossingPoint((j-1)/60,i).y)<1);
+  for(const side of [-1,1])assert(clearOf(npc,side*370,-2240,300,85));
+  assert(clearOf(npc,-124,-2440,164,176));
+  assert(clearOf(npc,-350,-3030,52,38));
+ }
+}
+assert(distance>2300,'avoid cutting straight through the yard');
+assert(K.crossingPoint(0).y===60&&K.crossingPoint(10).y===36&&K.crossingPoint(30).y===0);
+troop.keep.retryT=1;
+assert.equal(K.destination(troop).z,-1658);
+troop.keep.retryT=0;troop.keep.elapsed=28;troop.keep.waves=3;
+Object.assign(troop.p,K.crossingPoint(28));
+K.tick(escort,.25);assert.equal(troop.keep.elapsed,28.25);
+K.actors(troop,escort.state,{elapsed:17,away:1});assert(team.every(q=>!q.walking));
+K.actors(troop,escort.state,{elapsed:17,retryT:1});assert(team.every(q=>!q.walking&&q.y===60));
+escort.state.flags['rk.breach.done']=true;
+K.actors(troop,escort.state,{elapsed:0});assert(team.every(q=>!q.walking&&q.z<=-3150));
+console.log('Masons crossing',Math.round(distance),'units. Verified 5,403 foot placements and guest replay, retry and completion.');

@@ -47,7 +47,7 @@ dict(title='Hollow Pass · Lost Canyon',module='lost-canyon.js',main=['arrival',
  review='Finishing pass implemented: signed service roads avoid cage footprints and return before the escape gate. Fitted cage sides are solid, the escort clears the doorway, and forced-entry guards approach from the accessible ramp. Detailed signal winch, cut cable and lanterns show the alarm state. Three entries, ground routes, both climbs, escort damage/retry, old save and local co-op checked; human pacing remains unverified.'),
 dict(title='Ruined Keep · Broken Walls',module='broken-walls.js',main=['arrival','arrow','west','east','exit'],
  idea='A real fortress: outer court, breach court and inner ward inside stepped curtain walls. The optional workshop and battlements have identifiable entrances.',
- steps=[('grant','Find Grant','Meet him in the outer court. Use the east stairs, push the ram or climb past the hearth to the west winch.'),('rk.arrow','Silence the arrow post','Use the east climb; the retaining wall stops a ground-level shortcut.'),('rk.gate','Open the side gate','Return to the court and release Grant.'),('rk.breach','Hold the breach','Defend the escaping group across the damaged wall opening.'),('rk.key','Enter the prison','Take the guard key or climb the battlement to its wheel.'),('exit','Descend to the cells','The cell stair sits inside the inner ward.')],
+ steps=[('grant','Find Grant','Meet him in the outer court. Use the east stairs, push the ram or climb past the hearth to the west winch.'),('rk.arrow','Silence the arrow post','Use the east climb; the retaining wall stops a ground-level shortcut.'),('rk.gate','Open the side gate','Return to the court and release Grant.'),('rk.breach','Hold the breach','Escort the masons down the east pen ramp, over the gallery and around the broken wall to shelter. See masons-crossing.svg.'),('rk.key','Enter the prison','Take the guard key or climb the battlement to its wheel.'),('exit','Descend to the cells','The cell stair sits inside the inner ward.')],
  branches=[('rk.wheel','Battlement alternative','An upper loop rejoins at the dungeon gate.'),('rk.tools','Seized workshop','Enter through the workshop door and recover tools inside a real room.'),('rk.wall','Old wall and sealed chamber','Climb the bell route, follow the old wall and unbar the chamber from the far side.')],
  protect='Keep the western kitchen entrance and both flights clear. Cross the court between Grant and the eastern climb. Side walls must meet the quest gates. The workshop has one purposeful entrance. Preserve the bell climb and upper wheel as real elevation choices.',
  review='Broken Walls finishing pass verified: full-scale courts retain both prison routes and optional climbs. Bell moved beside the escape lane; six towers have collision, with the breach pair moved clear of the battlement stairs. Joined paving, six signs, visible mechanisms and exact latch timing guide the journey. Physical traversal, live prisoner damage/retry, local host/guest progression and a genuine previous-version save passed. Human pacing and new-player comprehension remain untested.'),
@@ -1035,7 +1035,51 @@ def winding_cliffs_plan():
     (OUT/'caleb-trail.svg').write_text(''.join(out),encoding='utf8')
 
 
+# Broken Walls. Height is in game units, with the north side at negative Z.
+# Compare the raised crossing with the existing Siege Gallery from world-plan.js.
+MASONS = [[0,438,-1358],[3.7,438,-1654],[7.8,146,-1812],[10,65,-1972],[13.3,68,-2235],[17.6,55,-2588],[19,1,-2686],[21.8,-246,-2712],[24,-428,-2795],[26,-501,-2933],[28,-465,-3080],[30,-333,-3176]]
+
+def breach_plan():
+    out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1210" font-family="system-ui" fill="#f5ecd7"><rect width="1440" height="1210" fill="#101f28"/>',
+         '<text x="48" y="52" font-size="32">Ruined Keep  /  The masons’ crossing</text>',
+         '<text x="48" y="87" fill="#a5c5c7" font-size="18">North is up   •   500 units per square   •   Routes and elevations</text>',
+         '<g transform="translate(505 1040) scale(.181)">',
+         '<path fill="none" stroke="#2d4248" stroke-width="5" d="'+''.join(f'M{x} -4900v5500' for x in range(-2500,2001,500))+''.join(f'M-2500 {z}h4500' for z in range(-4500,1000,500))+'"/>']
+    def line(points,color='#8ad9d6',width=46,style=''):
+        out.append('<polyline points="'+' '.join(f'{x},{z}' for x,z in points)+f'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="{color}" stroke-width="{width}" {style}/>')
+    def block(x,z,w,d,c):
+        out.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="{c}"/>')
+    for x,z,w,d in [(-530,-900,430,80),(530,-900,430,80),(-370,-2240,300,85),(370,-2240,300,85),(-870,-2290,70,550),(870,-2290,70,550),(-560,-3830,80,430),(560,-3830,80,430)]:
+        block(x,z,w,d,'#6c7775')
+    block(438,-1455,308,406,'#506671')
+    block(0,-2030,418,338,'#506671')
+    line([(-650,-2070),(-310,-2030),(310,-2030),(650,-2070)],'#85694a',116)
+    line([(0,450),(-260,-440),(44,-560),(44,-830),(-80,-1075),(-93,-1410),(-210,-1850)])
+    line([(-260,-440),(-727,-495),(-727,-915),(-378,-915),(-210,-1284),(-143,-1445)])
+    line([(-260,-440),(410,-220),(805,-346),(850,-800),(730,-1030),(641,-758),(260,-675),(-93,-685),(-93,-995)])
+    line([(30,-1460),(0,-2420),(0,-3000),(-320,-3650),(0,-3980),(0,-4630)])
+    line([(0,-3000),(696,-2470),(786,-2780),(1030,-3045),(1120,-3180),(650,-3650),(0,-3980)])
+    line([(650,-2470),(700,-1750),(1190,-1550),(1610,-2070),(1450,-2680),(1500,-3020),(1120,-3180)])
+    line([(-210,-1850),(-650,-1800),(-1300,-1900),(-1850,-1850),(-1850,-1400),(-1550,-1400),(-1700,-1600)],'#b6a3e0',44,'stroke-dasharray="48 55"')
+    line([(-1850,-1850),(-2180,-2300),(-2100,-2920),(-1750,-3240),(-1480,-3500),(-1050,-3400),(-650,-3080),(0,-3000)],'#b6a3e0')
+    for z in (-930,-4100):block(0,z,440,31,'#ec826b')
+    line([(x,z) for t,x,z in MASONS],'#ffd075',69)
+    labels=[(0,450,'Entry from Shield Causeway'),(-260,-440,'Grant • gate, ram or east post +150'),(-727,-915,'Kitchen stair • winch +333'),(-210,-1850,'Bell • signal the three masons'),(438,-1358,'Holding pen +60 • ramp to court'),(35,-2030,'Siege Gallery +36 • two new ramps'),(-433,-2620,'West turn behind the broken wall'),(-333,-3176,'Shelter • turn for the lower jail key'),(650,-3650,'Alternative • high wheel +200'),(1460,-2910,'Felix’s workshop • protected latch'),(-1690,-1580,'Bell tower +320 • keep jump gaps'),(-1480,-3500,'Old wall • optional chamber'),(0,-4590,'Locked stairs to the cells')]
+    for i,(x,z,_) in enumerate(labels,1):
+        out.append(f'<circle cx="{x}" cy="{z}" r="86" fill="#f5e3b9"/><text x="{x}" y="{z+36}" font-size="105" text-anchor="middle" fill="#0c2127">{i}</text>')
+    out.append('</g><g transform="translate(901 175)" font-size="19"><text fill="#ffd075" font-size="23">THREE WAYS THROUGH</text>')
+    for i,(_,_,name) in enumerate(labels,1):
+        out.append(f'<text y="{i*56}">{i:02}    {name}</text>')
+    for i,(color,text) in enumerate([('#ffd075','Gold • 30 seconds in motion'),('#8ad9d6','Blue • player routes'),('#b6a3e0','Violet • optional climb and return'),('#ec826b','Red • two quest barriers')]):
+        out.append(f'<text y="{810+43*i}" fill="{color}">{text}</text>')
+    out.append('</g></svg>')
+    (OUT/'masons-crossing.svg').write_text(''.join(out),encoding='utf8')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2]==['--breach']:
+        breach_plan()
+        sys.exit(0)
     if sys.argv[1:2]==['--caleb']:
         winding_cliffs_plan()
         sys.exit(0)

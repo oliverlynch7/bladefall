@@ -40,7 +40,21 @@ function install(g){
   floor(-728,-489,3,290,172);
   flight(profile,0,-727,0,141);
   floor(-574,-914,333,468,124,profile);
-  flight(profile,2,-378,11,130);
+  flight(profile,2,-378,8,130);
+  if(g.keep)for(const ramp of root.BFBrokenWalls.ramps){
+   const {profile,x,w}=ramp;
+   for(let j=1;j<profile.length;j++){
+    const [z0,h0]=profile[j-1],[z1,h1]=profile[j];
+    if(ramp.gallery&&h0===h1)continue;
+    const n=Math.ceil((z0-z1)/22),dz=(z1-z0)/n,dh=(h1-h0)/n;
+    for(let i=0;i<n;i++)floor(x,z0+(i+.5)*dz,h0+(i+.5)*dh,w,-dz,profile,dh/dz);
+   }
+   if(!ramp.gallery){
+    k.pen=ramp;
+    cover(x,-1260,0,w,14,111);
+    for(const side of [-1,1])cover(x+side*(w/2-7),-1351,0,14,198,111);
+   }
+  }
  }else if(g.area===1){
   add('kd.signal.blue','Hoist the blue fork',-470,-2035,180,85);
   add('kd.signal.red','Hoist the red square',-310,-2035,180,78);

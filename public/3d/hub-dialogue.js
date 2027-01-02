@@ -297,7 +297,10 @@
    return at('rk.inside',2.65,3.4,[-287,128,732,-247,-167,224],[-171,161,343,26,23,0]);
   }
   if(part!=='rk.grant.plan')return false;
-  if(f['rk.gate'])return at('rk.breach',.72,3.4,[-348,188,274,154,56,-35],[-219,288,332,187,44,-195]);
+  if(f['rk.gate']){
+   if(t<2.68)return at('rk.breach',.72,1.96,[-348,188,274,154,56,-35],[-219,288,332,187,44,-195]);
+   return at('rk.breach',2.68,2.6,[420,221,86,631,110,449],[514,178,180,645,117,480]);
+  }
   if(f['rk.arrow'])return at('rk.gate',.72,2.8,[-143,231,462,70,82,-90],[-97,108,284,61,66,-62]);
   if(f['rk.ram'])return at('rk.ram',.72,2.7,[-153,155,370,75,40,-68],[-85,100,232,65,35,-90]);
   // Look up the treads, then reverse from the parapet to see the string.

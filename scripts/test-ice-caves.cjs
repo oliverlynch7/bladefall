@@ -35,4 +35,37 @@ assert(!C.available('ic.free',{iceCaves:{rescueT:0},enemies:[{iceGuard:true,hp:1
  g.p={x:1450,z:-2580,y:100};
  assert.equal(guide(g,t),t);
 }
+// Pack first, or a teammate picking up the pack during either opening line.
+for(const place of ['before','first','press','saved']){
+ reset();
+ if(place==='before')assert(world('ic.notes'));
+ assert(world('ic.free'));
+ if(place!=='before') {
+  act('open',{npc:'ellis'});
+  if(place==='press'||place==='saved')assert(pick('press'));
+  if(place==='saved')act('close');
+  assert(world('ic.notes'));
+ }
+ if(!s.conversation){
+  s=E.restore(s);assert(act('open',{npc:'ellis'}));
+  assert.equal(E.view(s,book).lineId,'ic.ellis.wait');
+ }
+ assert.match(E.view(s,book).text,/seal/);
+ assert(s.flags['ic.ellis.lead'],'the onward route is independent of returning to Ellis');
+ for(const stale of ['help','firm','kind'])assert(!pick(stale));
+ assert(pick('return'));assert(!pick('return'));assert(s.flags['ic.ellis.returned']);
+ assert(!s.notes['ic.notes.quest']);
+ act('close');s=E.restore(s);act('open',{npc:'ellis'});
+ assert.equal(E.view(s,book).lineId,'ic.ellis.truth');
+}
+// Directions from a saved conversation follow the current height, even after draining.
+for(const [level,frozen,open,line] of [
+ [0,false,false,/Pump until/],[1,false,false,/One more/],[2,false,false,/float is level/],
+ [2,true,false,/ice will hold/],[3,false,false,/Let the water out/],[0,false,true,/opened the crossing/]
+]){
+ reset();world('ic.free');world('ic.notes');s.flags['ic.ellis.returned']=true;
+ s.items['ic.lock.level']=level;s.flags['ic.lock.frozen']=frozen;s.flags['ic.lock.open']=open;
+ s.cursors.ellis={npc:'ellis',node:'ic.ellis.water'};
+ act('open',{npc:'ellis'});assert.match(E.view(s,book).text,line);
+}
 console.log('Ice Caves passed: both approaches, both Ellis routes, delivery gate, main/optional independence, waterworks recovery, side plug and old partial state, Hugo safety order, reward deduplication, shard gates and voice graph.');

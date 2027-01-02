@@ -10,7 +10,7 @@ const maps=[
  ['Siege of the ward','Reach Grant. The arrow tower overlooks the breach.'],
  ['The drowned cells','The prisoners are missing. Check the empty cells on the left at the bottom of the stairs.'],
  ['The white wall','Go left for camp. On the right, wait by the red flags until the snow passes.'],
- ['Under the mountain','Follow the blue seam into the laboratory. The lower passage circles behind it.'],
+ ['Under the mountain','Follow the lanterns to the laboratory. The high shelf leads behind the guards.'],
  ['The iron river','Free the workers to start the overhead freight line.'],
  ['The last shift','Choose your way into the works. Look for the pressure stacks above the cooling floor.'],
  ['The sunken fleet','Meet Otto on the sand. Dive at the blue buoy to reach the wreck or the rope cave.'],

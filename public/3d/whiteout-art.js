@@ -474,7 +474,39 @@ function surveyCamp(mesh){
   }
  });
 }
+// Trail to the lost satchel. Sample each page against the playable slope.
+// Folded corners cast a silhouette even against pale ice.
+function droppedPages(mesh){
+ return mesh(({box,gem,rail})=>{
+  const ink='#533022',paper='#ecc887';
+  for(const [i,[x,z,yaw]] of [[-1521,-2223,.33],[-1660,-2261,-.14],[-1768,-2268,.49],
+   [-1854,-2309,-.32],[-1971,-2336,.12],[-2070,-2400,-.14],[-2181,-2436,.43],
+   [-2254,-2520,-.32],[-2280,-2660,.42],[-2285,-2832,.4],[-2217,-2850,-.2]].entries()){
+   const floor=window.__BF3.floorAt(x,z,0,340);
+   if(!Number.isFinite(floor)||floor<175)continue;
+   const y=floor+4,c=Math.cos(yaw),s=Math.sin(yaw);
+   const sheet=(colour,u,v,h,w,d)=>box(colour,x+u*c+v*s,y+h,z-u*s+v*c,w,1,d,0,yaw);
+   sheet(ink,0,0,-.92,32,23);
+   sheet(paper,0,0,0,31,22);
+   for(let j=0;j<3;j++)sheet(ink,-3,j*4-5,.67,j===2?10:18,1);
+   sheet(red,10,6,.77,5,7);
+   if(i%3===2)gem(dark,x-10,y+2,z-5,10,6,7);
+  }
+  // A broken handrail at the fall, two split sample tubes and a strap.
+  for(const [x,z,h] of [[-2361,-2740,48],[-2361,-2858,28]]){
+   const y=window.__BF3.floorAt(x,z,0,312);
+   box(oak,x,y+h*.5,z,10,h+4,10,.13);
+   box(brass,x,y+h-4,z,12,6,12);
+   rail(rope,[x,y+h-8,z],[x+8,y+4,z+(h===48?-42:30)],2);
+  }
+  for(const [x,z] of [[-2326,-2806],[-2182,-2883]]){
+   const y=window.__BF3.floorAt(x,z,0,308)+6;
+   rail(oak,[x,y,z],[x+29,y,z-17],6);rail(brass,[x+25,y,z-14],[x+28,y,z-16],6.7);
+  }
+ });
+}
 function departure({mesh,person},g){
+ const trail=droppedPages(mesh);
  surveyCamp(mesh);
  // Iron between the captive and the real release catch. Clear it immediately
  // for a returning save, including a rescue by the other player.
@@ -492,6 +524,7 @@ function departure({mesh,person},g){
  const sled=mesh(sleigh,304,179,-5522);
  sled.rotation.y=-.28;
  return dt=>{
+  trail.visible=!g.storyState?.flags?.['ic.notes'];
   shackle.visible=!g.storyState?.flags?.['ic.free'];
   sled.visible=!!g.portal&&g.p.z<-4450;
   for(let i=0;i<2;i++)person(i,i?'iron_worker1':'iron_worker0',sled.visible?{x:280+i*39,y:180,z:-5420,yaw:-1.2}:null,dt,{expression:'w'},{hat:'hood',coat:'wool',cloth:i?'#b64824':'#1b596a',prop:'bandage'});

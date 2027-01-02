@@ -378,7 +378,7 @@ function dialogue(f,active,p,eye,by,h,reduce){
  }
  // Hold the reverse angle throughout a shelter reply. When the two
  // actors stand too close to fit a staff between them, frame Heath alone.
- if(k.startsWith('ff.heath.')){
+ if(k.startsWith('ff.heath.')||k.startsWith('ic.ellis.')){
   if(d>=44)partner={active,yaw:Math.atan2(f.x-p.x,f.z-p.z)};
   return;
  }

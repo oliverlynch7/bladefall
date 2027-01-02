@@ -114,10 +114,12 @@ export function syncNpcs(scene,dt){
   // Let the speaker finish listening before they gesture. Keep the
   // gesture clock tied to this line even while gameplay is paused.
   let gesture=scenePartner?.gesture,beat=scenePartner?.beat||0;
-  if(g.peaks&&focus&&!scenePartner?.gesture&&!reduced&&!active.heroVoice&&!active.routeStopped){
+  if((g.peaks||g.iceCaves)&&focus&&!scenePartner?.gesture&&!reduced&&!active.heroVoice&&!active.routeStopped){
    const line=active.lineId;
    const age=(now-active.routeAt)/1000;
-   if(line==='ff.heath.first')gesture='heart';
+   if(line==='ff.heath.first'||line==='ic.ellis.first'||line==='ic.ellis.guilt')gesture='heart';
+   if(line==='ic.ellis.wait')gesture=g.storyState.flags['ic.notes']?'offer':'guide';
+   if(line==='ic.ellis.water'||line==='ic.ellis.lead')gesture='guide';
    if(line==='ff.nell.soup')gesture='offer';
    if(line==='ff.nell.trail'||line==='ff.nell.lift'||line==='ff.heath.prepare')gesture='guide';
    if(gesture&&age>0&&age<1.6)beat=Math.sin(Math.PI*age/1.6);

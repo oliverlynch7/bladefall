@@ -5021,3 +5021,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-02 · 2.555.0-underice
 - Frostfell · Follow the lamps from the dropped page into Ellis’s laboratory. Take the direct tunnel or the longer high shelf past a wrecked sled. The optional camera follows the clue without moving the player. Space skips it. Reduced motion and parties keep control. The underground vault replaces the outdoor weather and mountain sky.
+
+## 2027-01-02 · 2.556.0-redseal
+- Frostfell · Free Professor Ellis and follow the loose papers past the bookcase to a red seal. Find the pack first and he recognizes it, even if a friend picked it up while you spoke. Ask him about the crossing to see the controls you still need. You can also take the lower tunnel straight ahead. The cracking ice now breaks under the guards’ approach, clear of his lock.

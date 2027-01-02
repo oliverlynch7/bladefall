@@ -352,7 +352,7 @@
  }
  // Cut across the shelter wall instead of flying through it. The player
  // can interrupt any insert by dragging, choosing a reply or leaving.
- function showPeaks(g,s,eye,aim){
+ function showFrostfell(g,s,eye,aim){
   const t=(performance.now()-(s.routeAt||s.started))/1000;
   if(t<.8||t>7)return false;
   const flags=g.storyState.flags;
@@ -365,6 +365,27 @@
    aim[0]=o.x+a[3];aim[1]=o.y+a[4];aim[2]=o.z+a[5];
    s.roadEye={x:aim[0],y:o.y,z:aim[2]};
    return true;
+  }
+  // Ellis gives bearings in the room. Stay with him if the party has
+  // already recovered the bag, or opened the water crossing.
+  if(g.iceCaves&&window.__BF3?.MP?.active&&s.canChoose===false)return false;
+  if(s.lineId==='ic.ellis.wait'&&!flags['ic.notes']){
+   if(t<2.63)return shot('ic.free',[-239,188,62,-557,4,-53],[-324,131,17,-625,3,-85],.8,1.83);
+   return shot('ic.notes',[70,124,191,6,28,0],[34,89,127,0,32,-3],2.63,2.65);
+  }
+  if(s.lineId==='ic.ellis.water'&&!flags['ic.lock.open']){
+   const level=g.storyState.items['ic.lock.level']||0;
+   if(level>2||flags['ic.lock.frozen']&&level!==2)
+    return shot('ic.lock.reset',[142,131,134,51,30,0],[127,84,85,37,30,0]);
+   if(flags['ic.lock.frozen']||t>3.75)
+    return shot('ic.lock.3',[67,195,324,10,16,44],[32,130,212,2,29,17],flags['ic.lock.frozen']?.8:3.75,2.5);
+   if(level===2||t>2.33){
+    // The freeze wheel rides on the float. Track that physical deck
+    // during filling instead of aiming at the fixed interaction height.
+    const y=(g.iceCaves.float.h??8)-180;
+    return shot('ic.lock.2',[140,259+y,209,0,36+y,0],[107,219+y,157,0,42+y,1],level===2?.8:2.33,1.42);
+   }
+   return shot('ic.lock.1',[-74,135,168,0,25,-18],[-61,99,138,5,24,-13],.8,1.53);
   }
   if(s.lineId==='ff.nell.trail'&&t>=2.65)
    return shot('ff.trail',[170,437,-664,-280,65,-560],[152,322,-480,-209,87,-545],2.65,2.75);
@@ -386,7 +407,7 @@
   if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
-  if(g.peaks&&g.area===0)return showPeaks(g,s,eye,aim);
+  if(g.peaks&&g.area===0||g.iceCaves&&g.area===1)return showFrostfell(g,s,eye,aim);
   if((g.keep&&g.area===0)||(g.prison&&g.area===1))return showKeep(g,s,eye,aim);
   if(g.canyon)return showRecords(g,s,eye,aim)||showYard(g,s,eye,aim);
   if(g.cliffs)return showTrail(g,s,eye,aim);
@@ -434,6 +455,29 @@
   active.roadEye=null;
   if(!orbit){
    if(frameRoute(eye,aim)){active.view={eye:desired,aim:subject};return 3;}
+   if(active.n.id==='ellis'&&window.__BF3?.G?.iceCaves){
+    // Look across the pair from the aisle. The lock is on the east end
+    // of the chain and the tall cabinets are behind the researcher.
+    const p=active.a.player(),n=active.n,u=f.blend*f.blend*(3-2*f.blend);
+    const dx=p.x-n.x,dz=p.z-n.z,len=Math.hypot(dx,dz)||1;
+    const back=134+Math.max(0,len-58)*.9;
+    const pair=!!window.BFAerth?.partner;
+    // Keep the player to the right and the staff on the far side of
+    // the pair, regardless of which approach the player took.
+    if(!pair){
+     eye.x+=(n.x+f.dx*106-eye.x)*u;
+     eye.z+=(n.z+f.dz*106-eye.z)*u;
+     eye.y+=(by+60-eye.y)*u;
+     aim[0]=n.x;aim[1]=by+42;aim[2]=n.z;
+     active.view={eye,aim};return 3;
+    }
+    const x=n.x+dx*.47,z=n.z+dz*.47;
+    eye.x+=(x-dz/len*back+dx*.73-eye.x)*u;
+    eye.z+=(z+dx/len*back+dz*.73-eye.z)*u;
+    eye.y+=(by+72-eye.y)*u;
+    aim[0]=x;aim[1]=by+40;aim[2]=z;
+    active.view={eye,aim};return 3;
+   }
    if(active.n.id==='heath'&&window.__BF3?.G?.peaks){
     // Stay under the roof. Look across the pair so a staff held between
     // them can't cut across the guide's face on the reverse approach.

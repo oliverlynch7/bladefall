@@ -44,7 +44,7 @@ function install(g,party){
   case 4: prop('brazier',548,-1070,150);prop('brazier',-416,-3640);break;
   case 5: prop('chain',-1070,-2050,180);prop('chain',258,-3820,0);break;
   case 6: prop('shelter',-2010,-1372,220);prop('shelter',165,-4560,740);break;
-  case 7: prop('ice',100,-1430,240);prop('ice',-1295,-2270,300);prop('ice',-30,-3530,180);break;
+  case 7: prop('ice',100,-1430,240);prop('ice',-926,-1920,300);prop('ice',-30,-3530,180);break;
   case 8: prop('sluice',-80,-1540,100);prop('sluice',-25,-3890,100);break;
   case 9: prop('valve',-1000,-3470,120);prop('valve',1180,-3190,260);prop('valve',2250,-4790,400);break;
   case 12: prop('mirror',-1010,-2435,345);prop('mirror',1095,-2060,350);prop('mirror',-1365,-1980,180);break;

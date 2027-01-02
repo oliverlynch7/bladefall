@@ -95,3 +95,5 @@
 #hubDialogue #hubHeroReply.hero-speaking{background:#163941;border-color:#9ceccc}
 #hubDialogue #hubHeroReply[hidden]{display:none}
 #hubDialogue .hub-greeting-first:has(#hubHeroReply:not([hidden])){margin-block:10px;padding-block:12px}
+
+body.npc-conversation :is(#localMap,#mapCaption){visibility:hidden!important}

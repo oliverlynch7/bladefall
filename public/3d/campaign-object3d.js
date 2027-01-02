@@ -148,9 +148,34 @@ function build(name){
   const pts=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*14;pts.push([-20+i*.4,11+Math.sin(a)*7,Math.cos(a)*7]);}tube(pts,1.35,'#d6a065','metal',140);
   for(const x of [-24,24])box(x,10,15,7,5,5,C.gold,'metal',0,0,0,.6);
  }else if(name==='pack'){
-  box(0,15,0,42,30,27,'#785742','soft',0,0,0,2);box(0,30,0,42,4,28,'#986e4c','soft',0,0,0,1);
-  for(const x of [-13,13]){box(x,16,14,4,30,1.8,'#463b30','soft');box(x,21,15,6,6,1.5,C.gold,'metal',0,0,0,.6);}
-  box(0,34,0,31,3,21,C.paper,'soft');tube([[-11,37,-9],[0,37,-8],[12,37,-9]],.7,C.cloth,'soft',4);seal(0,36,5,true);
+  // Worn saddle leather, rolled blanket, double straps and survey tubes.
+  const hide='#7f4128',lip='#a65830',dark='#452222',wax='#b6231f';
+  box(0,19,0,43,36,28,hide,'soft',0,0,0,5);
+  box(0,22,14.5,39,21,8,lip,'soft',0,0,0,2);
+  box(0,15,18,33,15,6,hide,'soft',0,0,0,1.6);
+  for(const side of [-1,1]){
+   const x=side*14;
+   box(x,18,21,4,29,2,dark,'soft',0,0,0,.5);
+   box(x,19,22,6,6,2,C.gold,'metal',0,0,0,.6);
+   box(x,19,23,3.7,3.6,.5,dark,'soft');
+   rivet(x,8,22);
+   box(x,34,11,4,2,19,dark,'soft',.3);
+   cyl(side*22,15,0,5.5,23,dark,'soft');
+   cyl(side*22,23,0,6.1,2,C.gold,'metal');
+   cyl(side*22,25,0,4,22,C.cloth,'soft');
+   cyl(side*22,36,0,2.7,1,hide,'soft');
+  }
+  tube([[-14,31,-10],[-21,43,-17],[1,51,-19],[18,43,-17],[14,31,-10]],2.2,dark,'soft');
+  cyl(0,40,-5,8,43,'#396062','soft',0,Math.PI/2);
+  for(const side of [-1,1]){
+   cyl(side*14,40,-5,8.6,4,dark,'soft',0,Math.PI/2);
+   cyl(side*22,40,-5,6,1.4,'#55827d','soft',0,Math.PI/2);
+   cyl(side*23,40,-5,3,1,'#244648','soft',0,Math.PI/2);
+  }
+  box(0,30,21,23,15,2,C.paper,'soft',.22);
+  box(0,30,23,3,15,.6,wax,'soft',.22);
+  cyl(0,30,24,5,2,wax,'soft',Math.PI/2,0,4.6,9);
+  rivet(0,30,25,1.6);
  }else if(name==='handles'){
   for(const x of [-13,13]){cyl(x,8,0,3.8,30,'#71563a','soft',Math.PI/2);for(let i=0;i<7;i++)ring(x,8,-11+i*3.5,3.8,.6,'#a38350','soft');box(x,8,-20,8,8,14,C.iron,'metal',0,0,0,.7);ring(x,8,-29,5,1.5,'#b2bcb1','metal',Math.PI/2);}
  }else if(name==='blade'){

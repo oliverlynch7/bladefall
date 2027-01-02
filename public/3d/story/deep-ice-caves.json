@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "frost",
-  "status": "Deep Ice Caves recording-ready; the three-officer boss follows in the next batch.",
+  "status": "Deep Ice Caves. Match recordings by speaker and current text. Use device voices for revised lines.",
   "npcs": {
     "ellis": {
       "name": "Professor Ellis",
@@ -11,6 +11,21 @@
         {
           "flag": "ic.free",
           "is": true
+        }
+      ],
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            },
+            {
+              "flag": "ic.ellis.returned",
+              "is": false
+            }
+          ],
+          "node": "ic.ellis.wait"
         }
       ]
     },
@@ -28,11 +43,11 @@
   },
   "nodes": {
     "ic.ellis.first": {
-      "text": "They caught me and were taking me to the Gate. My sealed notes fell near the west tunnel. Read them when you find the pack.",
+      "text": "I heard the lock turn. I thought they’d come to take me to the Gate.",
       "choices": [
         {
           "id": "help",
-          "text": "I’ll get them. Stay here.",
+          "text": "They’re gone. Can you stand?",
           "next": "ic.ellis.wait",
           "effects": [
             {
@@ -44,20 +59,54 @@
               "id": "ic.notes.quest",
               "region": "frost",
               "title": "What Ellis left behind",
-              "text": "Find the red-sealed notes in the pack on the low western shelf. Read them there for a lead on the Legion’s weapons. Ellis can tell you more if you return."
+              "text": "Follow the loose pages past the bookcase. The brown pack is on the shelf below. Read the notes there. You can return to Ellis to ask about his work."
+            }
+          ],
+          "category": "main",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "press",
+          "text": "Why were they after you?",
+          "next": "ic.ellis.press",
+          "category": "lore",
+          "retired": false,
+          "priority": 1
+        },
+        {
+          "id": "return",
+          "text": "Here. What did the King have you working on?",
+          "next": "ic.ellis.truth",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.ellis.returned"
+            },
+            {
+              "type": "flag",
+              "id": "ic.ellis.met"
+            }
+          ],
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            },
+            {
+              "flag": "ic.ellis.returned",
+              "is": false
             }
           ],
           "category": "main",
           "retired": false,
           "priority": 0
-        },
-        {
-          "id": "press",
-          "text": "Why does the Legion want a scientist?",
-          "next": "ic.ellis.press",
-          "category": "lore",
-          "retired": false,
-          "priority": 1
         }
       ],
       "voice": {
@@ -68,14 +117,34 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Ellis has just been freed in his laboratory",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            }
+          ],
+          "text": "That’s my seal. You’ve already found the notes."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.pages",
+              "is": true
+            }
+          ],
+          "text": "You followed that page all the way here? I saw a soldier grind it into the ice."
+        }
+      ]
     },
     "ic.ellis.press": {
       "text": "I helped with the King's research. My notes show where the Legion gets its weapons.",
       "choices": [
         {
           "id": "firm",
-          "text": "Then help me stop them. Where is the pack?",
+          "text": "Where did you hide the notes?",
           "next": "ic.ellis.wait",
           "effects": [
             {
@@ -87,33 +156,73 @@
               "id": "ic.notes.quest",
               "region": "frost",
               "title": "What Ellis left behind",
-              "text": "Find the red-sealed notes in the pack on the low western shelf. Read them there for a lead on the Legion’s weapons. Ellis can tell you more if you return."
+              "text": "Follow the loose pages past the bookcase. The brown pack is on the shelf below. Read the notes there. You can return to Ellis to ask about his work."
+            }
+          ],
+          "category": "main",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "kind",
+          "text": "We can talk later. What do you need?",
+          "next": "ic.ellis.wait",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.ellis.met"
+            },
+            {
+              "type": "note",
+              "id": "ic.notes.quest",
+              "region": "frost",
+              "title": "What Ellis left behind",
+              "text": "Follow the loose pages past the bookcase. The brown pack is on the shelf below. Read the notes there. You can return to Ellis to ask about his work."
+            }
+          ],
+          "category": "main",
+          "retired": true,
+          "priority": 1,
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "text": "Here. What did the King have you working on?",
+          "next": "ic.ellis.truth",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.ellis.returned"
+            },
+            {
+              "type": "flag",
+              "id": "ic.ellis.met"
+            }
+          ],
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            },
+            {
+              "flag": "ic.ellis.returned",
+              "is": false
             }
           ],
           "category": "main",
           "retired": false,
           "priority": 0
-        },
-        {
-          "id": "kind",
-          "text": "We can talk after you’re safe.",
-          "next": "ic.ellis.wait",
-          "effects": [
-            {
-              "type": "flag",
-              "id": "ic.ellis.met"
-            },
-            {
-              "type": "note",
-              "id": "ic.notes.quest",
-              "region": "frost",
-              "title": "What Ellis left behind",
-              "text": "Find the red-sealed notes in the pack on the low western shelf. Read them there for a lead on the Legion’s weapons. Ellis can tell you more if you return."
-            }
-          ],
-          "category": "main",
-          "retired": true,
-          "priority": 1
         }
       ],
       "voice": {
@@ -124,20 +233,35 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Ellis is pressed about his past",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            }
+          ],
+          "text": "That’s my seal. You’ve already found the notes."
+        }
+      ]
     },
     "ic.ellis.wait": {
       "topicMenu": true,
-      "text": "Brown pack, red seal. Look on the low shelf west of this room.",
+      "text": "Give me a moment. My pack slid down the west slope. Brown leather, red seal. Take the notes.",
       "choices": [
         {
           "id": "return",
-          "text": "Here are your notes.",
+          "text": "Here. What did the King have you working on?",
           "next": "ic.ellis.truth",
           "effects": [
             {
               "type": "flag",
               "id": "ic.ellis.returned"
+            },
+            {
+              "type": "flag",
+              "id": "ic.ellis.met"
             }
           ],
           "when": [
@@ -156,23 +280,62 @@
         },
         {
           "id": "work",
-          "text": "What were you trying to build?",
+          "text": "What was the research for?",
           "next": "ic.ellis.motive",
           "optional": true,
           "category": "lore",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
         "speaker": "ellis",
-        "scene": "Directions to the fallen research pack",
+        "scene": "Directing the rescue party to his pack, or recognizing his seal on the recovered papers",
         "order": 3,
         "emotion": "More steady. The practical details keep him from panicking.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Directions to the fallen research pack",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.ellis.returned",
+              "is": true
+            }
+          ],
+          "text": "Keep those notes safe. Emberdeep is where the shipments start."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            },
+            {
+              "flag": "ic.ellis.met",
+              "is": true
+            }
+          ],
+          "text": "You came back. I wasn’t sure you would, once you’d read those notes."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.notes",
+              "is": true
+            }
+          ],
+          "text": "That’s my red seal. You found my notes before you found me."
+        }
+      ]
     },
     "ic.ellis.motive": {
       "text": "We wanted to stop aging and disease. That was the work I agreed to.",
@@ -201,7 +364,7 @@
       "choices": [
         {
           "id": "judge",
-          "text": "But you kept working.",
+          "text": "You knew that, and you kept working?",
           "next": "ic.ellis.guilt",
           "optional": true,
           "category": "lore",
@@ -210,7 +373,7 @@
         },
         {
           "id": "hope",
-          "text": "You can help stop it now.",
+          "text": "Help me stop him, then.",
           "next": "ic.ellis.lead",
           "effects": [
             {
@@ -222,7 +385,7 @@
               "id": "ic.emberdeep",
               "region": "frost",
               "title": "The next target: Emberdeep",
-              "text": "Ellis’s notes trace the Legion’s weapon shipments to Emberdeep. Stop the forge supplying its hunting parties. Three Hollowed officers guard the north exit from these caves."
+              "text": "The shipment list names Emberdeep as the source of the Legion’s weapons. Three officers guard the north exit. Stop the forge after you get out."
             }
           ],
           "category": "main",
@@ -245,7 +408,7 @@
       "choices": [
         {
           "id": "useful",
-          "text": "Then tell me where to strike.",
+          "text": "Where do we hit them?",
           "next": "ic.ellis.lead",
           "effects": [
             {
@@ -257,7 +420,7 @@
               "id": "ic.emberdeep",
               "region": "frost",
               "title": "The next target: Emberdeep",
-              "text": "Ellis’s notes trace the Legion’s weapon shipments to Emberdeep. Stop the forge supplying its hunting parties. Three Hollowed officers guard the north exit from these caves."
+              "text": "The shipment list names Emberdeep as the source of the Legion’s weapons. Three officers guard the north exit. Stop the forge after you get out."
             }
           ],
           "category": "main",
@@ -281,7 +444,7 @@
       "choices": [
         {
           "id": "path",
-          "text": "How do I reach them?",
+          "text": "Which way to the officers?",
           "next": "ic.ellis.water",
           "category": "main",
           "retired": false,
@@ -289,7 +452,7 @@
         },
         {
           "id": "people",
-          "text": "What about the people who went through?",
+          "text": "Can we get those people back?",
           "next": "ic.ellis.unknown",
           "optional": true,
           "category": "lore",
@@ -312,7 +475,7 @@
       "choices": [
         {
           "id": "path",
-          "text": "First, we stop the weapon shipments.",
+          "text": "Then we’ll stop the shipments. Which way out?",
           "next": "ic.ellis.water",
           "category": "main",
           "retired": false,
@@ -330,11 +493,11 @@
       }
     },
     "ic.ellis.water": {
-      "text": "The water lifts an old platform. Pump it up to the middle marks, jump over to freeze the channel, then reach the drain on the far bank.",
+      "text": "Pump until the float reaches the middle marks. Jump on and freeze the water. The drain’s across the ice.",
       "choices": [
         {
           "id": "leave",
-          "text": "Stay here until the way is clear.",
+          "text": "I’ll clear the way. Wait here.",
           "next": "ic.ellis.ready",
           "category": "main",
           "retired": false,
@@ -349,7 +512,67 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Opening the path toward the officers",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.lock.open",
+              "is": true
+            }
+          ],
+          "text": "You opened the crossing. Follow the tunnel beyond the drain. The three officers are up there."
+        },
+        {
+          "when": [
+            {
+              "item": "ic.lock.level",
+              "count": 3
+            }
+          ],
+          "text": "Let the water out at the near bank. Then pump it back up to the middle marks."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.lock.frozen",
+              "is": true
+            },
+            {
+              "item": "ic.lock.level",
+              "count": 2
+            }
+          ],
+          "text": "The ice will hold. Cross it and open the drain on the far bank."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.lock.frozen",
+              "is": true
+            }
+          ],
+          "text": "Let the water out at the near bank. Then pump it back up to the middle marks."
+        },
+        {
+          "when": [
+            {
+              "item": "ic.lock.level",
+              "count": 2
+            }
+          ],
+          "text": "The float is level. Jump onto it and turn the freeze valve. Then cross to the drain."
+        },
+        {
+          "when": [
+            {
+              "item": "ic.lock.level",
+              "count": 1
+            }
+          ],
+          "text": "One more stroke of the pump. Then get on the float, freeze the water and cross to the drain."
+        }
+      ]
     },
     "ic.ellis.ready": {
       "text": "I'll gather my research. It's time I helped instead of hiding.",
@@ -673,7 +896,7 @@
           "id": "ic.emberdeep",
           "region": "frost",
           "title": "The next target: Emberdeep",
-          "text": "Ellis’s sealed notes trace the Legion’s weapon shipments to Emberdeep. Stop the forge supplying its hunting parties. Three Hollowed officers guard the north exit from these caves."
+          "text": "The shipment list names Emberdeep as the source of the Legion’s weapons. Three officers guard the north exit. Stop the forge after you get out."
         }
       ]
     },

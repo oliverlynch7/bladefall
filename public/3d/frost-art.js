@@ -144,7 +144,7 @@ export function updateFrost(w){
   // The page shot crosses several visibility cells. Keep both ends loaded
   // throughout, even with the reduced gameplay draw distance.
   const paper=window.BFAerth?.shot?.focus;
-  const a=active,insert=paper||w.peaks&&window.BFHubDialogue?.active?.roadEye,p=insert||w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=paper?1560:low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
+  const a=active,insert=paper||(w.peaks||String(w.frostScene).startsWith('caves:'))&&window.BFHubDialogue?.active?.roadEye,p=insert||w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=paper?1560:low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
   a.station?.(w.p,w.eye);
   if(a.snowCover){
     const slide=window.BFSnowbound.breakaway(w.peaks,w.peaksTime??w.time,!!w.storyState?.flags?.['ff.reflect.open']);

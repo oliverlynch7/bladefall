@@ -92,6 +92,22 @@ const line=()=>({text:'The road is open.',recordedAudio:'./npc-voices/test.mp3',
   const fixed=node.responses.find(r=>r.when[0].flag==='ff.heater').text;
   f.api.present(f.owner.n,f.owner.a,mountain,{lineId:key,choices:[],text:fixed},true);
   ok(!f.c.window.capturedLine.recordedAudio,'a bridge response must not reuse the pickup recording');
+  const cave=JSON.parse(fs.readFileSync('public/3d/story/deep-ice-caves.json','utf8'));
+  await ctx.window.BFVoiceContent.apply(cave);
+  for(const [id,node] of Object.entries(cave.nodes)){
+   const take=cast.lines[id];
+   ok(node.recordedAudio===(take?.text===node.text?take.audio:undefined),id+' must reject a stale take');
+  }
+  const x=await fixture(),lines=[];
+  x.owner.n.id='ellis';x.meta.gender='female';
+  x.nodes.hubHeroReply={hidden:true,classList:{add(){},remove(){}}};
+  x.c.window.speechSynthesis=x.c.speechSynthesis;
+  x.c.window.BFDialogueSpeech=x.c.BFDialogueSpeech={prepare:async(text,id)=>{lines.push([id,text]);return {}}};
+  const ask=cave.nodes['ic.ellis.first'].choices.find(c=>c.id==='help');
+  x.api._hero(ask.text,ask.next,cave.nodes[ask.next]);await flush();
+  ok(lines.length===1&&lines[0][0]==='hero_female'&&lines[0][1]===ask.text,'hero checks on Ellis');
+  x.spoken.at(-1).onend();await flush();
+  ok(lines.length===2&&lines[1][0]==='ellis'&&lines[1][1]===cave.nodes[ask.next].text,'Ellis describes his pack after the hero speaks');
  }
  console.log(checks+' NPC volume, recorded playback, replay, mute, blocked/error recovery and stale-async checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

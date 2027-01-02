@@ -1235,6 +1235,13 @@ def ice_gallery_plan():
     for path,color in [(west,'#4ac9b5'),(direct,'#f7b45d'),(pack,'#f6eee2')]:
         points=' '.join(f'{x},{z}' for x,z,_ in path)
         svg.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="142" stroke-linejoin="round" stroke-linecap="round"/>')
+    # Keep the breakable seam on the patrol's way in, clear of the release catch.
+    svg.append('<circle cx="-926" cy="-1920" r="143" fill="#bb4b53" fill-opacity=".78"/>')
+    svg.append('<path d="M-2250,-2820 L-2020,-3040" fill="none" stroke="#b8ddef" stroke-width="17" stroke-dasharray="30 20"/>')
+    svg.append('<circle cx="-1210" cy="-2210" r="32" fill="#e76738"/>')
+    svg.append('<text x="-2060" y="-3045">Chute to pump</text>')
+    svg.append('<text x="-990" y="-1640">Thin ice</text>')
+    svg.append('<text x="-1520" y="-2070">Catch</text>')
     for x,z,t in [(-2860,-2980,'Sealed pack · 210'),(-1710,-2470,'Ellis · 300'),(-2850,-1300,'Back way'),(-1580,-1030,'Ice spine'),(-2820,47,'Sled · 492'),(-1460,357,'Rim · 462'),(55,-1020,'Page · 240'),(109,-1425,'Junction to Hugo'),(-45,551,'Mouth · 340'),(-22,-2220,'Down to pump')]:
         svg.append(f'<text x="{x}" y="{z}">{t}</text>')
     (OUT/'ice-gallery.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')

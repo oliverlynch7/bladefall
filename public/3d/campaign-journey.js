@@ -19,12 +19,7 @@ function install(g){const a=entry(g);if(!a)return;g.obstacles=g.obstacles.filter
  g.obstacles.push({kind:'col',x,z,y0:height,w:14,d:14,h:height+130,invisible:true,journeySign:i});return {x,z,y:height,title,detail};
  });}
 function nearestStep(g,points,goalIndex){let best=Infinity,index=0;for(let i=0;i<=goalIndex;i++){const q=points[i],d=Math.hypot(q[0]-g.p.x,q[1]-g.p.z)+Math.abs(q[2]-g.p.y)*4;if(d<best){best=d;index=i;}}return {index,d:best};}
-// On the west fork the nearest main switchback can be across a ravine.
-// Project onto the walk the hero has actually taken. Only point at the
-// jumping line after stepping beyond the bank, never at the hidden cache.
-function westTrail(p,t,roads){
- const {liftHouse,basin,pier,rim,sheltered,climb}=roads;
- const cutting=p.x< -2550&&p.x> -3190&&p.z< -170&&p.z> -430;
+function trailTurn(p,t,choose,reach=390){
  let best=Infinity,turn=null;
  function follow(path,navLabel,exit){
   for(let i=1;i<path.length;i++){
@@ -38,17 +33,27 @@ function westTrail(p,t,roads){
    turn=step?{...t,x:step[0],z:step[1],y:step[2],journeyVia:true,navLabel}:null;
   }
  }
- if(cutting){
-  follow([basin[2],...root.BFSnowbound.floes,basin.at(-1)],'Jump to the next ice ledge',rim[1]);
-  return turn;
- }
- follow(climb,'Climb to Heath’s shelter');
- follow(liftHouse,'Follow the trail to Heath');
- follow(sheltered,'Return to the switchbacks',climb[10]);
- follow(basin,'Walk around the ice basin',rim[1]);
- follow([pier[2],pier[1],pier[0]],'Leave the lift along the flags',rim[1]);
- follow(rim,'Follow the rim to Heath',liftHouse[7]);
- return best<390?turn:null;
+ choose(follow);
+ return best<reach?turn:null;
+}
+// On the west fork the nearest main switchback can be across a ravine.
+// Project onto the walk the hero has actually taken. Only point at the
+// jumping line after stepping beyond the bank, never at the hidden cache.
+function westTrail(p,t,roads){
+ const {liftHouse,basin,pier,rim,sheltered,climb}=roads;
+ const cutting=p.x< -2550&&p.x> -3190&&p.z< -170&&p.z> -430;
+ return trailTurn(p,t,follow=>{
+  if(cutting){
+   follow([basin[2],...root.BFSnowbound.floes,basin.at(-1)],'Jump to the next ice ledge',rim[1]);
+   return;
+  }
+  follow(climb,'Climb to Heath’s shelter');
+  follow(liftHouse,'Follow the trail to Heath');
+  follow(sheltered,'Return to the switchbacks',climb[10]);
+  follow(basin,'Walk around the ice basin',rim[1]);
+  follow([pier[2],pier[1],pier[0]],'Leave the lift along the flags',rim[1]);
+  follow(rim,'Follow the rim to Heath',liftHouse[7]);
+ },cutting?Infinity:390);
 }
 // On the far bank the summit is visible across the void. Stay on the
 // route the player chose instead of pointing through the glacier.
@@ -149,7 +154,17 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
   }
  }
  if(g.zone===3&&g.area===1&&g.iceCaves){
-  if(!f['ic.free']&&p.z> -1190&&p.x> -600)return {...t,x:0,z:-1390,y:240,navLabel:'Descend through the ice gallery'};
+  if(!f['ic.free']&&p.z> -2080&&root.BFIceCaves?.paths){
+   const {entry,laboratory,west}=root.BFIceCaves.paths;
+   // Keep the short route at the page. Commit to the long route only once
+   // the player actually turns west. Leave Hugo's lower trail alone.
+   const turn=trailTurn(p,t,follow=>{
+    follow(entry,'Descend through the ice gallery',laboratory[1]);
+    follow(laboratory,'Approach the laboratory');
+    if(p.x< -276)follow(west,'Follow the high shelf to the laboratory');
+   },245);
+   if(turn)return turn;
+  }
   // The road graph joins both the lower pack trail and the lab descent.
   // Meet it on the dry side of the hoist, then pass the gap beside the pump.
   if(t.key==='ic.lock.1'){

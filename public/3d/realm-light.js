@@ -105,6 +105,59 @@ function paint(key,p,seed){
  gradient(1114,934,p[5],near,zen);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;return tex;
 }
+// At sky depth, a single unlit draw. A ring of fluted blue ice pinches
+// into a dark ceiling and falls away below the shelf into turquoise haze.
+// Mirror the same seam at both ends rather than wrapping a painted horizon.
+function iceVault(seed){
+ const pos=[],colors=[],tint=new T.Color(1,1,1);
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const samples=104;
+ const bands=[[0,1,'#081525'],[.53,1.12,'#102742'],[.83,.68,'#163b52'],
+  [.74,.39,'#216074'],[.93,.28,'#588ea2'],[1,.03,'#36718b'],
+  [.85,-.18,'#164362'],[.64,-.57,'#0c3047'],[.41,-.82,'#0a1e34'],[0,-1,'#06132b']];
+ function column(i){
+  const a=i*Math.PI*2/samples,fold=.78+.22*random(),light=.66+.28*Math.cos(a*6)+random()*.56;
+  return bands.map(([r,y,c],j)=>{
+   const rad=r*(fold+.14*random()),angle=a+.044*Math.sin(j*1.42+a*5),height=y+(r?(random()-.5)*.14:0);
+   return {point:[Math.sin(angle)*rad,height,Math.cos(angle)*rad],
+    color:new T.Color(c).multiplyScalar(r?light:1)};
+  });
+ }
+ function face(a,b,c){
+  const gain=.77+.4*random();
+  for(const v of [a,b,c]){
+   pos.push(...v.point);
+   colors.push(v.color.r*gain,v.color.g*gain,v.color.b*gain);
+  }
+ }
+ const first=column(0);
+ let last=first;
+ for(let i=1;i<=samples;i++){
+  const next=i===samples?first:column(i);
+  for(let j=1;j<bands.length;j++){
+   if(j>1)face(last[j-1],last[j],next[j-1]);
+   if(j<bands.length-1)face(next[j-1],last[j],next[j]);
+  }
+  // Suspended ice teeth. Draw in front of the adjoining facets only.
+  if(i%4!==0){
+   const a=last[3],b=next[3],d=.16+random()*.27;
+   face(a,b,{point:a.point.map((n,k)=>k===1?n-d:n*.95+b.point[k]*.05),
+    color:new T.Color(i%5?'#6294aa':'#a7e3e7')});
+  }
+  last=next;
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,depthWrite:false,uniforms:{tint:{value:tint}},
+  vertexShader:`varying vec3 ice;void main(){ice=color;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}`,
+  fragmentShader:`varying vec3 ice;uniform vec3 tint;void main(){gl_FragColor=vec4(ice*tint,1.);
+   #include <colorspace_fragment>
+  }`});
+ const mesh=new T.Mesh(geo,mat);
+ mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='Deep ice · vault';
+ return {mesh,tint,tick(){},dispose(){geo.dispose();mat.dispose()}};
+}
 function addSky(key,p,seed){
  const map=paint(key,p,seed);
  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{tint:{value:new T.Color(1,1,1)},pan:{value:map},time:{value:0}},
@@ -204,27 +257,30 @@ export function dress(scene,root,w){
  if(dark&&key==='lava')Object.assign(p,{0:'#30091f',1:'#ff8430',5:'#952d22'});
  if(w.trialLook){p[4]=w.trialLook.accent;p[6]=w.trialLook.accent}
  const riverTown=!!w.hubArt?.city;
- const restore=surfaces(root,key,p),sky=riverTown?null:addSky(key,p,seed),air=drift(key,p);
+ const enclosed=key==='ice'&&(g.iceCaves||g.frostOfficers);
+ if(enclosed)p[5]='#38677f';
+ const restore=surfaces(root,key,p),sky=riverTown?null:enclosed?iceVault(seed):addSky(key,p,seed);
+ const air=enclosed?null:drift(key,p);
  const oldFog=scene.fog;
  if(!riverTown&&!g.voyage&&w.finalStage!=='void'&&w.finalStage!=='restored')scene.fog=new T.Fog(p[5],w.hub?850:550,w.hub?2600:key==='crypt'?1850:2600);
  root.traverse(o=>{
   if(o.isDirectionalLight){o.color.lerp(new T.Color(p[4]),.22);o.intensity*=1.11}
  });
  if(sky)root.add(sky.mesh);
- const hills=sky&&!['crypt','void'].includes(key)?country(root,key,p,seed):null;
- root.add(air.mesh);
+ const hills=sky&&!enclosed&&!['crypt','void'].includes(key)?country(root,key,p,seed):null;
+ if(air)root.add(air.mesh);
  const extras=ornament(root,w,key,p),district=buildDistrict(root,g,w,route,key,p,seed),before=root.userData.dispose;
  const state={key,id,route,horizon:hills?.triangles||0,rooms:district.rooms,instances:district.instances,links:route?.steps.length||0};
  const climate=weather(scene,root,key,p,seed,sky,hills,riverTown);
  window.__BFRealms=state;
  root.userData.dispose=()=>{
-  climate.dispose();hills?.dispose();restore();scene.fog=oldFog;sky?.dispose();air.dispose();extras.dispose();district.dispose();
+  climate.dispose();hills?.dispose();restore();scene.fog=oldFog;sky?.dispose();air?.dispose();extras.dispose();district.dispose();
   if(window.__BFRealms===state)window.__BFRealms=null;
   before?.()
  };
  return world=>{
   const t=window.__BF_META?.().reduceMotion?0:(g.time||0);
-  extras.tick(t);sky?.tick(t);if(world.p){climate.tick(t,world.p,g,air,state);if(air.mesh.visible)air.tick(t,world.p);district.tick(t,world.p)}
+  extras.tick(t);sky?.tick(t);if(world.p){climate.tick(t,world.p,g,air,state);if(air?.mesh.visible)air.tick(t,world.p);district.tick(t,world.p)}
  }
 }
 // Details follow existing props, leaving the floor and collision map alone.

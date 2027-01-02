@@ -5018,3 +5018,6 @@ Campaign squads and side guards now change their approach by position and role. 
 - Signal Crown’s canvas and flags now face the existing crosswind. Exposed players get a warning and can take cover at the trail sign. The six jumps are outside the shove. The ridge team no longer warns about an incoming gust when they already blocked it.
 - Press E at the summit anchor. The solo shot follows the release down to the snow breaking apart and two pairs of lamps leading into Deep Ice Caves. Space or Skip returns control immediately. Reduced motion, shared play and a restored open cave do not take the camera.
 - 196 local scripts passed, plus muted assisted WebGL checks through cave entry and a two-client local release. No save format changes. The rescue inside the cave and the chapter ending remain separate.
+
+## 2027-01-02 · 2.555.0-underice
+- Frostfell · Follow the lamps from the dropped page into Ellis’s laboratory. Take the direct tunnel or the longer high shelf past a wrecked sled. The optional camera follows the clue without moving the player. Space skips it. Reduced motion and parties keep control. The underground vault replaces the outdoor weather and mountain sky.

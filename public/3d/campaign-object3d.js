@@ -93,6 +93,14 @@ function build(name){
    writing(0,23,7.2,32,2);
   }else{writing(0,49,7,33,5);leaf(-23,12,8,11,'#537752',-.7);leaf(24,9,6,10,'#71844c',.6);}
   tube([[-25,20,6],[-22,24,6.6],[-25,29,6.5]],.6,'#606c63','stone',4);
+ }else if(name==='dropped-sheet'){
+  // The page was stepped on in flight. Keep it flat and out from under the reader.
+  box(-42,2.2,0,57,2,42,C.paper,'soft',0,.1);
+  writing(-42,3.55,11,45,8,true);seal(-21,3.9,12,true);
+  for(let i=0;i<6;i++){
+   const z=-13+4.7*i,x=-52+i*1.8;
+   if(i!==4)box(x,3.88,z,i===0?9:14,.4,3,'#544334','ink',0,.33);
+  }
  }else if(name==='book'||name==='papers'){
   tabletop(38,name==='book'?64:70,42);
   if(name==='book'){
@@ -246,13 +254,13 @@ export function syncCampaignObjects(scene,dt=1/60){
   if(g.side)for(const pk of g.pickups)sideActor(g,pk);
   else for(const o of objects||[]){const spec=defs.spec(o);if(!spec)continue;
    if(spec.visualKey&&shared.has(spec.visualKey)){shared.get(spec.visualKey).aliases.push(o);continue;}
-   const node=new T.Group(),coffer=spec.currencyOnly?createCoinCoffer():null,chest=spec.chest?createChestActor(spec.rarity):null,item=coffer?.root||chest?.root||model(o.key==='kd.marks'?'cut-stone':spec.model);node.name=o.key;if(spec.size)item.scale.multiplyScalar(spec.size);
+   const node=new T.Group(),coffer=spec.currencyOnly?createCoinCoffer():null,chest=spec.chest?createChestActor(spec.rarity):null,item=coffer?.root||chest?.root||model(o.key==='ic.pages'?'dropped-sheet':o.key==='kd.marks'?'cut-stone':spec.model);node.name=o.key;if(spec.size)item.scale.multiplyScalar(spec.size);
    if(spec.support){node.add(model(spec.support));item.position.y=spec.support==='bench'?35:33;}
    node.add(item);group.add(node);const actor={o,node,item,spec,coffer,chest,aliases:[o],base:item.position.y,size:item.scale.clone(),taken:defs.taken(o,g.storyState)};actors.push(actor);if(spec.visualKey)shared.set(spec.visualKey,actor);
   }
  }
  // Lewis cuts to the signal while the hero is still at the forest entrance.
- const focus=window.BFHubDialogue?.active?.roadEye||g.p;
+ const focus=window.BFHubDialogue?.active?.roadEye||window.BFAerth?.shot?.focus||g.p;
  if(group.parent!==scene)scene.add(group);group.visible=true;let visible=0,triangles=0,meshes=0;
  for(const a of actors){
   if(a.pk){sidePose(a,g,dt);continue}

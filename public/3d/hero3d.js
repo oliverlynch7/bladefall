@@ -7,7 +7,7 @@ import {syncNave} from './nave-art.js?v=2471';
 import {syncGallery} from './gallery-art.js?v=2471';
 import {syncPilotage} from './pilot-art.js?v=2470';
 import {syncShift} from './shift-art.js?v=2469';
-import {syncWhiteout} from './whiteout-art.js?v=2554';
+import {syncWhiteout} from './whiteout-art.js?v=2555';
 import {syncSortie} from './keep-siege-art.js?v=2467';
 import {syncQuarry} from './quarry-art.js?v=2466';
 import {syncSurvey} from './hanging-survey-art.js?v=2466';
@@ -2348,7 +2348,7 @@ export function drawHero3D(p, t, firstPass=true){
     if(!firstPass)scene.background=null;
     if(inspecting){for(const child of scene.children){if(child.visible&&child!==wrap&&!child.isLight&&child!==inspectionMirror&&child.name!=='Companion art'){hidden.push(child);child.visible=false;}}scene.background=inspectionBackdrop;scene.fog=null;}
     // Local draw only. Never change a peer rig, network state or a portrait.
-    const fp=release==null&&_isLocal&&!window.__BF3?.G?.marbleArena?.nave?.rider&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
+    const fp=release==null&&window.BFAerth?.shot?.kind!=='paper'&&_isLocal&&!window.__BF3?.G?.marbleArena?.nave?.rider&&!journey&&!p._portrait&&window.__BF3?.meta.camMode==='fps'&&!p.sitting&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.__bfEd?.EDITOR?.on&&!(window.__BF3?.G?.kingFinal&&['charge','cut'].includes(window.__BF3.G.boss?.akStage));
     if(fp&&p.climb&&wrap.visible){hidden.push(wrap);wrap.visible=false;}
     const restoreFirstPerson=fp?weaponOnly(wrap,cam):null;
     const mountView=window.__BF3?.meta.camMode==='fps'&&window.__BF3?.G?.p?.dragonRide&&!p._portrait&&!window.BFHubDialogue?.active&&!window.BFInspection?.active&&!window.BFHubTour?.camera()&&!window.BFSocial?.camera()&&!window.__bfEd?.EDITOR?.on;

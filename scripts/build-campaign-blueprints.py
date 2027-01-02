@@ -1220,7 +1220,29 @@ def icefall_plan():
     (OUT/'icefall.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
 
 
+
+def ice_gallery_plan():
+    """Walk either side of the spine. The pack shelf also reaches the laboratory."""
+    direct = [[0,300,340],[195,78,320],[105,-220,295],[-95,-444,272],[-48,-620,254],[180,-720,240],[-120,-1040,240],[0,-1400,240],[-430,-1500,240],[-540,-1750,270],[-850,-1860,300],[-1350,-2250,300]]
+    west = [[-120,-1040,240],[-510,-1110,257],[-727,-1000,285],[-815,-675,334],[-754,-324,373],[-946,-58,411],[-1410,111,462],[-1735,36,492],[-1920,-216,505],[-2110,-502,486],[-2070,-949,456],[-1790,-1240,412],[-1750,-1550,369],[-1915,-1770,333],[-1740,-2240,300],[-1350,-2250,300]]
+    pack = [[-1350,-2250,300],[-1740,-2240,300],[-2230,-2430,245],[-2250,-2800,210]]
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3110 -3580 4510 4650" font-family="sans-serif" font-size="67" fill="#fffaed">',
+         '<rect x="-3110" y="-3580" width="4510" height="4650" fill="#102238"/>',
+         '<text x="-2900" y="-3290" font-size="134">Frostfell   /   Under the ice</text>',
+         '<text x="-2900" y="860">Gold · junction     Teal · high shelf     Cream · pack     Slate · ice</text>']
+    for x,z,w,d in [(-540,200,260,850),(530,40,280,800),(-420,-680,170,480),(610,-990,300,320),(-1430,-760,850,250),(-2320,-1710,340,750),(-540,-2220,240,480)]:
+        svg.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="#395577"/>')
+    for path,color in [(west,'#4ac9b5'),(direct,'#f7b45d'),(pack,'#f6eee2')]:
+        points=' '.join(f'{x},{z}' for x,z,_ in path)
+        svg.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="142" stroke-linejoin="round" stroke-linecap="round"/>')
+    for x,z,t in [(-2860,-2980,'Sealed pack · 210'),(-1710,-2470,'Ellis · 300'),(-2850,-1300,'Back way'),(-1580,-1030,'Ice spine'),(-2820,47,'Sled · 492'),(-1460,357,'Rim · 462'),(55,-1020,'Page · 240'),(109,-1425,'Junction to Hugo'),(-45,551,'Mouth · 340'),(-22,-2220,'Down to pump')]:
+        svg.append(f'<text x="{x}" y="{z}">{t}</text>')
+    (OUT/'ice-gallery.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
+
 if __name__ == '__main__':
+    ice_gallery_plan()
+    if sys.argv[1:2]==['--gallery']:
+        sys.exit(0)
     icefall_plan()
     if sys.argv[1:2]==['--icefall']:
         sys.exit(0)

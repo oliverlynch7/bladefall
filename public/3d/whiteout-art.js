@@ -386,12 +386,115 @@ function sleigh({box,rail,gem}){
  for(let j=0;j<4;j++)box(oak,0,30,-39+j*25,61,7,23);
  gem(trim,0,46,46,45,30,24);
 }
-function departure({mesh,person,root},g){
+// The lanterns carry the same pennant down from the summit. The sled
+// has left its load scattered on the high shelf above the laboratory.
+function surveyCamp(mesh){
+ const floor=(x,z,h)=>{
+  const y=window.__BF3.floorAt(x,z,0,h+44);
+  return Number.isFinite(y)&&Math.abs(y-h)<45?y:h;
+ };
+ mesh(parts=>{
+  const {box,rail,gem,drum}=parts;
+  function lamp(x,y,z){
+   y=floor(x,z,y);
+   box(oak,x,y+57,z,8,122,8);
+   box(brass,x,y+109,z,13,7,13);
+   box(oak,x+16,y+118,z,45,6,7);
+   rail(oak,[x,y+92,z],[x+22,y+117,z],3);
+   drum(dark,x+32,y+110,z,3,12,3);
+   for(const h of [74,102])drum(brass,x+32,y+h,z,24,5,24);
+   drum(amber,x+32,y+88,z,21,25,21);
+   drum('#fff2a9',x+32,y+88,z,22,19,22);
+   for(const dx of [-8,8])box(dark,x+32+dx,y+88,z+8,2,26,2);
+   box(red,x-15,y+88,z,24,33,3);box(trim,x-15,y+84,z+2,14,5,2);
+  }
+  // Dark ribs and broken ice below the lip keep the drawn shelf at
+  // collision height and break up the square underlay on the outside.
+  const trail=window.BFIceCaves.paths.west;
+  for(let j=2;j<15;j++){
+   const [x,z,h]=trail[j],[u,v,b]=trail[j-1];
+   for(let k=0;k<4;k++){
+    const t=k/4,a=x+(u-x)*t,d=z+(v-z)*t,y=h+(b-h)*t;
+    const r=j*4+k;
+    gem(r%2?'#255271':'#2a6587',a,y-236,d,390,434,394,0,r*.68);
+    if(r%2)gem('#6096ad',a,y-94,d,345,145,344,0,r*1.2);
+   }
+  }
+  for(const spot of [[-190,340,84],[266,340,-55],[-224,286,-434],[218,246,-873],
+   [-264,241,-1296],[-680,295,-1788],[-946,300,-1928],[-828,301,-1008],
+   [-1090,446,97],[-1930,459,-939],[-1656,387,-1507]])lamp(...spot);
+  // The work lamps and chart sit beyond the desks, clear of the cell,
+  // the pack trail and the downhill tunnel at the opposite end.
+  for(const x of [-1720,-1480,-1110])lamp(x,300,-2490);
+  for(const x of [-1740,-1510,-1270,-1050]){
+   box(fir,x,393,-2516,15,191,15);
+   box(brass,x,479,-2516,21,8,21);
+  }
+  for(const y of [324,410,474])box(oak,-1395,y,-2516,710,12,13);
+  for(let i=0;i<29;i++)box(i%3?oak:'#96532f',-1732+i*24,379,-2523,23,154,6);
+  box(dark,-1392,413,-2502,191,107,9);
+  box('#f5d79d',-1392,413,-2496,174,94,6);
+  for(let i=0;i<9;i++){
+   const mark=j=>[-1460+j*16,409+23*Math.sin(j*1.35),-2491];
+   rail(rope,mark(i),mark(i+1),2);
+   if(i%2===0)gem(red,...mark(i),9,9,4);
+  }
+  for(let i=0;i<8;i++){
+   const z=-2490+(i%3)*6,x=-1687+21*i,h=18+(i*13)%17;
+   drum([green,amber,ice][i%3],x,425+h*.5,z,15,h,15);
+   drum(brass,x,425+h,z,10,7,10);
+  }
+  box(oak,-1615,421,-2498,193,7,35);
+  for(const x of [-1580,-1220]){
+   box(green,x,510,-2473,340,13,135,-.23);
+   box(brass,x,522,-2408,340,9,7);
+   for(let i=0;i<11;i++)box(i%2?fir:green,x-150+i*30,503,-2406,30,31,8);
+  }
+ });
+ const wreck=mesh(sleigh,-1680,525,149);
+ wreck.rotation.set(.12,1.05,-.89);
+ mesh(({box,gem,rail})=>{
+  box(rope,-1560,518,174,70,59,53,0,-.28);
+  for(const x of [-1583,-1537])box(brass,x,518,x===-1583?168:180,5,63,57,0,-.28);
+  for(let j=0;j<5;j++){
+   const x=-1649+j*18,z=92-j*7;
+   box(trim,x,504-j*1.1,z,24,2,17,0,j*.53);
+   gem(fir,x,506-j*1.1,z,8,4,6);
+  }
+  rail(rope,[-1717,540,172],[-1760,507,80],3);
+  rail(rope,[-1760,507,80],[-1800,510,66],3);
+  // Sag the rope between the cliff posts. Preserve the exposed inner edge.
+  const edge=[[-944,428,73],[-1127,451,158],[-1323,470,232],[-1482,485,230],[-1669,501,187],[-1830,510,122],[-1998,506,-117],[-2140,500,-347],[-2235,490,-507],[-2211,478,-728],[-2190,465,-954],[-2041,443,-1147]];
+  for(const point of edge)point[1]=floor(point[0],point[2],point[1]);
+  for(const [i,[x,y,z]] of edge.entries()){
+   box(oak,x,y+23,z,10,77,10);box(brass,x,y+55,z,13,6,13);
+   if(!i)continue;
+   const [a,b,c]=edge[i-1],mid=[(x+a)/2,(y+b)/2+29,(z+c)/2];
+   rail(rope,[a,b+49,c],mid,2.4);rail(rope,mid,[x,y+49,z],2.4);
+  }
+ });
+}
+function departure({mesh,person},g){
+ surveyCamp(mesh);
+ // Iron between the captive and the real release catch. Clear it immediately
+ // for a returning save, including a rescue by the other player.
+ const shackle=mesh(({drum,box,rail})=>{
+  const steel='#354052',edge='#968375';
+  for(const x of [-1340,-1320]){
+   drum(steel,x,309,-2230,14,7,15);drum(edge,x,312,-2230,15,2,15);
+  }
+  for(let i=0;i<16;i++){
+   const t=i/15,y=310-6*Math.sin(t*Math.PI),z=-2224+t*20;
+   box(i%2?steel:edge,-1324+109*t,y,z,8,i%2?4:2,i%2?2:4,0,-.18);
+  }
+  rail(steel,[-1341,310,-2224],[-1320,310,-2223],2.2);
+ });
  const sled=mesh(sleigh,304,179,-5522);
  sled.rotation.y=-.28;
  return dt=>{
-  root.visible=!!g.portal&&g.p.z<-4450;
-  if(root.visible)for(let i=0;i<2;i++)person(i,i?'iron_worker1':'iron_worker0',{x:280+i*39,y:180,z:-5420,yaw:-1.2},dt,{expression:'w'},{hat:'hood',coat:'wool',cloth:i?'#b64824':'#1b596a',prop:'bandage'});
+  shackle.visible=!g.storyState?.flags?.['ic.free'];
+  sled.visible=!!g.portal&&g.p.z<-4450;
+  for(let i=0;i<2;i++)person(i,i?'iron_worker1':'iron_worker0',sled.visible?{x:280+i*39,y:180,z:-5420,yaw:-1.2}:null,dt,{expression:'w'},{hat:'hood',coat:'wool',cloth:i?'#b64824':'#1b596a',prop:'bandage'});
  };
 }
 function race({person,mesh},g){

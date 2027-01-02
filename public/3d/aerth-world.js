@@ -859,7 +859,7 @@ function signatureArt(g){
 }
 function life(g,zone){
  const town=(g.briarDistrict&&g.area===0)||g.hub&&!g.riftHall,fields=!g.hub&&g.area>=0&&!g.escape&&!g.delve&&!g.arena&&!g.endless&&!g.bonusActive;
- const green=town||fields&&/outskirts|hollow/.test(zone),snow=!town&&zone==='frost',hot=!town&&zone==='ember';
+ const green=town||fields&&/outskirts|hollow/.test(zone),snow=!town&&zone==='frost'&&!g.iceCaves&&!g.frostOfficers,hot=!town&&zone==='ember';
  const wet=fields&&/hollow|keep/.test(zone),sea=!!(g.shore||g.voyage);
  const p=g.p;
  if(green&&!still){

@@ -168,14 +168,14 @@ function stop(){
  if(!shot)return;
  if(shot.peak){
   shot.peak.corniceDone=true;delete shot.peak.corniceFilm;
+ }
+ if(shot.veil){
   // Only the natural finish fades back. Skip releases the scene instantly.
-  if(shot.veil){
-   const veil=shot.veil;
-   if(shot.fadeBack&&veil.animate){
-    const fade=veil.animate([{opacity:1},{opacity:0}],{duration:210,fill:'both'});
-    fade.onfinish=fade.oncancel=()=>veil.remove();
-   }else veil.remove();
-  }
+  const veil=shot.veil;
+  if(shot.fadeBack&&veil.animate){
+   const fade=veil.animate([{opacity:1},{opacity:0}],{duration:210,fill:'both'});
+   fade.onfinish=fade.oncancel=()=>veil.remove();
+  }else veil.remove();
  }
  shot=null;$('aerthCinema').hidden=true;document.body.classList.remove('ae-filming');
 }
@@ -210,6 +210,25 @@ function revealCornice(g,meta,mp,impact){
  const node=$('aerthCinema');
  peak.corniceFilm=0;
  shot={g,b:g.p,th:{form:'ice'},kind:'cornice',peak,start:now(),length:3.35,impact};
+ return openIceShot(node);
+}
+// The paper is optional. Only a new reading can take the camera, and
+// only while Ellis is still captive. No cinematic state enters the save.
+function readTrail(g,meta,mp){
+ if(!g.iceCaves||mp||shot||g.storyState.flags['ic.free']||document.hidden||
+    root.BF_LOADING?.active||meta.reduceMotion||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+ if(!$('aerthCinema'))mount();
+ shot={g,b:g.p,th:{form:'ice'},kind:'paper',focus:{x:-710,y:366,z:-1650},start:now(),length:4.35};
+ return openIceShot($('aerthCinema'));
+}
+function followTrail(age){
+ // Start above the papers, turn into the tunnel, settle on the prisoner.
+ const travel=ease((age-.78)/3.13),raise=Math.sin(Math.PI*travel);
+ const pan=ease((age-.38)/2.22);
+ return {from:[-119-1109*travel+148*raise,380+190*raise-5*travel,-946-1134*travel-147*raise],
+  look:[-121-1209*pan,249+95*pan,-1019-1211*pan],fov:54-13*travel};
+}
+function openIceShot(node){
  const veil=shot.veil=document.createElement('div');
  veil.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1399;background:#112131;opacity:0';
  document.body.append(veil);
@@ -231,6 +250,7 @@ function camera(g,eye){
  if(!hold(g))return;
  const {b,phase,th,start,length,yaw}=shot,t=clamp((now()-start)/length),s=ease(t);
  const h=Math.max(54,b.h||80),wide=th.form==='feather'||th.form==='blade',low=['stone','wood','cinder'].includes(th.form);
+ if(shot.kind==='paper')return followTrail(t*length);
  if(shot.kind==='cornice')return followCornice(shot.peak.corniceFilm);
  if(shot.kind==='landing'){
   return {from:[1450+s*125,229-s*133,-252+s*93],look:[1764+85*s,36,-112],fov:55-7*s};
@@ -383,15 +403,13 @@ function frame(g,live,mp,meta,zone){
  for(let i=events.length-1;i>=0;i--)if(events[i].g!==g||time-events[i].at>events[i].life)events.splice(i,1);
  body.classList.toggle('ae-still',!!reduce);
  const ready=live&&g?.p&&!root.BF_LOADING?.active&&!document.hidden;
- if(shot?.peak)shot.fadeBack=ready&&!mp&&!reduce&&time-shot.start>=shot.length&&g.peaks===shot.peak;
- if(!ready||mp||reduce||!hold(g))stop();
- if(shot?.peak){
-  if(g.peaks!==shot.peak)stop();
-  else {
-   const elapsed=shot.peak.corniceFilm=time-shot.start;
-   shot.veil.style.opacity=String(Math.max(1-ease(elapsed/.19),ease((elapsed-shot.length+.26)/.26)));
-   if(shot.impact&&shot.peak.corniceFilm>=1.62){shot.impact();shot.impact=null}
-  }
+ if(shot?.veil)shot.fadeBack=ready&&!mp&&!reduce&&time-shot.start>=shot.length&&(!shot.peak||g.peaks===shot.peak);
+ if(!ready||mp||reduce||!hold(g)||(shot?.peak&&g.peaks!==shot.peak))stop();
+ if(shot?.veil){
+  const elapsed=time-shot.start;
+  shot.veil.style.opacity=String(Math.max(1-ease(elapsed/.19),ease((elapsed-shot.length+.26)/.26)));
+  if(shot.peak)shot.peak.corniceFilm=elapsed;
+  if(shot.impact&&elapsed>=1.62){shot.impact();shot.impact=null}
  }
  if(shot?.after&&time>=shot.start+shot.length){
   if(!shot.release){
@@ -486,5 +504,5 @@ function landmarks(g,c,xy,turn){
 function shownChests(g){
  return (shot?.ending||shot?.release)&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
 }
-root.BFAerth={shownChests,cityScene,revealCornice,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+root.BFAerth={shownChests,cityScene,revealCornice,readTrail,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

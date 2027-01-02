@@ -7,4 +7,32 @@ for(const stern of [false,true]){reset();assert(!act('open',{npc:'ellis'}));asse
 reset();assert(!world('ic.hugo.rope'));world('ic.hugo.find');act('open',{npc:'hugo'});assert(!pick('tease'));assert(pick('help'));assert(!pick('safe'));act('close');world('ic.rope');assert(!world('ic.hugo.rope'),'rope alone is not a safe frame');world('ic.hugo.brace');world('ic.hugo.rope');act('open',{npc:'hugo'});pick('safe');assert.equal(s.rewards['ic.hugo.FF-03'].kind,'rift_shard');act('close');assert.equal(Object.keys(s.rewards).length,1);assert(world('ic.channel.clue'));s.items['ic.channel.mask']=3;assert(!s.flags['ic.channel.open'],'old partial pipe input does not solve the route');assert(world('ic.channel.plug'));assert(!world('ic.channel.plug'),'the stone release is once-only');assert.deepEqual(C.shards(s).map(x=>x.id),['FF-04','FF-05']);assert.equal(C.serviceLedges.length,5);assert.equal(E.restore(s).conversation,null);
 for(const [id,line]of Object.entries(book.nodes)){assert(line.voice.speaker&&line.voice.context,id);for(const c of line.choices)assert(book.nodes[c.next],id);}
 assert(!C.available('ic.free',{iceCaves:{rescueT:0},enemies:[{iceGuard:true,hp:1}]}));assert(C.available('ic.free',{iceCaves:{rescueT:0},enemies:[{iceGuard:true,hp:0}]}));
-console.log('Ice Caves passed: both Ellis routes, delivery gate, main/optional independence, waterworks recovery, side plug and old partial state, Hugo safety order, reward deduplication, shard gates and voice graph.');
+
+// Verify both walks against the same wall footprints used to build the cave.
+// Checking only waypoint centres missed a segment crossing the spine.
+{
+ const {guide}=require('../public/3d/campaign-journey.js');
+ const g={zone:3,area:1,p:{},storyState:E.create()};
+ C.build({G:g,seg(){},plat(){},spawn:()=>({})});
+ const {entry,laboratory,west}=C.paths,t=g.storyObjects.find(o=>o.key==='ic.free');
+ assert.deepEqual(entry.at(-2),west[0]);
+ assert.deepEqual(laboratory.at(-1),west.at(-1));
+ for(const path of [entry,laboratory,west]){
+  for(let i=1;i<path.length;i++){
+   const [a,b,h]=path[i-1],[x,z,y]=path[i];
+   for(let n=0;n<=40;n++){
+    const u=a+(x-a)*n/40,v=b+(z-b)*n/40;
+    assert(!g.walls.some(o=>Math.abs(u-o.x)<o.w/2+14&&Math.abs(v-o.z)<o.d/2+14),'blocked trail at '+[u,v]);
+   }
+   if((i===1&&path===west)||b<=-2080)continue;
+   g.p={x:a,z:b,y:h};
+   const turn=guide(g,t);
+   assert.deepEqual([turn.x,turn.z],[x,z],'wrong direction from '+[a,b]);
+  }
+ }
+ g.p={x:-80,z:-1020,y:240};
+ assert.equal(guide(g,t).z,-1400);
+ g.p={x:1450,z:-2580,y:100};
+ assert.equal(guide(g,t),t);
+}
+console.log('Ice Caves passed: both approaches, both Ellis routes, delivery gate, main/optional independence, waterworks recovery, side plug and old partial state, Hugo safety order, reward deduplication, shard gates and voice graph.');

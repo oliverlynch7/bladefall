@@ -9,3 +9,39 @@ const a={G,state,host:true,spawn(){const e={hp:1,dead:false};G.enemies.push(e);s
 for(let i=0;i<200;i++)K.tick(a,.016);assert.equal(spawned,3);a.players[0].z=0;for(let i=0;i<1500;i++)K.tick(a,.016);assert.equal(toasts,2,'one wave announcement and only one retreat notice');assert.equal(G.keep.elapsed,0);assert.equal(G.keep.waves,0);
 const before=spawned;K.tick({...a,host:false},10);assert.equal(spawned,before,'guest never spawns defenders');
 console.log('Broken Walls content passed: 10 voiced graph nodes, independent chamber route, key route without Felix, guarded progression, once-only challenge, finite retreat notice and host-only spawns.');
+
+// Ask who is behind the wall or go straight to work. Both paths should
+// accept the rescue once and retain every existing route to the breach.
+for(const ask of [true,false])for(const path of ['arrow','inside','battered']){
+ let state=S.create(),serial=0;
+ const send=(type,data={})=>{
+  const event={type,id:'guard.'+(++serial),...data};
+  const r=S.transact(state,book,event);
+  assert(r.changed,JSON.stringify(event));state=r.state;
+  assert(!S.transact(state,book,event).changed);
+ };
+ const visit=()=>send('open',{npc:'grant'}),close=()=>send('close');
+ const view=()=>S.view(state,book),choose=choice=>send('choose',{line:view().lineId,choice});
+ const world=key=>send('world',{key:'rk.'+key});
+ visit();
+ if(ask){choose('who');assert.match(view().text,/masons/);choose('back');}
+ else choose('help');
+ assert(state.flags['rk.help']);assert(state.notes['rk.rescue']);
+ assert.match(view().text,/east stairs/);assert(!view().choices.some(x=>x.id==='below'));
+ choose('other');assert.match(view().text,/kitchen/);close();
+ // Loading a saved cursor after somebody else opens the gate must not
+ // send players back up the stairs or bypass the actual rescue.
+ if(path==='arrow'){
+  world('arrow');visit();assert.match(view().text,/side gate/);close();world('gate');
+ }else if(path==='inside')world('inside');
+ else{world('ram');visit();assert.match(view().text,/crossbar/);close();world('battered');}
+ state=S.restore(JSON.parse(JSON.stringify(state)));
+ visit();assert.match(view().text,/Ring the breach bell/);choose('below');close();
+ world('breach');visit();assert.match(view().text,/fall back/);close();
+ world('breach.complete');visit();assert.match(view().text,/All three/);
+ choose('back');assert.match(view().text,/jail key/);close();
+ world(ask?'wheel':'key');visit();
+ assert.match(view().text,/way down is open/);assert(!view().choices.some(x=>!x.end));
+ assert(!state.flags['rk.felix.quest']);
+}
+console.log('Grant: both replies, all three breaches, crossing and both dungeon entrances passed.');

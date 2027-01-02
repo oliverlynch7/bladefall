@@ -276,6 +276,34 @@
   if(id==='south')return post(c.cages.south,105-74*u,188-71*u,348-38*u,6,57,4);
   return post(c.cages[id],153-94*u,261-109*u,506-126*u,15,54,4);
  }
+ // Grant only shows the route relevant to the live gate. Stay on the
+ // approach side of each wall. A manual camera move cancels the shot.
+ function showBreach(g,s,eye,aim){
+  const f=g.storyState?.flags,part=s.lineId;
+  if(!f||!g.keep||g.area!==0||f['rk.breach.start']||!f['rk.help'])return false;
+  const t=(performance.now()-(s.routeAt||s.started))/1000;
+  if(t<.72)return false;
+  const at=(id,offset,span,from,to)=>{
+   const p=g.storyObjects.find(o=>o.key===id);
+   if(!p)return false;
+   const v=Math.min(1,Math.max(0,(t-offset)/span)),u=v*v*(3-2*v);
+   const a=from.map((x,i)=>x+(to[i]-x)*u);
+   eye.x=p.x+a[0];eye.y=p.y+a[1];eye.z=p.z+a[2];
+   aim[0]=p.x+a[3];aim[1]=p.y+a[4];aim[2]=p.z+a[5];
+   s.roadEye={x:eye.x,z:eye.z};return true;
+  };
+  if(part==='rk.grant.west'&&!f['rk.arrow']&&!f['rk.gate']){
+   if(t<2.65)return at('rk.ram',.72,1.8,[-225,172,279,85,53,-119],[-136,131,187,67,60,-91]);
+   return at('rk.inside',2.65,3.4,[-287,128,732,-247,-167,224],[-171,161,343,26,23,0]);
+  }
+  if(part!=='rk.grant.plan')return false;
+  if(f['rk.gate'])return at('rk.breach',.72,3.4,[-348,188,274,154,56,-35],[-219,288,332,187,44,-195]);
+  if(f['rk.arrow'])return at('rk.gate',.72,2.8,[-143,231,462,70,82,-90],[-97,108,284,61,66,-62]);
+  if(f['rk.ram'])return at('rk.ram',.72,2.7,[-153,155,370,75,40,-68],[-85,100,232,65,35,-90]);
+  // Look up the treads, then reverse from the parapet to see the string.
+  if(t<2.86)return at('rk.arrow',.72,2.14,[-153,281,862,141,-37,404],[-61,330,719,163,-23,352]);
+  return at('rk.arrow',2.86,2.47,[118,316,-329,-61,55,-42],[76,204,-191,-37,51,-14]);
+ }
  function showTrail(g,s,eye,aim){
   const f=g.storyState?.flags;
   if(f?.['hp.orders']||f?.['hp.bridge']||s.lineId!=='hp.caleb.trail')return false;
@@ -299,6 +327,7 @@
   if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
+  if(g.keep&&g.area===0)return showBreach(g,s,eye,aim);
   if(g.canyon)return showRecords(g,s,eye,aim)||showYard(g,s,eye,aim);
   if(g.cliffs)return showTrail(g,s,eye,aim);
   if(!g.blackWoods?.bend)return false;

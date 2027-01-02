@@ -76,28 +76,39 @@
  }
  // Only the gate journey can queue this shot. Walk the rendered hero on
  // the level's existing approach. Keep the saved spawn and physics untouched.
- const refuge={title:'Hollow Canyon',steps:['Cliff Refuge','Cliff Refuge','Cliff Refuge'],time:2.85};
- function approach(p,t){
+ const entrances={
+  1:{field:'cliffs',title:'Hollow Canyon',location:'Cliff Refuge',time:2.85},
+  2:{field:'keep',title:'Ruined Keep',location:'Broken Walls',time:2.7}
+ };
+ function approach(p,t,id){
+  if(id===2){
+   // The tiled road runs between the two shield towers into the outer court.
+   return {x:p.x,z:p.z+126*(1-t),y:p.y||0,yaw:Math.PI};
+  }
   // Enter along the west lip of the refuge. The apparent road to the
   // south ends over the ravine, well before the edge of the backdrop.
   const u=1-t*(.66+.34*t);
   return {x:p.x-156*u*u,z:p.z+54*u,y:p.y||0,yaw:Math.atan2(312*u,-54)};
  }
- function queueCliffs(g){
-  if(g?.zone!==1||g.area!==0||!g.cliffs||g.hub||g.transit||!g.p||g.p.dead)return;
-  g.transit={id:1,arrival:true,t:0,pos:approach(g.p,0),elapsed:0,stage:-1};
+ function queueArrival(g){
+  const info=entrances[g?.zone];
+  if(!info||g.area!==0||!g[info.field]||g.hub||g.transit||!g.p||g.p.dead||g.p.downed)return;
+  g.transit={id:g.zone,arrival:true,t:0,pos:approach(g.p,0,g.zone),elapsed:0,stage:-1};
  }
- function enterCliffs(g,disabled,done){
+ function enterArrival(g,disabled,done){
   const r=g?.transit;
   if(!r?.arrival||current)return false;
-  if(disabled||g.zone!==1||g.area!==0||!g.cliffs||g.p.dead||g.p.downed){g.transit=null;return false;}
+  const info=entrances[r.id];
+  if(disabled||!info||g.zone!==r.id||g.area!==0||!g[info.field]||g.p.dead||g.p.downed){g.transit=null;return false;}
   r.commit=r.back=done;r.skippable=true;
   r.firstPerson=root.__BF3?.meta?.camMode==='fps';
-  mount(g,r,refuge);return true;
+  mount(g,r,info);return true;
  }
- function refugeView(r,view,projection){
+ function arrivalView(r,view,projection){
   const {x,z}=r.pos,u=smooth(r.t),v=r.firstPerson?0:smooth((r.t-.49)/.51);
-  const from=[x-198+226*u,105+119*u,z+204-51*u],look=[x+16-69*u,47,z-16-123*u];
+  const keep=r.id===2;
+  const from=keep?[x+119-176*u,93+126*u,z+196]:[x-198+226*u,105+119*u,z+204-51*u];
+  const look=keep?[x-32-17*u,44,z-32+11*u]:[x+16-69*u,47,z-16-123*u];
   let fov=54;
   // Match the current live camera (including zoom, pitch and obstruction)
   // at handoff. The third row of the view matrix points back at the eye.
@@ -112,7 +123,7 @@
  }
  function camera(r,view,projection){
   if(!r||r.handoff)return;
-  if(r.arrival)return refugeView(r,view,projection);
+  if(r.arrival)return arrivalView(r,view,projection);
   const {x,y,z}=r.pos;
   if(r.id===1&&r.inbound&&r.party){
    const f=smooth((r.t-.08)/.83),away=innerWidth<innerHeight?85:0;
@@ -154,7 +165,7 @@
  }
  let current=null,panel,owner;
  const allowed=(g,q)=>!!(g?.hubArt?.city&&!g.riftHall&&!g.sparringRoom&&!g.p?.dead&&!g.p?.downed&&q?.open&&!q.side&&routes[q.zi]&&g.gates.includes(q));
- const tripInfo=r=>r.arrival?refuge:r.inbound?routes[r.id].home:routes[r.id];
+ const tripInfo=r=>r.arrival?entrances[r.id]:r.inbound?routes[r.id].home:routes[r.id];
  function close(r){
   if(r!==current)return;
   current=null;panel?.remove();panel=null;owner.transit=null;owner=null;
@@ -186,7 +197,7 @@
   const {skippable}=r,inbound=r.inbound||r.arrival;
   panel=document.createElement('aside');panel.id='bfJourney';
   panel.setAttribute('aria-label',info.title);
-  if(r.id===1)panel.setAttribute('data-windward','');
+  if(entrances[r.id])panel.setAttribute('data-overland','');
   panel.innerHTML='<div><small></small><b></b></div><section>'+(skippable&&!inbound?'<button type="button" data-skip>Skip</button>':'')+'<button type="button" data-cancel>'+(inbound?'Skip':'Go back')+'</button></section><i></i>';
   panel.querySelector('small').textContent=info.title;
   panel.querySelector('[data-cancel]').onclick=cancel;
@@ -201,8 +212,8 @@
   if(!r.arrival&&!allowed(g,r.gate))return cancel();
   const info=tripInfo(r);
   r.elapsed+=Math.max(0,dt);r.t=clamp(r.elapsed/info.time);
-  r.pos=r.arrival?approach(g.p,r.t):point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
-  if(r.stage!==stage){r.stage=stage;panel.querySelector('b').textContent=info.steps[stage];}
+  r.pos=r.arrival?approach(g.p,r.t,r.id):point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
+  if(r.stage!==stage){r.stage=stage;panel.querySelector('b').textContent=info.location||info.steps[stage];}
   panel.style.setProperty('--travel',r.t);
   let fade=r.arrival?1-smooth(r.t/.12):Math.max(1-smooth(r.t/.09),smooth((r.t-.915)/.085));
   if(r.firstPerson){
@@ -241,6 +252,6 @@
  function watch(g,active){
   if(rally&&(rally.g!==g||!active))dismiss();
  }
- const api={queueCliffs,enterCliffs,roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
+ const api={queueArrival,enterArrival,roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
  if(typeof module==='object')module.exports=api;else root.BFTransit=api;
 })(globalThis);

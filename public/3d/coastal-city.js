@@ -58,7 +58,7 @@ function streetSurface(root,owned,city){
   }
  }
  road([[-4020,-304],[-2780,-256],[-2100,-325],[-1590,-247],[-1140,-347],[-897,-304]],192,'#286d91');
- road([[-2005,-304],[-1960,499],[-2035,1055],[-1980,1350],[-1750,1790],[-1930,2027],[-2430,1997],[-3500,2020]],166,'#8d4430');
+ road([[-2005,-304],[-1960,499],[-2035,1055],[-1980,1350],[-1750,1790],[-1930,2027],[-2430,1997],[-3340,2020],[-3900,2020],[-4510,2020]],166,'#8d4430');
  road([[1160,2930],[1220,1610],[1158,1090],[1150,778],[921,727]],158,'#ab7133');
  road([[-2900,-302],[-2900,515],[-2920,1080],[-2670,1410],[-2650,2019]],96,'#935633');
  road([[-2890,471],[-2020,471],[-987,501]],103,'#725239');
@@ -180,8 +180,12 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
  box(-3200,-115,-1250,1000,204,1240,'#768d43');
  box(-2590,-120,2360,6820,203,260,'#799149');
  box(1350,-116,2350,250,200,599,'#7e9a46');
+ const offset=(zi,j)=>{
+  const bend=zi===2?9:3;
+  return j<bend?0:sin((j-bend)*.21)*j*28;
+ };
  const beyond=(gate,j)=>{
-  const a=j<3?0:sin((j-3)*.21)*j*28;
+  const a=offset(gate.zi,j);
   return gate.zi===0?[gate.x+a,gate.z+190+j*126]:[gate.x-190-j*126,gate.z+a];
  };
  const trunks=gates.filter(g=>g.road).flatMap(g=>Array.from({length:16},(_,j)=>beyond(g,j)));
@@ -328,8 +332,28 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
   // Follow the same bend as the lanes. Keep the path, gate and camera
   // corridor clear, and use the city's existing instanced materials.
   wall(0,92,-4,188,64,6,'#b39b73');
+  if(zi===2){
+   // Beyond the ward edge the army road narrows into a stone viaduct.
+   // All parts share the existing city batches. Nothing blocks the gate.
+   for(const side of [-1,1]){
+    const q=side*115;
+    wall(q,895,10,21,566,46,'#827467');
+    wall(q,895,35,25,567,6,'#d8be96');
+    for(const b of [627,792,957,1122]){
+     wall(q,b,15,32,30,77,'#746859');
+     wall(q,b,54,38,38,8,cream);
+    }
+    const [X,Z]=local(side*181,1235);
+    tower(X,-10,Z,76,321,'#632b34');
+   }
+   wall(0,1235,194,292,78,66,'#857363');
+   wall(0,1235,231,296,83,9,'#cead84');
+   for(let i=-3;i<=3;i++)wall(i*42,1235,250,26,63,31,'#877668');
+   for(let i=0;i<8;i++)for(const side of [-1,1])
+    wall(side*(103-i*9),1235,117+i*6,18,74,88-i*11,stoneColor(i));
+  }
   for(let j=0;j<16;j++){
-   const a=j<3?0:sin((j-3)*.21)*j*28;
+   const a=offset(zi,j);
    if(j<7){
     const b=190+j*126;
     for(const side of [-1,1]){
@@ -364,7 +388,7 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
     }
    }
    wall(a,190+j*126,-6.5,194,141,5,j%2?'#b39469':'#c4a879');
-   if(j%2===0)for(const sign of [-1,1]){const [u,v]=local(a+sign*120,190+j*126);post(u,12,v,13,45,13,wood)}
+   if(j%2===0&&(zi!==2||j<4||j>8))for(const sign of [-1,1]){const [u,v]=local(a+sign*120,190+j*126);post(u,12,v,13,45,13,wood)}
   }
  }
  function stoneColor(i){return i%2?'#d6bea1':'#e4c796'}

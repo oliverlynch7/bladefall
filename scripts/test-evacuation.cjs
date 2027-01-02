@@ -79,18 +79,18 @@ Object.assign(globalThis,{addEventListener:noop,removeEventListener:noop,documen
 const spawn=Object.freeze({x:0,y:0,z:330});
 const canyon={zone:1,area:0,cliffs:{},p:spawn};
 for(const override of [{zone:0},{area:1},{area:-1},{hub:true},{cliffs:null},{p:{dead:true}}]){
- const wrong={...canyon,...override};trip.queueCliffs(wrong);
+ const wrong={...canyon,...override};trip.queueArrival(wrong);
  assert(!wrong.transit);
 }
 let resumes=0;
 const resume=()=>resumes++;
-trip.queueCliffs(canyon);
-assert(!trip.enterCliffs(canyon,true,resume));
+trip.queueArrival(canyon);
+assert(!trip.enterArrival(canyon,true,resume));
 assert(!canyon.transit);
 for(const action of ['play','cancel','skip','fps']){
  globalThis.__BF3={meta:{camMode:action==='fps'?'fps':'far'}};
  const g={...canyon};
- trip.queueCliffs(g);assert(trip.enterCliffs(g,false,resume));
+ trip.queueArrival(g);assert(trip.enterArrival(g,false,resume));
  const before=resumes,r=trip.current;
  for(let i=0;i<170;i++){
   assert(r.pos.x>=-156&&r.pos.x<=0&&r.pos.z>=330&&r.pos.z<=384);
@@ -119,3 +119,23 @@ assert(depart());trip.step(town,10);
 assert(depart());gate.open=false;trip.step(town,.1);
 assert.deepEqual(result,['back',true,false,'back']);
 console.log('Windward convoy, smith, handoff, skip and cancellation checked.');
+
+const keep={zone:2,area:0,keep:{},p:Object.freeze({x:0,y:0,z:450})};
+globalThis.__BF3.meta.camMode='far';
+for(const other of [{area:1},{area:-1},{keep:null},{hub:true},{p:{downed:true}}]){
+ const g={...keep,...other};trip.queueArrival(g);assert(!g.transit);
+}
+for(const action of ['play','cancel','skip','still']){
+ const g={...keep},before=resumes;
+ trip.queueArrival(g);assert.equal(g.transit.id,2);
+ assert.equal(trip.enterArrival(g,action==='still',resume),action!=='still');
+ for(let i=0;i<=170&&trip.current;i++){
+  const {pos}=g.transit;
+  assert(pos.z>=450&&pos.z<=580&&pos.x===0);
+  if(i===23&&action==='cancel')trip.cancel();
+  if(i===23&&action==='skip')trip.skip();
+  trip.step(g,1/60);
+ }
+ assert.equal(resumes,before+(action==='still'?0:1));assert(!g.transit);assert(!trip.current);
+}
+console.log('Shield Causeway: outer court, cancel, skip, still and wrong-room guards passed.');

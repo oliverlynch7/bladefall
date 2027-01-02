@@ -4976,3 +4976,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.543.0-windward
 - Follow the equipped hero through Windward Gate to the cliff refuge in Hollow Canyon. The camera gives way to the selected view. Skipping the road skips the approach too.
 - After the Marksman falls, return with Ruth, the Smith and the prisoners. Free the west pair to see them on the road home. Watch the Smith strike hot iron outside Ironwake Forge. The old outdoor sparks are gone.
+
+## 2027-01-01 · 2.544.0-shields
+- Follow the red shields out of Bellbridge. The stone causeway now continues under the arch. The equipped hero comes into Broken Walls on foot, then the camera hands back control.
+- Talk to Grant about the people behind the gate. He shows the stairs and bow, or the ram and kitchen route if you ask. He remembers the gate, the bell and who made it through. Asking about the masons now leads straight into accepting the rescue.

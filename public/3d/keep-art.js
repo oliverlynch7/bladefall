@@ -252,13 +252,17 @@ export function updateKeep(w){
     for(const rib of rig.ribs){rib.scale.y=ramHeight;rib.position.y=ramCenter;}
     const color=stopped?'#9fe6b6':state?.warning?'#ffd15a':state?.down?'#ef7660':'#85a3a7';for(const lamp of rig.lamps){lamp.color.set(color);lamp.emissive.set(color);}
   }a.presses.handle.rotation.x=stopped?-.8:.4;a.presses.brakeLamp.color.set(stopped?'#9fe6b6':'#d79861');a.presses.brakeLamp.emissive.set(stopped?'#397954':'#6e321b');}
-  for(const g of a.groups.values()){const o=g.userData.obstacle,center=o||g.userData.center,r=range+CHUNK*.72;g.visible=(center.x-p.x)**2+(center.z-p.z)**2<r*r;
-    if(g.visible&&o&&w.eye&&p.y<o.h-5&&window.__BF_META?.().camMode!=='fps')for(let t=.08;t<.95;t+=.08){const x=w.eye.x+(p.x-w.eye.x)*t,z=w.eye.z+(p.z-w.eye.z)*t;if(Math.abs(x-o.x)<o.w/2+5&&Math.abs(z-o.z)<o.d/2+5){g.visible=false;break;}}
+  // During Grant’s tour, the hero is back in the outer court. Culling
+  // from there drops the arrow post, leaving grass and guards in midair.
+  const shot=w.keepScene==='broken-walls'&&window.BFHubDialogue?.active?.roadEye;
+  const focus=shot||p;
+  for(const g of a.groups.values()){const o=g.userData.obstacle,center=o||g.userData.center,r=range+CHUNK*.72;g.visible=(center.x-focus.x)**2+(center.z-focus.z)**2<r*r;
+    if(!shot&&g.visible&&o&&w.eye&&p.y<o.h-5&&window.__BF_META?.().camMode!=='fps')for(let t=.08;t<.95;t+=.08){const x=w.eye.x+(p.x-w.eye.x)*t,z=w.eye.z+(p.z-w.eye.z)*t;if(Math.abs(x-o.x)<o.w/2+5&&Math.abs(z-o.z)<o.d/2+5){g.visible=false;break;}}
     if(g.visible)for(const m of g.children){tris+=m.userData.tri;calls++}
   }
   for(const f of a.occluders.values()){
     const o=f.o,top=o.h||0,base=o.y0??Math.min(0,top-18);let hidden=false;
-    hidden=window.BFCameraOcclusion.blocks(w,o,base,top,window.__BF_META?.().camMode,6);
+    hidden=!shot&&window.BFCameraOcclusion.blocks(w,o,base,top,window.__BF_META?.().camMode,6);
     if(hidden!==f.hidden){for(const q of f.parts){q.mesh.setMatrixAt(q.index,hidden?a.zero:q.matrix);q.mesh.instanceMatrix.needsUpdate=true;}f.hidden=hidden;window.__KEEP_SHADOW_DIRTY=true;}
   }
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;

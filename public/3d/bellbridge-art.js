@@ -444,6 +444,9 @@ export function buildCity(root,owned,city,label,at,planted,gates){
   for(let j=0;j<n;j++){
    const a=(j-(n-1)/2)*len,xx=x+(vert?0:a),zz=z+(vert?a:0),y=window.BFBellbridge.height(zz),quay=xx>921;
    if(zz===890&&Math.abs(xx-706)<38)continue;
+   // The causeway has its own stone balustrades along the road, not
+   // across it. Keep the original outer-world collision boundary.
+   if(xx<=-3990&&Math.abs(zz-2020)<146)continue;
    if(zz===-650&&!city.watch&&Math.abs(xx)<178||xx===920&&!city.port&&Math.abs(zz+88)<117)continue;
    if(zz===-1900&&(Math.abs(xx)<98||Math.abs(xx-463)<155))continue;
    if(zz===-770&&(Math.abs(xx-1510)<109||Math.abs(xx-2110)<120))continue;

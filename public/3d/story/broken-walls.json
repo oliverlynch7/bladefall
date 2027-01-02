@@ -6,7 +6,36 @@
     "grant": {
       "name": "Grant",
       "role": "Captured guard trying to get his people home",
-      "start": "rk.grant.first"
+      "start": "rk.grant.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "rk.breach.done",
+              "is": true
+            }
+          ],
+          "node": "rk.grant.safe"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.help",
+              "is": true
+            }
+          ],
+          "node": "rk.grant.plan"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.help",
+              "is": false
+            }
+          ],
+          "node": "rk.grant.first"
+        }
+      ]
     },
     "felix": {
       "name": "Felix",
@@ -16,11 +45,11 @@
   },
   "nodes": {
     "rk.grant.first": {
-      "text": "Clear the arrow post, cut its bow cord, then raise the gate. People are trapped beyond it and in the cells below.",
+      "text": "Three of my people are behind that gate. I told them to wait for the bell. Can you get me through?",
       "choices": [
         {
           "id": "help",
-          "text": "I'll clear the wall. Get them ready.",
+          "text": "I'm with you. What's the plan?",
           "next": "rk.grant.plan",
           "effects": [
             {
@@ -33,7 +62,7 @@
               "id": "rk.rescue",
               "region": "keep",
               "title": "Make an opening",
-              "text": "Grant suggests the east stairs. Clear the arrow post, cut the bow cord and open the side gate. For another way in, read Nell’s plan by the ram."
+              "text": "Get Grant through the gate. The east stairs lead to the bow cord. Nell’s ram and the kitchen stairs offer other ways in. Meet Grant at the bell on the far side."
             }
           ],
           "category": "main",
@@ -42,7 +71,7 @@
         },
         {
           "id": "who",
-          "text": "Are these your soldiers?",
+          "text": "Who’s waiting for you?",
           "next": "rk.grant.people",
           "optional": true,
           "category": "lore",
@@ -58,15 +87,49 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. A guard speaks through a damaged wall",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.gate",
+              "is": true
+            }
+          ],
+          "text": "You got the gate open. Three people are waiting for my signal. Can you cover them?"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.arrow",
+              "is": true
+            }
+          ],
+          "text": "You cut the bow cord. Can you lift the gate? I've got three people trapped behind it."
+        }
+      ]
     },
     "rk.grant.people": {
-      "text": "The Legion seized ordinary workers. Help me get them out.",
+      "text": "Three masons. They built this wall. One used to save me the heel of his loaf on night watch.",
       "choices": [
         {
           "id": "back",
-          "text": "I'll help them.",
-          "next": "rk.grant.first",
+          "text": "Let's get them home. What do you need me to do?",
+          "next": "rk.grant.plan",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "rk.help",
+              "value": true
+            },
+            {
+              "type": "note",
+              "id": "rk.rescue",
+              "region": "keep",
+              "title": "Make an opening",
+              "text": "Get Grant through the gate. The east stairs lead to the bow cord. Nell’s ram and the kitchen stairs offer other ways in. Meet Grant at the bell on the far side."
+            }
+          ],
           "category": "main",
           "retired": false,
           "priority": 0
@@ -90,9 +153,20 @@
           "id": "below",
           "text": "How do I reach the cells?",
           "next": "rk.grant.cells",
-          "category": "main",
+          "category": "lore",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "rk.gate",
+              "is": true
+            },
+            {
+              "flag": "rk.breach.start",
+              "is": false
+            }
+          ],
+          "optional": true
         },
         {
           "id": "safe",
@@ -107,6 +181,28 @@
           "category": "main",
           "retired": false,
           "priority": 0
+        },
+        {
+          "id": "other",
+          "text": "What if I can’t get past those guards?",
+          "next": "rk.grant.west",
+          "when": [
+            {
+              "flag": "rk.arrow",
+              "is": false
+            },
+            {
+              "flag": "rk.gate",
+              "is": false
+            },
+            {
+              "flag": "rk.ram",
+              "is": false
+            }
+          ],
+          "optional": true,
+          "category": "lore",
+          "priority": 2
         }
       ],
       "voice": {
@@ -117,7 +213,62 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Preparing a thirty-second escape",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.breach.done",
+              "is": true
+            }
+          ],
+          "text": "All three made it. There are still people in the cells."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.breach.start",
+              "is": true
+            }
+          ],
+          "text": "Keep close to them in the breach. If we have to fall back, come back to the court and we'll try again."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.arrow",
+              "is": true
+            },
+            {
+              "flag": "rk.gate",
+              "is": false
+            }
+          ],
+          "text": "The bow's quiet. Open the side gate just below the post. I'll meet you at the bell."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.ram",
+              "is": true
+            },
+            {
+              "flag": "rk.gate",
+              "is": false
+            }
+          ],
+          "text": "Stay behind the ram's crossbar. Walk with it until the gate breaks."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.gate",
+              "is": false
+            }
+          ],
+          "text": "Take the east stairs. Clear the guards, cut the bow cord, then open the gate below."
+        }
+      ]
     },
     "rk.grant.cells": {
       "text": "After the rescue, take the lower guard post's jail key or climb east and turn the gate wheel. Either opens the stairs.",
@@ -139,18 +290,44 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Two routes into the prison",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.cells",
+              "is": true
+            }
+          ],
+          "text": "The stairs are open. Take them down to the cells."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.breach.done",
+              "is": true
+            }
+          ],
+          "text": "Take the jail key from the lower guard post, or turn the wheel up on the east wall. Either one opens the stairs."
+        }
+      ]
     },
     "rk.grant.safe": {
-      "text": "Everyone is safe. Search the cells below. The Legion's prisoner records may tell you where the missing people went.",
+      "text": "All three made it across. The Legion kept a list of the others downstairs. See if you can find it.",
       "choices": [
         {
           "id": "back",
-          "text": "I'll look for the records.",
+          "text": "How do I get down there?",
           "next": "rk.grant.cells",
           "category": "main",
           "retired": false,
-          "priority": 0
+          "priority": 0,
+          "when": [
+            {
+              "flag": "rk.cells",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
@@ -161,7 +338,18 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. The rescue points toward the next half",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.cells",
+              "is": true
+            }
+          ],
+          "text": "All three made it. The way down is open. Look for the prisoner list in the cells."
+        }
+      ]
     },
     "rk.felix.first": {
       "text": "Recover my tools from the east workshop. I'll open the west chamber and give you a dagger.",
@@ -344,6 +532,19 @@
         "emotion": "Calmer now, sincerely concerned.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Brief follow-up after reward",
+        "status": "script-revised"
+      }
+    },
+    "rk.grant.west": {
+      "text": "Nell has a ram right here. Or take the stairs past the kitchen fires out west. Cut the winch at the top.",
+      "choices": [],
+      "voice": {
+        "speaker": "grant",
+        "scene": "Nell's ram and the kitchen stairs",
+        "order": 6,
+        "emotion": "Quiet and practical. Point out the two alternatives.",
+        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Preparing a thirty-second escape",
         "status": "script-revised"
       }
     }

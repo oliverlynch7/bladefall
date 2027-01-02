@@ -12,6 +12,59 @@ function siege(art,g,k){
    box(i%2?ash:oak,x,h-3*cos,z-3*sin,w,6,span-.6,angle);
    for(const side of [-1,1])box(honey,x+side*(w/2-8),h+.4*cos,z+.4*sin,4,1,7,angle);
   }
+  if(k.east){
+   const pitch=Math.atan(140/580),c=Math.cos(pitch),s=Math.sin(pitch);
+   // Hewn stone bank, timber ramps and a reinforced parapet over the yard.
+   box(iron,1948,68,-1975,300,140,480);
+   for(const z of [-1778,-1874,-1975,-2076,-2172]){
+    box(brick,1803,67,z,22,134,24);
+    box(band,1803,132,z,28,14,32);
+   }
+   box(deep,2257.5,66,-1975,335,138,1120);
+   for(let j=0;j<32;j++)box(j%2?brick:'#977669',2257.5,136,-1415-(j+.5)*35,335,8,34.4);
+   for(const z of k.east.ramps){
+    for(let i=0;i<20;i++){
+     const x=1510+29*(i+.5),h=7*(i+.5);
+     if(h>9)box(iron,x,(h-9)/2,z,29,h-9,320);
+     box(i%2?oak:'#945642',x+5*s,h-5*c,z,29/c,10,320,0,0,pitch);
+     for(const dir of [-1,1])box(honey,x,h+.6,z+dir*141,6,1.2,8,0,0,pitch);
+    }
+    for(const dir of [-1,1])rail(ash,[1510,3,z+dir*152],[2090,143,z+dir*152],6);
+   }
+   for(const z of [-1748,-1900,-2050,-2202]){
+    box(deep,2090,161,z,13,48,13);
+    box(honey,2090,186,z,14,4,14);
+   }
+   for(const h of [154,178])box(oak,2090,h,-1975,9,8,474);
+   for(const x of [2115,2386]){
+    box(oak,x,141,-1975,19,3,1116);
+    for(let j=0;j<16;j++)box(honey,x,143,-1448-70*j,5,2,6);
+   }
+   // Brass corners on the landings and crosses visible from the ramps.
+   for(const z of [-1575,-2375]){
+    for(const side of [-1,1]){
+     box(band,2214,141,z+side*124,191,2,8);
+     box(honey,2310,142,z+side*102,9,3,52);
+    }
+    box(blue,2234,141,z,82,2,82,0,.785,0);
+    box(silk,2234,143,z,49,2,15);
+    box(silk,2234,143,z-16,15,2,17);box(silk,2234,143,z+16,15,2,17);
+   }
+   // Infirmary colours mark the single healing pad on the upper walk.
+   for(const z of [-1870,-2080]){
+    box(oak,2400,206,z,9,135,9);box(honey,2400,275,z,14,9,14);
+    box(blue,2395,229,z,4,82,50);
+    box(silk,2391,230,z,3,44,9);box(silk,2391,230,z,3,9,34);
+   }
+   // Frame the passage beneath the wall walk, leaving the sight line open.
+   for(const z of [-1396,-1890]){
+    const x=z===-1396?1100:949;
+    const h=z===-1396?157:178;
+    box(iron,x,h/2,z,53,h,49);
+    for(const y of [12,h-16])box(band,x,y,z,74,21,63);
+    box(honey,x,h-31,z,57,6,54);
+   }
+  }
   if(k.pen){
    const {x,w}=k.pen;
    box(iron,x,20,-1351,w-4,44,195);

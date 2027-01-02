@@ -8,7 +8,7 @@ const G={keep:{clock:0,elapsed:0,away:0,waves:0,trialSpawned:false},enemies:[]},
 const a={G,state,host:true,spawn(){const e={hp:1,dead:false};G.enemies.push(e);spawned++;return e;},complete(){},toast(){toasts++;},players:[{x:0,z:-2150,hp:10}]};
 for(let i=0;i<200;i++)K.tick(a,.016);assert.equal(spawned,3);a.players[0].z=0;for(let i=0;i<1500;i++)K.tick(a,.016);assert.equal(toasts,2,'one wave announcement and only one retreat notice');assert.equal(G.keep.elapsed,0);assert.equal(G.keep.waves,0);
 const before=spawned;K.tick({...a,host:false},10);assert.equal(spawned,before,'guest never spawns defenders');
-console.log('Broken Walls content passed: 10 voiced graph nodes, independent chamber route, key route without Felix, guarded progression, once-only challenge, finite retreat notice and host-only spawns.');
+console.log('Broken Walls content passed: all dialogue nodes, independent chamber route, key route without Felix, guarded progression, once-only challenge, finite retreat notice and host-only spawns.');
 
 // Ask who is behind the wall or go straight to work. Both paths should
 // accept the rescue once and retain every existing route to the breach.
@@ -45,3 +45,39 @@ for(const ask of [true,false])for(const path of ['arrow','inside','battered']){
  assert(!state.flags['rk.felix.quest']);
 }
 console.log('Grant: both replies, all three breaches, crossing and both dungeon entrances passed.');
+
+// Felix can be met before starting the rescue or after finding the tools,
+// including a restored visit when the other player already opened the gate.
+for(const early of [false,true])for(const wall of [false,true]){
+ let state=S.create(),serial=0;
+ const send=(type,data={})=>{
+  const event={type,id:'smith.'+(++serial),...data};
+  const r=S.transact(state,book,event);
+  assert(r.changed,JSON.stringify(event));state=r.state;
+  assert(!S.transact(state,book,event).changed);
+ };
+ const visit=()=>send('open',{npc:'felix'}),close=()=>send('close');
+ const view=()=>S.view(state,book),choose=choice=>send('choose',{line:view().lineId,choice});
+ const world=key=>send('world',{key:'rk.'+key});
+ if(wall)world('wall');
+ if(!early){
+  visit();assert.equal(view().lineId,'rk.felix.first');
+  if(wall){choose('chamber');assert.match(view().text,/beat me/);choose('back');}
+  else choose('help');
+  assert.match(view().text,/green/);choose('high');assert.match(view().text,/blue flags/);
+  choose('back');assert.equal(view().lineId,'rk.felix.plan');close();
+ }
+ world('timing');
+ if(!early){visit();assert.match(view().text,/crate/);assert(!view().choices.some(c=>c.id==='high'));close();}
+ world('tools');state=S.restore(JSON.parse(JSON.stringify(state)));
+ visit();assert.match(view().text,/bent tip/);assert.deepEqual(view().choices.map(x=>x.id),['return']);
+ choose('return');assert.equal(view().lineId,'rk.felix.reward');
+ assert.equal(view().text.includes('without me'),wall);
+ assert(state.flags['rk.felix.quest']&&state.flags['rk.felix.returned']&&state.flags['rk.chamber']);
+ assert(!state.flags['rk.help']&&!state.flags['rk.cells']);
+ const earned=JSON.stringify(state.rewards);
+ assert(earned.includes('rk.felix.lockpick'));close();visit();
+ assert.equal(view().lineId,'rk.felix.done');assert(!view().choices.some(c=>c.id==='return'));
+ assert.equal(JSON.stringify(state.rewards),earned);
+}
+console.log('Felix: both chamber states, early find, restored cursor, high walk, hand-in and repeat visits passed.');

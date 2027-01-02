@@ -4983,3 +4983,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-01 · 2.545.0-masons
 - Speak to Grant by the breach bell in Ruined Keep. He shows you the bell and the people waiting at the east ramp. Escort the three masons over the Siege Gallery, past the convoy and around to the inner ward. The arrow-post approach now has room to pass the kitchen stairs. A retreat points you back to the group. All three approaches keep their existing rewards and the shared rescue timer.
+
+## 2027-01-01 · 2.546.0-locksmith
+- In Ruined Keep, speak to Felix east of the breach bell. The locksmith shows you the way under the battlement, the latch and the tools. Ask about the ramp for a look at the healing walk. Use either approach, open the door on green and return his picks for the Lockpick dagger. The old wall route still works. Fixed the blocked passage, the upper approach to the wheel, the fire pot hiding the bow cord and the missing masonry in distant dialogue shots.

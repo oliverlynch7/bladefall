@@ -626,7 +626,7 @@
       "area": 0,
       "name": "Ruined Keep · Broken Walls",
       "title": "A castle of wards and broken buildings",
-      "intent": "Collapse unused gatehouse corners and barracks footprints to define approach/breach/workshop/bell loops. Keep the prisoner escort lane and both gate-opening methods clear.",
+      "intent": "Collapse unused gatehouse corners and barracks footprints to define approach/breach/workshop/bell loops. Keep the prisoner escort lane and both gate-opening methods clear. Keep the low arch from Felix clear. Take the direct yard or the east wall healing walk, then use the single workshop latch.",
       "blocks": [
         {
           "name": "Collapsed west gatehouse",
@@ -750,6 +750,22 @@
             [
               1840,
               -650
+            ],
+            [
+              1840,
+              -1380
+            ],
+            [
+              2460,
+              -1380
+            ],
+            [
+              2460,
+              -2570
+            ],
+            [
+              1840,
+              -2570
             ],
             [
               1840,

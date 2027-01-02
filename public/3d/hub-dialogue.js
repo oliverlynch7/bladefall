@@ -280,7 +280,7 @@
  // approach side of each wall. A manual camera move cancels the shot.
  function showBreach(g,s,eye,aim){
   const f=g.storyState?.flags,part=s.lineId;
-  if(!f||!g.keep||g.area!==0||f['rk.breach.start']||!f['rk.help'])return false;
+  if(!f||!g.keep||g.area!==0)return false;
   const t=(performance.now()-(s.routeAt||s.started))/1000;
   if(t<.72)return false;
   const at=(id,offset,span,from,to)=>{
@@ -292,6 +292,15 @@
    aim[0]=p.x+a[3];aim[1]=p.y+a[4];aim[2]=p.z+a[5];
    s.roadEye={x:eye.x,z:eye.z};return true;
   };
+  if(part==='rk.felix.high'&&!f['rk.workshop']){
+   return at('rk.timing',.72,3.8,[676,421,1114,1031,56,730],[750,358,1046,1021,78,703]);
+  }
+  if(part==='rk.felix.plan'&&!f['rk.tools']){
+   if(f['rk.workshop'])return at('rk.tools',.72,2.8,[-74,171,198,56,47,4],[-50,131,153,49,47,0]);
+   if(t<2.84)return at('rk.timing',.72,2.12,[-650,116,1055,-58,69,1090],[-454,92,1078,60,65,1023]);
+   return at('rk.timing',2.84,2.46,[34,165,310,67,62,4],[-8,124,214,43,65,0]);
+  }
+  if(f['rk.breach.start']||!f['rk.help'])return false;
   if(part==='rk.grant.west'&&!f['rk.arrow']&&!f['rk.gate']){
    if(t<2.65)return at('rk.ram',.72,1.8,[-225,172,279,85,53,-119],[-136,131,187,67,60,-91]);
    return at('rk.inside',2.65,3.4,[-287,128,732,-247,-167,224],[-171,161,343,26,23,0]);

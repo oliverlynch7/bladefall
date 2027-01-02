@@ -26,7 +26,7 @@ function hunt(blocker,dodge){
 assert.equal(hunt(false,false),1);assert.equal(hunt(true,false),0);assert.equal(hunt(false,true),0);
 const archerGuard=actor(-1087,-1790,0,'guard');
 w=scene(3,actor(-1110,-1740),[archerGuard]);w.run(3);assert(archerGuard.stunT>1);assert.equal(w.hits.length,0);
-for(const [i,x,z,y]of [[4,764,-959,160],[5,-1070,-2050,180],[9,-1000,-3470,120]]){
+for(const [i,x,z,y]of [[4,548,-1070,150],[5,-1070,-2050,180],[9,-1000,-3470,120]]){
  const e=actor(x+50,z,y,'guard');w=scene(i,actor(x,z,y),[e]);w.p.swingId++;w.run(1);assert(e.stunT>0);assert(w.s.props[0].spent);
  assert.equal(S.strike(w.g,e,w.p,()=>{}),1.45);assert.equal(S.strike(w.g,e,w.p,()=>{}),1);
 }

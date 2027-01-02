@@ -6,12 +6,12 @@ const paths={
   west:[[0,-1450,0],[-415,-1790,0],[-540,-2010,0],[0,-2130,0],[0,-2540,0],[-620,-2660,0],[0,-3000,0]],
   east:[[0,-1450,0],[650,-1800,0],[640,-2140,0],[732,-2490,0],[370,-2880,0],[0,-3000,0]],
   exit:[[0,-3000,0],[-390,-3210,0],[-320,-3650,0],[0,-3920,0],[0,-4530,0]],
-  wall:[[650,-2480,0],[786,-2780,72],[1030,-2910,110],[1120,-3180,144],[650,-3650,200],[300,-3660,200],[0,-3650,200]],
-  workshop:[[650,-1800,0],[1190,-1550,0],[1610,-2070,0],[1450,-2680,0],[1450,-3000,0],[1190,-3300,60],[1120,-3180,144]],
+  wall:[[650,-2480,0],[786,-2780,72],[1030,-2910,110],[1024,-3180,144],[650,-3650,200],[300,-3660,200],[0,-3650,200]],
+  workshop:[[700,-1750,0],[1210,-1560,0],[1450,-1575,0],[1450,-2375,0],[1450,-2680,0],[1492,-2954,0]],
   bell:[[-650,-1800,0],[-1300,-1900,0],[-1850,-1850,110],[-1850,-1400,220],[-1550,-1400,320],[-1700,-1600,320]],
   oldwall:[[-1850,-1850,110],[-2180,-2300,170],[-2100,-2920,170],[-1750,-3240,80],[-1480,-3500,80]],
   chamber:[[0,-3000,0],[-650,-3080,0],[-1050,-3400,80],[-1480,-3500,80]],
-  battlement:[[700,-1050,150],[1070,-1130,172],[1130,-1640,200],[890,-1970,210],[1110,-2520,164],[1120,-3180,144]],
+  battlement:[[700,-1050,150],[1070,-1130,172],[1130,-1640,200],[890,-1970,210],[1024,-2520,164],[1024,-3180,144]],
   sally:[[-305,-430,0],[-860,-400,0],[-1080,-660,0],[-1210,-1150,0],[-1590,-1230,88],[-1800,-1500,170],[-1850,-1850,110]]
 };
 const ESCORT_HP=90;
@@ -123,6 +123,7 @@ function destination(G){
   const stair=(x,z,y)=>({x,z,y,journeyVia:true,navLabel:'Battlement stairs to the gate wheel'});
   if(p.x>300&&p.x<670&&p.z<=-2400&&p.z> -2700)return stair(712,-2470,33);
   if(p.x>600&&p.z<=-2400&&p.y>=32){
+   if(p.z> -2740&&p.x>960&&p.y>=140)return stair(1024,-2780,160);
    if(p.z> -2740)return stair(786,-2780,72);
    if(p.z> -2850||p.x<965&&p.y<120)return stair(1030,-3045,144);
    if(p.z> -3140)return stair(1030,-3180,160);
@@ -160,7 +161,24 @@ function build(a){const {G,seg,plat,solid,spawn}=a;for(const k of ['segments','o
 G.keep={clock:0,elapsed:0,away:0,waves:0,escortHp:[ESCORT_HP,ESCORT_HP,ESCORT_HP],retryT:0,escortHitT:0,trialSpawned:false,walks:{},paths};G.keepPrisoners=[0,1,2].map(i=>({id:'keep_escape'+i,name:'Freed prisoner',escortIndex:i,x:-340-i*48,z:-1650,y:0,r:18,h:105,hp:ESCORT_HP,maxHp:ESCORT_HP}));
 G.areaName='Ruined Keep · Broken Walls';G.campaignLayout={revision:2195,zone:'keep',area:0};
 for(const [name,x,z,w,d,y]of [['Outer Wall',0,150,900,900,0],['Grant’s Corner',-260,-450,700,450,0],['Arrow Post',700,-1000,530,470,150],['Breach Court',0,-2150,1650,1400,0],['Seized Workshop',1430,-2930,620,660,0],['Old Bell Tower',-1680,-1600,850,900,0],['Bell Lookout',-1700,-1600,260,270,320],['Prison Gate',0,-3710,1100,850,0],['Upper Wheel',650,-3650,480,480,200],['Sealed Chamber',-1480,-3630,860,780,80],['Cell Stairs',0,-4510,780,650,0]]){G.rooms.push({name,x,z,w,d,y,encounter:false,cleared:true,monsters:[]});if(y)plat(x,z,y,w,d,{checkpoint:true});else seg(x,z,w,d);}
-for(const [name,p]of Object.entries(paths)){const out=[];for(let j=1;j<p.length;j++){const u=p[j-1],v=p[j],jump=name==='bell'&&j>=2,n=Math.ceil(Math.max(Math.hypot(v[0]-u[0],v[1]-u[1])/(jump?140:95),Math.abs(v[2]-u[2])/(jump?42:16)));for(let i=0;i<=n;i++){const q=u.map((x,k)=>x+(v[k]-x)*i/n),width=name==='bell'?(jump?90:155):name==='oldwall'?210:330;if(q[2])plat(q[0],q[1],q[2],width,width,{checkpoint:true});else seg(q[0],q[1],width,width);out.push(q);}}G.keep.walks[name]=out;}
+for(const [name,p]of Object.entries(paths)){
+ const out=[];
+ for(let j=1;j<p.length;j++){
+  const u=p[j-1],v=p[j],jump=name==='bell'&&j>=2;
+  const n=Math.ceil(Math.max(Math.hypot(v[0]-u[0],v[1]-u[1])/(jump?140:95),Math.abs(v[2]-u[2])/(jump?42:16)));
+  for(let i=0;i<=n;i++){
+   const q=u.map((x,k)=>x+(v[k]-x)*i/n),width=name==='bell'?(jump?90:155):name==='oldwall'?210:330;
+   if(q[2]){
+    // Separate the raised stones from the yard floor in physics and in
+    // the Keep's surface deduplication. Both routes are playable.
+    const span=name==='battlement'&&q[1]<-1150&&q[1]>-2320;
+    plat(q[0],q[1],q[2],width,width,span?{checkpoint:true,slab:29,bridge:true,prisonLayer:'east-span'}:{checkpoint:true});
+   }else seg(q[0],q[1],width,width);
+   out.push(q);
+  }
+ }
+ G.keep.walks[name]=out;
+}
 // Fortress walls frame broad gaps. The eastern arrow-post wall supports the 150-high post from
 // below; rising through its floor would let actors walk there while falsely blocking their shots.
 for(const [x,z,w,d,h]of [[-530,-900,430,80,240],[530,-900,430,80,138],[-370,-2240,300,85,170],[370,-2240,300,85,170],[-870,-2290,70,550,230],[870,-2290,70,550,210],[-560,-3830,80,430,230],[560,-4010,80,350,220],[-1950,-3650,70,850,250]])solid(x,z,0,w,h,d,'#4c524b');
@@ -168,14 +186,21 @@ const block=(id,x,z,y,w,d,h)=>G.obstacles.push({kind:'col',x,z,y0:y,h:y+h,w,d,in
 for(const [x,z,y]of [[-510,80,0],[530,90,0],[540,-1145,150],[-1740,-1470,320],[860,-3820,200],[-1760,-3780,80]]){G.deco.push({x,z,y0:y,w:60,h:140,d:60,c:'#65665c',theme:'ruins'});}
 for(const [x,z]of [[-570,-1850],[570,-2450],[-160,-3550],[1260,-3150]])solid(x,z,0,90,55,60,'#49392e');
 G.storyNpcs=[{id:'grant',name:'Grant',x:-260,z:-440,y:0},{id:'felix',name:'Felix',x:700,z:-1750,y:0}];
-const o=(key,label,x,z,y=0,kind='lever')=>({key,label,x,z,y,kind});G.storyObjects=[o('rk.arrow','Cut the arrow-post bow cord',730,-1030,150,'bow'),o('rk.gate','Open Grant’s side gate',0,-830,0,'gate'),o('rk.breach','Ring the breach bell',-210,-1850,0,'bell'),o('rk.key','Take the jail key',-320,-3650,0,'key'),o('rk.wheel','Turn the dungeon gate wheel',650,-3650,200,'wheel'),o('rk.timing','Release the latch while the notch is green',1450,-2680,0,'timing'),o('rk.tools','Take Felix’s tools',1500,-3020,0,'tools'),o('rk.wall','Unbar the chamber from the old wall',-1730,-3310,80,'bar'),o('rk.trial','Lift the sealed chamber’s shield',-1440,-3520,80,'shield')];
-for(const [x,z]of [[-300,-1450],[320,-3340],[1350,-2360]])G.healpads.push({x,z,y:0,r:32,charge:1,_acc:0});
+const o=(key,label,x,z,y=0,kind='lever')=>({key,label,x,z,y,kind});G.storyObjects=[o('rk.arrow','Cut the arrow-post bow cord',730,-1030,161,'bow'),o('rk.gate','Open Grant’s side gate',0,-830,0,'gate'),o('rk.breach','Ring the breach bell',-210,-1850,0,'bell'),o('rk.key','Take the jail key',-320,-3650,0,'key'),o('rk.wheel','Turn the dungeon gate wheel',650,-3650,200,'wheel'),{...o('rk.timing','Release the latch while the notch is green',1356,-2700,0,'timing'),range:128},o('rk.tools','Take Felix’s tools',1500,-3020,0,'tools'),o('rk.wall','Unbar the chamber from the old wall',-1730,-3310,80,'bar'),o('rk.trial','Lift the sealed chamber’s shield',-1440,-3520,80,'shield')];
+// Keep the middle of the doorway open, with solid supports that do
+// not block interaction with the mechanism or the picks themselves.
+G.obstacles.push(
+ {kind:'col',x:730,z:-1030,w:90,d:112,y0:161,h:224,invisible:true,interactionKey:'rk.arrow'},
+ {kind:'col',x:1356,z:-2700,w:76,d:48,h:82,invisible:true,interactionKey:'rk.timing'},
+ {kind:'col',x:1500,z:-3020,w:68,d:52,h:51,invisible:true,interactionKey:'rk.tools',keepBlock:'toolCrate'}
+);
+for(const [x,z,y]of [[-300,-1450,0],[320,-3340,0],[2270,-1975,140]])G.healpads.push({x,z,y,r:32,charge:1,_acc:0});
 for(const [type,x,z,y,group]of [['caster',660,-980,150,'arrow'],['grunt',850,-950,150,'arrow'],['grunt',-340,-3580,0,'post'],['caster',-520,-3770,0,'post'],['grunt',1250,-2190,0,'workshop'],['grunt',-1350,-1850,0,'tower'],['bones',-2120,-2630,170,'wall']]){const e=spawn(type,x,z,false);e.y=y;e.keepGuard=group;}
 // Match the existing decorative towers; their narrow footprints stay off the authored paths.
 for(const [x,z,y]of towers)G.obstacles.push({kind:'col',x,z,y0:y,w:112,d:112,h:y+268,invisible:true,keepTower:true});
-G.bounds={minX:-2440,maxX:1850,minZ:-4900,maxZ:680};G.progressEnd=-4800;G.startPos={x:0,z:450};G.lastSafe={x:0,z:450,y:0};G.portalPos={x:0,z:-4630,y:0};G.goalPos={...G.portalPos};Object.assign(G.p,{x:0,z:450,y:0,vy:0});
+G.bounds={minX:-2440,maxX:2460,minZ:-4900,maxZ:680};G.progressEnd=-4800;G.startPos={x:0,z:450};G.lastSafe={x:0,z:450,y:0};G.portalPos={x:0,z:-4630,y:0};G.goalPos={...G.portalPos};Object.assign(G.p,{x:0,z:450,y:0,vy:0});
 }
-function sync(a){const {G,state:s,openWay}=a,f=s.flags,k=G.keep;if(!k)return;k.flank=f['rk.battered']?1:-1;const opened={gate:f['rk.gate'],cells:f['rk.cells'],workshop:f['rk.workshop'],chamber:f['rk.chamber']};G.obstacles=G.obstacles.filter(o=>!o.keepBlock||!opened[o.keepBlock]);if(f['rk.gate'])Object.assign(G.storyNpcs.find(n=>n.id==='grant'),{x:-180,z:f['rk.breach.done']?-3100:-1760,y:0});if(ready(s)){G.qs['rk.keep']=1;openWay();}}
+function sync(a){const {G,state:s,openWay}=a,f=s.flags,k=G.keep;if(!k)return;k.flank=f['rk.battered']?1:-1;const opened={gate:f['rk.gate'],cells:f['rk.cells'],workshop:f['rk.workshop'],chamber:f['rk.chamber'],toolCrate:f['rk.tools']};G.obstacles=G.obstacles.filter(o=>!o.keepBlock||!opened[o.keepBlock]);if(f['rk.gate'])Object.assign(G.storyNpcs.find(n=>n.id==='grant'),{x:-180,z:f['rk.breach.done']?-3100:-1760,y:0});if(ready(s)){G.qs['rk.keep']=1;openWay();}}
 function tick(a,dt){const {G,state:s,host,spawn,complete,toast,players}=a,k=G.keep;if(!k)return;k.clock+=dt;if(!host){if(k.remote){k.remote.clock=k.clock;k.remote.trialWarn=Math.max(0,(k.remote.trialWarn||0)-dt);}return;}const f=s.flags;
 k.escortHp ||= [ESCORT_HP,ESCORT_HP,ESCORT_HP];k.escortHitT=Math.max(0,(k.escortHitT||0)-dt);
 if(f['rk.breach.start']&&!f['rk.breach.done']){

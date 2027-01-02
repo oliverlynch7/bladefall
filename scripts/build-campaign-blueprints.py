@@ -49,7 +49,7 @@ dict(title='Ruined Keep · Broken Walls',module='broken-walls.js',main=['arrival
  idea='A real fortress: outer court, breach court and inner ward inside stepped curtain walls. The optional workshop and battlements have identifiable entrances.',
  steps=[('grant','Find Grant','Meet him in the outer court. Use the east stairs, push the ram or climb past the hearth to the west winch.'),('rk.arrow','Silence the arrow post','Use the east climb; the retaining wall stops a ground-level shortcut.'),('rk.gate','Open the side gate','Return to the court and release Grant.'),('rk.breach','Hold the breach','Escort the masons down the east pen ramp, over the gallery and around the broken wall to shelter. See masons-crossing.svg.'),('rk.key','Enter the prison','Take the guard key or climb the battlement to its wheel.'),('exit','Descend to the cells','The cell stair sits inside the inner ward.')],
  branches=[('rk.wheel','Battlement alternative','An upper loop rejoins at the dungeon gate.'),('rk.tools','Seized workshop','Enter through the workshop door and recover tools inside a real room.'),('rk.wall','Old wall and sealed chamber','Climb the bell route, follow the old wall and unbar the chamber from the far side.')],
- protect='Keep the western kitchen entrance and both flights clear. Cross the court between Grant and the eastern climb. Side walls must meet the quest gates. The workshop has one purposeful entrance. Preserve the bell climb and upper wheel as real elevation choices.',
+ protect='Keep the western kitchen entrance and both flights clear. Cross the court between Grant and the eastern climb. Side walls must meet the quest gates. The workshop keeps one locked door. Pass under the battlement and choose the yard or the high healing walk. See locksmith-walk.svg. Preserve the bell climb and upper wheel as real elevation choices.',
  review='Broken Walls finishing pass verified: full-scale courts retain both prison routes and optional climbs. Bell moved beside the escape lane; six towers have collision, with the breach pair moved clear of the battlement stairs. Joined paving, six signs, visible mechanisms and exact latch timing guide the journey. Physical traversal, live prisoner damage/retry, local host/guest progression and a genuine previous-version save passed. Human pacing and new-player comprehension remain untested.'),
 dict(title='Ruined Keep · The Dungeons',module='prison-dungeons.js',main=['entry','west','hidden','ringWest','ringEast','exit'],
  idea='A cell block, hidden holding room, lift shaft, upper refuge and lower service works. Floor layers matter more than the overhead silhouette.',
@@ -1076,7 +1076,40 @@ def breach_plan():
     (OUT/'masons-crossing.svg').write_text(''.join(out),encoding='utf8')
 
 
+def east_walk_plan():
+    out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1110" font-family="system-ui" fill="#f6efd8"><rect width="1440" height="1110" fill="#10242c"/>',
+         '<text x="43" y="53" font-size="32">Ruined Keep  /  The locksmith’s walk</text>',
+         '<text x="44" y="92" font-size="18" fill="#a8c3c7">North is up   •   250 units per square   •   Open the side gate before crossing from the court</text>',
+         '<g transform="translate(-45 1250) scale(.337)">',
+         '<path fill="none" stroke="#344850" stroke-width="3" d="'+''.join(f'M{x} -3320v2820' for x in range(500,2501,250))+''.join(f'M400 {z}h2100' for z in range(-3250,-499,250))+'"/>']
+    def line(path,color,w=21):
+        out.append(f'<polyline points="{" ".join(str(x)+","+str(z) for x,z in path)}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
+    line([(1840,-610),(1840,-1380),(2460,-1380),(2460,-2570),(1840,-2570),(1840,-3320),(1210,-3320)],'#647573',62)
+    line([(1297,-2605),(1090,-2605),(1090,-3320),(1770,-3320),(1770,-2605),(1603,-2605)],'#647573',48)
+    line([(450,-930),(1830,-930)],'#647573',50)
+    line([(700,-1050),(1070,-1130),(1130,-1640),(890,-1970),(1024,-2520),(1024,-3180),(820,-3520)],'#996f54',159)
+    line([(870,-2015),(870,-2565)],'#647573',70)
+    line([(1510,-1575),(2270,-1575),(2270,-2375),(1510,-2375)],'#435d65',294)
+    line([(440,-1700),(700,-1750),(1210,-1560),(1450,-1575),(1450,-2350),(1450,-2680),(1450,-2920),(1492,-2954)],'#85d8da')
+    line([(1450,-1575),(2270,-1575),(2270,-2375),(1450,-2375)],'#ffc269')
+    line([(1100,-2770),(1760,-2770)],'#f17865',29)
+    line([(790,-665),(850,-800),(730,-1030)],'#dca885')
+    marks=[(730,-1030,'Bow cord • enter from below'),(700,-1750,'Felix • return tools here'),(1060,-1620,'Under the high walk • ground level'),(1450,-1575,'Split • straight to yard or uphill'),(2270,-1975,'East walk • healing pad at +140'),(1450,-2375,'Return ramp • yard level'),(1356,-2700,'Latch • release on green'),(1500,-3020,'Tools • one locked entrance')]
+    for i,(x,z,label) in enumerate(marks,1):
+        out.append(f'<circle cx="{x}" cy="{z}" r="43" fill="#fff0bf"/><text x="{x}" y="{z+19}" font-size="56" fill="#14242d" text-anchor="middle">{i}</text>')
+    out.append('</g><g transform="translate(857 175)" font-size="21"><text fill="#ffce85">THE EASTERN WALL</text>')
+    for i,(_,_,label) in enumerate(marks,1):
+        out.append(f'<text y="{i*68}">{i:02}    {label}</text>')
+    for i,(color,label) in enumerate([('#85d8da','Yard and return to Felix'),('#ffc269','Eastern detour and descent'),('#dca885','Battlement above the passage'),('#f17865','Workshop barrier')]):
+        out.append(f'<text y="{650+i*50}" fill="{color}">{label}</text>')
+    out.append('</g></svg>')
+    (OUT/'locksmith-walk.svg').write_text(''.join(out),encoding='utf8')
+
+
 if __name__ == '__main__':
+    east_walk_plan()
+    if sys.argv[1:2]==['--east-walk']:
+        sys.exit(0)
     if sys.argv[1:2]==['--breach']:
         breach_plan()
         sys.exit(0)

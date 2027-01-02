@@ -41,6 +41,21 @@ function install(g){
   flight(profile,0,-727,0,141);
   floor(-574,-914,333,468,124,profile);
   flight(profile,2,-378,8,130);
+  if(g.keep){
+   // The two sloping decks and their flat lookout share one x profile.
+   // Keep the alley on the inside of the bank clear in both directions.
+   const profile=[[2425,140],[2090,140],[1510,0]];
+   k.east={profile,ramps:[-1575,-2375]};
+   for(const z of k.east.ramps){
+    for(let j=0;j<20;j++){
+     const x=1510+29*(j+.5),h=7*(j+.5);
+     g.obstacles.push({kind:'plat',x,z,h,w:29,d:320,y0:-15,eastDeck:true,across:true,deckProfile:profile,invisible:true,sortie:true});
+    }
+   }
+   g.obstacles.push({kind:'plat',x:2257.5,z:-1975,h:140,w:335,d:1120,y0:-15,invisible:true,sortie:true,eastDeck:true,across:true,deckProfile:profile});
+   cover(1948,-1975,0,300,480,140);
+   cover(2090,-1975,140,14,474,44);
+  }
   if(g.keep)for(const ramp of root.BFBrokenWalls.ramps){
    const {profile,x,w}=ramp;
    for(let j=1;j<profile.length;j++){

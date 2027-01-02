@@ -40,7 +40,36 @@
     "felix": {
       "name": "Felix",
       "role": "Nervous locksmith with steady hands",
-      "start": "rk.felix.first"
+      "start": "rk.felix.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "rk.felix.returned",
+              "is": true
+            }
+          ],
+          "node": "rk.felix.done"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.tools",
+              "is": true
+            }
+          ],
+          "node": "rk.felix.plan"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.felix.quest",
+              "is": true
+            }
+          ],
+          "node": "rk.felix.plan"
+        }
+      ]
     }
   },
   "nodes": {
@@ -352,11 +381,11 @@
       ]
     },
     "rk.felix.first": {
-      "text": "Recover my tools from the east workshop. I'll open the west chamber and give you a dagger.",
+      "text": "I'm a locksmith. Guess where the Legion locked up my picks? In the east workshop.",
       "choices": [
         {
           "id": "help",
-          "text": "I'll get your tools.",
+          "text": "I'll get them. What's the trick?",
           "next": "rk.felix.plan",
           "effects": [
             {
@@ -369,7 +398,7 @@
               "id": "rk.tools",
               "region": "keep",
               "title": "Felix’s tools",
-              "text": "The seized workshop is east of the breach. Release its latch when the moving notch is green, collect the tools, and return them to Felix. He offers a rare Lockpick dagger and a chamber shortcut."
+              "text": "Pass under the east wall. Follow the yard or take the high walk past the healing pad. Release the latch on green and bring the picks back to Felix for the Lockpick dagger."
             }
           ],
           "category": "side",
@@ -378,7 +407,7 @@
         },
         {
           "id": "chamber",
-          "text": "What is in the chamber?",
+          "text": "What can you open for me?",
           "next": "rk.felix.chamber",
           "category": "lore",
           "retired": false,
@@ -389,20 +418,39 @@
         "speaker": "felix",
         "scene": "An optional trade, not a required rescue",
         "order": 6,
-        "emotion": "Male. Nervous quick start, but clear technical directions. A little embarrassed by his own joke.",
+        "emotion": "Embarrassed. A quick, dry laugh at his own expense.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. An optional trade, not a required rescue",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.workshop",
+              "is": true
+            }
+          ],
+          "text": "That was my lock you opened. Did you see a set of picks inside?"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.chamber",
+              "is": true
+            }
+          ],
+          "text": "You got into the west chamber? Then you might get my picks out of the east workshop, too."
+        }
+      ]
     },
     "rk.felix.plan": {
-      "topicMenu": true,
-      "text": "Watch the latch's notch. Press when it turns green.",
+      "text": "Go under the wall to the east. At the workshop door, release the latch when the notch turns green.",
       "choices": [
         {
           "id": "return",
           "turnIn": true,
-          "text": "Here are your tools.",
+          "text": "Here. All yours.",
           "next": "rk.felix.reward",
           "effects": [
             {
@@ -426,7 +474,12 @@
               "id": "rk.chamber",
               "region": "keep",
               "title": "The west chamber is open",
-              "text": "Felix opened the lower entrance. A shield rests inside. Look around before lifting it; the chamber guards are still there."
+              "text": "The lower entrance to the west chamber is open. The old wall leads to the same room."
+            },
+            {
+              "type": "flag",
+              "id": "rk.felix.quest",
+              "value": true
             }
           ],
           "when": [
@@ -445,54 +498,130 @@
         },
         {
           "id": "chamber",
-          "text": "Tell me about that chamber.",
+          "text": "What can you open for me?",
           "next": "rk.felix.chamber",
           "category": "lore",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "rk.felix.returned",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "high",
+          "text": "Where does that ramp go?",
+          "next": "rk.felix.high",
+          "when": [
+            {
+              "flag": "rk.workshop",
+              "is": false
+            }
+          ],
+          "category": "lore",
+          "priority": 2
         }
       ],
       "voice": {
         "speaker": "felix",
         "scene": "Workshop timing clue",
         "order": 7,
-        "emotion": "A small defeated laugh about the chair. Keep the timing clue clear.",
+        "emotion": "A craftsman explaining a familiar mechanism. Slow down at the last step.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Workshop timing clue",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.felix.returned",
+              "is": true
+            }
+          ],
+          "text": "I've got my picks. You've got the Lockpick. Fair trade."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.tools",
+              "is": true
+            }
+          ],
+          "text": "That little brass pick with the bent tip. That's mine!"
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.workshop",
+              "is": true
+            }
+          ],
+          "text": "The door's open. My picks are on a crate just inside."
+        }
+      ]
     },
     "rk.felix.chamber": {
-      "text": "The west chamber holds a shield and armed figures. The broken western wall may offer another entrance.",
+      "text": "The west chamber. Bring back my picks and I'll get you in. There's a shield inside, if you can get past its guards.",
       "choices": [
         {
           "id": "back",
-          "text": "About your tools...",
+          "text": "I'll find your picks.",
           "next": "rk.felix.plan",
           "effects": [
             {
               "type": "flag",
               "id": "rk.felix.quest",
               "value": true
+            },
+            {
+              "type": "note",
+              "id": "rk.tools",
+              "region": "keep",
+              "title": "Felix’s tools",
+              "text": "Pass under the east wall. Follow the yard or take the high walk past the healing pad. Release the latch on green and bring the picks back to Felix for the Lockpick dagger."
             }
           ],
           "category": "side",
           "retired": false,
-          "priority": 0
+          "priority": 0,
+          "repeatable": true
         }
       ],
       "voice": {
         "speaker": "felix",
         "scene": "Hints at a separate route without solving it",
         "order": 8,
-        "emotion": "Uneasy honesty, not a sales pitch. He does not know where the shard is.",
+        "emotion": "Proud of his trade, then wary at the mention of the guards.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Hints at a separate route without solving it",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.trial.done",
+              "is": true
+            }
+          ],
+          "text": "You beat the guards in the west chamber? I'd have run. I owe you a dagger if you find my picks."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.chamber",
+              "is": true
+            }
+          ],
+          "text": "You beat me to the west chamber. I can still trade you my dagger for those picks."
+        }
+      ]
     },
     "rk.felix.reward": {
-      "text": "Tools returned. The west chamber is open. Take this dagger—the Lockpick.",
+      "text": "The west chamber's open. Take my dagger, too. I call it the Lockpick.",
       "choices": [
         {
           "id": "thanks",
@@ -507,14 +636,34 @@
         "speaker": "felix",
         "scene": "Tools returned; reward and shortcut",
         "order": 9,
-        "emotion": "Visible relief, pride in his work. Let the joke land lightly.",
+        "emotion": "A little flourish on the nickname, relieved to have his tools.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Tools returned; reward and shortcut",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "event.rk.wall",
+              "is": true
+            }
+          ],
+          "text": "You opened the west chamber without me. Here, take my dagger anyway. I call it the Lockpick."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.trial.start",
+              "is": true
+            }
+          ],
+          "text": "You found the chamber yourself. Here, take my dagger. I call it the Lockpick."
+        }
+      ]
     },
     "rk.felix.done": {
-      "text": "Watch the chamber's guards. Give yourself room if they wake.",
+      "text": "Mind the guards if you lift that shield in the west chamber.",
       "choices": [
         {
           "id": "back",
@@ -529,11 +678,40 @@
         "speaker": "felix",
         "scene": "Brief follow-up after reward",
         "order": 10,
-        "emotion": "Calmer now, sincerely concerned.",
+        "emotion": "Quiet caution.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Brief follow-up after reward",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "rk.trial.done",
+              "is": true
+            }
+          ],
+          "text": "You cleared the chamber. I might just sleep tonight."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.trial.start",
+              "is": true
+            }
+          ],
+          "text": "Give those guards room. You've got the dagger if they corner you."
+        },
+        {
+          "when": [
+            {
+              "flag": "rk.breach.done",
+              "is": true
+            }
+          ],
+          "text": "The masons are safe. Grant's by the prison now. Ask him how to get down to the cells."
+        }
+      ]
     },
     "rk.grant.west": {
       "text": "Nell has a ram right here. Or take the stairs past the kitchen fires out west. Cut the winch at the top.",
@@ -545,6 +723,28 @@
         "emotion": "Quiet and practical. Point out the two alternatives.",
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Ruined Keep, Broken Walls. The Legion holds people here before transport. Grant and Felix do not know the player is Bladeborn. Preparing a thirty-second escape",
+        "status": "script-revised"
+      }
+    },
+    "rk.felix.high": {
+      "text": "Up to the blue flags. There's a healing pad between them. Take the far ramp down to the workshop.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "And the latch?",
+          "next": "rk.felix.plan",
+          "category": "lore",
+          "priority": 0,
+          "repeatable": true
+        }
+      ],
+      "voice": {
+        "speaker": "felix",
+        "scene": "A safer approach",
+        "order": 12,
+        "emotion": "A reassuring shortcut to safety.",
+        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "context": "Point out the existing upper walk and the way back down to the workshop.",
         "status": "script-revised"
       }
     }

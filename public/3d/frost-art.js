@@ -1,3 +1,5 @@
+import {buildUpperLift} from './transit3d.js?v=2550';
+import {workshop} from './bellbridge-art.js?v=2458';
 import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
@@ -127,11 +129,13 @@ export function buildFrost(scene,w){
   const sun=new THREE.DirectionalLight('#d3edff',1.8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-740,right:740,top:740,bottom:-740,near:1,far:2600});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=1.4;sun.shadow.bias=-.0002;root.add(sun,sun.target);
   const lights=[0,1,2].map(()=>{const l=new THREE.PointLight('#5bc8ff',800,210,1.6);root.add(l);return l});
   const counts={frostArt:true,artObstacles:true,floorTiles:floors,totalTriangles:triangles,instances,chunks:groups.size,visibleTriangles:0,visibleDrawCalls:0};
-  active={root,groups,obstacles,walls,sun,counts,fade,glows,lights,snowCover};window.__FROST_ART_ACTIVE=true;
-  root.userData.dispose=()=>{scene.fog=oldFog;sun.shadow.map?.dispose();if(active?.root===root)active=null;window.__FROST_ART_ACTIVE=false;};return {group:root,counts};
+  const owned=[],station=outdoor&&window.BFTransit?.landing?buildUpperLift(root,workshop,owned):null;
+  active={station,root,groups,obstacles,walls,sun,counts,fade,glows,lights,snowCover};window.__FROST_ART_ACTIVE=true;
+  root.userData.dispose=()=>{for(const item of owned)item.dispose?.();scene.fog=oldFog;sun.shadow.map?.dispose();if(active?.root===root)active=null;window.__FROST_ART_ACTIVE=false;};return {group:root,counts};
 }
 export function updateFrost(w){
   if(!active||!w.p)return;const a=active,p=w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
+  a.station?.(p,w.eye);
   if(a.snowCover){const released=!!w.storyState?.flags?.['ff.reflect.open'],at=w.peaks?.corniceReleaseAt,slide=released?(at===undefined?1:Math.max(0,Math.min(1,((w.peaksTime??w.time??0)-at)/.9))):0;
     a.snowCover.visible=slide<1&&!window.BFSnowbound.snowBlocksView(w);a.snowCover.position.set(-260+slide*205,795-slide*128,-5245+slide*25);
   }

@@ -4998,3 +4998,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-02 · 2.549.0-release-hall
 - Watch the Fallen collapse and the four prisoners leave by the shelter you chose. When you finish collecting loot, take the exit to walk back along Shield Causeway with the people you saved. The Stylist stays with the group on her first rescue. The three masons join them if you got them through the breach. See their work at the north lift and where to go to find Ellis.
 - Space or Escape skips the scenes. Movement ends the look at the lift. Reduced motion leaves you in control. Save format and rewards are unchanged.
+
+## 2027-01-02 · 2.550.0-high-lift
+- Board the north lift in Bellbridge. The car slows, the rail drops and the equipped hero steps into Snowbound Peaks through the same upper station. The walk blends into the current camera. Use Space to skip, or Escape during the climb to stay in town. Reduced motion bypasses the ride and walk.
+- The opening explains why to find Heath. Nell identifies a separate hidden cache. The bridge introduces the upper routes before the avalanche, after the first directions have cleared.

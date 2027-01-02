@@ -71,16 +71,30 @@
    const dz=east?-2880+1280*u:-4040;
    return {x,y:5,z,yaw:Math.atan2(dx,dz),u};
   }
-  if(id===3)return {x:-463,z:-1808-1740*u,y:76+1500*u,yaw:Math.PI};
+  if(id===3){
+   // Ease to a complete stop before the front rail drops.
+   const d=smooth(t/.855);
+   return {x:-463,z:-1808-1740*d,y:76+1500*d,yaw:Math.PI,gate:smooth((t-.855)/.055)};
+  }
   if(id===4)return {x:0,z:-1828-(inbound?1340*(1-u):5640*u),y:116,yaw:inbound?0:Math.PI};
  }
  // Only the gate journey can queue this shot. Walk the rendered hero on
  // the level's existing approach. Keep the saved spawn and physics untouched.
  const entrances={
   1:{field:'cliffs',title:'Hollow Canyon',location:'Cliff Refuge',time:2.85},
-  2:{field:'keep',title:'Ruined Keep',location:'Broken Walls',time:2.7}
+  2:{field:'keep',title:'Ruined Keep',location:'Broken Walls',time:2.7},
+  3:{field:'peaks',title:'Frostfell',location:'Snowbound Peaks',time:3.55}
  };
+ // Mount the upper station over the narrow southern lip of Mountain Foot.
+ const landing={x:-120,y:6,z:693};
  function approach(p,t,id){
+  if(id===3){
+   // Straight through the pulleys, then arc around the boulder at (-100,320).
+   // Use the resolved spawn, which can differ from startPos after contouring.
+   const u=clamp((t-.41)/.44),dx=p.x-landing.x,dz=landing.z-p.z;
+   return {x:landing.x+dx*smooth(u),y:landing.y*(1-smooth((t-.49)/.15))+(p.y||0),
+    z:landing.z-dz*t,yaw:Math.PI-Math.atan2(dx*6*u*(1-u)/.44,dz)};
+  }
   if(id===2){
    // The tiled road runs between the two shield towers into the outer court.
    return {x:p.x,z:p.z+126*(1-t),y:p.y||0,yaw:Math.PI};
@@ -107,8 +121,12 @@
  function arrivalView(r,view,projection){
   const {x,z}=r.pos,u=smooth(r.t),v=r.firstPerson?0:smooth((r.t-.49)/.51);
   const keep=r.id===2;
-  const from=keep?[x+119-176*u,93+126*u,z+196]:[x-198+226*u,105+119*u,z+204-51*u];
-  const look=keep?[x-32-17*u,44,z-32+11*u]:[x+16-69*u,47,z-16-123*u];
+  const hill=r.id===3;
+  // From the path, watch the rider leave the car. Cut on the turn to follow
+  // her up the trail, then blend to the real view below.
+  const front=hill&&r.t<.44;
+  const from=hill?(front?[-106+u*156,91+u*19,z-239]:[x+51-68*u,129+85*u,z+179]):keep?[x+119-176*u,93+126*u,z+196]:[x-198+226*u,105+119*u,z+204-51*u];
+  const look=hill?(front?[x,54,z+12]:[x+35,49,z-64]):keep?[x-32-17*u,44,z-32+11*u]:[x+16-69*u,47,z-16-123*u];
   let fov=54;
   // Match the current live camera (including zoom, pitch and obstruction)
   // at handoff. The third row of the view matrix points back at the eye.
@@ -165,7 +183,7 @@
    return {from:[x+lean*169,y+127+lean*32,z+d*(193-lean*82)],look:[x-lean*60,y+58,z-d*42],fov:portrait?60:53};
   }
   if(r.id===3){
-   const sweep=r.reduce?0:smooth((r.t-.32)/.19)*(1-smooth((r.t-.68)/.25));
+   const sweep=r.reduce?0:smooth((r.t-.25)/.22)*(1-smooth((r.t-.61)/.23));
    const lift=r.inbound?-228:228;
    return {from:[x+365*sweep,y+89+sweep*99,z+lift*(1-sweep*.775)],look:[x-48*sweep,y+66,z-lift*.14],fov:portrait?58:51};
   }
@@ -265,6 +283,6 @@
  function watch(g,active){
   if(rally&&(rally.g!==g||!active))dismiss();
  }
- const api={queueArrival,enterArrival,roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
+ const api={landing,queueArrival,enterArrival,roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
  if(typeof module==='object')module.exports=api;else root.BFTransit=api;
 })(globalThis);

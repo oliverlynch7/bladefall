@@ -389,6 +389,7 @@ export function buildDistrict(root,g,w,route,key,sky,seed){
   }[key]||[dark,trim,plants?green:dark,plants?'#a4ae43':trim]).map(v=>new T.Color(v));
   const tip=new T.Color(bloom);
   for(const [a,b,h] of spots){
+   if(g.peaks&&window.BFSnowbound?.onDeck(a,b))continue;
    if(low&&rnd()<.65||xyz.length>225000)continue;
    if(route?.steps.some(o=>Math.abs(o.h-h)<22&&Math.abs(o.x-a)<o.w/2+25&&Math.abs(o.z-b)<o.d/2+25))continue;
    const scale=(.6+rnd()*.75)*(stalks?1:key==='ice'?.83:.44);

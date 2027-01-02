@@ -70,3 +70,28 @@ assert.equal(peaks.underAnchor({x:-185,z:-5200,y:965}),false,'keep the anchor vi
 assert.equal(peaks.underAnchor({x:65,z:-5190,y:885}),false,'keep the anchor visible during the jumps');
 assert.equal(peaks.underAnchor(),false,'preview can render without a player');
 console.log('Snowbound slopes, sightlines and guidance passed.');
+
+// Keep the directions at the lift distinct from warnings on the upper ridge.
+{
+ const s={flags:{}};
+ assert.match(peaks.quest(s,{y:0,z:350}),/Heath/);
+ assert.doesNotMatch(peaks.quest(s,{y:0,z:350}),/coil/);
+ assert.match(peaks.quest(s,{y:380,z:-2000}),/coil/);
+ s.flags['ff.trail']=true;
+ assert.match(peaks.quest(s,{y:130,z:-640}),/coil/);
+ const ctx={};
+ vm.runInNewContext(fs.readFileSync('public/3d/expeditions.js','utf8'),ctx);
+ const messages=[],scene=[],slide={phase:'quiet',time:0};
+ const h={time:2,enemies:scene,peaks:{},p:{x:-20,y:0,z:350},expedition:{scene,at:0,story:['The white wall'],slide}};
+ const tick=()=>ctx.BFExpedition.tick(h,1/60,{notice:title=>messages.push(title)});
+ tick();assert(!messages.length);
+ Object.assign(h.p,{x:0,z:-2460,y:380});tick();tick();
+ assert.deepEqual(messages,['The white wall']);
+ Object.assign(h.p,{x:960,z:-2750,y:470});tick();
+ assert.equal(slide.phase,'warning');assert.equal(messages.at(-1),'Avalanche');
+ h.time+=2.6;tick();assert.equal(slide.phase,'running');
+}
+console.log('Frostfell guidance follows the trail, bridge and avalanche.');
+
+assert(peaks.onDeck(-61,-2497));
+assert(!peaks.onDeck(310,93));

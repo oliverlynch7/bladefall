@@ -9,7 +9,7 @@ const maps=[
  ['The hanging pens','Read the orders above the gate or take the rooftops around Ward.'],
  ['Siege of the ward','Reach Grant. The arrow tower overlooks the breach.'],
  ['The drowned cells','The prisoners are missing. Check the empty cells on the left at the bottom of the stairs.'],
- ['The white wall','Watch for rolling snow on the exposed switchback. The western ledge offers shelter.'],
+ ['The white wall','Avalanches hit the east slope. The west trail through camp goes around them.'],
  ['Under the mountain','Follow the blue seam into the laboratory. The lower passage circles behind it.'],
  ['The iron river','Free the workers to start the overhead freight line.'],
  ['The last shift','Choose your way into the works. Look for the pressure stacks above the cooling floor.'],
@@ -340,7 +340,13 @@ function interact(g,api){
 function tick(g,dt,api){
  if(!valid(g))return;
  const r=g.expedition,p=g.p;
- if(!r.announced&&g.time-r.at>.85&&(!g.rescue||g.rescue.escaped)){r.announced=true;api.notice(...r.story,r)}
+ // From the lower station there is no view of the avalanche run.
+ // Introduce it at the bridge, before the upper trail splits. A save
+ // already at the slide needs only the actual avalanche warning.
+ if(!r.announced&&g.time-r.at>.85&&(!g.rescue||g.rescue.escaped)&&(!g.peaks||p.z< -2400)){
+  r.announced=true;
+  if(!g.peaks||p.z> -2700&&p.x<200)api.notice(...r.story,r);
+ }
  const v=r.slide;if(!v)return;
  if(v.phase==='quiet'){
   if(Math.hypot(p.x-1020,p.z+3260)<640&&p.y>390&&g.time>v.time){

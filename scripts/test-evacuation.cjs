@@ -195,3 +195,43 @@ console.log('Shield Causeway: outer court, cancel, skip, still and wrong-room gu
  assert.equal(h.keepParty({},first).length,0);
 }
 console.log('Keep release, replay cast, spacing, gate handoff and lift shot passed.');
+
+// Frostfell. The cabin must be stationary before the exit rail descends.
+// The upper view uses the actual clipped Mountain Foot shoreline.
+{
+ const top=trip.point(3,1);
+ assert.equal(top.gate,1);
+ for(let i=0;i<=100;i++){
+  const out=trip.point(3,i/100),back=trip.point(3,1-i/100,true);
+  assert(Math.abs(out.z-back.z)<.001&&Math.abs(out.y-back.y)<.001);
+  if(out.gate>0)assert.equal(out.z,top.z);
+ }
+ const foot=Object.freeze({x:-20,y:0,z:350});
+ const peaks={zone:3,area:0,peaks:{},p:foot};
+ for(const other of [{area:-1},{area:1},{peaks:null},{hub:true},{p:{dead:true}}]){
+  const g={...peaks,...other};trip.queueArrival(g);assert(!g.transit);
+ }
+ for(const action of ['play','cancel','skip','still','fps']){
+  const g={...peaks},before=resumes;
+  globalThis.__BF3.meta.camMode=action==='fps'?'fps':'far';
+  trip.queueArrival(g);
+  assert.equal(trip.enterArrival(g,action==='still',resume),action!=='still');
+  const r=trip.current;
+  if(r)assert.equal(r.pos.z,trip.landing.z);
+  for(let i=0;i<230&&trip.current;i++){
+   const {x,y,z}=r.pos;
+   assert(y>=0&&y<=trip.landing.y&&x>=-120&&x<=-20&&z>=foot.z&&z<=trip.landing.z);
+   if(z>535)assert(Math.abs(x+120)<10,'stay between the posts through the turn');
+   if(z<384)assert(x>=-30,'clear the boulder');
+   if(action==='fps'&&r.t>=.85)assert(!trip.camera(r));
+   else assert(trip.camera(r).from.every(Number.isFinite));
+   if(i===48&&action==='skip')trip.skip();
+   if(i===48&&action==='cancel')trip.cancel();
+   trip.step(g,1/60);
+  }
+  if(action==='play')assert.deepEqual([r.pos.x,r.pos.y,r.pos.z],[foot.x,foot.y,foot.z]);
+  assert.equal(resumes,before+(action==='still'?0:1));assert(!g.transit&&!trip.current);
+  assert.equal(g.p,foot);
+ }
+}
+console.log('Frostfell lift, deck, camera, doorway, skip and mode guards passed.');

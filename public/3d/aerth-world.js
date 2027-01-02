@@ -550,6 +550,7 @@ function verges(g,w,t){
    // Lantern Bend has authored verge plants. Keep generated soil off its wooden deck and landing.
    if(g.briarDistrict?.oldStone&&(window.BFOldStone?.outside(x,z)||x< -500&&Math.abs(z+4220)<115))continue;
    if(g.blackWoods?.bend&&window.BFLanternBend?.contains(g,z))continue;
+   if(g.peaks&&window.BFSnowbound?.onDeck(x,z))continue;
    const y=window.__BF3.floorAt(x,z,6,v*65+66);
    if(!Number.isFinite(y)||abs(y-p.y)>64||abs(window.__BF3.floorAt(x+19,z,4,y+11)-y)>8)continue;
    if(!w.zone&&g.area===0&&abs(x)<95)continue;

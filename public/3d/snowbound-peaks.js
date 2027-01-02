@@ -78,7 +78,10 @@ const corniceRidge=[
   G.canyonWind={time:0,vanes:[{x:-2250,z:-1850,y:290,until:0}],zones:[{x:-2050,z:-1800,y:290,r:250}]};G.canyonWind.zones[0].vane=0;
   for(const [x,z,y]of [[-690,-640,130],[180,-1900,380],[610,-3810,588]])G.healpads.push({x,z,y,r:32,charge:1,_acc:0,locked:x===180});
   for(const [type,x,z,y]of [['frostling',330,-370,58],['frostling',-330,-510,100],['grunt',-2200,-1210,220],['frostling',-2020,-1870,290],['frostling',-940,-3810,580],['frostling',900,-3400,535],['grunt',-200,-4550,740],['frostling',-1110,-1250,215],['grunt',-1960,-1160,220],['caster',-2150,-1470,220],['frostling',1050,-3320,520],['frostling',1180,-3560,540],['caster',1060,-3660,540],['grunt',250,-4450,700],['caster',-150,-4750,740]]){const e=spawn(type,x,z,false);if(e){e.y=y;e.homeY=y;}}
-  G.bounds={minX:-2900,maxX:2080,minZ:-5680,maxZ:730};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};G.startPos={x:0,z:350};G.lastSafe={x:0,z:350,y:0};Object.assign(G.p,{x:0,z:350,y:0,vy:0});
+  G.bounds={minX:-2900,maxX:2080,minZ:-5680,maxZ:730};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};
+  // The first 8-high stair starts at x=-6.67. Stand one player radius
+  // to its left so the first physics tick does not shove the hero sideways.
+  G.startPos={x:-20,z:350};G.lastSafe={...G.startPos,y:0};Object.assign(G.p,{...G.lastSafe,vy:0});
  }
  const ready=s=>!!s.flags['ff.cave'];
  function sync({G,state:s,plat,openWay,toast,sound}){if(!G.peaks)return;const f=s.flags,p=G.peaks;
@@ -112,6 +115,7 @@ const corniceRidge=[
  }
  function quest(s,p){
   const f=s.flags;
+  if(!f['ff.part']&&p&&p.y<330&&!f['ff.trail'])return 'Find Heath, the mountain guide';
   if(!f['ff.part'])return 'Find the loose heater coil at Heath’s shelter';
   if(!f['ff.heater'])return 'Fit the coil into the crossing winch by Heath’s shelter';
   if(!f['ff.reflect.open']){
@@ -206,5 +210,12 @@ const corniceRidge=[
   const w=wind(G.time);for(let j=0;j<5;j++)bx(-2200+j*22,370+Math.sin(t*2+j*.3)*3,-1750+(w.phase==='calm'?3:w.phase==='warning'?14:32)*j/5,25,13,3,'#cbb998');
   if(!f['ff.heater']){bx(0,467+Math.sin(t*2)*2,-1960,5,13,5,f['ff.part']?'#b4e5ad':'#efce86');bx(0,455+Math.sin(t*2)*2,-1960,5,4,5,'#efce86');}
  }
- const api={build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ // Both the trail scatter and the moving foreground clusters reach
+ // beyond their anchors. Leave the lift and winch decks clear.
+ function onDeck(x,z){
+  const landing=root.BFTransit?.landing;
+  return Math.abs(x)<157&&Math.abs(z+2370)<340||
+   !!landing&&Math.abs(x-landing.x)<120&&z>landing.z-223;
+ }
+ const api={onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

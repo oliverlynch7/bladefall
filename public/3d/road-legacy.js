@@ -79,7 +79,9 @@ function extraTick(g,b,m,api){
  if(g._road?.scene!==g.enemies)g._road={scene:g.enemies,camps:[]};
  const r=g._road,p=g.p,[a,c,d]=b.choices;
  if(!p||p.dead||p.downed||p.hp<=0){for(const v of sites(r.path)){v.started=null;v.phase=0}return}
- for(let i=0;i<3;i++)if(!b.choices[i]&&!(b.seen&1<<i)&&m.zoneDone?.[letters[i][0]]){
+ // Give the landing to the introduction and Nell. Show the dispatch
+ // on leaving the station, without marking it read early.
+ if(!g.peaks||p.z<30)for(let i=0;i<3;i++)if(!b.choices[i]&&!(b.seen&1<<i)&&m.zoneDone?.[letters[i][0]]){
   b.seen|=1<<i;award(g,'New dispatch',letters[i][1],'Pause → Road stories to decide.');api.save();break;
  }
  if(a===1&&g.zone>0&&!r.snare){

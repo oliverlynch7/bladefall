@@ -17,6 +17,7 @@ function make(g,m){
  w.trader=g.rescue?{id:'roadtrader',x:-198,y:0,z:553}:{id:'roadtrader',x:p.x-94,y:p.y,z:p.z-126};
  // Keep the trader and her short walk on the other side of the refuge from Caleb.
  if(g.zone===1&&g.cliffs)Object.assign(w.trader,{x:217,y:0,z:125});
+ if(g.peaks)Object.assign(w.trader,{x:-79,y:4,z:211});
  w.tradeX=w.trader.x;
  return w;
 }
@@ -114,6 +115,7 @@ function interaction(g,m,api){
   }
  }
  if(!api.party&&w.folk.some(n=>n.id==='roadtrader')&&gap(p,w.trader)<78){
+  if(g.peaks)return action(w.trader,p.hp>=p.maxHp?'Ask Nell':'Nell’s hot meal',()=>api.shop(w),78);
   const name=m.zoneDone?.outskirts?'Briar’s champion':p.weapon?.rarity==='legendary'?'Relic bearer':'Traveller';
   return action(w.trader,name+(p.hp>=p.maxHp?' · Ask Nell for a clue':' · Nell’s field kitchen'),()=>api.shop(w),78);
  }
@@ -141,6 +143,12 @@ function interaction(g,m,api){
  }
  if(q.kind==='duel'&&!w.foe)return action(q,'Challenge '+q.title,()=>{w.foe=api.duel(q);api.say(q.title,q.story,q.color)});
 }
-root.BFWild={make,tick,weather,interaction};
+// Let the camera see the people already at the arrival point. Leave
+// discoveries, party logic and rewards to the first real gameplay tick.
+function preview(g,m){
+ const w=g._wild=make(g,m);
+ weather(w,g.time,m.reduceMotion);schedule(g,w,m,g.time);
+}
+root.BFWild={make,tick,weather,interaction,preview};
 if(typeof module!=='undefined')module.exports=root.BFWild;
 })(globalThis);

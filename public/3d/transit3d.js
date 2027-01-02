@@ -55,8 +55,81 @@ function cabin(k){
   for(const dz of [-9,9])part('post',s*60,127,dz,15,16,15,dark,0,0,Math.PI/2);
   lamp(s*60,54,-50,.85);
  }
- box(0,38,-52,123,6,6,brown);box(0,17,-52,119,4,5,teal);
+}
+// Separate the movable front rail from the body of the car.
+function frontRail(k){
+ const {box}=k;
+ box(0,38,-52,113,6,6,brown);box(0,17,-52,109,4,5,teal);
  for(let i=-2;i<=2;i++)box(23*i,17,-52,4,34,4,gold);
+}
+// One station in two coordinate systems. The cabin floor is the origin.
+function upperPier(k,x,y,z,frame=k){
+ const {box,post,lamp}=k;
+ headframe(frame,x,y,z-158,196);
+ for(const side of [-1,1]){
+  // Route the last stretch of rope from the car to the pulley axle.
+  const tilt=Math.atan2(29,130),turn=Math.atan2(25,130);
+  frame.box(x+side*72.5,y+142.5,z-65,5,5,Math.hypot(25,29,130),dark,tilt,-side*turn);
+ }
+ box(x,y-14,z-123,179,20,137,dark);
+ for(let i=0;i<12;i++)box(x,y-2,z-62-i*11.5,180,4,11.25,i%3?brown:'#94502f');
+ for(const s of [-1,1]){
+  const a=x+s*79;
+  box(a,y+1,z-125,4,2,135,gold);
+  box(a,y+3,z-125,3,2,130,bright);
+  for(const dz of [72,121]){
+   post(a,y+21,z-dz,13,51,13,teal);
+   post(a,y+45,z-dz,16,5,16,gold);
+   if(dz===72)lamp(a,y+48,z-dz,.97);
+  }
+  for(const h of [16,39])box(a,y+h,z-111,5,6,82,brown);
+  // Snow collected on the beams. Leave a clear view through the wheels.
+  box(a,y+43,z-111,6,2,79,snow);
+  frame.box(x+s*85,y+213,z-158,3,33,3,gold);
+  frame.part('cloth',x+s*104,y+222,z-158,38,18,2,'#c84724',.08,s*.11,.03);
+ }
+ frame.box(x,y+202,z-158,202,5,25,snow);
+ for(const s of [-1,1])box(x+s*71,y-39,z-80,14,72,14,brown,-.49);
+}
+// Keep the landing behind the player after disembarking. No new collision
+// or path over the drop. The deck ends on the snow, inside Mountain Foot.
+export function buildUpperLift(root,workshop,owned){
+ const group=new T.Group(),origin=window.BFTransit.landing;
+ root.add(group);group.position.set(origin.x,origin.y,origin.z);
+ const arch=new T.Group();group.add(arch);
+ const k=workshop(group,owned),frame=workshop(arch,owned);
+ cabin(k);upperPier(k,0,0,0,frame);
+ for(const s of [-1,1]){
+  k.box(s*60,127-300*.862,300,5,5,600*Math.hypot(1,.862),dark,Math.atan(.862));
+  // The lower pylon and pines stand down the cliff, beyond the playable snow.
+  const x=s*130;
+  k.post(x,-426,319,29,709,29,dark);
+  k.box(x*.72,-138,319,99,14,23,brown);
+  k.box(x,-70,319,55,9,40,snow);
+  k.lamp(x,-64,319,1.25);
+  for(let j=0;j<17;j++){
+   const X=s*(258+hash(13*j)*260),Z=92+hash(6*j+s)*350,h=157+hash(12*j)*217;
+   const Y=-200+hash(j+27)*137;
+   k.part('stone',X,Y-325,Z,247,625,245,'#456079',0,j);
+   k.part('leaf',X,Y-70,Z,227,87,181,'#b6d7e6',0,j);
+   k.post(X,Y,Z,h*.073,h*.62,h*.067,brown);
+   for(let i=0;i<4;i++){
+    const W=h*(.46-.073*i),H=Y+h*(.19+i*.16);
+    k.part('tip',X,H,Z,W,h*.45,W,'#163d50',0,j);
+    k.part('tip',X,H+h*.056,Z,W*.9,h*.39,W*.9,snow,0,j);
+   }
+  }
+ }
+ k.finish();frame.finish();
+ // The reverse shot looks back through the arch. The follow shot
+ // and some player cameras put the wheel between the lens and rider.
+ return (p,eye)=>{
+  group.visible=p.z> -650;
+  if(!group.visible)return;
+  const dz=eye?.z-p.z,cut=(origin.z-158-p.z)/dz;
+  arch.visible=!(cut>0&&cut<1&&Math.abs(p.x+cut*(eye.x-p.x)-origin.x)<165&&p.y+cut*(eye.y-p.y)<262);
+ };
+
 }
 function cableway(k){
  const {part,post,box}=k;
@@ -64,7 +137,7 @@ function cableway(k){
  const a=point(0),b=point(1);
  // Lift ropes align with the carriage wheels, including the portion above the ridge.
  const angle=Math.atan2(b.y-a.y,a.z-b.z);
- for(const side of [-1,1])box(a.x+side*60,(b.y+a.y)/2+128,(a.z+b.z)/2,5,5,Math.hypot(b.y-a.y,b.z-a.z)+322,dark,angle);
+ for(const side of [-1,1])box(a.x+side*60,(b.y+a.y)/2+128,(a.z+b.z)/2,5,5,Math.hypot(b.y-a.y,b.z-a.z)+12,dark,angle);
  for(const t of [.24,.63]){
   const p=point(t);
   for(const side of (t<.5?[-1,1]:[-1])){
@@ -129,18 +202,30 @@ function highCountry(root,k,r,owned){
   }
  }
  for(const s of [-1,1])for(let j=0;j<12;j++)part('tip',b.x+s*(106+j*34),b.y-58,b.z-19,21,54+hash(j)*74,22,'#b1e7f6',Math.PI);
- box(b.x,b.y-13,b.z-400,1125,25,765,snow);
- box(b.x,b.y-10,b.z-83,182,18,94,brown);
- for(let i=-4;i<=4;i++)box(b.x+i*19,b.y+1,b.z-92,18,3,109,i%2?brown:'#a9693f');
- headframe(k,b.x,b.y,b.z-158,196);
- for(let i=0;i<34;i++){
-  const x=b.x+(i%2?-1:1)*(137+hash(i+13)*334),z=b.z-145-hash(i+83)*520;
-  const h=61+hash(i)*154;
-  post(x,b.y+h*.22,z,13,h*.48,13,brown);
-  for(let j=0;j<3;j++){
-   const y=b.y+h*(.36+j*.23),w=h*(.61-j*.12);
-   part('tip',x,y,z,w,h*.62,w,teal);
-   part('tip',x,y+h*.059,z,w*.89,h*.53,w*.89,snow);
+ upperPier(k,b.x,b.y,b.z);
+ // A tapering snowy shelf, a left-hand boulder and a path veering
+ // to the right, as seen from the top station in the playable pass.
+ for(const [dx,dz,width,length] of [[0,111,199,95],[6,202,371,94],[41,297,567,94],[62,421,659,154],[99,605,686,214]]){
+  box(b.x+dx,b.y-31,b.z-dz,width,55,length,snow);
+  for(const s of [-1,1]){
+   const x=b.x+dx+s*(width/2-32),z=b.z-dz;
+   part('stone',x,b.y-109,z,116,194,length*1.62,'#7896ac',0,dz*.001);
+  }
+ }
+ part('stone',b.x+20,b.y+13,b.z-373,98,48,82,'#728c9e',0,1);
+ part('leaf',b.x+20,b.y+31,b.z-373,90,23,79,snow,0,1);
+ for(const [x,z,h,d] of [[-492,265,404,497],[513,362,470,572],[296,782,366,370],[-158,901,591,553]]){
+  part('stone',b.x+x,b.y+h*.24,b.z-z,d,h*1.31,d,'#5f8198',0,z*.01);
+  part('stone',b.x+x,b.y+h*.63,b.z-z,d*.79,h*.61,d*.82,'#7190a7',0,z*.01);
+  part('leaf',b.x+x,b.y+h*.86,b.z-z,d*.78,h*.22,d*.77,snow,0,z*.01);
+ }
+ for(const [dx,dz,h] of [[-175,455,190],[-119,493,121],[349,573,174],[323,606,109],[-77,647,204],[-38,610,146]]){
+  const x=b.x+dx,z=b.z-dz;
+  post(x,b.y+h*.21,z,11,h*.48,11,brown);
+  for(let j=0;j<4;j++){
+   const y=b.y+h*(.36+j*.16),w=h*(.51-j*.09);
+   part('tip',x,y,z,w,h*.45,w,'#184754',0,j);
+   part('tip',x,y+h*.045,z,w*.87,h*.39,w*.88,snow,0,j);
   }
  }
  if(r.reduce)return;
@@ -163,6 +248,11 @@ export function installTransit(root,owned,city,gates,at,label,workshop){
   vehicles.set(id,cart);
  }
  add(3,'High lift',liftStation,cabin);
+ const rail=new T.Group();
+ if(vehicles.has(3)){
+  vehicles.get(3).add(rail);
+  const k=workshop(rail,owned);frontRail(k);k.finish();
+ }
  const ridge=new T.Group();root.add(ridge);
  if(vehicles.has(3)){const k=workshop(ridge,owned);cableway(k);k.finish();}
  add(4,'Emberdeep freight',siding,wagon);
@@ -178,7 +268,7 @@ export function installTransit(root,owned,city,gates,at,label,workshop){
  function release(){
   if(!trip)return;
   const cart=vehicles.get(last.id),p=window.BFTransit.point(last.id,0);
-  cart.position.set(p.x,p.y,p.z);cart.rotation.y=0;ridge.visible=engine.visible=true;
+  cart.position.set(p.x,p.y,p.z);cart.rotation.y=0;rail.position.y=0;ridge.visible=engine.visible=true;
   root.remove(trip);for(const o of parts)o.dispose?.();parts=[];last=trip=move=null;
  }
  function tick(active){
@@ -195,6 +285,7 @@ export function installTransit(root,owned,city,gates,at,label,workshop){
   }
   if(!last)return;
   const p=r.pos;vehicles.get(r.id).position.set(p.x,p.y,p.z);
+  if(r.id===3)rail.position.y=-43*p.gate;
   if(r.id===4)trainLight(active,r);
   if(r.id===7)marchLight(active,r);
   if(r.id===5||r.id===6){

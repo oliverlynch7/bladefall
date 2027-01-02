@@ -21,4 +21,29 @@ for(const direction of [1,-1]){
  const best=G.prison.winch.progress;move(1.1*direction);move(1.2*direction);assert(Math.abs(G.prison.winch.progress-best)<.0001,'backtracking cannot farm progress');
  P.release(G,'operator');for(let i=0;i<80;i++){P.tick({G,state:G.storyState,host:true,operator:null,complete:()=>{},toast:()=>{}},.016);P.moveLift(G,G.movers[0]);}assert.equal(G.prison.winch.progress,0);assert.equal(G.p.y,180,'release carries rider safely back down');
 }
-console.log('Dungeons journey passed: lifecycle, floor-aware guidance, branch returns, restored gates, both winding directions, approach inertia, conversation independence and retry.');
+// A continuous service stair with a landing at the cistern opening.
+G=world();
+const inside=(o,x,z)=>Math.abs(o.x-x)<o.w/2&&Math.abs(o.z-z)<o.d/2;
+const supported=(x,z,h)=>G.obstacles.some(o=>o.kind==='plat'&&o.h===h&&inside(o,x,z));
+assert(supported(1060,-3340,80));
+assert(!G.obstacles.some(o=>o.kind==='col'&&o.h>80&&o.y0<140&&inside(o,1060,-3340)));
+for(const [x,z] of [[840,-3200],[840,-3660],[2100,-2800],[2810,-3350]]){
+ const step=G.prison.mill.find(o=>inside(o,x,z));
+ assert(step&&step.deckProfile.length===2,'both approaches must connect to the landings');
+}
+assert(G.segments.some(o=>!o.water&&inside(o,0,-3510)));
+for(const [x,z] of [[1875,-3700],[1875,-4050],[2175,-4400],[3100,-3040]]){
+ assert(!supported(x,z,80));
+ assert(P.inCurrent({x,z,y:2}));assert(!P.inCurrent({x,z,y:80}));
+}
+const cache=G.storyObjects.find(o=>o.key==='kd.cache');
+assert(supported(cache.x,cache.z,cache.y)&&cache.y>180);
+const book=require('../public/3d/story/prison-dungeons.json');
+const openCache=(s,id)=>E.transact(s,book,{type:'world',key:cache.key,id});
+const first=openCache(G.storyState,'first-visit');assert(first.changed);
+assert.equal(first.state.rewards['kd.drain.armor'].kind,'keep_armor');
+assert(!openCache(E.restore(first.state),'return-visit').changed,'moving the chest must preserve its claim');
+G.prison.pressClock=17.25;
+const replica=world();P.apply(replica,P.status(G));
+assert.equal(replica.prison.pressClock,17.25);
+console.log('Dungeons journey passed: lifecycle, floor-aware guidance, branch returns, restored gates, both winding directions, approach inertia, conversation independence, retry, waterworks, jumps and dry store.');

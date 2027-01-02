@@ -42,7 +42,7 @@ function install(g,party){
   case 2: prop('crag',-1174,-1035);prop('crag',-832,-1500);prop('crag',-705,-3720);break;
   case 3: prop('crag',-958,-1860);prop('crag',1050,-3650);break;
   case 4: prop('brazier',548,-1070,150);prop('brazier',-416,-3640);break;
-  case 5: prop('chain',-1070,-2050,180);prop('chain',-30,-3070,0);break;
+  case 5: prop('chain',-1070,-2050,180);prop('chain',258,-3820,0);break;
   case 6: prop('shelter',-2010,-1372,220);prop('shelter',-18,-4520,740);break;
   case 7: prop('ice',100,-1430,240);prop('ice',-1295,-2270,300);prop('ice',-30,-3530,180);break;
   case 8: prop('sluice',-80,-1540,100);prop('sluice',-25,-3890,100);break;

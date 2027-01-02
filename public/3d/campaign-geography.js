@@ -158,7 +158,7 @@ function apply(G,zone){
    line('release-bulkhead-west',-570,-4030,-165,-4030,360,500,50);
    line('release-bulkhead-east',165,-4030,570,-4030,360,500,50);
    // Cover around the drain is masonry, not an invisible map edge.
-   rect('drain-cistern',1890,-4080,0,1660,2010,720,{south:[[1530,560]],west:[[-3340,500]]});
+   rect('drain-cistern',1890,-4080,0,1660,2010,720,{south:[[1530,560]],west:[[-3340,500]],east:[[-3350,346]]});
    hazard('lift-shaft',{x:0,z:-2500,w:390,d:670});hazard('flooded-drain',{x:1890,z:-4090,w:1370,d:1820});
    arch('cell-vault',0,-650,180,700,370);arch('lift-vault',0,-2440,180,1330,610);arch('upper-vault',0,-3630,360,1060,480);
    route('Prison rescue',[[0,300],[0,-650],[-750,-950],[-1300,-1370],[-1050,-1930],[0,-2200],[0,-2500],[0,-3440],[0,-4700]]);

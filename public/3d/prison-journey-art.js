@@ -55,7 +55,15 @@ export function buildPrisonJourneyArt(w){
    }
   }else{const bars=createCraftModel('portcullis','keep',{w:width-10,h:height,d:13});n.add(bars);leaves.push(bars);}
   label(n,[id==='hidden'?'SERVICE':id==='release'?'RELEASE HALL':id==='holdingExit'?'HOLDING CELLS':'LOWER WORKS'],0,height+44,22,136,32);
-  gates.push({id,n,leaves,height,value:open(id,G.storyState.flags)?1:0});
+  // Leave the teeth at floor level when the full gate would cover the brake.
+  let sill;
+  if(id==='depth'){
+   sill=new T.Group();sill.position.set(x,y,z);root.add(sill);
+   const d=craftBuilder('keep');d.box(0,8,0,width,7,11,'metal');
+   for(let dx=-150;dx<=150;dx+=25)d.box(dx,9,0,6,18,6,'gold');
+   finish(d,sill);
+  }
+  gates.push({id,n,leaves,sill,height,value:open(id,G.storyState.flags)?1:0});
  }
  // The prisoner lock is a lever box, not a generic cube beside the captives.
  const at=key=>G.storyObjects.find(o=>o.key===key),lock=at('kd.free'),lockRoot=new T.Group();lockRoot.position.set(lock.x,lock.y,lock.z);root.add(lockRoot);
@@ -68,7 +76,14 @@ export function buildPrisonJourneyArt(w){
  // The docking edges and upper handoff are visible without painting over the shaft.
  b=craftBuilder('keep');for(const [z,y]of [[-2375,180],[-2635,360]])for(const x of [-110,-55,0,55,110])b.box(x,y+2.8,z,30,1.5,10,'gold');finish(b,root);
  const update=()=>{const G=window.__BF3?.G;if(!G?.prison)return;const f=G.storyState.flags,time=G.prison.pressClock,dt=Math.max(0,Math.min(.1,time-last));last=time;
-  for(const g of gates){const goal=open(g.id,f)?1:0;g.value+=Math.sign(goal-g.value)*Math.min(Math.abs(goal-g.value),dt*3.8);if(g.id==='hidden')g.leaves.forEach((leaf,i)=>leaf.rotation.y=(i?1:-1)*g.value*Math.PI*.46);else g.leaves[0].position.y=g.value*(g.height+8);}
+  for(const g of gates){
+   if(g.id==='depth'){
+    const p=G.p;
+    g.n.visible=!(window.__BF_META?.().camMode==='far'&&p.y<110&&
+     p.z< -2730&&p.z> -2880&&Math.abs(p.x)<280);
+    g.sill.visible=!g.n.visible&&!f['kd.deep.open'];
+   }
+   const goal=open(g.id,f)?1:0;g.value+=Math.sign(goal-g.value)*Math.min(Math.abs(goal-g.value),dt*3.8);if(g.id==='hidden')g.leaves.forEach((leaf,i)=>leaf.rotation.y=(i?1:-1)*g.value*Math.PI*.46);else g.leaves[0].position.y=g.value*(g.height+8);}
   lever.rotation.z=f['kd.free']?-1.2:.55;lamp.material.color.set(f['kd.free']?'#88dfa9':'#efb75c');lamp.material.emissive.copy(lamp.material.color).multiplyScalar(.3);locket.visible=!!f['kd.returned'];animateChest(chest,{...cache,opened:!!f['event.kd.cache']},dt);
  };
  root.userData.update=update;root.userData.dispose=()=>{geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());if(window.__PRISON_JOURNEY_ART?.root===root)delete window.__PRISON_JOURNEY_ART;};

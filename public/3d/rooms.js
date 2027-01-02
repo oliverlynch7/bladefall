@@ -286,6 +286,11 @@ function furnish(g,site,spare){
  for(const q of site.features){
   // The east cot otherwise covers Sly and seals off the chapel approach.
   if(g.prison&&q.kind==='bed'&&q.x===205&&q.z===-3470){q.x=328;q.z=-3352}
+  // Storage belongs on the high walk. Each gap between presses is a
+  // waiting space, too narrow for a crate and a player under a rising ram.
+  if(g.prison&&q.kind==='crate'&&q.z===-2940){
+   Object.assign(q,{x:q.x<0?2990:3210,y:218,z:-2737,side:true,dir:'N',radius:48});
+  }
   const r=q.radius,flat=['bed','crate','desk','cart','rubble','hedge','shield','book','anvil','basin','chain'].includes(q.kind);
   q.h=flat?Math.round(r*.82):Math.round(r*2.05);
   const w=r*(flat?1.75:1),d=r*(flat?.87:1);

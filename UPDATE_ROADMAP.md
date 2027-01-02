@@ -4990,3 +4990,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-02 · 2.547.0-four-home
 - In the Ruined Keep Dungeons, ask Walter how to reach the missing prisoners. Match his two cuts on the stone to the door. Ask about the stairs for a look at the winch. On the landing, lead the four behind the candles or the grain sacks, then speak to him again.
 - The four walk separately around the drum and the shelter barricades. The east cot no longer blocks the chapel or Sly. His response depends on the locket and the promise you made. The papers remain optional.
+
+## 2027-01-02 · 2.548.0-waterworks
+- In the Ruined Keep Dungeons, the stair east of the lift now reaches the lower presses. At the halfway landing a door opens onto the drain and a high walk around the waterwheel. The dry store chest keeps its original reward and claim.
+- The hanging trap and supply crates now sit clear of the press crossing. The overhead camera follows the player under the deck and keeps missed jumps in view. The gate still needs the powered brake.

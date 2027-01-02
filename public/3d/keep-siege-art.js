@@ -169,7 +169,148 @@ function siege(art,g,k){
    {seated:k.down?1:0,expression:k.down?'w':'d'},{name:'Nell',hair:'#4e2734',cut:'bun',chin:'none',cloth:'#925440',prop:'mallet',gesture:'forge'});
  };
 }
+// The race turns below both store walks. Static timbers share a mesh
+// and the wheel needs just one more draw, regardless of blade count.
+function waterworks(art,g){
+ const {mesh}=art,boards=g.prison?.mill;
+ if(!boards?.length)return ()=>{};
+ const green='#388785',foam='#a1e1ce',slate='#334855',stone='#536574';
+ const stair=mesh(({box,drum,rail,gem})=>{
+  for(const [j,o] of boards.entries()){
+   const {x,z,w,d,h,across,deckProfile:[[a,ha],[b,hb]]}=o;
+   const pitch=Math.atan((hb-ha)/(b-a)),c=Math.cos(pitch),s=Math.sin(pitch);
+   // Centre the upper face at the collision surface, including the inclined lips.
+   box(j%2?'#965b42':'#a46c4e',x+(across?5*s:0),h-5*c,z+(across?0:5*s),
+    across?w/c:w,10,across?d:d/c,across?0:-pitch,0,across?pitch:0);
+   for(const side of [-1,1]){
+    const X=x+(across?0:side*(w/2-9)),Z=z+(across?side*(d/2-9):0);
+    box(deep,X,h-12,Z,across?w+.3:13,13,across?13:d+.3);
+    if(j%3===1)drum(honey,X,h+1,Z,5,2,5);
+    if(j%6===2&&h>16){
+     box(oak,X,h*.5-14,Z,12,h+18,12);
+     box(iron,X,h-18,Z,16,8,16);
+     if(across){box(oak,X,h+14,Z,9,39,9);box(honey,X,h+35,Z,12,5,12)}
+    }
+   }
+  }
+  for(const v of [0,1]){
+   const z=v?-3350:-2800,x=v?2420:1770,y=v?80:90,end=v?3160:2790;
+   for(const d of [-74,74])rail(ash,[x,y+26,z+d],[end,244,z+d],4);
+  }
+  // Build the masonry around the lower stair without closing the side doorway.
+  for(const x of [727,953])for(const z of [-3070,-3210,-3495,-3650,-3900]){
+   const h=z> -3300?207:z> -3700?116:78;
+   box(slate,x,h*.45-13,z,44,h+26,54);
+   box(stone,x,h-12,z,53,15,63);
+   box(honey,x,h-19,z,50,4,58);
+   if(z===-3210||z===-3650){drum(iron,x,h,z,25,8,25);gem(foam,x,h+17,z,14,30,14)}
+  }
+  for(const z of [-3140,-3570])for(const x of [702,978]){
+   box(stone,x,62,z,25,151,160);
+   box(slate,x,140,z,29,12,163);
+  }
+  for(const z of [-3283,-3397]){
+   rail(ash,[928,105,z],[1180,105,z],4);
+   for(const x of [936,1008,1120,1171]){box(oak,x,94,z,9,35,9);box(honey,x,112,z,12,4,12)}
+  }
+  for(const x of [-77,140,357,574,791]){
+   box(stone,x,49,-3950,211,136,42);box(slate,x,120,-3950,224,11,54);
+   box(iron,x,51,-3924,43,118,21);gem(foam,x,72,-3912,10,26,9);
+  }
+  // Warm edges identify individual landings. No trim spans a water gap.
+  for(const [x,z] of [[1800,-3700],[1800,-4050],[1950,-4050],[2100,-4050],[2100,-4400]]){
+   for(const dx of [-26,26])box(honey,x+dx,81.6,z,4,1,51);
+   for(const dz of [-25,25])box(ash,x,81.6,z+dz,47,1,4);
+   box(rim,x,81.7,z,11,1,11,0,.785);
+  }
+ });
+ const store=mesh(({box,drum,rail,gem})=>{
+  // Waterline, dressed retaining wall, spillways and the dry loading dock.
+  box('#14505a',3210,2,-3040,1274,4,947);
+  box('#14505a',2070,2,-2780,1012,4,506);
+  for(let i=0;i<23;i++){
+   const x=2600+(i*131)%1100,z=-2610-(i*173)%857;
+   box(i%2?'#328884':'#66afaa',x,4.5,z,21+i%6*5,.8,2);
+  }
+  for(const z of [-2567,-3565]){
+   box(slate,3230,71,z,1230,188,48);
+   for(let j=0;j<7;j++){
+    const x=2710+j*174;
+    box(stone,x,165,z,165,16,59);
+    box(slate,x,109,z,42,266,70);
+    box(iron,x,241,z,55,18,82);
+    box(honey,x,249,z,45,5,72);
+   }
+  }
+  for(let i=0;i<6;i++){
+   const z=-2630-i*167;
+   box(stone,3753,93,z,110,294,164);
+   box(slate,3736,239,z,150,17,164);
+   box(oak,3710,287,z,35,171,37);
+   box(iron,3710,361,z,42,11,45);
+   rail(ash,[3710,285,z],[3710,374,z-83],8);
+   rail(ash,[3710,285,z],[3710,374,z+83],8);
+   if(i%2===0){box(honey,3687,296,z,13,26,22);gem(rim,3676,295,z,16,35,16)}
+  }
+  for(const z of [-2688,-3460]){
+   for(const x of [3468,3656]){
+    box(deep,x,157,z,31,360,29);box(iron,x,332,z,40,18,38);
+    rail(ash,[x,306,z],[3562,377,z],8);
+   }
+   box(honey,3562,373,z,116,9,18);
+   box(green,3562,337,z,76,64,8);box(rim,3562,337,z+6,22,22,5,0,0,.785);
+  }
+  for(const z of [-2870,-3220]){
+   box(oak,3669,236,z,27,36,48);box(ash,3669,254,z,31,4,51);
+   for(const s of [-13,13])box(iron,3654,237,z+s,3,35,5);
+  }
+  for(const z of [-2947,-3153]){
+   for(const d of [-1,1]){
+    box(stone,3080+110*d,30,z,59,112,52);
+    rail(ash,[3080+110*d,69,z],[3080,155,z],12);
+   }
+   drum(iron,3080,155,z,62,31,62,Math.PI/2);
+   drum(honey,3080,155,z,41,36,41,Math.PI/2);
+  }
+  // Feed the paddles from the west sluice.
+  for(let i=0;i<6;i++){
+   box(i%2?stone:slate,2780,30+50*i,-3045,109,49,170);
+  }
+  box(iron,2826,315,-3045,222,22,177);
+  for(const z of [-3124,-2966])box(ash,2826,338,z,222,33,10);
+  box(green,2838,336,-3045,207,17,142);
+  for(let j=0;j<9;j++){
+   const z=-3109+j*16;
+   box(j%3?green:foam,2938,292,z,10,108,15);
+   box(j%2?'#4aa5a4':'#409e9a',2918,123,z,16,236,14,0,0,-.15);
+   gem(foam,2899,9,z,26,15+j%3*10,30);
+  }
+ });
+ const wheel=mesh(({box,drum,rail})=>{
+  drum(deep,0,0,0,52,235,52,Math.PI/2);
+  for(let j=0;j<20;j++){
+   const a=j*Math.PI/10,c=Math.cos(a),s=Math.sin(a);
+   for(const z of [-60,60]){
+    box(oak,148*c,148*s,z,24,49,13,0,0,a);
+    box(ash,159*c,159*s,z,6,51,17,0,0,a);
+    if(j%2===0){
+     rail(oak,[0,0,z],[142*c,142*s,z],8);
+     drum(honey,147*c,147*s,z,10,24,10,Math.PI/2);
+    }
+   }
+   box(j%2?ash:'#ac6b44',172*c,172*s,0,35,10,145,0,0,a-.18);
+   box(iron,186*c,186*s,0,7,14,150,0,0,a-.18);
+  }
+ },3080,155,-3050);
+ return ()=>{
+  const p=g.p;
+  stair.visible=p.z< -1660;
+  wheel.visible=store.visible=p.x>1330&&p.z< -1850;
+  if(wheel.visible)wheel.rotation.z=window.__BF_META?.().reduceMotion?0:g.prison.pressClock*.39;
+ };
+}
 function gallery(art,g,k){
+ const updateMill=waterworks(art,g);
  const {mesh}=art;
  const flags=[-470,-310].map((x,i)=>{
   mesh(({box,drum,rail})=>{
@@ -222,6 +363,7 @@ function gallery(art,g,k){
  });
  return ()=>{
   const f=g.storyState.flags;
+  updateMill();
   art.root.visible=g.p.z< -1110||!!window.BFHubDialogue?.active?.roadEye;
   for(const [i,m] of flags.entries()){
    const raised=f['event.kd.signal.'+(i?'red':'blue')];

@@ -1059,7 +1059,7 @@
           "id": "kd.depth",
           "region": "keep",
           "title": "Counterweight press warning",
-          "text": "The old presses drop in turns. Watch each warning lamp, cross when its plate rises, and wait in the clear floor between them. The emergency brake past the third press stops the machine and opens the shard gate."
+          "text": "Raise the prisoner lift to power the brake. Watch the lamps. Cross each press as it rises, then wait between plates. The brake beyond the third opens the shard gate."
         }
       ]
     },
@@ -1125,7 +1125,7 @@
           "id": "kd.drain",
           "region": "keep",
           "title": "Marks above the water",
-          "text": "Pairs of scratches follow the old dry route. Three scratches mark unused turns. Jump between the raised stones where the walkway is broken. If you fall, the current returns you to the drain entrance."
+          "text": "Two cuts mark the route to the shard. Hold Jump to clear each gap. The current brings you back here. Take the ramp around the wheel for the dry store."
         }
       ]
     },

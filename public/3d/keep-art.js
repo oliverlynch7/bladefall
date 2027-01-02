@@ -1,7 +1,7 @@
 import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {buildKeepJourneyArt} from './keep-journey-art.js?v=2342';
-import {buildPrisonJourneyArt} from './prison-journey-art.js?v=2547';
+import {buildPrisonJourneyArt} from './prison-journey-art.js?v=2548';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
@@ -72,6 +72,8 @@ function buildLowerPresses(root){
       add(group,new THREE.BoxGeometry(19,14,5),lampMaterial,x,119,-57);lamps.push(lampMaterial);
     }
     add(group,new THREE.BoxGeometry(220,12,6),lamps[0],0,119,-57);
+    // Low strips remain visible below the cutaway deck during the approach.
+    for(const dz of [-37,37])add(root,new THREE.BoxGeometry(504,3,6),lamps[0],0,6,z+dz);
     stages.push({group,plate,ram,ribs,lamps});
   }
   const brake=new THREE.Group();brake.name='Lower works emergency brake';brake.position.set(-205,0,-2760);root.add(brake);
@@ -97,7 +99,7 @@ export function buildKeep(scene,w){
   const surfaces=new Map();
   function surface(o,base,top,wood=false,facade=true){
     if(o.terrain||o.caveWall||o.kind==='col')return rawSurface(o,base,top,wood,facade);
-    for(const part of claimSurface(surfaces,{...o,w:o.w||20,d:o.d||o.w||20},w.keepScene?(o.prisonLayer||'upper'):base+':'+top))rawSurface(part,base,top,wood,facade);
+    for(const part of claimSurface(surfaces,{...o,w:o.w||20,d:o.d||o.w||20},w.keepScene?(o.prisonLayer||(w.keepScene==='dungeons'&&top===0?'lower':'upper')):base+':'+top))rawSurface(part,base,top,wood,facade);
   }
   function rawSurface(o,base,top,wood=false,facade=true){
     const ww=o.w||20,dd=o.d||ww,h=Math.max(1,top-base),key=[o.x,o.z,ww,dd,base,top].join(',');if(bodies.has(key))return;bodies.add(key);
@@ -112,7 +114,7 @@ export function buildKeep(scene,w){
     block(o.x,top-2,o.z,ww,4,dd,wood?'#6c573c':'#807967',wood?'wood':'stone');
   }
   function brazier(x,y,z,s=20){add('brazier',x,y,z,s);lamps.push(new THREE.Vector3(x,y+s*2.05,z));}
-  if(w.keepScene){const terrain=[...(w.segments||[]).filter(s=>!s.nofloor).map(s=>({o:s,base:-25,top:0})),...(w.obstacles||[]).filter(o=>o.kind==='plat'&&!o.eastDeck).map(o=>({o,base:o.y0??-25,top:o.h||0}))].sort((a,b)=>b.top-a.top);for(const t of terrain){source=t.o.kind==='plat'?t.o:null;surface(t.o,t.base,t.top,!!t.o.bridge);if(t.o.kind==='plat')obstacles.add(t.o);}source=null;}else for(const s of w.segments||[])if(!s.nofloor)surface(s,-25,0,!!s.bridge,false);
+  if(w.keepScene){const terrain=[...(w.segments||[]).filter(s=>!s.nofloor).map(s=>({o:s,base:-25,top:0})),...(w.obstacles||[]).filter(o=>o.kind==='plat'&&!o.eastDeck&&!o.prisonTread).map(o=>({o,base:o.y0??-25,top:o.h||0}))].sort((a,b)=>b.top-a.top);for(const t of terrain){source=t.o.kind==='plat'?t.o:null;surface(t.o,t.base,t.top,!!t.o.bridge);if(t.o.kind==='plat')obstacles.add(t.o);}source=null;}else for(const s of w.segments||[])if(!s.nofloor)surface(s,-25,0,!!s.bridge,false);
   const solids=(w.obstacles||[]).filter(o=>!o.autoCol&&!o.invisible&&!o.treeCol&&!o.pillarCol);
   for(const o of solids){if(w.keepScene&&o.kind==='plat')continue;source=w.keepScene?o:null;const base=o.y0??(o.kind==='plat'?Math.min(0,(o.h||0)-16):0),top=o.h||1;
     const deco=(w.deco||[]).find(d=>d.x===o.x&&d.z===o.z&&d.w===o.w&&(d.d||d.w)===o.d&&d.c?.startsWith('#4'));
@@ -201,7 +203,7 @@ export function buildKeep(scene,w){
     for(const x of [-330,330]){add('banner',x,400,-3490,45,100,8);brazier(x,360,-3550,19);}
     for(const [x,z,y]of [[-1380,-1810,180],[-380,-3050,180],[980,-3340,190],[300,-2950,0],[1470,-3190,40]]){add('crate',x,y,z,58,40,42);add('rubble',x+45,y,z-45,60,22,45);}
     // The drain has brick banks and low arches; safe stones remain brighter than water.
-    for(const z of [-3410,-3880,-4370,-4840])for(const x of [1225,2550]){block(x,80,z,35,160,110,'#52594e');block(x+(x<1800?55:-55),155,z,110,22,80,'#77745f');}
+    for(const z of [-3410,-3880,-4370,-4840])for(const x of [1225,2550]){if(x===2550&&z===-3410)continue;block(x,80,z,35,160,110,'#52594e');block(x+(x<1800?55:-55),155,z,110,22,80,'#77745f');}
   }
   if(w.keepScene==='fallen'){
     // Recessed cells and high wall arches surround a clear, flat duel floor.
@@ -245,7 +247,8 @@ export function updateKeep(w){
     const state=w.prison.presses[i],bottom=state?.bottom??134;
     // The chase camera sits behind the player. Once a press is behind them,
     // keep its overhead plate from filling the lens while it follows through.
-    rig.group.visible=!(p.y<100&&p.z>state.z+40&&(w.eye?.z??p.z)<state.z&&Math.abs(p.x)<330);
+    const dz=state.z-p.z,view=(w.eye?.z??p.z)-p.z;
+    rig.group.visible=!(p.y<110&&Math.abs(p.x)<330&&Math.abs(dz)>14&&dz*view>0&&Math.abs(view)>Math.abs(dz)-66);
     rig.plate.position.y=bottom;
     const ramHeight=Math.max(1,160-bottom-28),ramCenter=bottom+28+ramHeight/2;
     rig.ram.scale.y=ramHeight;rig.ram.position.y=ramCenter;
@@ -263,6 +266,10 @@ export function updateKeep(w){
   for(const f of a.occluders.values()){
     const o=f.o,top=o.h||0,base=o.y0??Math.min(0,top-18);let hidden=false;
     hidden=!shot&&window.BFCameraOcclusion.blocks(w,o,base,top,window.__BF_META?.().camMode,6);
+    // In the low passage the near jamb covers the lever even when
+    // the ray to the hero clears it. Cut it with the same gate.
+    if(o.pressJamb&&p.y<110&&p.z< -2730&&p.z> -2880&&Math.abs(p.x)<280&&
+      window.__BF_META?.().camMode==='far')hidden=true;
     if(hidden!==f.hidden){for(const q of f.parts){q.mesh.setMatrixAt(q.index,hidden?a.zero:q.matrix);q.mesh.instanceMatrix.needsUpdate=true;}f.hidden=hidden;window.__KEEP_SHADOW_DIRTY=true;}
   }
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;

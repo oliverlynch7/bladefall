@@ -54,7 +54,7 @@ dict(title='Ruined Keep · Broken Walls',module='broken-walls.js',main=['arrival
 dict(title='Ruined Keep · The Dungeons',module='prison-dungeons.js',main=['entry','west','hidden','ringWest','ringEast','exit'],
  idea='A cell block, hidden holding room, lift shaft, upper refuge and lower service works. Floor layers matter more than the overhead silhouette.',
  steps=[('kd.roster','Find the missing group','Use the roster and service marks to identify the hidden holding room.'),('kd.free','Release the prisoners','Reach the holding room from the west cells.'),('kd.papers','Recover the evidence','Confiscated papers belong beside the prison operation.'),('kd.lift.winch','Raise the group','Walk the winch around the drum and use the lift to reach the upper refuge.'),('exit','Leave through the upper hall','Exit above the cell and service floors.')],
- branches=[('kd.press.brake','Lower works','A lower machinery route rewards careful traversal.'),('kd.cache','Drain route','Follow a separate low service passage with deliberate jumps and a dead-end cache.'),('kd.return','Return the keepsake','A personal objective sits off the principal rescue flow.')],
+ branches=[('kd.press.brake','Lower works','The east stair and chain bucket meet at the press lane. Only the raised lift powers the brake.'),('kd.cache','Drain route','The side door leads to the drain. The dry store connects both sides of the wheel. Three broken spans lead to a shard.'),('kd.return','Return the keepsake','A personal objective sits off the principal rescue flow.')],
  protect='Keep the shaft open and all lower passages clear. Do not add a shared staircase that makes the prisoner lift pointless; the player can use narrow service routes.',
  review='West service entrance, holding-room lock and return gate, prisoner boarding, full release bulkhead and separate lower works now have matching guidance and visible mechanisms. Main and optional routes were physically traversed; local co-op and old-save checks pass. Pacing and enjoyment still need human playtesting.'),
 dict(title='Frostfell · Snowbound Peaks',module='snowbound-peaks.js',main=['climb','liftHouse','sheltered','summit','cave'],
@@ -1133,7 +1133,43 @@ def lift_walk_plan():
     (OUT/'prison-transfer.svg').write_text(''.join(out)+'</svg>',encoding='utf8')
 
 
+def waterworks_plan():
+    OUT.mkdir(parents=True,exist_ok=True)
+    a=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-550 -5310 4600 4100" font-family="sans-serif" font-size="64" fill="#f1e8cd">',
+       '<path fill="#101c26" d="M-550 -5310H4050V-1210H-550Z"/>',
+       '<text x="-390" y="-5110" font-size="90">RUINED KEEP  /  The waterworks</text>',
+       '<rect x="1205" y="-5000" width="1370" height="1820" fill="#183b4b"/>',
+       '<circle cx="3050" cy="-3050" r="154" fill="none" stroke="#985d43" stroke-width="38"/>']
+    def trail(pts,color,w=42,dash=0):
+        points=' '.join(f'{x},{z}' for x,z in pts)
+        a.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-linejoin="round" stroke-width="{w}" stroke-dasharray="{dash}"/>')
+    def label(x,z,text):
+        a.append(f'<text x="{x}" y="{z}">{text}</text>')
+    # Coordinates are in game units. The upper hall and the lift cross over
+    # the low floor. The chain bucket changes deck at the end of its ride.
+    trail([(0,-1650),(0,-2500),(0,-3280),(0,-4700)],'#554f45',168,68)
+    trail([(780,-1550),(420,-1950),(530,-2550),(420,-3000)],'#b48f5a')
+    trail([(415,-3020),(0,-3160)],'#efc368',22,32)
+    trail([(420,-3000),(840,-3040),(840,-3820),(0,-3820),(0,-3200),(0,-2500)],'#86dac9')
+    trail([(840,-3340),(1500,-3340)],'#86dac9')
+    trail([(780,-1550),(1350,-2200),(1550,-2800),(1500,-3350),(1950,-3350),(1950,-3700)],'#83c0eb')
+    trail([(1550,-2800),(3560,-2800),(3560,-3350),(1950,-3350)],'#efb456')
+    trail([(1650,-3700),(1650,-4050),(1350,-4050),(1350,-4430)],'#83c0eb')
+    trail([(2250,-4050),(2250,-4400)],'#83c0eb')
+    trail([(1950,-4400),(1950,-4890),(2370,-4890),(2370,-4650)],'#83c0eb')
+    trail([(2210,-4850),(2210,-4425)],'#756665',26)
+    for x,z,x1 in [(1950,-3700,1650),(1650,-4050,2250),(2250,-4400,1950)]:
+        trail([(x,z),(x1,z)],'#c0defb',39,30)
+    for z in [-3120,-2990,-2860]:trail([(-225,z),(225,z)],'#de6a5c',19)
+    for x,z,t in [(-400,-4840,'Upper release hall'),(145,-3920,'Below the hall · 0'),(-480,-3360,'Presses'),(430,-3210,'Bucket'),(919,-3420,'80'),(200,-2570,'Brake gate'),(230,-2330,'Lift above the shard'),(1130,-2960,'Heal'),(1430,-2530,'Upper walk · 90 → 218'),(2900,-3455,'Up from 80'),(3010,-3600,'Dry store'),(2700,-3160,'Wheel'),(2600,-4190,'Dotted blue = jumps'),(2510,-4660,'Inspection recess'),(980,-1600,'From the east cells · 180'),(-405,-1390,'Free the prisoners and raise the lift to power the brake.')]:
+        label(x,z,t)
+    (OUT/'waterworks.svg').write_text(''.join(a)+'</svg>',encoding='utf8')
+
+
 if __name__ == '__main__':
+    waterworks_plan()
+    if sys.argv[1:2]==['--waterworks']:
+        sys.exit(0)
     lift_walk_plan()
     if sys.argv[1:2]==['--lift-walk']:
         sys.exit(0)

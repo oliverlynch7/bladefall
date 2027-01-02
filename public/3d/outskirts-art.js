@@ -211,15 +211,16 @@ export function buildOutskirts(scene,w){
 export function updateOutskirts(w){
   if(!active)return;const st=active.userData.art,p=w.p;if(!p)return;
   const low=window.__BF_META?.().quality==='low',distance=low?700:1050;
+  const focus=window.BFHubDialogue?.active?.roadEye||p;
   st.journey?.userData.tick(w);
   let tris=0,calls=0;
   for(const g of st.groups){const {x,z,r}=g.userData.rangeBounds,ob=g.userData.obstacle;
-    g.visible=Math.hypot(x-p.x,z-p.z)<distance+r;
+    g.visible=Math.hypot(x-focus.x,z-focus.z)<distance+r;
     if(ob?.granaryRoof&&p.x>875&&p.x<1425&&p.z>-355&&p.z<310)g.visible=false;
     if(g.visible&&ob){const base=ob.y0||0,top=ob.kind==='plat'?ob.h:base+(ob.h||0);if(window.BFCameraOcclusion.blocks(w,ob,base,top,window.__BF_META?.().camMode,5))g.visible=false;}
     if(g.visible)for(const m of g.children){tris+=m.userData.tri||0;calls++}
   }
-  if(st.signalCanopy){st.signalCanopy.visible=st.signalPerches.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<1200);if(st.signalCanopy.visible){tris+=st.signalTriangles;calls+=st.signalCanopy.children.length;}}
+  if(st.signalCanopy){st.signalCanopy.visible=st.signalPerches.some(o=>Math.hypot(o.x-focus.x,o.z-focus.z)<1200);if(st.signalCanopy.visible){tris+=st.signalTriangles;calls+=st.signalCanopy.children.length;}}
   if(st.matureTrees){const t=st.matureTrees.userData.tick(w);tris+=t.triangles;calls+=t.calls;}
   st.stats.visibleTriangles=tris;st.stats.visibleDrawCalls=calls;
   const nearest=st.nearestLamps||(st.nearestLamps=[null,null,null]),dist=st.nearestDistances||(st.nearestDistances=[0,0,0]);

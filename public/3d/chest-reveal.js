@@ -55,7 +55,7 @@ function ticks(a){
  // Chests are credited in openChest. Pause only the reel and its input window.
  const mode=window.__BF3?.mode;
  // Never consume a card behind a menu, a tab switch or a danger interruption.
- const hold=!!(mode&&mode!=='play'&&!a.shop||window.BF_LOADING?.active||window.BFPortalTravel?.blocking||window.BFFieldFocus?.danger(window.__BF3?.G));
+ const hold=!!(!a.shop&&(mode&&mode!=='play'||window.BFHomecoming?.presenting(window.__BF3?.G))||window.BF_LOADING?.active||window.BFPortalTravel?.blocking||window.BFFieldFocus?.danger(window.__BF3?.G));
  if(a.held&&!hold&&a.phase==='rolling'){a.step=a.reel.children[0].getBoundingClientRect().width+10;a.distance=center(a)}
  if(a.held&&!hold&&a.phase==='summary')a.elapsed=0;
  if(hold!==a.held){

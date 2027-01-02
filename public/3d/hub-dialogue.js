@@ -232,17 +232,42 @@
  // camera moves. Leaving, orbiting or switching speakers cancels the cue.
  function frameRoute(eye,aim){
   const s=active,r=window.__BF3,g=r?.G;
-  if(!s||s.heroVoice||s.routeStopped||s.lineId!=='briar.lewis.banks'||!g?.blackWoods?.bend||s.orbit||s.drag||s.a.meta.reduceMotion||
-   g.storyState?.flags?.['event.woods.ferry']||document.body.classList.contains('ae-still')||
-   el('hubQuestPage')?.open||el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
+  if(!s||s.heroVoice||s.routeStopped||!g?.blackWoods?.bend||s.orbit||s.drag||s.a.meta.reduceMotion||
+   document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
+   el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
+  const first=s.lineId==='briar.lewis.routes'&&!g.storyState?.flags?.['woods.signal'];
+  const last=s.lineId==='briar.lewis.banks'&&!g.storyState?.flags?.['event.woods.ferry'];
+  if(!first&&!last)return false;
   const t=(performance.now()-(s.routeAt||s.started))/1000;
   if(t<.7)return false;
   const ease=u=>{const v=Math.min(1,Math.max(0,u));return v*v*(3-2*v)};
-  const fade=ease((t-.72)/1.45);
-  const pan=ease((t-1.65)/3.75);
-  const post=window.BFLanternBend.landing;
-  const sx=-120+pan*(post.x-212),sy=620-pan*362,sz=-4910+pan*(post.z+5220);
-  const dest=[-64+pan*(post.x+106),pan*30,-5750+pan*(post.z+5750)];
+  const fade=first?1:ease((t-.72)/1.45);
+  let sx,sy,sz,dest;
+  if(first){
+   // Cut between the approaches. A single sweep would pass through
+   // the centre oak and hide both paths behind its canopy.
+   const foot=g.blackWoods.climb?.[0],camp=g.blackWoods.paths?.[0]?.[10];
+   const horn=g.storyObjects.find(o=>o.key==='woods.signal.cable');
+   if(!foot||!camp||!horn)return false;
+   if(t<2.8){
+    const a=ease((t-.7)/2.1);
+    sx=camp[0]+170-105*a;sy=350-60*a;sz=camp[1]+770-140*a;
+    dest=[camp[0]+65,54,camp[1]-10];
+   }else if(t<5.1){
+    const a=ease((t-2.8)/2.3);
+    sx=foot[0]+68+82*a;sy=225+75*a;sz=foot[1]+285-165*a;
+    dest=[foot[0]+255,72,foot[1]-360];
+   }else{
+    const a=ease((t-5.1)/3);
+    sx=horn.x+34+78*a;sy=98+39*a;sz=horn.z+581-29*a;
+    dest=[horn.x+120,horn.y-62+3*a,horn.z-13];
+   }
+  }else{
+   const pan=ease((t-1.65)/3.75);
+   const post=window.BFLanternBend.landing;
+   sx=-120+pan*(post.x-212);sy=620-pan*362;sz=-4910+pan*(post.z+5220);
+   dest=[-64+pan*(post.x+106),pan*30,-5750+pan*(post.z+5750)];
+  }
   eye.x+=(sx-eye.x)*fade;eye.y+=(sy-eye.y)*fade;eye.z+=(sz-eye.z)*fade;
   for(let i=0;i<3;i++)aim[i]+=(dest[i]-aim[i])*fade;
   s.roadEye={x:eye.x,z:eye.z};return true;

@@ -15,14 +15,14 @@
  // Return along the same crossing, in the opposite direction. Emberdeep
  // already has its own shorter section of track on the near side of the tunnel.
  for(const [id,title,via,land] of [
-  [0,'The road home','The south gate','Bellbridge'],
+  [0,'The gates are open','The south gate','Bellbridge'],
   [1,'The smith returns','Windward Gate','Bellbridge'],
   [2,'The masons return','Shield Causeway','Bellbridge'],
   [3,'The descent','Below the clouds','Bellbridge · North tower'],
   [5,'The Grey Petrel','Past the lighthouse','Tidewatch · West berth'],
   [6,'The Gilded Kite','Across the strait','Tidewatch · East berth'],
   [7,'The long road home','The shattered highway','Bellbridge · Watchtower']
- ])routes[id].home={title,time:id<3?4.6:id===7?6.8:id===3?5:6,steps:[routes[id].steps[2],via,land]};
+ ])routes[id].home={title,time:id<3?4.6:id===7?6.8:id===3?5:6,steps:[id===0?'Beyond the Brute':routes[id].steps[2],via,land]};
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
  function roadHeight(z){return 72+Math.max(0,Math.min(136,(-z-1900)*.098));}

@@ -149,11 +149,12 @@ function create(scene,g,city){
   if(!city){
    const a=g.gateWelcome?.elapsed;
    if(!a)return;
-   for(const [i,id] of ['thomas','beth','roadcook','townkite'].entries()){
-    const v=clamp((a-i*.45)/7);
+   for(const [i,[id]] of g.gateWelcome.people.entries()){
+    const row=Math.floor(i/2);
+    const v=clamp((a-i*.45)/(7-row*.64));
     if(!v)continue;
     const side=i%2?1:-1;
-    person(id,side*(166-102*v),-368-v*672,PI-side*.19,v<1&&!reduce,{expression:'h'});
+    person(id,side*(166-102*v),-368-v*(672-row*62),PI-side*.19,v<1&&!reduce,{expression:'h'});
    }
    return;
   }
@@ -214,17 +215,14 @@ function create(scene,g,city){
    person('iron_worker0',1882,-482,2.56,false,{chat:.5});
   }
   const convoy=g.transit;
-  if(convoy?.inbound&&convoy.id===0){
-   const {x,z}=convoy.pos;
-   person('thomas',x-51,z+26,PI,true,{expression:'h'});
-   person('beth',x+49,z+76,PI,true,{expression:'h'});
-   person('townkite',x-26,z+110,PI,true,{expression:'j'});
-  }else if(arrival&&!reduce){
-   // Carry the convoy on into town past the player after the walk ends.
-   const f=clamp(u/8),x=s.x,z=s.z-f*965;
-   person('thomas',x-51,z+26,PI,true,{expression:'h'});
-   person('beth',x+49,z+76,PI,true,{expression:'h'});
-   person('townkite',x-26,z+110,PI,true,{expression:'j'});
+  const walkingIn=convoy?.inbound&&convoy.id===0;
+  if(s?.people&&!reduce&&(walkingIn||arrival)){
+   // Keep the children in front where the player can see them. All six
+   // possible walkers fit between the two pillars, even with both rescues.
+   const {x,z}=walkingIn?convoy.pos:{x:s.x,z:s.z-clamp(u/8)*965};
+   for(const [id,dx,dz] of s.people){
+    person(id,x+dx,z+dz,PI,true,{expression:id.startsWith('town')?'j':'h'});
+   }
   }
   if(zone===7||level===7)person('lewis',386,-292,-.3,false,{send:sin(t*2)>.5,expression:'j'});
  }

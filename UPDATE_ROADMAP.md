@@ -4960,3 +4960,7 @@ Campaign squads and side guards now change their approach by position and role. 
 - Lewis keeps the optional hunt behind one button. Ask for directions and the camera follows his gaze toward the ferry. Drag to take over.
 - On foot through the city gates, by lift, train, ship or with the final column, the campaign uses the equipped character for travel. First clears now bring you back by the matching route. Thomas and the neighbors walk in with you. Space skips a journey. Reduced motion bypasses the ride.
 - Six campaign victories keep the boss on screen through the fall before revealing the chest. The Hydra swims free and the Abyss King keeps his own ending.
+
+## 2027-01-01 · 2.540.0-crossing
+- Ask Lewis how to get through the Black Woods. He shows you the guarded camp, the high path and the crank under the horn. Drag to take the camera back. The tracker stays clear of duplicate notices.
+- After the Brute falls, the people crossing the gate with you reflect your rescues in Briar Town and the woods. The first entrance to Bellbridge carries the same group onto the street.

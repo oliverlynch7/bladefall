@@ -20,9 +20,27 @@ window.BFHomecoming=(()=>{
  function chime(tone){
   for(const [f0,dur,vol] of [[158,3.1,.042],[317,2.45,.038],[379,1.9,.025],[623,1.2,.018],[855,.8,.012],[1340,.25,.013]])tone({f0,dur,vol});
  }
- function arrive(g,zone,bonus,found,seals=0){
+ // Take this journey's cast before openHub creates its own story state.
+ // A previous playthrough's journal must never resolve a current rescue.
+ function evacuees(g){
+  const f=g?.storyState?.flags||{};
+  const people=[['thomas',-53,26]];
+  if(f['event.home.awning'])people.push(['roadbaker',52,26],['townkite',35,-52],['townskip',-31,-55]);
+  else people.push(['roadcook',53,38]);
+  if(f['beth.rescued'])people.push(['beth',-48,95],['bethBrother',41,100]);
+  return people;
+ }
+ function arrivalLine(s,line){
+  if(s.zone!==0||!s.people)return line;
+  const family=s.people.some(([id])=>id==='roadbaker'),pair=s.people.some(([id])=>id==='bethBrother');
+  if(pair&&family)return 'May’s children and Beth’s brother made it through the gate.';
+  if(pair)return 'Beth and her brother came through together.';
+  if(family)return 'May and both children made it through with Thomas.';
+  return line;
+ }
+ function arrive(g,zone,bonus,found,seals=0,people=null){
   if(!g?.hubArt?.city)return;
-  g.homecoming={zone,bonus,found,seals,elapsed:0,x:g.p.x,z:g.p.z};
+  g.homecoming={zone,bonus,found,seals,elapsed:0,x:g.p.x,z:g.p.z,people};
   if(!window.__BF3?.MP?.active&&window.BFTransit?.routes[zone]?.home&&g.gates){
    g.inbound=g.gates.find(q=>q.zi===zone&&q.open&&!q.side);
   }
@@ -33,10 +51,16 @@ window.BFHomecoming=(()=>{
   const [title,line]=scenes[s.zone];
   panel=document.createElement('aside');
   panel.id='homecoming';panel.role='status';
-  for(const [tag,text] of [['strong',title],['span',line],['small','+'+s.bonus+' gold'+(s.seals?'  ·  +2 Supply Crates at the Waystone':'')+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
+  for(const [tag,text] of [['strong',title],['span',arrivalLine(s,line)],['small','+'+s.bonus+' gold'+(s.seals?'  ·  +2 Supply Crates at the Waystone':'')+(s.found?'   ·   '+s.found.name:'')+'   ·   Saved']]){
    const el=document.createElement(tag);el.textContent=text;panel.append(el);
   }
   document.body.append(panel);
+ }
+ // The incoming shot and the reward line both need time to read. Delay
+ // queued presentations only. The game has already granted the rewards.
+ function presenting(g){
+  const s=g?.hub&&g.homecoming;
+  return !!s&&s.elapsed<(s.cut?3.2:5.9);
  }
  function step(g,dt,meta,tone,noise){
   clock=(clock+dt)%360;
@@ -45,7 +69,7 @@ window.BFHomecoming=(()=>{
   if(!city){
    if(panel)hide();
    if(g?.bruteArena&&g.portal&&!g.hub&&!g.bossRush&&g.area<0&&meta.bellbridge&&!meta.zoneDone?.outskirts){
-    const s=g.gateWelcome??={elapsed:0,x:g.p.x,z:g.p.z};
+    const s=g.gateWelcome??={elapsed:0,x:g.p.x,z:g.p.z,people:evacuees(g)};
     if(!window.__BF3?.MP?.active)g.portal.z=-1062;
     if(!s.elapsed)chime(tone);
     s.elapsed+=dt;
@@ -71,7 +95,7 @@ window.BFHomecoming=(()=>{
   }
   if(s.cut||s.elapsed>=3.7)panel?.classList.remove('film');
   s.elapsed+=dt;
-  if(s.elapsed>=9)hide();
+  if(s.elapsed>=9||(!presenting(g)&&(window.BFChestReveal?.pending||window.BFProgressCelebration?.presenting)))hide();
  }
  function camera(g,mode,meta){
   if(g?.gateWelcome&&!g.hub&&mode==='play'&&!meta.reduceMotion&&meta.camMode!=='fps'&&!window.__BF3?.MP?.active){
@@ -97,5 +121,5 @@ window.BFHomecoming=(()=>{
  }
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
  window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});
- return {arrive,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
+ return {arrive,evacuees,presenting,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
 })();

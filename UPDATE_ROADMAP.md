@@ -4936,3 +4936,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.534.0-swordplay
 - Start a rapier thrust or a sword cut and sidestep. The weapon keeps the direction of the hit through contact, then follows you through recovery. The 3D guard stays raised for as long as the weapon can block. No balance or save changes.
 - Checked the three swords against mixed campaign enemies, cover, braced shields and misses. Assisted solo tests and 190 regression scripts passed. Human feel and multiplayer play remain untested.
+
+## 2027-01-01 · 2.535.0-orchard
+- Fixed the foreground fruit trees hiding the hero when stepping sideways near the first raider in Briar Town. Oak branches and fruit now clear the view together. The nearby water crossing is unchanged.
+- Verified low and high settings on an earlier save, mouse and keyboard movement, and 193 scripts. An oblique view at the clinic roof still needs separate investigation.

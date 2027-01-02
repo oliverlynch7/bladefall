@@ -1,6 +1,33 @@
 import * as T from './three.module.js';
 import {meadow} from './briar-sky.js?v=2409h';
 
+// The harvest oaks are instanced. Baker's Row uses a merged mesh.
+// Both layers must open the same sightline while keeping roots visible.
+export function canopyMaterial(base,focus){
+ const canopy=base.clone();
+ canopy.transparent=true;
+ canopy.onBeforeCompile=s=>{
+  s.uniforms.briarFocus={value:focus};
+  s.vertexShader='varying vec3 briarPos;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   vec4 branch=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    branch=instanceMatrix*branch;
+   #endif
+   briarPos=(modelMatrix*branch).xyz;`);
+  s.fragmentShader='uniform vec3 briarFocus; varying vec3 briarPos;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec3 ray=briarFocus-cameraPosition, offset=briarPos-cameraPosition;
+   float u=dot(offset,ray)/max(1.,dot(ray,ray));
+   // Feather the cut into the surrounding leaves. Keep a clear center
+   // even when multiple fruit and branch layers overlap in projection.
+   float radius=mix(165.,43.,clamp(u,0.,1.));
+   float opening=1.-smoothstep(.85*radius,1.15*radius,length(offset-u*ray));
+   opening*=smoothstep(12.,32.,briarPos.y)*(1.-smoothstep(.88,.98,u));
+   if(opening>.999)discard;
+   diffuseColor.a*=1.-opening;`);
+ };
+ return canopy;
+}
+
 // Only Homefields owns this pass. Distances and decoration use the live road network.
 export function homefields(scene,root,w,st){
  const game=window.__BF3.G,plan=game.briarDistrict,sky=meadow(scene,root);
@@ -18,15 +45,7 @@ export function homefields(scene,root,w,st){
  const matte=new T.MeshStandardMaterial({roughness:.87,flatShading:true}),lit=new T.MeshBasicMaterial({color:0xffdb84});
  // Clip nearby foreground branches in the camera-to-hero corridor only.
  const focus=new T.Vector3();
- const canopy=matte.clone();
- canopy.onBeforeCompile=s=>{
-  s.uniforms.briarFocus={value:focus};
-  s.vertexShader='varying vec3 briarPos;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n briarPos=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='uniform vec3 briarFocus; varying vec3 briarPos;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-   vec3 ray=briarFocus-cameraPosition, offset=briarPos-cameraPosition;
-   float u=dot(offset,ray)/max(1.,dot(ray,ray));
-   if(u<.93 && length(offset-u*ray)<mix(165.,43.,clamp(u,0.,1.)))discard;`);
- };
+ const canopy=canopyMaterial(matte,focus);
  function stamp(k,c,x,y,z,a,b,d,rot=0,mat=matte){
   tmp.position.set(x,y,z);tmp.scale.set(a,b,d);
   if(rot.isQuaternion)tmp.quaternion.copy(rot);else if(Array.isArray(rot))tmp.rotation.set(...rot);else tmp.rotation.set(0,rot,0);
@@ -37,9 +56,9 @@ export function homefields(scene,root,w,st){
   bins.get(id).list.push([tmp.matrix.clone(),new T.Color(c)])
  }
  const box=(...args)=>stamp('box',...args),rock=(...args)=>stamp('stone',...args);
- function beam(c,a,b,r){
+ function beam(c,a,b,r,mat=matte){
   const from=new T.Vector3(...a),to=new T.Vector3(...b),delta=to.clone().sub(from),m=from.lerp(to,.5);
-  stamp('log',c,m.x,m.y,m.z,r,delta.length(),r,new T.Quaternion().setFromUnitVectors(up,delta.normalize()))
+  stamp('log',c,m.x,m.y,m.z,r,delta.length(),r,new T.Quaternion().setFromUnitVectors(up,delta.normalize()),mat)
  }
  const wood='#754028',bark='#583529',brass='#efa54b',cream='#ffe4a4',red='#b73629',teal='#207c79';
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
@@ -56,14 +75,14 @@ export function homefields(scene,root,w,st){
  }
  function tree(x,z,h){
   const trunk=h*.78;
-  stamp('log',bark,x,trunk/2,z,30,trunk,30);
+  stamp('log',bark,x,trunk/2,z,30,trunk,30,0,canopy);
   shadow(x,z,h*1.75,h*1.42);
   const palette=rnd()<.33?['#a85e25','#d88822','#e9ad33','#f3cc48']:['#35592e','#548039','#84a534','#bfca41'];
   for(let i=0;i<6;i++){
    const ang=i*2.4,dx=Math.cos(ang),dz=Math.sin(ang);
    beam(wood,[x,4,z],[x+dx*31,3,z+dz*31],13);
    const X=x+dx*h*.32,Y=trunk+h*(.07+rnd()*.19),Z=z+dz*h*.32;
-   beam(bark,[x,trunk*.49,z],[X,Y,Z],16);
+   beam(bark,[x,trunk*.49,z],[X,Y,Z],16,canopy);
    for(let j=0;j<7;j++){
     const s=(j===0?.36:.16+rnd()*.14)*h;
     rock(palette[j%4],X+(rnd()-.5)*55,Y+(j%4)*14,Z+(rnd()-.5)*58,s,s*.83,s*.88,rnd()*6)

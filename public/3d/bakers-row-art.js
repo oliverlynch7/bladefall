@@ -1,3 +1,4 @@
+import {canopyMaterial} from './briar-vista.js?v=2535';
 import {district,trail,clamp} from './chapter-art.js?v=2465';
 
 let current;
@@ -51,7 +52,7 @@ function build(scene,g){
   for(let i=-4;i<=4;i++)drum(i%2?cream:red,i*w/9,0,0,19,w/9,19,0,0,Math.PI/2);
   drum(dark,0,0,0,6,139,6,0,0,Math.PI/2);
  },x,y,z);
- const orchard=mesh(({box,gem,drum})=>{
+ const orchard=mesh(({gem,drum})=>{
   for(const [X,Z] of [[47,-324],[219,-327],[288,-148],[70,-116]]){
    if(X!==219)drum('#795139',X,47,Z,12,96,14);
    for(let i=0;i<6;i++){
@@ -60,6 +61,10 @@ function build(scene,g){
     for(let j=0;j<3;j++)gem(j===1?'#ffaa2f':'#cc3c1c',u+Math.cos(j+i)*21,72+j*6,v+Math.sin(j+i)*26,11,13,11);
    }
   }
+ });
+ const focus=orchard.position.clone();
+ orchard.material=canopyMaterial(orchard.material,focus);
+ const ford=mesh(({box,gem})=>{
   // Recessed race with stepping boards on the existing crossing lines.
   box('#2e8290',152,2,-46,603,4,43);
   box('#56a7a4',-127,2,33,43,4,115);
@@ -103,7 +108,8 @@ function build(scene,g){
  },x,33,232));
  function tick(dt){
   const reduce=window.__BF3.meta.reduceMotion,p=g.p;
-  const near=p.z>-1360;row.visible=near;orchard.visible=wheel.visible=near;
+  const near=p.z>-1360;row.visible=near;orchard.visible=ford.visible=wheel.visible=near;
+  focus.set(p.x,p.y+35,p.z);
   const fall=clamp(a.family==null?0:reduce?1:a.family*1.8);
   canvas.visible=near&&fall>0;canvas.scale.z=Math.max(.1,Math.hypot(y,z-end)*fall);
   roll.visible=near;roll.position.set(x,y+6-y*fall,z+(end-z)*fall);
@@ -135,7 +141,7 @@ function build(scene,g){
    wraps[i].visible=near;wraps[i].position.z=224-32*ease;wraps[i].position.y=37-14*ease;
   }
  }
- return {...art,tick,a};
+ return {...art,tick,a,dispose(){orchard.material.dispose();art.dispose()}};
 }
 export function syncBakery(scene,g,dt){
  if(current&&(current.a!==g?.bakery||current.root.parent!==scene)){current.dispose();current=null}

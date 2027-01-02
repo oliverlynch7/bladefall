@@ -19,6 +19,37 @@ function install(g){const a=entry(g);if(!a)return;g.obstacles=g.obstacles.filter
  g.obstacles.push({kind:'col',x,z,y0:height,w:14,d:14,h:height+130,invisible:true,journeySign:i});return {x,z,y:height,title,detail};
  });}
 function nearestStep(g,points,goalIndex){let best=Infinity,index=0;for(let i=0;i<=goalIndex;i++){const q=points[i],d=Math.hypot(q[0]-g.p.x,q[1]-g.p.z)+Math.abs(q[2]-g.p.y)*4;if(d<best){best=d;index=i;}}return {index,d:best};}
+// On the west fork the nearest main switchback can be across a ravine.
+// Project onto the walk the hero has actually taken. Only point at the
+// jumping line after stepping beyond the bank, never at the hidden cache.
+function westTrail(p,t,roads){
+ const {liftHouse,basin,pier,rim,sheltered,climb}=roads;
+ const cutting=p.x< -2550&&p.x> -3190&&p.z< -170&&p.z> -430;
+ let best=Infinity,turn=null;
+ function follow(path,navLabel,exit){
+  for(let i=1;i<path.length;i++){
+   const [a,b,h]=path[i-1],[x,z,y]=path[i],dx=x-a,dz=z-b;
+   const u=Math.max(0,Math.min(1,((p.x-a)*dx+(p.z-b)*dz)/(dx*dx+dz*dz)));
+   const d=Math.hypot(p.x-a-u*dx,p.z-b-u*dz,(p.y-h-u*(y-h))*1.5);
+   if(d>=best)continue;
+   best=d;
+   const advance=(1-u)*Math.hypot(dx,dz)<56;
+   const step=advance?(path[i+1]||exit):path[i];
+   turn=step?{...t,x:step[0],z:step[1],y:step[2],journeyVia:true,navLabel}:null;
+  }
+ }
+ if(cutting){
+  follow([basin[2],...root.BFSnowbound.floes,basin.at(-1)],'Jump to the next ice ledge',rim[1]);
+  return turn;
+ }
+ follow(climb,'Climb to Heath’s shelter');
+ follow(liftHouse,'Follow the trail to Heath');
+ follow(sheltered,'Return to the switchbacks',climb[10]);
+ follow(basin,'Walk around the ice basin',rim[1]);
+ follow([pier[2],pier[1],pier[0]],'Leave the lift along the flags',rim[1]);
+ follow(rim,'Follow the rim to Heath',liftHouse[7]);
+ return best<390?turn:null;
+}
 function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=g.p;
  if(g.zone===4&&g.area===0&&g.iron&&p&&f['ih.line.open']&&f['ih.cart']){
   // The drive stays solid. Step clear on either side, pass the teeth,
@@ -57,6 +88,10 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
    return {...t,z:t.z-70,y:g.peaks.corniceRidge?.at(-1)?.y??p.y,navLabel:'Step down to the cave',journeyVia:true};
   }
   const roads=root.BFSnowbound?.paths;
+  if(roads?.basin&&!f['ff.part']&&p.x< -1050&&p.z> -2460){
+   const step=westTrail(p,t,roads);
+   if(step)return step;
+  }
   const ascent=!f['ff.part']&&p.y<361,upper=f['ff.heater']&&!f['ff.reflect.open']&&p.y<726;
   if(roads&&(ascent||upper)){
    const path=ascent?roads.climb:roads.summit;

@@ -5002,3 +5002,6 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-02 · 2.550.0-high-lift
 - Board the north lift in Bellbridge. The car slows, the rail drops and the equipped hero steps into Snowbound Peaks through the same upper station. The walk blends into the current camera. Use Space to skip, or Escape during the climb to stay in town. Reduced motion bypasses the ride and walk.
 - The opening explains why to find Heath. Nell identifies a separate hidden cache. The bridge introduces the upper routes before the avalanche, after the first directions have cleared.
+
+## 2027-01-02 · 2.551.0-twin-embers
+- Follow the orange flags west from the first sign in Snowbound Peaks. Walk the low basin or jump the four ice ledges to find the abandoned lift. Run across both stones for Twin Embers, then take the high rim to Heath. The two camp choices, direct climb and earlier discoveries still work. Recessed the bridge winch to keep the hero visible during repairs.

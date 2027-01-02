@@ -19,7 +19,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 # The notes explain the spatial job of each branch, not just its story name.
 # Optional excursions sit on the existing surface. The return at each end
 # requires walking the branch first. Do not change heights, hazards or gates.
-EXCURSIONS = [[-1140, -1850, 0, 'Honeyfoot Hollow', 'fox', 'The orchard keepers marked their path with an amber paw.'], [-1320, -1780, 0, 'The Singing Spring', 'falls', 'Listen beneath the water for the bell under the cliff.'], [128, -2620, 0, 'The Last Gaoler', 'duel', 'A broken jail key lies beside a deserted watch post.'], [-2020, -1135, 220, 'Twin Embers', 'pair', 'For a hidden cache, take the west fork to the old lift house. Dash from one stone to the other.'], [-1920, -2470, 160, 'The Cinder Warden', 'duel', 'The hammer has stopped. The embers still glow.'], [-1890, -1360, 40, 'Smuggler’s Grotto', 'falls', 'A sea cave hides behind the runoff from the cliff.'], [1780, -1010, 160, 'Sun and Moon', 'pair', 'Two lenses share a single beam.'], [1910, -2370, 220, 'The Gilded Courier', 'fox', 'Someone taught the foxes to carry sealed messages.']]
+EXCURSIONS = [[-1140, -1850, 0, 'Honeyfoot Hollow', 'fox', 'The orchard keepers marked their path with an amber paw.'], [-1320, -1780, 0, 'The Singing Spring', 'falls', 'Listen beneath the water for the bell under the cliff.'], [128, -2620, 0, 'The Last Gaoler', 'duel', 'A broken jail key lies beside a deserted watch post.'], [-3550, -675, 165, 'Twin Embers', 'pair', 'Follow the orange flags to the broken lift west of camp. Run across both stones before the first goes dark.'], [-1920, -2470, 160, 'The Cinder Warden', 'duel', 'The hammer has stopped. The embers still glow.'], [-1890, -1360, 40, 'Smuggler’s Grotto', 'falls', 'A sea cave hides behind the runoff from the cliff.'], [1780, -1010, 160, 'Sun and Moon', 'pair', 'Two lenses share a single beam.'], [1910, -2370, 220, 'The Gilded Courier', 'fox', 'Someone taught the foxes to carry sealed messages.']]
 PLANS = [
 dict(title='Briar Town · Homefields',module='index.html',main=['villageMill','lane4To8','millSouth','lane8To10','lane10To12'],
  idea='A village and its working farmland, divided by one real millrace. Home, treatment, mill and escape gate form the northward journey.',
@@ -58,8 +58,8 @@ dict(title='Ruined Keep · The Dungeons',module='prison-dungeons.js',main=['entr
  protect='Keep the shaft open and all lower passages clear. Do not add a shared staircase that makes the prisoner lift pointless; the player can use narrow service routes.',
  review='West service entrance, holding-room lock and return gate, prisoner boarding, full release bulkhead and separate lower works now have matching guidance and visible mechanisms. Main and optional routes were physically traversed; local co-op and old-save checks pass. Pacing and enjoyment still need human playtesting.'),
 dict(title='Frostfell · Snowbound Peaks',module='snowbound-peaks.js',main=['climb','liftHouse','sheltered','summit','cave'],
- idea='A mountain ascent with sheltered rests and an exposed final cornice. Rock supports ledges; genuine mountain drops remain.',
- steps=[('ff.trail','Read the ascent','The foot trail leads toward shelter and the abandoned lift house.'),('ff.part','Recover the heater coil','Find the loose coil beside Heath’s shelter at the frozen crossing.'),('ff.heater','Thaw the crossing winch','Fit the coil to the machinery beside the crossing.'),('ff.reflect.3','Secure the cornice','Climb to its high anchor and release the route.'),('ff.cave','Enter the ice caves','The cave is the visible end of the mountain ascent.')],
+ idea='Follow the shelter cord to the tents or take the outer spur to Twin Embers. The basin path and four ice shelves meet at the old lift. Keep both approaches, the upper bridge and the cornice jumps distinct.',
+ steps=[('ff.trail','Read the ascent','The foot trail leads to the tents. The orange flags continue west to the broken lift.'),('ff.part','Recover the heater coil','Find the loose coil beside Heath’s shelter at the frozen crossing.'),('ff.heater','Thaw the crossing winch','Fit the coil to the machinery beside the crossing.'),('ff.reflect.3','Secure the cornice','Climb to its high anchor and release the route.'),('ff.cave','Enter the ice caves','The cave is the visible end of the mountain ascent.')],
  branches=[('ff.lift','Return shortcut','Lower steps to shorten later travel.'),('ff.camp.release','Survey-rig climb','Use the high camp rig to expose the explorer cache.'),('ff.cache','Buried camp','A lower side destination linked back to the ascent.')],
  protect='Keep bridge and cornice gaps. Do not spread catch floors across the mountain face; full-height ice walls must match their collision.',
  review='Finishing pass: Signed shelter and supply routes; protect the cornice and camp climbs. The old lift house, shelter and cave should stay legible from changing elevations. Check that snow and ice texture contrast keeps landing edges visible.'),
@@ -1166,7 +1166,39 @@ def waterworks_plan():
     (OUT/'waterworks.svg').write_text(''.join(a)+'</svg>',encoding='utf8')
 
 
+def twin_embers_plan():
+    """Mountain Foot to the bridge. Use the same x and z units as the playable routes."""
+    basin, pier, rim, hops = [[-1700,-520,190],[-2100,-365,160],[-2420,-271,145],[-2400,160,123],[-2670,436,76],[-3040,527,82],[-3430,310,108],[-3470,10,132],[-3270,-260,165]], [[-3270,-260,165],[-3360,-472,165],[-3550,-500,165]], [[-3270,-260,165],[-3130,-810,202],[-3160,-1200,230],[-3250,-1640,245],[-3030,-2020,270],[-2680,-2090,276],[-2320,-1990,292],[-2040,-1920,300]], [[-2640,-265,159],[-2805,-315,173],[-2970,-250,187],[-3125,-317,175]]
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4450 -3350 5550 4820" font-family="sans-serif" font-size="70" fill="#ffefcf">',
+         '<rect x="-4450" y="-3350" width="5550" height="4820" fill="#0c1c2b"/>',
+         '<text x="-4250" y="-3100" font-size="127">FROSTFELL  /  Twin Embers</text>',
+         '<text x="-4250" y="-2940">Blue · direct climb      Amber · western spur      White · jumps      Red · repair</text>']
+    def stroke(line,c,w):
+        pts=' '.join(f'{v[0]},{v[1]}' for v in line)
+        svg.append(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
+    def rect(x,z,w,d,c):
+        svg.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="{c}"/>')
+    for x,z,w,d in [(-2670,-1300,350,1100),(-2160,-2320,670,400),(-170,-1100,460,730)]:
+        rect(x,z,w,d,'#374759')
+    for x,z,w,d in [(-3550,-620,572,438),(-2040,-1300,600,640),(0,-2020,720,660)]:
+        rect(x,z,w,d,'#164863')
+    stroke([(-1470,-2240),(-800,-750)],'#456a80',40)
+    stroke([(0,350),(200,243),(310,93),(260,-160),(184,-377),(80,-560),(-330,-510),(-800,-750),(-840,-1070),(-1230,-1280),(-1120,-1520),(-660,-1830),(0,-2020)],'#9edded',111)
+    stroke([(-800,-750),(-1320,-410),(-1700,-520),(-2040,-1030),(-2040,-1300),(-1750,-1680),(-2040,-1920),(-1470,-2240),(-850,-2190),(0,-2020)],'#81bcd5',103)
+    stroke([(-2040,-1300),(-1650,-1130),(-1230,-1280)],'#81bcd5',88)
+    for line in [basin,pier,rim]: stroke(line,'#edaa54',98)
+    for x,z,y in hops:rect(x,z,96,104,'#f0fbff')
+    for x in [-3661,-3439]:rect(x,-675,61,61,'#ffcb56')
+    stroke([(0,-2120),(0,-2620)],'#f17462',48)
+    for x,z,label in [(-760,-2700,'Cross to summit after repair'),(-1430,-2340,'Return steps · 380'),(-195,-1870,'Heath · 380'),(-4150,-2180,'Upper rim · 270'),(-4150,-916,'Twin Embers · 165'),(-2260,-1410,'Tents · 220'),(-1650,-796,'Trail sign · 130'),(-3100,-477,'Four jumps'),(-4060,825,'Basin walk · 76'),(-550,672,'North lift · 0'),(-4230,1120,'The direct climb stays open. The spur returns at the wind bend.'),(-4230,1270,'Keep the gap between shelves. The camp and stone timers are separate.')]:
+        svg.append(f'<text x="{x}" y="{z}">{label}</text>')
+    (OUT/'twin-embers.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
+
+
 if __name__ == '__main__':
+    twin_embers_plan()
+    if sys.argv[1:2]==['--twin-embers']:
+        sys.exit(0)
     waterworks_plan()
     if sys.argv[1:2]==['--waterworks']:
         sys.exit(0)

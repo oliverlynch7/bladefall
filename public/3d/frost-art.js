@@ -66,7 +66,11 @@ export function buildFrost(scene,w){
         add('drift',o.x+dx,top+3,o.z+dz,Math.min(51,o.w*.31),9+hash(dx,dz)*5,Math.min(47,o.d*.34),j%2?'#eef3ee':'#d1e3e8',a);
       }
     }
-    if(outdoor&&(o.terrain||(o.mountainPath&&hash(o.x,o.z)<.13))){const peakKey=[o.x,o.z,o.w,o.d,top].join(',');if(peakBodies.has(peakKey))continue;peakBodies.add(peakKey);const h=Math.max(100,top+120);add('peakRock',o.x,top-h*.5-4,o.z,o.w*1.35,h,o.d*1.35,'#6e8490',hash(o.x,o.z)*2);}
+    if(outdoor&&(o.terrain||(o.mountainPath&&hash(o.x,o.z)<.13))){const peakKey=[o.x,o.z,o.w,o.d,top].join(',');if(peakBodies.has(peakKey))continue;peakBodies.add(peakKey);const h=Math.max(100,top+120);
+      // Never swing the long axis of a cliff skirt onto an adjacent trail.
+      // The straight slab already carries the full height of the wall.
+      const narrow=o.terrain&&Math.max(o.w,o.d)>Math.min(o.w,o.d)*1.3;
+      add('peakRock',o.x,top-h*.5-4,o.z,o.w*(narrow?.95:1.35),h,o.d*(narrow?.95:1.35),'#6e8490',narrow?0:hash(o.x,o.z)*2);}
   }source=null;
   for(const o of w.walls||[]){if(o.invisible)continue;surface({...o,caveWall:true},o.y0||0,(o.y0||0)+(o.h||1));walls.add(o);}
   for(const d of w.deco||[]){if(craftReplacesDeco(d,w))continue;source=authored?{...d,h:(d.y0||0)+(d.h||0)}:null;const ww=d.w||20,dd=d.d||ww,hh=d.h||20,y=d.y0||0,r=hash(d.x,d.z);

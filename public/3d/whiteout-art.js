@@ -18,7 +18,141 @@ function shelter({box,rail,gem},x,y,z,width){
  }
  box(red,x,y+103,z+57,31,34,5,0,0,.78);box(trim,x,y+103,z+61,15,15,4,0,0,.78);
 }
+// The old freight line crosses the outside of the basin. Its broken
+// carrier hangs over the gorge, clear of the ice steps and the stone run.
+function oldLift({mesh},g,k){
+ const rust='#ab4623',cream='#ffe4a2',blue='#298baf';
+ function rim({rail,drum},x,y,z,r,c){
+  for(let i=0;i<16;i++){
+   const point=a=>[x+r*Math.cos(a),y+r*Math.sin(a),z];
+   const a=i*Math.PI/8;
+   rail(c,point(a),point(a+Math.PI/8),r*.083);
+   if(i%2===0)rail(c,[x,y,z],point(a),r*.045);
+  }
+  drum(oak,x,y,z,r*.55,r*.31,r*.55,Math.PI/2);
+  drum(brass,x,y,z+r*.19,r*.3,r*.18,r*.3,Math.PI/2);
+ }
+ function mast(parts,x,y,z,h){
+  const {box,rail,drum,gem}=parts;
+  for(const s of [-1,1]){
+   const a=x+s*60;
+   box(dark,a,y+10,z,41,25,55);
+   box(oak,a,y+h/2,z,22,h,23);
+   for(let j=0;j<=4;j++)box(j===3?brass:rust,a,y+20+(h-30)*j/4,z,27,8,31);
+   rail(oak,[a,y+h-68,z],[x,y+h,z],7);
+   gem(snow,a,y+h+9,z,38,16,43);
+   drum(brass,a,y+h-55,z+17,21,28,17);drum(amber,a,y+h-55,z+24,16,24,15);
+  }
+  box(dark,x,y+h,z,188,21,41);box(snow,x,y+h+12,z,191,8,45);
+  rim(parts,x,y+h-47,z+19,39,brass);
+ }
+ const route=mesh(parts=>{
+  const {rail,box,gem}=parts;
+  // Leave the two central stones free even when looking downhill.
+  for(const [x,y,z,a] of [
+   [-1390,175,-362,3.14],[-1790,186,-406,3.14],[-2170,163,-289,3.14],
+   [-2365,146,-157,-1.57],[-2573,103,392,3.14],[-3050,95,594,3.14],
+   [-3500,125,302,1.57],[-3407,148,38,1.57],[-3342,166,-296,2.8],
+   [-3330,165,-451,2.9],[-3215,197,-770,1.57],[-3250,242,-1196,1.57],
+   [-3360,251,-1684,1],[-2996,274,-2100,0],[-2500,290,-2132,0]
+  ])beacon(parts,x,y,z,a);
+  for(const [x,z,y] of window.BFSnowbound.floes){
+   // Thin blue seams and four brass corner caps delineate the jump tops.
+   for(const s of [-1,1]){
+    box(blue,x+s*40,y+1.9,z,5,1.5,84);
+    for(const d of [-1,1])box(trim,x+s*36,y+2.5,z+d*40,17,2,5);
+    for(let j=0;j<4;j++)gem(j%2?'#4c97c2':'#9ad9e3',x+s*43,y-16,z+j*22-34,13,27+j*5,24);
+   }
+  }
+  // Tram shoes embedded in the ice point across the broken span.
+  for(const [x,z,y] of [[-2470,-270,145],[-3220,-260,168]])for(const d of [-1,1]){
+   const s=x< -3000?1:-1;
+   rail(trim,[x-9*s,y+4,z+d*18],[x+9*s,y+4,z],2.4);
+  }
+  for(const [x,y,z] of [[-2230,143,-305],[-2720,65,541],[-3130,75,421],[-3540,113,129],[-3204,208,-1030],[-3148,227,-1445],[-3380,241,-1673],[-2710,264,-2171]]){
+   gem('#5587a2',x,y-8,z,106,70,91);
+   gem(snow,x,y+9,z,96,49,86);
+   for(let i=0;i<3;i++)gem(ice,x-33+i*34,y+39,z-14,20,97-i*18,24,.21,0,i*.22-.13);
+  }
+ });
+ const station=mesh(parts=>{
+  const {box,gem,drum,rail}=parts;
+  // The pulleys stand on stone outcrops beyond the walkable boundary.
+  for(const [x,y,z,h] of [[-3895,160,-737,208],[-3785,48,308,202]]){
+   gem('#344d67',x,y-375,z,274,810,250);
+   box('#49657d',x,y-40,z,179,78,118);
+   box(snow,x,y-3,z,188,7,126);mast(parts,x,y,z,h);
+  }
+  for(const s of [-1,1]){
+   rail(rope,[-3895+s*32,331,-718],[-3840+s*32,251,-196],3);
+   rail(rope,[-3840+s*32,251,-196],[-3785+s*32,213,327],3);
+  }
+  for(const x of [-3800,-3710,-3620,-3530,-3440,-3350,-3290]){
+   box(oak,x,190,-821,11,50,11);box(snow,x,216,-821,15,5,15);
+   if(x< -3290)rail(rope,[x,204,-821],[Math.min(x+90,-3290),204,-821],2);
+  }
+  for(const x of [-3732,-3368]){
+   for(let j=0;j<3;j++){
+    const a=x+(j-1)*29,z=-762-j*13;
+    drum(oak,a,182,z,29,36,29);drum(dark,a,193,z,31,5,31);drum(snow,a,201,z,30,4,30);
+   }
+  }
+  // Old planks line the station. The stone circles remain on bare ground.
+  for(let i=0;i<23;i++){
+   box(i%3?oak:'#986046',-3715+15*i,166,-560,14.6,2.8,68);
+   for(const z of [-532,-588])box(brass,-3715+15*i,168,z,2,1.5,2);
+  }
+  for(const x of [-3750,-3348]){
+   beacon(parts,x,165,-568,0);
+   for(let j=0;j<4;j++)gem(snow,x+11*j-16,165,-581,43,9+3*j,29);
+  }
+ });
+ const chair=mesh(({box,rail,drum})=>{
+  box(oak,0,-131,0,126,10,106);
+  for(const s of [-1,1]){
+   const a=s*55;
+   box(rust,a,-92,0,9,69,100);box(brass,a,-57,0,11,6,104);
+   rail(dark,[a,-59,0],[s*32,0,0],4);
+   drum(dark,s*32,0,0,23,12,23,0,0,Math.PI/2);
+   for(let j=0;j<3;j++)box(cream,a+s*5,-83,-26+j*19,2,9,14,.62);
+  }
+  for(let j=0;j<6;j++)box(j%2?oak:'#a06a39',-44+17*j,-124,0,16,5,94);
+  box(snow,0,-118,4,91,8,75);box(brass,0,-87,48,113,6,6);
+ },-3873,298,-503);
+ // A low winch on the east post leaves the user-side socket visible.
+ k.winchArt=true;
+ const drive=mesh(parts=>{
+  const {box,drum,rail}=parts;
+  for(const s of [-1,1]){
+   box(oak,156+s*27,402,-2194,11,43,53);
+   box(brass,156+s*27,417,-2194,14,7,56);
+  }
+  drum(dark,156,409,-2194,35,55,35,0,0,Math.PI/2);
+  for(let j=0;j<9;j++)drum(j%2?rope:oak,132+6*j,409,-2194,38,5,38,0,0,Math.PI/2);
+  rail(rope,[156,428,-2194],[156,453,-2210],3);
+  box(dark,156,397,-2169,62,27,10);
+  box(amber,156,392,-2162,36,3,4);
+ });
+ const gear=mesh(parts=>rim(parts,0,0,0,19,brass),156,424,-2159);
+ const coils=mesh(({box,gem})=>{
+  for(let i=-2;i<=2;i++){box(amber,156+8*i,398,-2161,5,13,6);gem(cream,156+8*i,398,-2157,4,10,3)}
+ });
+ let fitted=!!g.storyState?.flags['ff.heater'],turned=fitted?1:0;
+ return (dt,reduced)=>{
+  const {x,z}=g.p;
+  route.visible=x< -450&&z> -3090;
+  chair.visible=station.visible=x< -2150&&z> -2080;
+  if(chair.visible)chair.rotation.z=.15+(reduced?0:.055*Math.sin(g.time*1.6));
+  const active=!!g.storyState?.flags['ff.heater'];
+  if(active!==fitted){turned=0;fitted=active}
+  drive.visible=gear.visible=Math.abs(x)<1150&&Math.abs(z+2194)<1100;
+  coils.visible=active&&drive.visible;
+  if(active)turned=reduced?1:Math.min(1,turned+dt*1.55);
+  gear.rotation.z=-turned*Math.PI*1.65;
+ };
+}
 function ridge({person,mesh},g,k){
+ const updateLift=oldLift({mesh},g,k);
  const W=window.BFWhiteout;
  mesh(parts=>{
   const {box,rail,drum,gem}=parts;
@@ -72,6 +206,7 @@ function ridge({person,mesh},g,k){
   if(!j)for(let i=0;i<5;i++)gem(i%2?amber:trim,-2179+i*8,244,-1377,22,30+11*(i%3),28);
  }));
  return (dt,reduced)=>{
+  updateLift(dt,reduced);
   const f=g.storyState.flags,camp=f['ff.stay.camp'],ridge=f['ff.stay.ridge'];
   bell.rotation.z=reduced||!k.last||f['ff.staked']?0:.45*Math.sin((k.age-k.last)*14)*(1-clamp((k.age-k.last)/1.2));
   screens[0].visible=!!camp;screens[1].visible=!!ridge;

@@ -4,6 +4,10 @@
  const paths={
   climb:[[0,300,0],[200,243,12],[310,93,28],[260,-160,43],[184,-377,60],[80,-560,86],[-330,-510,100],[-800,-750,130],[-840,-1070,184],[-1230,-1280,221],[-1120,-1520,261],[-660,-1830,330],[0,-2020,380]],
   liftHouse:[[-800,-750,130],[-1320,-410,160],[-1700,-520,190],[-2040,-1030,220],[-2040,-1300,220],[-1750,-1680,290],[-2040,-1920,300],[-1470,-2240,380],[-850,-2190,380],[0,-2020,380]],
+  // The lower loop and the jump line share their entrance and exit.
+  basin:[[-1700,-520,190],[-2100,-365,160],[-2420,-271,145],[-2400,160,123],[-2670,436,76],[-3040,527,82],[-3430,310,108],[-3470,10,132],[-3270,-260,165]],
+  pier:[[-3270,-260,165],[-3360,-472,165],[-3550,-500,165]],
+  rim:[[-3270,-260,165],[-3130,-810,202],[-3160,-1200,230],[-3250,-1640,245],[-3030,-2020,270],[-2680,-2090,276],[-2320,-1990,292],[-2040,-1920,300]],
   sheltered:[[-2040,-1300,220],[-1650,-1130,220],[-1230,-1280,221]],
   summit:[[0,-2620,380],[560,-2920,440],[960,-2750,470],[1390,-2900,493],[1120,-3440,540],[680,-3550,560],[600,-3830,589],[1180,-3980,626],[1320,-4200,649],[1250,-4460,674],[640,-4680,715],[0,-4720,740]],
   camp:[[560,-2920,440],[50,-3190,462],[-420,-3220,478],[-760,-3500,550],[-920,-3950,580]],
@@ -32,13 +36,21 @@ const corniceRidge=[
  {x:-50,z:-5115,y:925,w:84,d:96},
  {x:-185,z:-5200,y:965,w:215,d:160,checkpoint:true}
 ];
+ const floes=[[-2640,-265,159],[-2805,-315,173],[-2970,-250,187],[-3125,-317,175]];
  function build({G,seg,plat,solid,spawn}){
   for(const key of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates','pads','shockwaves','trails'])G[key]=[];
   Object.assign(G,{haz:'gusts',thorns:[],vents:[],phasers:[],debris:[],lights:[],npc:null,secret:null,secretTrigger:null,waystone:null,dashSign:null,beam:null,collapse:[],optionalMissions:[],_midSeq:0,portal:null,bonusPortal:null,bonusActive:false,vertical:true,canyonWind:null});
   G.peaks={revision:2010,walks:{},crossing:false,lift:false,campRidge,corniceRidge};
   G.areaName='Frostfell · Snowbound Peaks';G.campaignLayout={revision:2010,experience:{title:'Snowbound Peaks',objectives:['Follow Ellis’s trail','Repair Heath’s shelter','Climb above the buried cave']}};
   function route(id,width=270){const p=paths[id],walk=[];for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/95,Math.abs(b[2]-a[2])/15));for(let k=0;k<=n;k++){const v=a.map((x,i)=>x+(b[i]-x)*k/n);if(v[2]<1)seg(v[0],v[1],width,width);else plat(v[0],v[1],v[2],width,width,{slab:26,checkpoint:true,mountainPath:true});walk.push(v);}}G.peaks.walks[id]=walk;}
-  for(const id of Object.keys(paths))if(id!=='roof')route(id,id==='sheltered'?220:280);
+  for(const id of Object.keys(paths))if(id!=='roof')route(id,['sheltered','basin','pier','rim'].includes(id)?220:280);
+  // The disused lift is an optional landing. Keep the nine named room
+  // indices stable for their contours, encounters and existing checkpoints.
+  plat(-3550,-620,165,572,438,{slab:28,checkpoint:true,mountainPath:true});
+  for(const [x,z,y] of floes){
+   plat(x,z,y,94,98,{slab:31,iceStep:true});
+   G.deco.push({kind:'mountainBoulder',x,z,y0:y-93,w:118,h:91,d:120});
+  }
   G.peaks.walks.roof=[];
   for(let j=1;j<paths.roof.length;j++){const a=paths.roof[j-1],b=paths.roof[j],n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1])/150,Math.abs(b[2]-a[2])/40));for(let k=0;k<=n;k++){const v=a.map((x,i)=>x+(b[i]-x)*k/n);plat(v[0],v[1],v[2],95,95,{slab:22,checkpoint:true,roofShard:v[2]===550});G.peaks.walks.roof.push(v);}}
   for(const [i,q]of campRidge.entries()){
@@ -55,13 +67,13 @@ const corniceRidge=[
   const rooms=[['Mountain Foot',0,250,0,760,750],['Trail Shelter',-800,-750,130,590,490],['Abandoned Lift House',-2040,-1300,220,600,640],['Heath’s Shelter',0,-2020,380,720,660],['Far Landing',0,-2670,380,550,430],['Snow Bowl',1120,-3500,540,640,700],['Buried Camp',-920,-3950,580,680,650],['Signal Crown',0,-4720,740,900,640],['Cave Mouth',-260,-5380,740,500,440]];
   for(const [name,x,z,y,w,d]of rooms){G.rooms.push({name,x,z,y,w,d,monsters:[],encounter:false,cleared:true});if(y)plat(x,z,y,w,d,{slab:28,checkpoint:true,mountainPath:true});else seg(x,z,w,d);}
   // Rock shoulders frame the climb, away from walking lines. No global ice maze.
-  for(const [x,z,y,w,d]of [[550,150,430,330,750],[-650,420,300,240,430],[-170,-1100,560,460,730],[-2670,-1300,640,350,1100],[-2160,-2320,670,400,480],[650,-2110,810,300,650],[-750,-2870,800,440,460],[1650,-3160,1020,320,650],[1750,-4160,1180,400,600],[-1600,-4050,980,400,760],[850,-4910,1210,420,700],[-970,-5190,1120,340,730]])plat(x,z,y,w,d,{terrain:true});
+  for(const [x,z,y,w,d]of [[-4120,-652,534,370,824],[-3690,-1600,570,375,646],[-2750,1090,360,840,420],[550,150,430,330,750],[-650,420,300,240,430],[-170,-1100,560,460,730],[-2670,-1300,640,350,1100],[-2160,-2320,670,400,480],[650,-2110,810,300,650],[-750,-2870,800,440,460],[1650,-3160,1020,320,650],[1750,-4160,1180,400,600],[-1600,-4050,980,400,760],[850,-4910,1210,420,700],[-970,-5190,1120,340,730]])plat(x,z,y,w,d,{terrain:true});
   function shelter(x,z,y,w=290,d=250){for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2])G.deco.push({x:x+dx,z:z+dz,y0:y,w:16,h:136,d:16,c:'#725b42',kind:'mountainTimber'});G.deco.push({x,z,y0:y+136,w:w+30,h:16,d:d+40,c:'#ad9c7f',kind:'mountainAwning',underPlayerOnly:true});}
   shelter(-800,-790,130);shelter(-2040,-1370,220,360,310);shelter(0,-2070,380,340,300);
   // The roof reward sits behind the torn flag, reached along the outside ridge.
   plat(0,-2020,550,270,240,{slab:16,checkpoint:true,roofShard:true});
   for(const [x,z,y]of [[-500,-360,70],[-1230,-1420,250],[-1620,-2150,380],[730,-3070,470],[1220,-3910,590],[-620,-4380,650]])G.deco.push({x,z,y0:y,w:18,h:110,d:18,c:'#8d7355',kind:'mountainTimber'});
-  for(const [x,z,y]of [[-300,230,0],[-1080,-690,130],[-2300,-1390,220],[300,-2030,380],[-1020,-3700,580],[-1170,-4000,580],[1400,-3540,540],[230,-4770,740]])G.deco.push({kind:'snowPine',x,z,y0:y,w:80,h:170,d:80,c:'#9bb1ad'});
+  for(const [x,z,y]of [[-3187,436,94],[-3460,171,127],[-3197,-1030,227],[-2946,-2015,278],[-300,230,0],[-1080,-690,130],[-2300,-1390,220],[300,-2030,380],[-1020,-3700,580],[-1170,-4000,580],[1400,-3540,540],[230,-4770,740]])G.deco.push({kind:'snowPine',x,z,y0:y,w:80,h:170,d:80,c:'#9bb1ad'});
   // The retired marker frame used to cross the normal camera directly above
   // the notebook. Keep a low broken survey fence beside the first landing.
   for(const [x,z]of [[-1150,-3970],[-1070,-3970]])G.deco.push({kind:'mountainTimber',x,z,y0:580,w:12,h:52,d:12,c:'#8b7154'});
@@ -77,8 +89,8 @@ const corniceRidge=[
   G.peaks.trailMarks=[[-300,-430,55],[-940,-1050,170],[-1040,-1530,270],[-540,-1870,350]];
   G.canyonWind={time:0,vanes:[{x:-2250,z:-1850,y:290,until:0}],zones:[{x:-2050,z:-1800,y:290,r:250}]};G.canyonWind.zones[0].vane=0;
   for(const [x,z,y]of [[-690,-640,130],[180,-1900,380],[610,-3810,588]])G.healpads.push({x,z,y,r:32,charge:1,_acc:0,locked:x===180});
-  for(const [type,x,z,y]of [['frostling',330,-370,58],['frostling',-330,-510,100],['grunt',-2200,-1210,220],['frostling',-2020,-1870,290],['frostling',-940,-3810,580],['frostling',900,-3400,535],['grunt',-200,-4550,740],['frostling',-1110,-1250,215],['grunt',-1960,-1160,220],['caster',-2150,-1470,220],['frostling',1050,-3320,520],['frostling',1180,-3560,540],['caster',1060,-3660,540],['grunt',250,-4450,700],['caster',-150,-4750,740]]){const e=spawn(type,x,z,false);if(e){e.y=y;e.homeY=y;}}
-  G.bounds={minX:-2900,maxX:2080,minZ:-5680,maxZ:730};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};
+  for(const [type,x,z,y]of [['frostling',330,-370,58],['frostling',-330,-510,100],['grunt',-2200,-1210,220],['frostling',-2020,-1870,290],['frostling',-940,-3810,580],['frostling',900,-3400,535],['grunt',-200,-4550,740],['frostling',-1110,-1250,215],['grunt',-1960,-1160,220],['caster',-2150,-1470,220],['frostling',1050,-3320,520],['frostling',1180,-3560,540],['caster',1060,-3660,540],['grunt',250,-4450,700],['caster',-150,-4750,740],['frostling',-3000,511,86]]){const e=spawn(type,x,z,false);if(e){e.y=y;e.homeY=y;}}
+  G.bounds={minX:-4340,maxX:2080,minZ:-5680,maxZ:1290};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};
   // The first 8-high stair starts at x=-6.67. Stand one player radius
   // to its left so the first physics tick does not shove the hero sideways.
   G.startPos={x:-20,z:350};G.lastSafe={...G.startPos,y:0};Object.assign(G.p,{...G.lastSafe,vy:0});
@@ -185,8 +197,12 @@ const corniceRidge=[
   for(const z of [-2210,-2560])for(const x of [-150,150])bx(x,423,z,14,86,14,'#7b6b53');
   if(f['ff.heater'])for(let j=0;j<19;j++)bx(0,383,-2120-j*28,255,4,24,'#9b8865');
   else for(let j=0;j<14;j++)bx(0,390+j*15,-2210,255,12,16,'#7b6b53');
-  bx(115,412,-2120,78,64,65,'#53606a');bx(115,418,-2086,49,35,3,f['ff.heater']?'#f6b657':'#172b35');
-  for(const dx of [-16,0,16])bx(115+dx,418,-2082,9,28,5,f['ff.heater']?'#ffdc9b':'#47606a');
+  // Recess the winch on the bridge post. Keep its controls within
+  // reach from the snow, without housing the player inside the box.
+  if(!G.peaks.line?.winchArt){
+   bx(155,412,-2200,57,64,48,'#53606a');
+   bx(155,418,-2175,46,35,3,f['ff.heater']?'#f6b657':'#172b35');
+  }
   bx(65,610,-2110,10,120,10,'#776a59');for(let j=0;j<6;j++)bx(34-j*12,651-j%2*7,-2110+Math.sin(t*1.4+j*.4)*5,13,31,3,'#9ba8a5');
   // The old survey posts and one continuous rope point to the next landing.
   for(const [i,q]of campRidge.entries()){
@@ -217,5 +233,5 @@ const corniceRidge=[
   return Math.abs(x)<157&&Math.abs(z+2370)<340||
    !!landing&&Math.abs(x-landing.x)<120&&z>landing.z-223;
  }
- const api={onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={floes,onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

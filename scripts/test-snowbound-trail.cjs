@@ -95,3 +95,46 @@ console.log('Frostfell guidance follows the trail, bridge and avalanche.');
 
 assert(peaks.onDeck(-61,-2497));
 assert(!peaks.onDeck(310,93));
+
+// Walking through the two supplies used to solve Twin Embers on the way past.
+{
+ const {basin,pier,rim,liftHouse}=peaks.paths;
+ const onward=([x,z,y])=>{
+  const n=guide({zone:3,area:0,peaks:{},p:{x,z,y},storyState:{flags:{}}},{key:'ff.part'});
+  return [n.x,n.z,n.y];
+ };
+ assert.deepEqual(onward(liftHouse[2]),liftHouse[3]);
+ assert.deepEqual(onward(basin[2]),basin[3],'do not require a jump');
+ assert.deepEqual(onward(peaks.floes[0]),peaks.floes[1]);
+ assert.deepEqual(onward(basin.at(-1)),rim[1]);
+ assert.deepEqual(onward(pier[2]),pier[1]);
+ assert.deepEqual(onward(rim[3]),rim[4]);
+ assert.deepEqual(onward(rim.at(-1)),liftHouse[7]);
+ const W=require('../public/3d/excursions.js');
+ const ctx={window:{}};
+ vm.runInNewContext(fs.readFileSync('public/design/campaign-geography/excursions.js','utf8'),ctx);
+ global.BFExcursions=ctx.window.BFExcursions;
+ const save={fieldBook:{secrets:[]}};
+ const team={say(){},count:0,reward(){this.count++}};
+ const game={zone:3,area:0,time:1,enemies:[],p:{hp:50}};
+ function step(x,z,y,dt=.2){
+  Object.assign(game.p,{x,z,y});game.time+=dt;W.tick(game,save,team);
+  return game._wild;
+ }
+ step(-2147,-1123,220);
+ const {place:q,flags}=step(-1922,-1123,220);
+ assert(!flags.some(Boolean));
+ assert(Math.hypot(q.x-pier[2][0],q.z-pier[2][1])<200);
+ assert.equal(q.y,pier[2][2]);
+ step(q.x-111,q.z,q.y);
+ step(q.x+111,q.z,q.y,3.5);
+ assert.equal(team.count,0,'the left stone must have cooled');
+ step(q.x-111,q.z,q.y);
+ step(q.x+111,q.z,q.y);
+ assert.equal(team.count,1);
+ save.fieldBook.secrets=[3];game.enemies=[];
+ assert(step(q.x,q.z,q.y).found);
+ step(q.x-111,q.z,q.y);
+ step(q.x+111,q.z,q.y);
+ assert.equal(team.count,1,'existing discoveries do not grant another reward');
+}

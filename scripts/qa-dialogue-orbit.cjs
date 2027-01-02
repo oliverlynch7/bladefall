@@ -1,4 +1,4 @@
-// Playwright CLI run-code from a Bladefall tab. Exercise real mouse capture
+// Playwright CLI run-code from a Bladefall tab. Exercise simulated mouse capture
 // in a fresh, muted browser context and leave the original save untouched.
 async root=>{
  const context=await root.context().browser().newContext({viewport:{width:1280,height:720}});
@@ -18,6 +18,7 @@ async root=>{
  });
  try{
   await page.goto(new URL('/3d/?mute=1',root.url()).href);
+  if (!await page.evaluate(() => document[Symbol.for('bladefall.qa.pointer-lock')] === Element.prototype.requestPointerLock && Object.hasOwn(document, 'pointerLockElement'))) throw Error('Use the protected Bladefall QA browser.');
   await page.waitForFunction(()=>window.__BF3&&window.HERO3D?.ready);
   await page.evaluate(async()=>{
    const b=__BF3;await Promise.all([b.briarReady,BFHubDialogue.ready]);b.loadMode('rl');
@@ -52,10 +53,9 @@ async root=>{
   await drag(490,260,button.x+50,button.y+15);
   const crossed=await state();
   check(crossed.angle!==moved.angle&&crossed.line===before.line&&await page.locator('#hubGreetingContinue').isVisible(),'cross-panel drag activated a reply');
-  await page.locator('#hubGreetingContinue').click();
-  await page.locator('#hubAbout').click();
-  await page.waitForTimeout(500);
-  check((await state()).angle===crossed.angle,'reply reset orbit');
+  // The single greeting now goes straight to the shop. Exercise the reply
+  // transition on Thomas below, where a conversation still has a reply.
+  check((await page.locator('#hubGreetingContinue').innerText()).includes('Shop'),'quartermaster service');
   await page.mouse.move(270,250);await page.mouse.down();await page.mouse.move(310,220);
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   check(!(await state()).drag,'blur left pointer captured');

@@ -54,6 +54,7 @@
 
    Exit 0 = screenshot written. Console errors from the page are always printed.
    ───────────────────────────────────────────────────────────────────────────── */
+const { protectTestTarget } = require('../harness/ux/qa-browser.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -744,6 +745,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   await cdp.send('Runtime.enable', {}, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
+  await protectTestTarget(cdp, sessionId);
   await cdp.send('Emulation.setDeviceMetricsOverride',
     { width: W, height: H, deviceScaleFactor: 1, mobile: false }, sessionId);
 

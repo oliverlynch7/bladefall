@@ -54,6 +54,7 @@
      const code = await pair.evalA('__BF3.MP.code');
      await pair.close();
    ───────────────────────────────────────────────────────────────────────────── */
+import { protectTestTarget } from '../ux/qa-browser.cjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -282,6 +283,7 @@ export async function launchClient(opts = {}) {
 
   await cdp.send('Runtime.enable', {}, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
+  await protectTestTarget(cdp, sessionId);
   await cdp.send('Emulation.setDeviceMetricsOverride',
     { width: W, height: H, deviceScaleFactor: 1, mobile: false }, sessionId);
 

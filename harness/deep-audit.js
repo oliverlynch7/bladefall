@@ -1,3 +1,4 @@
+import { protectTestBrowser } from './ux/qa-browser.cjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -8,7 +9,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png'
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://x'),rel=decodeURIComponent(u.pathname==='/'?'index.html':u.pathname).replace(/^\/+/,''),file=join(publicDir,rel.endsWith('/')?rel+'index.html':rel);const body=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'});res.end(body);}catch{res.writeHead(404);res.end();}});
 await mkdir(outDir,{recursive:true});await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const port=server.address().port;
 const browser=await chromium.launch({headless:true,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
-const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+const page=await protectTestBrowser(browser).newPage({viewport:{width:1440,height:900}}), errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 await page.goto(`http://127.0.0.1:${port}/3d/?mute=1`,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__BF3);
 const version=await page.evaluate(()=>__BF3.snap().version);
 

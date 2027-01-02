@@ -1,3 +1,4 @@
+import { protectTestBrowser } from './ux/qa-browser.cjs';
 // Run with a local /3d/ server. These are the actual held meshes on an empty
 // pair of hand sockets. No runtime rendering, game screenshot or icon artist.
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
 export async function bake(browser,url) {
-  const page=await browser.newPage();
+  const page=await protectTestBrowser(browser).newPage();
   const out=new URL('../public/3d/icons/forged/',import.meta.url);
   await mkdir(out,{recursive:true});
   try {

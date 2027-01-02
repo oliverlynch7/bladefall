@@ -1,0 +1,10 @@
+{
+  "browser": {
+    "initScript": [
+      "../ux/simulate-pointer-lock.js"
+    ],
+    "initPage": [
+      "../ux/qa-browser.cjs"
+    ]
+  }
+}

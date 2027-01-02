@@ -1,3 +1,4 @@
+import { protectTestBrowser } from './ux/qa-browser.cjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ await mkdir(outDir,{recursive:true}); await new Promise(ok=>server.listen(0,'127
 const browser=await chromium.launch({headless:true,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const findings=[];
 async function inspect(label,viewport,setup){
-  const page=await browser.newPage({viewport});
+  const page=await protectTestBrowser(browser).newPage({viewport});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto(`http://127.0.0.1:${port}/3d/?mute=1`,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__BF3);
   if(setup)await page.evaluate(setup);

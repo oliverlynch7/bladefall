@@ -1,10 +1,11 @@
+import { protectTestBrowser } from './qa-browser.cjs';
 export async function focus(browser, url, capture) {
   const runs = [];
   for (const [width, height] of [
     [1366, 768],
     [1280, 720],
   ]) {
-    const context = await browser.newContext({ viewport: { width, height } });
+    const context = await protectTestBrowser(browser).newContext({ viewport: { width, height } });
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(10000);

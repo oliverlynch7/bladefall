@@ -1,3 +1,4 @@
+import { protectTestBrowser } from './ux/qa-browser.cjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
@@ -12,7 +13,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok)); const port=server.addres
 let browser;
 try{
   browser=await chromium.launch({headless:true,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-  const page=await browser.newPage(); page.on('console',m=>{if(m.type()==='error')console.error('[game]',m.text())}); page.on('pageerror',e=>console.error('[page]',e.stack||e.message));
+  const page=await protectTestBrowser(browser).newPage(); page.on('console',m=>{if(m.type()==='error')console.error('[game]',m.text())}); page.on('pageerror',e=>console.error('[page]',e.stack||e.message));
   await page.goto(`http://127.0.0.1:${port}/3d/?mute=1`,{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>!!window.__BF3,undefined,{timeout:10000});
   await page.addScriptTag({path:join(here,'core-driver.js')});

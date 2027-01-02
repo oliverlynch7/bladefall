@@ -1,4 +1,4 @@
-// Playwright CLI. Run against the game page in a browser that allows pointer lock.
+// Playwright CLI. Run against the game page in a disposable browser with the Bladefall pointer-lock simulation.
 // All storage, camera choices and simulated API failures stay in a disposable context.
 async root=>{
  const url=new URL(root.url());
@@ -25,11 +25,11 @@ async root=>{
  const turn=async (view,kind)=>{
   const a=await state();
   await page.mouse.click(640,360);
-  if(kind==='native')await page.waitForFunction(()=>document.pointerLockElement?.id==='gl',null,{timeout:3000});
+  if(kind==='simulated')await page.waitForFunction(()=>document.pointerLockElement?.id==='gl',null,{timeout:3000});
   else await page.waitForTimeout(90);
   await page.mouse.move(670,372);
   const b=await state();
-  check(b.lock===(kind==='native'?'gl':null),view+' '+kind+' wrong capture state');
+  check(b.lock===(kind==='simulated'?'gl':null),view+' '+kind+' wrong capture state');
   check(b.yaw<a.yaw&&b.pitch>a.pitch,view+' '+kind+' first movement lost '+JSON.stringify([a,b]));
   await page.mouse.move(730,402,{steps:4});
   const c=await state();
@@ -38,6 +38,7 @@ async root=>{
  };
  try{
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
+  if (!await page.evaluate(() => document[Symbol.for('bladefall.qa.pointer-lock')] === Element.prototype.requestPointerLock && Object.hasOwn(document, 'pointerLockElement'))) throw Error('Use the protected Bladefall QA browser.');
   await page.bringToFront();
   await page.waitForFunction(()=>window.__BF3&&window.HERO3D?.ready,null,{timeout:45000});
   await page.evaluate(async()=>{
@@ -47,7 +48,7 @@ async root=>{
   });
   await page.waitForFunction(()=>!BF_LOADING.active&&!BFPortalTravel.blocking&&__BF3.mode==='play');
   for(const view of ['shoulder','fps']){
-   for(const kind of ['native','denied','missing','throws']){
+   for(const kind of ['simulated','denied','missing','throws']){
     await unlock();
     await page.evaluate(([view,kind])=>{
      __BF3.meta.camMode=view;__BF3.G.camPitch=0;
@@ -61,7 +62,7 @@ async root=>{
     await page.mouse.move(615,350);
     await still('uninvited camera turn');
     await turn(view,kind);
-    if(kind==='native'){
+    if(kind==='simulated'){
      await unlock();await still('release did not restore cursor');
      await turn(view,kind);
     }

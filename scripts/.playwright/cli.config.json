@@ -1,0 +1,10 @@
+{
+  "browser": {
+    "initScript": [
+      "../../harness/ux/simulate-pointer-lock.js"
+    ],
+    "initPage": [
+      "../../harness/ux/qa-browser.cjs"
+    ]
+  }
+}

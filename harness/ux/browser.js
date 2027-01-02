@@ -1,3 +1,4 @@
+import { protectTestBrowser, protectTestContext } from './qa-browser.cjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -44,7 +45,7 @@ export async function browserSession(run) {
     const opts = { headless: true, args: ['--mute-audio', '--enable-unsafe-swiftshader'] };
     // Keep Playwright's existing feature settings. Scope the two Autofill
     // exclusions to this test browser, never the user's normal profile.
-    if (process.argv[1]?.endsWith('benchmark.js')) {
+    if (process.argv[1]?.endsWith('benchmark.js') || process.argv[1]?.endsWith('test-pointer-lock.mjs')) {
       const defaults = chromium._connection.toImpl(chromium)._innerDefaultArgs({...opts,args:[]});
       const base = defaults.find(s => s.startsWith('--disable-features='));
       if (!base) throw Error('Check Chromium launch arguments before benchmarking');
@@ -53,6 +54,7 @@ export async function browserSession(run) {
     }
     browser = await chromium.launch({ ...opts, channel: 'chrome' }).catch(() => chromium.launch(opts));
     const origin = 'http://127.0.0.1:' + server.address().port;
+    protectTestBrowser(browser);
     await run(browser, origin + '/3d/?mute=1');
   } finally {
     await browser?.close();
@@ -62,6 +64,7 @@ export async function browserSession(run) {
 }
 export async function withPage(browser, viewport, fn) {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
+  await protectTestContext(context); // Also covers withPage called outside browserSession.
   // A connected physical controller can steal prompts or inject movement.
   // Only the automation context is keyboard-only. The regular game stays untouched.
   await context.addInitScript(() => Object.defineProperty(navigator, 'getGamepads', { value: () => [] }));

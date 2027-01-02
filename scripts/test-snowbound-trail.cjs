@@ -56,6 +56,31 @@ for(const [x,z,y] of [[819,-3476,560],[805,-3487,564],[798,-3493,567]]){
  assert.equal(guide(g,target).z,-3830,'do not flip the arrow back toward the bend');
  assert.match(peaks.quest(g.storyState,g.p),/summit/);
 }
+// Stay on the selected side of the ravine, even when a higher ledge
+// is physically closer. Never send walkers across the optional gap.
+{
+ const {summit,camp,campReturn}=peaks.paths;
+ const route=([x,z,y])=>{
+  g.p={x,z,y};
+  const step=guide(g,target);
+  return [step.x,step.z,step.y];
+ };
+ for(const line of [camp,campReturn,summit]){
+  for(let i=line===camp?1:0;i<line.length-1;i++){
+   if(line===summit&&line[i][2]>=726)continue;
+   assert.deepEqual(route(line[i]),line[i+1],String(line[i]));
+  }
+ }
+ assert.deepEqual(route([-930,-3800,580]),camp.at(-1));
+ assert.deepEqual(route([1220,-4076,620]),peaks.icefall[0]);
+ assert.deepEqual(route(peaks.icefall[0]),peaks.icefall[1]);
+ assert.deepEqual(route(peaks.icefall[1]),summit.at(-4));
+ g.expedition={slide:{phase:'warning',z:-4070}};
+ assert.equal(route(summit[2])[0],836);
+ g.expedition.slide={phase:'running',z:-2520};
+ assert.deepEqual(route(summit[2]),summit[3]);
+ delete g.expedition;
+}
 g.p={x:-185,z:-5200,y:965};
 assert.match(peaks.quest(g.storyState,g.p),/anchor/);
 flags['ff.reflect.open']=true;
@@ -87,7 +112,10 @@ console.log('Snowbound slopes, sightlines and guidance passed.');
  tick();assert(!messages.length);
  Object.assign(h.p,{x:0,z:-2460,y:380});tick();tick();
  assert.deepEqual(messages,['The white wall']);
- Object.assign(h.p,{x:960,z:-2750,y:470});tick();
+ for(const [x,z,y] of peaks.paths.camp){Object.assign(h.p,{x,z,y});tick()}
+ assert.equal(slide.phase,'quiet','keep the west fork quiet');
+ Object.assign(h.p,{x:768,z:-2820,y:464});tick();
+ assert.equal(slide.z,-4070);
  assert.equal(slide.phase,'warning');assert.equal(messages.at(-1),'Avalanche');
  h.time+=2.6;tick();assert.equal(slide.phase,'running');
 }

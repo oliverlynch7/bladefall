@@ -9,7 +9,7 @@ const maps=[
  ['The hanging pens','Read the orders above the gate or take the rooftops around Ward.'],
  ['Siege of the ward','Reach Grant. The arrow tower overlooks the breach.'],
  ['The drowned cells','The prisoners are missing. Check the empty cells on the left at the bottom of the stairs.'],
- ['The white wall','Avalanches hit the east slope. The west trail through camp goes around them.'],
+ ['The white wall','Go left for camp. On the right, wait by the red flags until the snow passes.'],
  ['Under the mountain','Follow the blue seam into the laboratory. The lower passage circles behind it.'],
  ['The iron river','Free the workers to start the overhead freight line.'],
  ['The last shift','Choose your way into the works. Look for the pressure stacks above the cooling floor.'],
@@ -349,14 +349,17 @@ function tick(g,dt,api){
  }
  const v=r.slide;if(!v)return;
  if(v.phase==='quiet'){
-  if(Math.hypot(p.x-1020,p.z+3260)<640&&p.y>390&&g.time>v.time){
-   v.phase='warning';v.time=g.time;v.hit=false;api.notice('Avalanche','Snow is breaking loose above the bend. Take cover on the inside ledge.');
+  // The fork is shared. Only a commitment to the east run breaks
+  // the slab loose. Stay clear of the high path above the slide.
+  if(p.x>715&&p.x<1570&&p.z< -2520&&p.z> -3800&&p.y>390&&p.y<596&&g.time>v.time){
+   v.phase='warning';v.time=g.time;v.z=-4070;v.hit=false;
+   api.notice('Avalanche','Stay behind the red flags until the snow passes.');
   }
  }else{
   const t=g.time-v.time;
   if(t>2.4)v.phase='running';
   v.z=-4070+Math.max(0,t-2.4)*495;
-  if(v.phase==='running'&&!v.hit&&p.x>881&&p.x<1570&&Math.abs(p.z-v.z)<85&&p.onGround&&p.y>390){
+  if(v.phase==='running'&&!v.hit&&p.x>881&&p.x<1570&&Math.abs(p.z-v.z)<85&&p.onGround&&p.y>390&&p.y<596){
    v.hit=true;api.hit(0.095,1240,v.z-70,'Avalanche');
   }
   if(t>6.2){v.phase='quiet';v.time=g.time+11}

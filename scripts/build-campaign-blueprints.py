@@ -1195,7 +1195,35 @@ def twin_embers_plan():
     (OUT/'twin-embers.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
 
 
+def icefall_plan():
+    """Split the avalanche crossing from the camp. Keep the falls open between ledges."""
+    east, west, steps = [[0,-2620,380],[560,-2920,440],[768,-2820,452],[960,-2750,470],[1390,-2900,493],[1120,-3440,540],[680,-3550,560],[600,-3830,589],[1170,-3970,616],[1500,-3830,630],[1820,-3810,642],[2140,-3910,651],[2280,-4250,666],[2080,-4620,678],[1640,-4760,687],[1190,-4560,699],[860,-4410,711],[510,-4490,724],[0,-4720,740]], [[560,-2920,440],[50,-3190,462],[-420,-3220,478],[-760,-3500,550],[-920,-3950,580],[-1390,-4090,627],[-1160,-4490,680],[-440,-4570,730],[0,-4720,740]], [[1220,-4180,644],[1250,-4338,673]]
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2120 -6270 5120 4450" font-family="sans-serif" font-size="66" fill="#fff5e1">',
+         '<rect x="-2120" y="-6270" width="5120" height="4450" fill="#102033"/>',
+         '<text x="-1930" y="-6000" font-size="128">FROSTFELL  /  The icefall</text>',
+         '<text x="-1930" y="-5830">Gold · exposed climb     Teal · sheltered camp     White · jump     Red · slide</text>']
+    def line(path, color):
+        points=' '.join(f'{x},{z}' for x,z,_ in path)
+        svg.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="119" stroke-linejoin="round" stroke-linecap="round"/>')
+    def rect(x,z,w,d,c):
+        svg.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="{c}"/>')
+    for x,z,w,d in [(1770,-4230,330,451),(850,-5110,420,700),(-1600,-4050,400,760),(-750,-2870,440,460)]:
+        rect(x,z,w,d,'#314461')
+    rect(1225,-3225,689,1180,'#753d48')
+    line(east,'#edbb65')
+    line(west,'#5acac2')
+    line([(0,-2130,380),(0,-2620,380)],'#b67a58')
+    for x,z in [(x,z) for x,z,_ in steps]+[(-1105,-3850),(-1250,-3780),(-1180,-3635),(-1060,-3515),(-935,-3440),(-805,-3460),(-600,-3530),(110,-4880),(245,-4990),(180,-5130),(65,-5190),(-50,-5115),(-185,-5200)]:
+        rect(x,z,81,81,'#e9faff')
+    for x,z,t in [(-520,-5480,'Cave below · 740'),(-1010,-5200,'Anchor · 965'),(-468,-4850,'Crown'),(1710,-4940,'Icefall · 687'),(1460,-4210,'Ice gap'),(-1980,-4630,'West rim · 680'),(-1230,-4120,'Camp · 580'),(-1760,-3360,'Rig and cloak · 810'),(1850,-3560,'Bowl · 540'),(832,-2480,'Shelter · 452'),(-825,-2160,'Repair bridge · 380')]:
+        svg.append(f'<text x="{x}" y="{z}">{t}</text>')
+    (OUT/'icefall.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
+
+
 if __name__ == '__main__':
+    icefall_plan()
+    if sys.argv[1:2]==['--icefall']:
+        sys.exit(0)
     twin_embers_plan()
     if sys.argv[1:2]==['--twin-embers']:
         sys.exit(0)

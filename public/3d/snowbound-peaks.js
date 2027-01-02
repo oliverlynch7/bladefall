@@ -9,7 +9,7 @@
   pier:[[-3270,-260,165],[-3360,-472,165],[-3550,-500,165]],
   rim:[[-3270,-260,165],[-3130,-810,202],[-3160,-1200,230],[-3250,-1640,245],[-3030,-2020,270],[-2680,-2090,276],[-2320,-1990,292],[-2040,-1920,300]],
   sheltered:[[-2040,-1300,220],[-1650,-1130,220],[-1230,-1280,221]],
-  summit:[[0,-2620,380],[560,-2920,440],[960,-2750,470],[1390,-2900,493],[1120,-3440,540],[680,-3550,560],[600,-3830,589],[1180,-3980,626],[1320,-4200,649],[1250,-4460,674],[640,-4680,715],[0,-4720,740]],
+  summit:[[0,-2620,380],[560,-2920,440],[768,-2820,452],[960,-2750,470],[1390,-2900,493],[1120,-3440,540],[680,-3550,560],[600,-3830,589],[1170,-3970,616],[1500,-3830,630],[1820,-3810,642],[2140,-3910,651],[2280,-4250,666],[2080,-4620,678],[1640,-4760,687],[1190,-4560,699],[860,-4410,711],[510,-4490,724],[0,-4720,740]],
   camp:[[560,-2920,440],[50,-3190,462],[-420,-3220,478],[-760,-3500,550],[-920,-3950,580]],
   campReturn:[[-920,-3950,580],[-1390,-4090,627],[-1160,-4490,680],[-440,-4570,730],[0,-4720,740]],
   roof:[[-660,-1830,330],[-480,-1620,380],[-160,-1620,450],[160,-1750,510],[0,-2000,550]],
@@ -24,7 +24,7 @@ const campRidge=[
   {x:-1060,z:-3515,y:725,w:92,d:88,checkpoint:true},
   {x:-935,z:-3440,y:760,w:82,d:96},
   {x:-805,z:-3460,y:790,w:82,d:92},
- {x:-600,z:-3530,y:810,w:260,d:180,checkpoint:true}
+ {x:-600,z:-3530,y:810,w:298,d:224,checkpoint:true}
 ];
 // The cave is below this broken cornice. Its staggered stone shelves require
 // deliberate jumps; the broad summit and cave path remain safe recovery routes.
@@ -36,6 +36,9 @@ const corniceRidge=[
  {x:-50,z:-5115,y:925,w:84,d:96},
  {x:-185,z:-5200,y:965,w:215,d:160,checkpoint:true}
 ];
+ // A short jump over the icefall. Its banks and every jump can be
+ // bypassed along the outer spine. The gap is never a graded surface.
+ const icefall=[[1220,-4180,644],[1250,-4338,673]];
  const floes=[[-2640,-265,159],[-2805,-315,173],[-2970,-250,187],[-3125,-317,175]];
  function build({G,seg,plat,solid,spawn}){
   for(const key of ['segments','obstacles','walls','deco','rooms','enemies','pickups','projectiles','qmarks','dens','chests','healpads','movers','crumbles','geysers','springs','spikefields','torches','gates','keys','doors','plates','pads','shockwaves','trails'])G[key]=[];
@@ -47,7 +50,7 @@ const corniceRidge=[
   // The disused lift is an optional landing. Keep the nine named room
   // indices stable for their contours, encounters and existing checkpoints.
   plat(-3550,-620,165,572,438,{slab:28,checkpoint:true,mountainPath:true});
-  for(const [x,z,y] of floes){
+  for(const [x,z,y] of [...floes,...icefall]){
    plat(x,z,y,94,98,{slab:31,iceStep:true});
    G.deco.push({kind:'mountainBoulder',x,z,y0:y-93,w:118,h:91,d:120});
   }
@@ -67,7 +70,7 @@ const corniceRidge=[
   const rooms=[['Mountain Foot',0,250,0,760,750],['Trail Shelter',-800,-750,130,590,490],['Abandoned Lift House',-2040,-1300,220,600,640],['Heath’s Shelter',0,-2020,380,720,660],['Far Landing',0,-2670,380,550,430],['Snow Bowl',1120,-3500,540,640,700],['Buried Camp',-920,-3950,580,680,650],['Signal Crown',0,-4720,740,900,640],['Cave Mouth',-260,-5380,740,500,440]];
   for(const [name,x,z,y,w,d]of rooms){G.rooms.push({name,x,z,y,w,d,monsters:[],encounter:false,cleared:true});if(y)plat(x,z,y,w,d,{slab:28,checkpoint:true,mountainPath:true});else seg(x,z,w,d);}
   // Rock shoulders frame the climb, away from walking lines. No global ice maze.
-  for(const [x,z,y,w,d]of [[-4120,-652,534,370,824],[-3690,-1600,570,375,646],[-2750,1090,360,840,420],[550,150,430,330,750],[-650,420,300,240,430],[-170,-1100,560,460,730],[-2670,-1300,640,350,1100],[-2160,-2320,670,400,480],[650,-2110,810,300,650],[-750,-2870,800,440,460],[1650,-3160,1020,320,650],[1750,-4160,1180,400,600],[-1600,-4050,980,400,760],[850,-4910,1210,420,700],[-970,-5190,1120,340,730]])plat(x,z,y,w,d,{terrain:true});
+  for(const [x,z,y,w,d]of [[-4120,-652,534,370,824],[-3690,-1600,570,375,646],[-2750,1090,360,840,420],[550,150,430,330,750],[-650,420,300,240,430],[-170,-1100,560,460,730],[-2670,-1300,640,350,1100],[-2160,-2320,670,400,480],[650,-2110,810,300,650],[-750,-2870,800,440,460],[1650,-3160,1020,320,650],[1770,-4230,1180,330,451],[-1600,-4050,980,400,760],[850,-5110,1210,420,700],[-970,-5190,1120,340,730]])plat(x,z,y,w,d,{terrain:true});
   function shelter(x,z,y,w=290,d=250){for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2])G.deco.push({x:x+dx,z:z+dz,y0:y,w:16,h:136,d:16,c:'#725b42',kind:'mountainTimber'});G.deco.push({x,z,y0:y+136,w:w+30,h:16,d:d+40,c:'#ad9c7f',kind:'mountainAwning',underPlayerOnly:true});}
   shelter(-800,-790,130);shelter(-2040,-1370,220,360,310);shelter(0,-2070,380,340,300);
   // The roof reward sits behind the torn flag, reached along the outside ridge.
@@ -85,12 +88,12 @@ const corniceRidge=[
   G.deco.push({kind:'craft',model:'cave-mouth',craftId:'peaks-cave',x:-260,z:-5545,y0:736,w:330,h:195,d:70});
   G.storyNpcs=[{id:'heath',name:'Heath',x:0,z:-1960,y:380}];
   const obj=(key,label,x,z,y,kind='sign')=>({key,label,x,z,y,kind});
-  G.storyObjects=[obj('ff.trail','Read the scratched trail sign',-790,-640,133),obj('ff.part','Take the loose heater coil',-150,-2110,380,'part'),obj('ff.heater','Fit the coil to the crossing winch',115,-2120,380,'heater'),obj('ff.lift','Lower the return steps',-1470,-2190,380,'lever'),obj('ff.reflect.clue','Read the cornice marker',0,-4570,740),obj('ff.reflect.3','Release the cornice anchor',-185,-5200,965,'anchor'),obj('ff.cave','Enter the exposed ice cave',-260,-5280,740,'entrance'),obj('ff.camp','Read the explorer’s notebook',-930,-3800,580),obj('ff.camp.release','Release the survey rig above the camp',-500,-3530,810,'lever'),obj('ff.cache','Open the explorer’s exposed chest',-680,-3530,810,'chest')];
+  G.storyObjects=[obj('ff.trail','Read the scratched trail sign',-790,-640,133),obj('ff.part','Take the loose heater coil',-150,-2110,380,'part'),obj('ff.heater','Fit the coil to the crossing winch',115,-2120,380,'heater'),obj('ff.lift','Lower the return steps',-1470,-2190,380,'lever'),obj('ff.reflect.clue','Read the cornice marker',0,-4570,740),obj('ff.reflect.3','Release the cornice anchor',-185,-5200,965,'anchor'),obj('ff.cave','Enter the exposed ice cave',-260,-5280,740,'entrance'),obj('ff.camp','Read the explorer’s notebook',-930,-3800,580),obj('ff.camp.release','Release the survey rig above the camp',-500,-3530,810,'lever'),obj('ff.cache','Open the explorer’s exposed chest',-671,-3593,810,'chest')];
   G.peaks.trailMarks=[[-300,-430,55],[-940,-1050,170],[-1040,-1530,270],[-540,-1870,350]];
   G.canyonWind={time:0,vanes:[{x:-2250,z:-1850,y:290,until:0}],zones:[{x:-2050,z:-1800,y:290,r:250}]};G.canyonWind.zones[0].vane=0;
   for(const [x,z,y]of [[-690,-640,130],[180,-1900,380],[610,-3810,588]])G.healpads.push({x,z,y,r:32,charge:1,_acc:0,locked:x===180});
-  for(const [type,x,z,y]of [['frostling',330,-370,58],['frostling',-330,-510,100],['grunt',-2200,-1210,220],['frostling',-2020,-1870,290],['frostling',-940,-3810,580],['frostling',900,-3400,535],['grunt',-200,-4550,740],['frostling',-1110,-1250,215],['grunt',-1960,-1160,220],['caster',-2150,-1470,220],['frostling',1050,-3320,520],['frostling',1180,-3560,540],['caster',1060,-3660,540],['grunt',250,-4450,700],['caster',-150,-4750,740],['frostling',-3000,511,86]]){const e=spawn(type,x,z,false);if(e){e.y=y;e.homeY=y;}}
-  G.bounds={minX:-4340,maxX:2080,minZ:-5680,maxZ:1290};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};
+  for(const [type,x,z,y]of [['frostling',330,-370,58],['frostling',-330,-510,100],['grunt',-2200,-1210,220],['frostling',-2020,-1870,290],['frostling',-940,-3810,580],['frostling',900,-3400,535],['grunt',-200,-4550,740],['frostling',-1110,-1250,215],['grunt',-1960,-1160,220],['caster',-2150,-1470,220],['frostling',1050,-3320,520],['frostling',1180,-3560,540],['caster',1060,-3660,540],['grunt',250,-4450,700],['caster',-150,-4750,740],['frostling',-3000,511,86],['frostling',2260,-4300,667]]){const e=spawn(type,x,z,false);if(e){e.y=y;e.homeY=y;}}
+  G.bounds={minX:-4340,maxX:2890,minZ:-5680,maxZ:1290};G.progressEnd=-5500;G.portalPos={x:-260,z:-5480,y:740};G.goalPos={...G.portalPos};
   // The first 8-high stair starts at x=-6.67. Stand one player radius
   // to its left so the first physics tick does not shove the hero sideways.
   G.startPos={x:-20,z:350};G.lastSafe={...G.startPos,y:0};Object.assign(G.p,{...G.lastSafe,vy:0});
@@ -132,7 +135,7 @@ const corniceRidge=[
   if(!f['ff.heater'])return 'Fit the coil into the crossing winch by Heath’s shelter';
   if(!f['ff.reflect.open']){
    if(p?.z> -2510)return 'Cross the bridge behind Heath’s shelter';
-   if(p?.z> -4380)return 'Follow the snowy trail to the summit';
+   if(p?.z> -4380||Math.abs(p?.x)>480||p?.y<726)return 'Follow the snowy trail to the summit';
    return 'Jump up the stone shelves and release the cornice anchor';
   }
   if(f['ff.cave'])return 'Enter Deep Ice Caves to find Ellis';
@@ -160,7 +163,7 @@ const corniceRidge=[
     if(!root.BFCampaignObjects?.drawn(o)){bx(o.x,y+21,o.z,107,42,66,'#655b50');bx(o.x,y+(f['ff.cache']?68:47),o.z,112,11,72,'#c0c9c4');
     for(const dx of [-37,37])bx(o.x+dx,y+23,o.z+34,7,45,4,'#9bafbd');}
     const drop=f['ff.camp.open']?(G.peaks.coverReleaseAt===undefined?1:Math.min(1,Math.max(0,(G.time-G.peaks.coverReleaseAt)/.8))):0;
-    if(drop<1){const ox=o.x+drop*96,oy=y-drop*90,oz=o.z+drop*36;bx(ox,oy+92,oz,132,13,88,'#d4e3e4');bx(ox,oy+101,oz,126,7,82,'#e8efed');for(const dx of [-51,51])bx(ox+dx,oy+92,oz+46,8,20,5,'#8ca6aa');}
+    if(drop<1){const ox=o.x+drop*18,oy=y-drop*124,oz=o.z-drop*130;bx(ox,oy+92,oz,132,13,88,'#d4e3e4');bx(ox,oy+101,oz,126,7,82,'#e8efed');for(const dx of [-51,51])bx(ox+dx,oy+92,oz+46,8,20,5,'#8ca6aa');}
    }
    else if(o.key==='ff.camp.release'){bx(o.x,y+26,o.z,26,52,22,'#73634f');bx(o.x,y+57,o.z,70,15,34,f['ff.camp.open']?'#8b9ca0':'#c7a66c');bx(o.x,y+72,o.z,16,25,14,'#d3c294');}
    else if(o.key==='ff.camp'){bx(o.x,y+15,o.z,45,30,38,'#70604d');bx(o.x,y+32,o.z,50,4,40,'#94775b');bx(o.x,y+38,o.z,28,3,25,'#e8ddbb');bx(o.x,y+40,o.z,3,2,24,'#9b6854');}
@@ -233,5 +236,5 @@ const corniceRidge=[
   return Math.abs(x)<157&&Math.abs(z+2370)<340||
    !!landing&&Math.abs(x-landing.x)<120&&z>landing.z-223;
  }
- const api={floes,onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={icefall,floes,onDeck,build,sync,quest,shards,ready,wind,draw,paths,underAnchor,snowBlocksView};root.BFSnowbound=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

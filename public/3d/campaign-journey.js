@@ -50,6 +50,43 @@ function westTrail(p,t,roads){
  follow(rim,'Follow the rim to Heath',liftHouse[7]);
  return best<390?turn:null;
 }
+// On the far bank the summit is visible across the void. Stay on the
+// route the player chose instead of pointing through the glacier.
+function upperTrail(g,t,roads,f){
+ const p=g.p;
+ const via=([x,z,y],navLabel)=>({...t,x,z,y,navLabel,journeyVia:true});
+ const slide=g.expedition?.slide;
+ if(p.x>715&&p.x<=881&&p.z< -2520&&p.z> -3200&&p.y<510&&
+    (slide?.phase==='warning'||slide?.phase==='running'&&slide.z<p.z+125)){
+  return via([836,-2916,466],'Wait behind the flags');
+ }
+ const camp=g.peaks.campRidge;
+ if(camp&&p.x< -400&&p.z< -3250&&p.z> -3950&&p.y>=602){
+  const nearest=camp[nearestStep(g,camp.map(q=>[q.x,q.z,q.y]),camp.length-1).index];
+  if(Math.hypot(nearest.x-p.x,nearest.z-p.z)<205){
+   const next=camp[camp.indexOf(nearest)+1];
+   if(next)return via([next.x,next.z,next.y],'Hold jump to reach the next ledge');
+   if(!f['ff.camp.open'])return via([-500,-3530,810],'Release the survey rig');
+   if(!f['ff.cache'])return via([-671,-3593,810],'Open the chest');
+   return via([-880,-3780,580],'Drop back to camp');
+  }
+ }
+ if(p.x<425&&p.z< -2900&&(p.x< -390||p.z> -4100)){
+  const back=p.z< -3950||p.x< -1090;
+  const line=back?roads.campReturn:roads.camp;
+  const {index}=nearestStep(g,line,line.length-1);
+  const a=line[index],b=line[index+1]||roads.campReturn[1];
+  const before=(p.x-a[0])*(b[0]-a[0])+(p.z-a[1])*(b[1]-a[1])<0;
+  const step=before&&Math.hypot(p.x-a[0],p.z-a[1])>90?a:b;
+  return via(step,back||step===roads.campReturn[1]?'Follow the west rim to the summit':'Climb through the camp');
+ }
+ const ledges=root.BFSnowbound.icefall;
+ if(ledges&&p.x>1150&&p.x<1335&&p.z< -4060&&p.z> -4410&&p.y>612){
+  const next=p.z> -4140?ledges[0]:p.z> -4290?ledges[1]:roads.summit.at(-4);
+  return via(next,'Jump across the icefall');
+ }
+ return null;
+}
 function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=g.p;
  if(g.zone===4&&g.area===0&&g.iron&&p&&f['ih.line.open']&&f['ih.cart']){
   // The drive stays solid. Step clear on either side, pass the teeth,
@@ -93,6 +130,10 @@ function guide(g,t){if(!t||!entry(g))return t;const f=g.storyState?.flags||{},p=
    if(step)return step;
   }
   const ascent=!f['ff.part']&&p.y<361,upper=f['ff.heater']&&!f['ff.reflect.open']&&p.y<726;
+  if(roads?.camp&&f['ff.heater']&&!f['ff.reflect.open']){
+   const step=upperTrail(g,t,roads,f);
+   if(step)return step;
+  }
   if(roads&&(ascent||upper)){
    const path=ascent?roads.climb:roads.summit;
    const n=nearestStep(g,path,path.length-1);

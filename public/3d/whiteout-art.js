@@ -151,8 +151,101 @@ function oldLift({mesh},g,k){
   gear.rotation.z=-turned*Math.PI*1.65;
  };
 }
+// Surveyors mark the safe side in red. The warning and moving wall of
+// powder use the same clock as collision, including after a second crossing.
+function icefallArt(mesh,g){
+ const signals=mesh(parts=>{
+  const {box,rail,drum,gem}=parts;
+  for(const [z,y,s] of [[-2916,466,-1],[-2725,466,1],[-3456,555,1],[-3650,555,-1]]){
+   const x=836;
+   box(oak,x,y+48,z,8,112,8);
+   if(s<0)box(oak,x-11,y+90,z,31,6,6);
+   for(const h of [15,90])drum(brass,x,y+h,z,12,9,12);
+   gem(snow,x,y+106,z,14,12,15);
+   rail(oak,[x-5,y+96,z],[x+58,y+96,z],3);
+   box(red,x+29,y+69,z,43,49,5);
+   box(amber,x+29,y+47,z,43,6,6);
+   for(const side of [-1,1])rail(trim,[x+29,y+84,z+4],[x+29+side*15,y+58,z+4],3);
+   box(trim,x+29,y+68,z+4,4,9,3);
+   // Two low markers continue the boundary out towards the edge.
+   for(const dz of [31,58]){
+    const h=dz===31?24:16;
+    drum(oak,x,y+h/2,z+s*dz,10,h+14,10);
+    drum(red,x,y+h,z+s*dz,12,14,12);
+    gem(snow,x,y+h+8,z+s*dz,12,7,12);
+   }
+  }
+  // A snow-crusted timber pointing west to the survey tents.
+  box(oak,516,484,-3022,9,101,11);
+  box(fir,502,511,-3020,66,23,13);box(snow,501,524,-3020,68,5,16);
+  for(const s of [-1,1]){
+   rail(trim,[493,518,-3012],[493+7*s,504,-3012],1.9);
+   rail(trim,[474,511,-3012],[484,511+s*6,-3012],1.9);
+  }
+  box(red,534,482,-3018,53,16,11);box(trim,536,482,-3010,34,3,4);
+  for(const s of [-1,1])rail(trim,[555,482,-3010],[545,482+s*5,-3010],1.8);
+ });
+ const bells=[[-2916,466],[-3650,555]].map(([z,y])=>mesh(({drum,gem})=>{
+  drum(rope,0,-7,0,5,13,5);drum(brass,0,-21,0,20,20,20);
+  drum(trim,0,-31,0,26,5,26);gem(dark,0,-36,0,8,12,8);
+ },813,y+88,z));
+ const ridge=mesh(parts=>{
+  const {box,rail,drum,gem}=parts;
+  // The split in the glacier is framed by two broken curtains of ice.
+  for(const [x,z,s,y] of [[1157,-4260,-1,918],[1565,-4230,1,1032]]){
+   for(let j=0;j<11;j++){
+    const a=x+s*(20+13*Math.sin(j*2)),b=z+(j-5)*28,h=y+Math.sin(j*.9)*31;
+    const c=j%2?'#5498b6':'#337a9c';
+    drum(c,a,h/2,b,57,h,48);gem(ice,a,h-14,b,59,97,62);
+    gem(snow,a,h+14,b,65,30,62);
+    const length=90+37*(j%5);
+    gem(j%3?ice:'#cff6ff',a-s*25,h+13-length/2,b,21,length,22);
+   }
+  }
+  for(const [x,z,y] of window.BFSnowbound.icefall){
+   for(const s of [-1,1]){
+    box('#236485',x+44*s,y-10,z,8,25,99);
+    for(const h of [0,31])gem(ice,x+s*45,y-31-h/2,z+s*(h-20),14,55+h,15);
+    box(brass,x+s*38,y+2,z,7,4,81);
+    rail('#204e67',[x+s*16,y+3,z+8],[x,y+3,z-4],3.1);
+   }
+  }
+  for(const [x,z,y] of [[1220,-4078,620],[1240,-4450,700]]){
+   for(const s of [-1,1]){
+    const a=x+s*67;
+    drum(fir,a,y+16,z,13,47,13);drum(brass,a,y+33,z,17,10,17);
+    gem(trim,a,y+42,z,15,14,15);
+   }
+  }
+  // Mountaineers' handlines follow the outer drop, never the jumping line.
+  const line=[[1440,-3752,630],[1660,-3696,638],[1880,-3708,644],[2120,-3786,651],[2252,-3880,655],
+   [2330,-4020,661],[2390,-4230,666],[2300,-4435,675],[2185,-4670,679],[1950,-4778,683],
+   [1640,-4862,688],[1420,-4766,694],[1190,-4656,700]];
+  for(const [i,[x,z,y]] of line.entries()){
+   box(oak,x,y+15,z,11,87,12);drum(brass,x,y+46,z,15,12,15);
+   gem(snow,x,y+61,z,21,12,17);
+   if(i%3===0){
+    drum(dark,x,y+76,z,18,34,18);drum(amber,x,y+77,z,20,23,20);
+    gem(trim,x,y+77,z+6,15,18,13);gem(snow,x,y+96,z,31,13,29);
+   }
+   if(!i)continue;
+   const [a,b,h]=line[i-1],mid=[(a+x)/2,(h+y)/2+26,(z+b)/2];
+   rail(rope,[a,h+46,b],mid,3);rail(rope,mid,[x,y+46,z],3);
+  }
+ });
+ return reduced=>{
+  const {x,z}=window.BFHubDialogue?.active?.roadEye||g.p;
+  signals.visible=x> -450&&x<2150&&z< -1770&&z> -4700;
+  ridge.visible=x> -280&&z< -2690;
+  const slide=g.expedition?.slide;
+  for(const b of bells){
+   b.visible=signals.visible;
+   b.rotation.z=!reduced&&slide?.phase==='warning'?.62*Math.sin((g.time-slide.time)*14):0;
+  }
+ };
+}
 function ridge({person,mesh},g,k){
- const updateLift=oldLift({mesh},g,k);
+ const updateLift=oldLift({mesh},g,k),updateIcefall=icefallArt(mesh,g);
  const W=window.BFWhiteout;
  mesh(parts=>{
   const {box,rail,drum,gem}=parts;
@@ -206,7 +299,7 @@ function ridge({person,mesh},g,k){
   if(!j)for(let i=0;i<5;i++)gem(i%2?amber:trim,-2179+i*8,244,-1377,22,30+11*(i%3),28);
  }));
  return (dt,reduced)=>{
-  updateLift(dt,reduced);
+  updateLift(dt,reduced);updateIcefall(reduced);
   const f=g.storyState.flags,camp=f['ff.stay.camp'],ridge=f['ff.stay.ridge'];
   bell.rotation.z=reduced||!k.last||f['ff.staked']?0:.45*Math.sin((k.age-k.last)*14)*(1-clamp((k.age-k.last)/1.2));
   screens[0].visible=!!camp;screens[1].visible=!!ridge;

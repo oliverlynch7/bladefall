@@ -425,10 +425,22 @@ function motion(r,g,t){
   }
  }
  if(r.slide&&r.slide.phase!=='quiet'){
-  const v=r.slide;
+  const v=r.slide,quiet=window.__BF3?.meta?.reduceMotion;
+  const age=g.time-v.time,loose=v.phase==='running';
+  // The snow breaks along the whole face, then sheds fragments in
+  // its wake. Hold the front at the lip until the warning expires.
   for(let j=0;j<42;j++){
-   const z=v.z-((j*67)%150),x=890+j*71%658,y=540-(z+3250)*.16;
-   emit('rock',j%2?'#a1cbe4':'#f0fbff',x,y+sin(t*8+j)*23,z,96,95,114,t+j,t*5);
+   const u=(j*67)%153,z=v.z-u,x=899+j*71%649;
+   const drift=quiet?0:sin(t*7+j);
+   const h=552-(z+3250)*.14;
+   const scale=loose?1:Math.min(1,.22+age*.37);
+   const size=(71+j*13%39)*scale;
+   emit('rock',j%3?'#a8d7ed':'#f3fcff',x,h+drift*18,z,size*1.3,size,size*1.45,quiet?j:t+j,quiet?0:t*4);
+   if(loose){
+    const spray=(j*37%24)/24;
+    emit('orb',j%2?'#d0ecfa':'#f2fcff',x+drift*14,h+40+spray*83,z-u*.4,27+u*.36,18+u*.39,24+u*.28);
+    emit('rock','#e6faff',x+drift*21,h+51+spray*128,z+32,11,9,12,j,drift);
+   }
   }
  }
 }

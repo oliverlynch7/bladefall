@@ -5008,3 +5008,8 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-02 · 2.552.0-supper
 - In Snowbound Peaks, Nell can point out the scratched sign and orange flags whether or not you need food. Ask Heath about Ellis and watch the coil, winch and bridge as the conversation follows your repairs. Drag or use a reply to reclaim the view. The old tent now sits beside the trail.
+
+## 2027-01-02 · 2.553.0-icefall
+- Beyond Heath’s bridge, take the west trail to the survey camp or wait behind red flags for the eastern avalanche. Follow the lantern rope around the glacier or jump the two broken ice shelves. Both trails reach Signal Crown. The camp chest is optional.
+- The avalanche waits until you turn east. The compass follows the chosen trail. A tent no longer sticks through the second survey ledge and the chest leaves space to land.
+- 196 local regression scripts passed. Assisted movement without combat or dialogue from the far bank to the summit took about 39 seconds on the outer trail, 28 via the ice and 38 with the west cache. These estimates omit stationary waits. Checked the new patrol separately, with damage disabled. Summit wind, avalanche release at the cave and Ellis follow separately.

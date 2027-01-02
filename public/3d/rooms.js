@@ -279,6 +279,8 @@ function furnish(g,site,spare){
  }
  const crowded=(x,z,y,r)=>fixed.some(q=>Math.abs(y-(q.y??q.y0??0))<100&&Math.hypot(x-q.x,z-q.z)<r+86)
   ||clear.some(q=>Math.abs(y-q.y)<82&&Math.hypot(x-q.x,z-q.z)<r+47)
+  // A tent roof at the second landing raises it above the jump line.
+  ||g.peaks?.campRidge?.some(q=>Math.abs(q.y-y)<123&&near(q,x,z,r))
   ||site.features.some(q=>gap(q,{x,z})<r+q.radius+44&&Math.abs(q.y-y)<115)
   ||g.walls.some(o=>near(o,x,z,r)&&o.h>y+30&&(o.y0||0)<y+100)
   ||g.obstacles.some(o=>o.kind==='col'&&near(o,x,z,r)&&o.h>y+20&&(o.y0||0)<y+100);

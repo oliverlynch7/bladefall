@@ -1,7 +1,7 @@
 import {kingPerformer} from './mob3d.js?v=2471';
 import {npcEntries,npcSceneKey,waystationScene} from './npc-roster.js?v=2309';
 import * as T from './three.module.js';
-import {makeCharacter} from './npc-character.js?v=2458';
+import {makeCharacter} from './npc-character.js?v=2557';
 import {CAST,canonical} from './npc-personas.js?v=2458';
 const records=new Map(),visible=new Set();
 let group,currentWorld=null,currentScene='';
@@ -61,7 +61,7 @@ export function syncNpcs(scene,dt){
   const chess=waystationScene(g)?window.BFSocial?.npcPose(n.id):null;
   window.__restoreChessNpc?.(r.chessAnim);
   let x=n.x+(['shade','sunspire_orb','abyss_king','arenamaster'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),h=heightOf(g,r.profile);
-  if(g._visit||g._bellWar){x=n.x;z=n.z}
+  if(g._visit||g._bellWar||n.id==='hugo'){x=n.x;z=n.z}
   // Keep the speech controller and its camera/label anchors. The loaded combat
   // rig performs these lines in person, including the split across his face.
   if(n.id==='abyss_king'){
@@ -98,7 +98,7 @@ export function syncNpcs(scene,dt){
   const facing=lookAt?Math.atan2(lookAt.x-x,lookAt.z-z):walking?Math.atan2(x-r.lastX,z-r.lastZ):face;
   let turn=facing-r.root.rotation.y;
   const yaw=r.root.rotation.y+Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,delta*6);
-  const moving=chess?!!chess.walking:n.march||!!(n.walking||r.lastX!=null&&Math.hypot(r.lastX-x,r.lastZ-z)>.05)&&window.__BF3?.mode==='play';
+  const moving=chess?!!chess.walking:n.haul?false:n.march||!!(n.walking||r.lastX!=null&&Math.hypot(r.lastX-x,r.lastZ-z)>.05)&&window.__BF3?.mode==='play';
   r.visualAt=now;r.lastX=x;r.lastZ=z;
   r.root.scale.setScalar(h/r.nativeH);
   r.root.position.set(chess?.x??x,n.id==='abyss_king'?(g.boss?.y??0):(chess?.y??n.y??0),chess?.z??z);
@@ -119,12 +119,14 @@ export function syncNpcs(scene,dt){
    const age=(now-active.routeAt)/1000;
    if(line==='ff.heath.first'||line==='ic.ellis.first'||line==='ic.ellis.guilt')gesture='heart';
    if(line==='ic.ellis.wait')gesture=g.storyState.flags['ic.notes']?'offer':'guide';
-   if(line==='ic.ellis.water'||line==='ic.ellis.lead')gesture='guide';
+   if(line==='ic.ellis.water'||line==='ic.ellis.lead'||line==='ic.hugo.wait'||line==='ic.hugo.remind')gesture='guide';
+   if(line==='ic.hugo.first')gesture='fear';
+   if(line==='ic.hugo.thanks')gesture='offer';
    if(line==='ff.nell.soup')gesture='offer';
    if(line==='ff.nell.trail'||line==='ff.nell.lift'||line==='ff.heath.prepare')gesture='guide';
    if(gesture&&age>0&&age<1.6)beat=Math.sin(Math.PI*age/1.6);
   }
-  r.tick(delta,{work,sceneBeat:beat,action:gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
+  r.tick(delta,{work,haul:n.haul,sceneBeat:beat,action:gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
   if(chess){r.root.updateMatrixWorld(true);window.__poseChessNpc?.(chess,r.root,r.chessAnim);}
   r.labelWorld=g;r.labelAnchor={x:r.root.position.x,y:r.root.position.y+h*(r.profile.hat==='crown'?1.16:1.04),z:r.root.position.z};
   r.height=h;visible.add(key);

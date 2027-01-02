@@ -38,6 +38,26 @@
           "flag": "ic.hugo.found",
           "is": true
         }
+      ],
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.reward",
+              "is": true
+            }
+          ],
+          "node": "ic.hugo.safe"
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            }
+          ],
+          "node": "ic.hugo.wait"
+        }
       ]
     }
   },
@@ -597,11 +617,11 @@
       }
     },
     "ic.hugo.first": {
-      "text": "I fell through the ice. Can you help me out?",
+      "text": "Careful! That ice gave way under me. My hands are too numb to climb back up.",
       "choices": [
         {
           "id": "help",
-          "text": "I’ll find a way to get you out.",
+          "text": "Hold still. How do I get you out?",
           "next": "ic.hugo.wait",
           "effects": [
             {
@@ -613,12 +633,18 @@
               "id": "ic.hugo.quest",
               "region": "frost",
               "title": "Hugo’s brilliant mistake",
-              "text": "Secure the rescue frame beside the broken shelf. Find the spare rope on the lower eastern path, then return and lower it. The frame must be secured first."
+              "text": "Brace the left winch post. The orange flags lead to the spare rope at Hugo’s camp. Lower it from the right side of the winch."
             }
           ],
           "category": "side",
           "retired": false,
-          "priority": 0
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": false
+            }
+          ]
         },
         {
           "id": "tease",
@@ -626,7 +652,51 @@
           "next": "ic.hugo.tease",
           "category": "side",
           "retired": true,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "safe",
+          "turnIn": true,
+          "text": "You’re out. Take a breath.",
+          "next": "ic.hugo.thanks",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.hugo.reward"
+            },
+            {
+              "type": "reward",
+              "id": "ic.hugo.FF-03",
+              "kind": "rift_shard",
+              "amount": 1
+            },
+            {
+              "type": "note",
+              "id": "ic.hugo.lead",
+              "region": "frost",
+              "title": "A second channel",
+              "text": "Hugo saw a sealed side chamber below the waterworks. Climb the west service ledges and release the hanging spill plug to divert water into its chiller."
+            }
+          ],
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            },
+            {
+              "flag": "ic.hugo.reward",
+              "is": false
+            }
+          ],
+          "category": "side",
+          "retired": false,
+          "priority": 0
         }
       ],
       "voice": {
@@ -637,10 +707,30 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Calling across a broken ice shelf",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            }
+          ],
+          "text": "I thought the ice would take us both. You all right?"
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.rope",
+              "is": true
+            }
+          ],
+          "text": "You found my rope! I was starting to think I’d have to spend the night down here."
+        }
+      ]
     },
     "ic.hugo.tease": {
-      "text": "Yes, I saw the warning sign. You can laugh once I'm out.",
+      "text": "I was measuring the ice. For the record, it’s thin.",
       "choices": [
         {
           "id": "help",
@@ -656,7 +746,51 @@
               "id": "ic.hugo.quest",
               "region": "frost",
               "title": "Hugo’s brilliant mistake",
-              "text": "Secure the rescue frame beside the broken shelf. Find spare rope on the lower eastern path and lower it from the secured frame."
+              "text": "Brace the left winch post. The orange flags lead to the spare rope at Hugo’s camp. Lower it from the right side of the winch."
+            }
+          ],
+          "category": "side",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "safe",
+          "turnIn": true,
+          "text": "You’re out. Take a breath.",
+          "next": "ic.hugo.thanks",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.hugo.reward"
+            },
+            {
+              "type": "reward",
+              "id": "ic.hugo.FF-03",
+              "kind": "rift_shard",
+              "amount": 1
+            },
+            {
+              "type": "note",
+              "id": "ic.hugo.lead",
+              "region": "frost",
+              "title": "A second channel",
+              "text": "Hugo saw a sealed side chamber below the waterworks. Climb the west service ledges and release the hanging spill plug to divert water into its chiller."
+            }
+          ],
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            },
+            {
+              "flag": "ic.hugo.reward",
+              "is": false
             }
           ],
           "category": "side",
@@ -672,11 +806,22 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. The player teases Hugo about the accident",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            }
+          ],
+          "text": "I thought the ice would take us both. You all right?"
+        }
+      ]
     },
     "ic.hugo.wait": {
       "topicMenu": true,
-      "text": "Find spare rope on the lower eastern path. Secure the wooden frame before lowering it.",
+      "text": "Brace the winch on your left. See the orange flags? They lead up to my camp. The spare rope is there.",
       "choices": [
         {
           "id": "safe",
@@ -718,11 +863,17 @@
         },
         {
           "id": "hint",
-          "text": "See anything useful down there?",
+          "text": "What’s that rushing sound?",
           "next": "ic.hugo.ice",
           "category": "lore",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
@@ -733,15 +884,101 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Preparing the rescue",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            }
+          ],
+          "text": "I thought the ice would take us both. You all right?"
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.brace",
+              "is": true
+            },
+            {
+              "flag": "ic.rope",
+              "is": true
+            }
+          ],
+          "text": "The winch is steady. Tie the rope to the cleat on the right and lower it. I’ll grab on."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.rope",
+              "is": true
+            }
+          ],
+          "text": "Brace the left post first. Then lower that rope from the cleat on the right."
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.brace",
+              "is": true
+            }
+          ],
+          "text": "That’ll hold. Follow the orange flags up to my camp. I left a coil of rope there."
+        }
+      ]
     },
     "ic.hugo.ice": {
-      "text": "There's a sealed chamber below the waterworks and a high ledge above the frozen waterfall.",
+      "text": "I can hear water behind the west wall. There’s a stone plug hanging above it. Drop it and you’ll freeze a path across.",
       "choices": [
         {
           "id": "back",
-          "text": "First, the rope.",
+          "text": "What do you need me to do?",
           "next": "ic.hugo.wait",
+          "category": "side",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": false
+            }
+          ]
+        },
+        {
+          "id": "safe",
+          "turnIn": true,
+          "text": "You’re out. Take a breath.",
+          "next": "ic.hugo.thanks",
+          "effects": [
+            {
+              "type": "flag",
+              "id": "ic.hugo.reward"
+            },
+            {
+              "type": "reward",
+              "id": "ic.hugo.FF-03",
+              "kind": "rift_shard",
+              "amount": 1
+            },
+            {
+              "type": "note",
+              "id": "ic.hugo.lead",
+              "region": "frost",
+              "title": "A second channel",
+              "text": "Hugo saw a sealed side chamber below the waterworks. Climb the west service ledges and release the hanging spill plug to divert water into its chiller."
+            }
+          ],
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            },
+            {
+              "flag": "ic.hugo.reward",
+              "is": false
+            }
+          ],
           "category": "side",
           "retired": false,
           "priority": 0
@@ -755,14 +992,34 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Hugo shares what he saw while exploring",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.hugo.free",
+              "is": true
+            }
+          ],
+          "text": "I thought the ice would take us both. You all right?"
+        },
+        {
+          "when": [
+            {
+              "flag": "ic.channel.open",
+              "is": true
+            }
+          ],
+          "text": "That crash was you? You dropped the plug! I felt it through both boots."
+        }
+      ]
     },
     "ic.hugo.thanks": {
-      "text": "Take this shard. For the side chamber, drain the old water first. Check the plate by the controls.",
+      "text": "Here. A Rift Shard. I found it in the crack, so I suppose the trip wasn’t a total loss.",
       "choices": [
         {
           "id": "good",
-          "text": "Try the safe path this time.",
+          "text": "Did you find anything else?",
           "next": "ic.hugo.safe",
           "category": "side",
           "retired": false,
@@ -788,7 +1045,7 @@
       }
     },
     "ic.hugo.home": {
-      "text": "I'll wait safely by the waterworks. Somewhere without thin ice.",
+      "text": "I’ll stick to the bank by the waterworks. I’ve had my fill of thin ice.",
       "choices": [
         {
           "id": "done",
@@ -810,11 +1067,11 @@
       }
     },
     "ic.hugo.safe": {
-      "text": "Both boots on solid ground. I could get used to this.",
+      "text": "There’s a chamber west of the waterworks. And a ledge above the frozen waterfall to the east.",
       "choices": [
         {
           "id": "clue",
-          "text": "Which way was the side chamber?",
+          "text": "How do I reach the chamber?",
           "next": "ic.hugo.remind",
           "category": "lore",
           "retired": false,
@@ -827,11 +1084,12 @@
         "order": 7,
         "emotion": "Quietly delighted to be safe.",
         "direction": "Quietly delighted to be safe.",
-        "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Waiting at the waterworks junction"
+        "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Waiting at the waterworks junction",
+        "status": "script-revised"
       }
     },
     "ic.hugo.remind": {
-      "text": "The chamber is west, below the waterworks. Drain first and follow the marks. The waterfall ledge is east.",
+      "text": "West of the pump. Climb the ledges and pull the pin. The stone plug drops and the channel freezes.",
       "choices": [
         {
           "id": "done",
@@ -850,7 +1108,18 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "Deep Ice Caves. Ellis has just been captured and is rescued before transport. The player is not known to be Bladeborn. No Sunspire, soul-prison proof, or final-cut revelation. Repeating useful exploration directions",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ic.channel.open",
+              "is": true
+            }
+          ],
+          "text": "You’ve already dropped the plug. Cross the ice west of the pump. Look for the chamber on the far side."
+        }
+      ]
     }
   },
   "events": {
@@ -1034,7 +1303,7 @@
           "id": "ic.hugo",
           "region": "frost",
           "title": "A voice below the ice",
-          "text": "An explorer is trapped at the broken eastern shelf. A rescue frame stands beside the opening."
+          "text": "Hugo is trapped below the winch. Talk to him from the edge of the ice."
         }
       ]
     },

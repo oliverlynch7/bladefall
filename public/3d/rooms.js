@@ -284,7 +284,7 @@ function furnish(g,site,spare){
   ||site.features.some(q=>gap(q,{x,z})<r+q.radius+44&&Math.abs(q.y-y)<115)
   ||g.walls.some(o=>near(o,x,z,r)&&o.h>y+30&&(o.y0||0)<y+100)
   ||g.obstacles.some(o=>o.kind==='col'&&near(o,x,z,r)&&o.h>y+20&&(o.y0||0)<y+100);
- for(const room of site.places)feature(site,room,crowded);
+ for(const room of site.places)if(!room.banks)feature(site,room,crowded);
  for(const q of site.features){
   // The east cot otherwise covers Sly and seals off the chapel approach.
   if(g.prison&&q.kind==='bed'&&q.x===205&&q.z===-3470){q.x=328;q.z=-3352}
@@ -327,6 +327,11 @@ function install(g,seg,plat){
   // Never bridge an interactable sluice or the cargo-lift hole.
   if(i===14&&j===5){
    next.shape='docks';next.x=-935;next.w=398;next.d=390;next.z=-3420
+  }
+  // The hand-built banks already carry the rig. A solid room template
+  // here would roof over Hugo and block both speech and the rope.
+  if(old.banks){
+   site.places.push({...next,...old,pieces:old.banks});continue;
   }
   footprint(site,next,floor);
   const {x,z,y,w,d}=next;

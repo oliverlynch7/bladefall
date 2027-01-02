@@ -64,7 +64,7 @@ export function makeCharacter(id,standard=false,profile,gear){
   const rest=name=>j[name+k].position.clone();
   return {s,k,brow:rest('Brow'),iris:rest('Iris')};
  });
- actor.tick=(dt,{moving=false,seated=0,alarm=0,chat=0,work=0,mend=0,sceneBeat=0,action='',meal=false,send=0,throwing=0,voice=null,focus=false,expression=null,reduce=false}={})=>{
+ actor.tick=(dt,{moving=false,seated=0,alarm=0,chat=0,work=0,mend=0,haul=null,sceneBeat=0,action='',meal=false,send=0,throwing=0,voice=null,focus=false,expression=null,reduce=false}={})=>{
   if(!dt)return;
   dt=Math.min(.1,dt);t+=dt*p.pace;
   const mood=voice?.mood||expression||p.rest,goal=intent[mood]||intent.d,fade=1-exp(-dt*9),fast=1-exp(-dt*29);
@@ -153,6 +153,13 @@ export function makeCharacter(id,standard=false,profile,gear){
    if(sceneBeat&&(right||action==='command'||action==='blade')){
     const v={heart:[.63,1.33,.8,.15],fear:[.55,1.17,.18,.32],command:[2.1,.3,.13,.65],blade:[1.04,.43,.35,.15],guide:[1.26,.24,.13,.53],offer:[.73,.66,.12,.36]}[action];
     if(v){up+=(v[0]-up)*sceneBeat;bend+=(v[1]-bend)*sceneBeat;inward+=(v[2]-inward)*sceneBeat;out+=(v[3]-out)*sceneBeat}
+   }
+   if(haul){
+    // Opposite knee comes up as the upper hand slides to its next grip.
+    const grip=s*cos(haul.pull*Math.PI),a=haul.weight;
+    up+=(1.56+.53*grip-up)*a;bend+=(.92-.39*grip-bend)*a;
+    inward+=(.62-inward)*a;out*=1-a;
+    thigh.rotation.x-=a*(.61-.5*grip);calf.rotation.x+=a*(.68-.34*grip);
    }
    if(send&&right){up=1.12;out=.36;bend=.21}
    upper.rotation.set(-up*(1-walk)+s*step*(tool?.23:.49)-seated*.63,-s*inward,s*out,'ZXY');

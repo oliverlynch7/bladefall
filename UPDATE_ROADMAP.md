@@ -5024,3 +5024,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-02 · 2.556.0-redseal
 - Frostfell · Free Professor Ellis and follow the loose papers past the bookcase to a red seal. Find the pack first and he recognizes it, even if a friend picked it up while you spoke. Ask him about the crossing to see the controls you still need. You can also take the lower tunnel straight ahead. The cracking ice now breaks under the guards’ approach, clear of his lock.
+
+## 2027-01-02 · 2.557.0-lifeline
+- Frostfell · Follow the orange flags around the east wall of Deep Ice Caves or descend to Hugo first. Brace the winch, bring down the coil from his camp and lower the line. Space skips the climb. Speak to him on the path to the waterworks for a Rift Shard and directions to the hidden channel.

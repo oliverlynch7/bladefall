@@ -505,7 +505,97 @@ function droppedPages(mesh){
   }
  });
 }
+function brokenShelf(mesh,g){
+ const k=g.iceCaves,paths=window.BFIceCaves.paths;
+ const line='#ebb06b',rock='#284965';
+ mesh(parts=>{
+  const {drum,gem,rail,box}=parts;
+  // Put flags along the outer edge on both climbs. The survey shelter
+  // sits behind the spare coil, leaving both ways down open.
+  const high=paths.lookout;
+  for(let i=1;i<high.length;i++){
+   const [x,z,y]=high[i],[a,b,h]=high[i-1];
+   for(let j=0;j<3;j++){
+    const n=i*3+j;
+    gem(n%2?rock:'#326481',x+(a-x)*j/3,y+(h-y)*j/3-233,z+(b-z)*j/3,397,394,382,0,n*.7);
+   }
+  }
+  for(const [x,z,y]of [[1540,-1430,110],[1980,-1190,175],[2400,-1090,237],
+   [2490,-1360,282],[2350,-1630,310],[2210,-2020,287],[2430,-2600,245],
+   [2150,-2920,202],[1910,-3070,171],[1560,-3170,142],[1579,-2850,100],[1645,-2380,100]]){
+   const top=window.__BF3.floorAt(x,z,0,y+45);
+   beacon(parts,x,Number.isFinite(top)&&Math.abs(top-y)<45?top:y,z,-.32);
+  }
+  shelter(parts,2480,270,-2407,84);
+  box(oak,2480,282,-2420,146,24,45);
+  for(let i=0;i<4;i++)box(i%2?red:trim,2495,296+i*4,-2418,71-i*6,5,38,0,.08*i);
+  for(let i=0;i<2;i++){
+   const x=2450-i*18;
+   rail(brass,[x,302,-2417],[x+18,325,-2418],6);
+   rail(rope,[x+15,322,-2418],[x+21,330,-2418],8);
+  }
+  // Break the tidy lip with teeth below the walkable edge. The dark
+  // seam continues to the next ice wall without obscuring Hugo.
+  box('#244866',1445,43,-2695,184,2,262);
+  for(let i=0;i<5;i++){
+   gem(i%2?'#447c9e':'#76aac0',1448,51,-2711-i*19,25,36,31,0,.74*i);
+   gem(ice,1452+i*19,59,-2703,29,22,21,0,.45*i);
+   gem('#5080a1',1452+i*19,54,-2792,36,31,25,0,.31*i);
+  }
+  gem('#578fa5',1450,38,-2631,103,11,81);
+  for(let i=0;i<6;i++)gem('#89bbc5',1387+i*23,43,-2669-(i%2)*14,18+i,4,12,0,.6*i);
+  for(let i=0;i<13;i++){
+   const z=-2574-20*i;
+   for(const side of [-1,1]){
+    const x=1445+side*95,r=12+7*Math.sin(i*5+side);
+    gem(i%2?'#71b1cf':'#4983a4',x,61,z,r*2,72,37,0,i);
+    gem(ice,x-side*4,95,z,27,12,41,0,i);
+   }
+  }
+  for(let i=0;i<11;i++){
+   gem('#61a4c9',1358+i*17,67,-2555,32,62,28,0,i);
+   gem(snow,1358+i*17,98,-2554,32,8,17,0,i);
+  }
+  for(const x of [1354,1546]){
+   box(oak,x,167,-2550,12,139,14);
+   for(const y of [110,195,229])box(dark,x,y,-2550,16,8,18);
+   rail(oak,[x,187,-2550],[x,235,-2613],6);
+   box(oak,x,235,-2582,12,13,81);
+   drum(brass,x,244,-2550,18,9,18);
+  }
+  box(oak,1450,235,-2612,211,15,14);
+  for(const x of [1442,1458])rail(dark,[x,235,-2612],[x,209,-2612],4);
+  drum(brass,1450,212,-2612,25,14,25,0,0,Math.PI/2);
+  rail(line,[1450,220,-2611],[1546,230,-2609],2);
+  rail(line,[1546,230,-2609],[1559,123,-2534],2);
+ });
+ const coil=mesh(({rail,box})=>{
+  // A brass hook on the survey table carries the loose end of the coil.
+  rail(rope,[2440,293,-2396],[2440,331,-2396],3);
+  rail(brass,[2440,328,-2396],[2440,328,-2370],3);
+  for(let j=0;j<4;j++){
+   const point=t=>[2440+13*Math.cos(t),310+18*Math.sin(t),-2387+3*j];
+   for(let i=0;i<15;i++)rail(j%2?trim:line,point(i*.419),point((i+1)*.419),2.2);
+  }
+  box(amber,2427,310,-2382,8,9,17);
+  rail(line,[2452,308,-2378],[2458,279,-2361],1.8);
+  rail(line,[2458,279,-2361],[2476,279,-2326],1.8);
+ });
+ const stays=mesh(({rail})=>{
+  for(const side of [-1,1])rail(brass,[1450+side*96,204,-2612],[1450+side*62,234,-2612],4);
+ });
+ const tail=mesh(({drum})=>{
+  drum(line,0,-.5,0,3.2,1,3.2);
+ },1450,210,-2610);
+ return ()=>{
+  coil.visible=!g.storyState.flags['ic.rope'];
+  stays.visible=!!g.storyState.flags['ic.hugo.brace'];
+  tail.visible=!!g.storyState.flags['ic.hugo.free'];
+  if(tail.visible)tail.scale.y=4+128*clamp(k.rescueT/.64);
+ };
+}
 function departure({mesh,person},g){
+ const rescue=brokenShelf(mesh,g);
  const trail=droppedPages(mesh);
  surveyCamp(mesh);
  // Iron between the captive and the real release catch. Clear it immediately
@@ -524,6 +614,7 @@ function departure({mesh,person},g){
  const sled=mesh(sleigh,304,179,-5522);
  sled.rotation.y=-.28;
  return dt=>{
+  rescue();
   trail.visible=!g.storyState?.flags?.['ic.notes'];
   shackle.visible=!g.storyState?.flags?.['ic.free'];
   sled.visible=!!g.portal&&g.p.z<-4450;

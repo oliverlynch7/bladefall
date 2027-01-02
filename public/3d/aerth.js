@@ -166,6 +166,12 @@ function mount(){
 }
 function stop(){
  if(!shot)return;
+ if(shot.haul&&shot.g.iceCaves===shot.haul){
+  // Gameplay is held during a local shot. Finish on the safe bank
+  // whether it ran to the end or the player skipped.
+  shot.haul.rescueT=root.BFIceCaves.climbTime;
+  root.BFIceCaves.actors(shot.g,shot.g.storyState);
+ }
  if(shot.peak){
   shot.peak.corniceDone=true;delete shot.peak.corniceFilm;
  }
@@ -221,6 +227,18 @@ function readTrail(g,meta,mp){
  shot={g,b:g.p,th:{form:'ice'},kind:'paper',focus:{x:-710,y:366,z:-1650},start:now(),length:4.35};
  return openIceShot($('aerthCinema'));
 }
+function rescueHugo(g,meta,mp){
+ if(!g.iceCaves||mp||shot||document.hidden||root.BF_LOADING?.active||meta.reduceMotion||
+    root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+ if(!$('aerthCinema'))mount();
+ shot={g,b:g.p,th:{form:'ice'},kind:'haul',haul:g.iceCaves,focus:{x:1450,y:120,z:-2610},start:now(),length:root.BFIceCaves.climbTime+.32};
+ return openIceShot($('aerthCinema'));
+}
+function followHugo(t){
+ const lift=ease((t-.57)/1.9),land=ease((t-2.32)/1.15);
+ return {from:[1322-22*lift+90*land,172+18*lift+10*land,-2570-96*lift+30*land],
+  look:[1450,84+60*lift-8*land,-2620+120*land],fov:43+6*land};
+}
 function followTrail(age){
  // Start above the papers, turn into the tunnel, settle on the prisoner.
  const travel=ease((age-.78)/3.13),raise=Math.sin(Math.PI*travel);
@@ -250,6 +268,7 @@ function camera(g,eye){
  if(!hold(g))return;
  const {b,phase,th,start,length,yaw}=shot,t=clamp((now()-start)/length),s=ease(t);
  const h=Math.max(54,b.h||80),wide=th.form==='feather'||th.form==='blade',low=['stone','wood','cinder'].includes(th.form);
+ if(shot.kind==='haul')return followHugo(t*length);
  if(shot.kind==='paper')return followTrail(t*length);
  if(shot.kind==='cornice')return followCornice(shot.peak.corniceFilm);
  if(shot.kind==='landing'){
@@ -378,7 +397,7 @@ function dialogue(f,active,p,eye,by,h,reduce){
  }
  // Hold the reverse angle throughout a shelter reply. When the two
  // actors stand too close to fit a staff between them, frame Heath alone.
- if(k.startsWith('ff.heath.')||k.startsWith('ic.ellis.')){
+ if(k.startsWith('ff.heath.')||k.startsWith('ic.ellis.')||k.startsWith('ic.hugo.')){
   if(d>=44)partner={active,yaw:Math.atan2(f.x-p.x,f.z-p.z)};
   return;
  }
@@ -409,6 +428,10 @@ function frame(g,live,mp,meta,zone){
   const elapsed=time-shot.start;
   shot.veil.style.opacity=String(Math.max(1-ease(elapsed/.19),ease((elapsed-shot.length+.26)/.26)));
   if(shot.peak)shot.peak.corniceFilm=elapsed;
+  if(shot.haul&&shot.haul===g.iceCaves){
+   shot.haul.rescueT=elapsed;
+   root.BFIceCaves.actors(g,g.storyState);
+  }
   if(shot.impact&&elapsed>=1.62){shot.impact();shot.impact=null}
  }
  if(shot?.after&&time>=shot.start+shot.length){
@@ -504,5 +527,5 @@ function landmarks(g,c,xy,turn){
 function shownChests(g){
  return (shot?.ending||shot?.release)&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
 }
-root.BFAerth={shownChests,cityScene,revealCornice,readTrail,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+root.BFAerth={shownChests,cityScene,revealCornice,readTrail,rescueHugo,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

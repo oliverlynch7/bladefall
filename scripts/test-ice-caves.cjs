@@ -68,4 +68,53 @@ for(const [level,frozen,open,line] of [
  s.cursors.ellis={npc:'ellis',node:'ic.ellis.water'};
  act('open',{npc:'ellis'});assert.match(E.view(s,book).text,line);
 }
+// The winch works regardless of dialogue order. A saved conversation
+// must not strand the reward behind a second promise to rescue Hugo.
+for(const topic of ['silent','first','wait','ice','shared']){
+ reset();assert(world('ic.hugo.find'));
+ if(topic==='first'||topic==='silent')assert(world('ic.rope'));
+ if(topic!=='silent'){
+  act('open',{npc:'hugo'});
+  if(topic==='first')assert.match(E.view(s,book).text,/found my rope/);
+  else {assert(pick('help'));assert.match(E.view(s,book).text,/orange flags/)}
+  if(topic==='ice'||topic==='shared')assert(pick('hint'));
+  if(topic!=='shared')act('close');
+ }
+ assert(!world('ic.hugo.rope'));world('ic.hugo.brace');
+ if(!s.flags['ic.rope'])assert(world('ic.rope'));
+ assert(world('ic.hugo.rope'));
+ if(!s.conversation){s=E.restore(s);assert(act('open',{npc:'hugo'}))}
+ assert.match(E.view(s,book).text,/all right/);assert(!pick('help'));
+ assert(pick('safe'));assert(!pick('safe'));act('close');
+ assert(!world('ic.hugo.rope'));assert(!C.ready(s));assert(world('ic.channel.plug'));
+ s=E.restore(s);act('open',{npc:'hugo'});assert(pick('clue'));
+ assert.match(E.view(s,book).text,/already dropped/);assert(!pick('safe'));
+ assert.deepEqual(Object.keys(s.rewards),['ic.hugo.FF-03']);
+}
+{
+ const g={p:{},qs:{},storyState:E.create()},floors=[];
+ C.build({G:g,seg(){},plat:(x,z,h,w,d)=>floors.push({x,z,h,w,d}),spawn:()=>({})});
+ const top=(x,z)=>Math.max(...floors.filter(o=>Math.abs(o.x-x)<o.w/2&&Math.abs(o.z-z)<o.d/2).map(o=>o.h));
+ const h=g.storyNpcs.find(n=>n.id==='hugo');
+ assert.equal(top(h.x,h.z),42);
+ for(const [x,z,bank] of [[1495,-2748,top(1580,-2748)],[1445,-2574,top(1445,-2520)]]){
+  assert(top(x,z)-h.y<=36&&bank-top(x,z)<=36&&bank>=100);
+ }
+ for(const path of [C.paths.lookout,C.paths.rope,C.wayOut]){
+  for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[u,v]=path[i];
+   for(let j=0;j<=30;j++){
+    const x=a+(u-a)*j/30,z=b+(v-b)*j/30;
+    assert(top(x,z)>=100,'route drops into pocket');
+    assert(!g.walls.some(o=>Math.abs(x-o.x)<o.w/2+14&&Math.abs(z-o.z)<o.d/2+14),'blocked east trail');
+   }
+  }
+ }
+ const rescued=E.restore(s);
+ C.apply(g,{rescueT:1.35},rescued);assert(h.y>42&&h.y<100&&!h.available);
+ C.apply(g,{rescueT:C.climbTime},rescued);assert.equal(h.y,100);assert(h.available);
+ delete g.iceCaves.remote;
+ C.sync({G:g,state:rescued,plat(){},openWay(){}});
+ assert.equal(h.x,C.wayOut.at(-1)[0]);assert(!h.walking);
+}
 console.log('Ice Caves passed: both approaches, both Ellis routes, delivery gate, main/optional independence, waterworks recovery, side plug and old partial state, Hugo safety order, reward deduplication, shard gates and voice graph.');

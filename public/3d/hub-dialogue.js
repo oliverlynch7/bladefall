@@ -369,6 +369,19 @@
   // Ellis gives bearings in the room. Stay with him if the party has
   // already recovered the bag, or opened the water crossing.
   if(g.iceCaves&&window.__BF3?.MP?.active&&s.canChoose===false)return false;
+  if(s.lineId==='ic.hugo.wait'&&!flags['ic.hugo.free']){
+   if(!flags['ic.rope']){
+    if(t<2.6)return shot('ic.hugo.rope',[126,332,-154,77,38,-437],[117,364,-256,28,36,-537],.8,1.8);
+    return shot('ic.rope',[154,156,213,0,26,0],[56,92,156,0,16,0],2.6,2.6);
+   }
+   const ready=flags['ic.hugo.brace'];
+   return shot(ready?'ic.hugo.rope':'ic.hugo.brace',[42,123,130,0,21,0],[18,83,107,0,20,0]);
+  }
+  if(s.lineId==='ic.hugo.remind'){
+   if(flags['ic.channel.open'])return shot('ic.channel.plug',[230,204,323,-65,-117,-386],[77,136,183,-65,-117,-526]);
+   if(t<2.66)return shot('ic.channel.clue',[99,363,166,-240,89,-250],[41,269,44,-220,107,-252],.8,1.86);
+   return shot('ic.channel.plug',[208,140,194,-26,34,-80],[133,88,115,-27,39,-78],2.66,2.32);
+  }
   if(s.lineId==='ic.ellis.wait'&&!flags['ic.notes']){
    if(t<2.63)return shot('ic.free',[-239,188,62,-557,4,-53],[-324,131,17,-625,3,-85],.8,1.83);
    return shot('ic.notes',[70,124,191,6,28,0],[34,89,127,0,32,-3],2.63,2.65);
@@ -455,7 +468,14 @@
   active.roadEye=null;
   if(!orbit){
    if(frameRoute(eye,aim)){active.view={eye:desired,aim:subject};return 3;}
-   if(active.n.id==='ellis'&&window.__BF3?.G?.iceCaves){
+   if(active.n.id==='hugo'&&active.n.task==='stranded'){
+    // Look over the lip. Keep the camera inside the timbers.
+    const n=active.n;
+    eye.x=n.x+44;eye.y=n.y+116;eye.z=n.z+90;
+    aim[0]=n.x;aim[1]=n.y+39;aim[2]=n.z;
+    active.view={eye,aim};return 3;
+   }
+   if((active.n.id==='ellis'||active.n.id==='hugo')&&window.__BF3?.G?.iceCaves){
     // Look across the pair from the aisle. The lock is on the east end
     // of the chain and the tall cabinets are behind the researcher.
     const p=active.a.player(),n=active.n,u=f.blend*f.blend*(3-2*f.blend);
@@ -596,7 +616,7 @@
  if(lineId&&node)showLine(lineId,node,'',()=>{},()=>close(),'Leave conversation',false);
  else{active.lineId=null;shell('<p class="hub-dialogue-line">Your teammate is browsing '+esc(book?.npcs[n.id]?.service||'services')+'.</p><p>You are listening. They control this conversation.</p>');}
 }
-function focus(){if(!active)return null;const {n,a}=active,p=a.player();const x=n.x+(['shade','warden_shade','sunspire_orb','abyss_king'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),len=Math.hypot(p.x-x,p.z-z)||1;return {x,y:n.y||0,z,dx:(p.x-x)/len,dz:(p.z-z)/len,blend:a.meta.reduceMotion?1:Math.min(1,(performance.now()-active.start)/550),from:active.eye}}
+function focus(){if(!active)return null;const {n,a}=active,p=a.player();const x=n.x+(['shade','warden_shade','sunspire_orb','abyss_king','hugo'].includes(n.id)?0:n.x<0?-13:13),z=n.z+(n.id==='anvil'?22:0),len=Math.hypot(p.x-x,p.z-z)||1;return {x,y:n.y||0,z,dx:(p.x-x)/len,dz:(p.z-z)/len,blend:a.meta.reduceMotion?1:Math.min(1,(performance.now()-active.start)/550),from:active.eye}}
  document.addEventListener('keydown',e=>{
  const root=active?el('hubDialogue'):document.querySelector('[data-dialogue-menu]');if(!root||!root.getClientRects().length)return;
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!window.BFMenuKeys?.typing(e.target)){

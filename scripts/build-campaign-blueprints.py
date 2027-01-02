@@ -1226,8 +1226,8 @@ def ice_gallery_plan():
     direct = [[0,300,340],[195,78,320],[105,-220,295],[-95,-444,272],[-48,-620,254],[180,-720,240],[-120,-1040,240],[0,-1400,240],[-430,-1500,240],[-540,-1750,270],[-850,-1860,300],[-1350,-2250,300]]
     west = [[-120,-1040,240],[-510,-1110,257],[-727,-1000,285],[-815,-675,334],[-754,-324,373],[-946,-58,411],[-1410,111,462],[-1735,36,492],[-1920,-216,505],[-2110,-502,486],[-2070,-949,456],[-1790,-1240,412],[-1750,-1550,369],[-1915,-1770,333],[-1740,-2240,300],[-1350,-2250,300]]
     pack = [[-1350,-2250,300],[-1740,-2240,300],[-2230,-2430,245],[-2250,-2800,210]]
-    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3110 -3580 4510 4650" font-family="sans-serif" font-size="67" fill="#fffaed">',
-         '<rect x="-3110" y="-3580" width="4510" height="4650" fill="#102238"/>',
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3110 -4070 6430 5140" font-family="sans-serif" font-size="67" fill="#fffaed">',
+         '<rect x="-3110" y="-4070" width="6430" height="5140" fill="#102238"/>',
          '<text x="-2900" y="-3290" font-size="134">Frostfell   /   Under the ice</text>',
          '<text x="-2900" y="860">Gold · junction     Teal · high shelf     Cream · pack     Slate · ice</text>']
     for x,z,w,d in [(-540,200,260,850),(530,40,280,800),(-420,-680,170,480),(610,-990,300,320),(-1430,-760,850,250),(-2320,-1710,340,750),(-540,-2220,240,480)]:
@@ -1242,7 +1242,23 @@ def ice_gallery_plan():
     svg.append('<text x="-2060" y="-3045">Chute to pump</text>')
     svg.append('<text x="-990" y="-1640">Thin ice</text>')
     svg.append('<text x="-1520" y="-2070">Catch</text>')
-    for x,z,t in [(-2860,-2980,'Sealed pack · 210'),(-1710,-2470,'Ellis · 300'),(-2850,-1300,'Back way'),(-1580,-1030,'Ice spine'),(-2820,47,'Sled · 492'),(-1460,357,'Rim · 462'),(55,-1020,'Page · 240'),(109,-1425,'Junction to Hugo'),(-45,551,'Mouth · 340'),(-22,-2220,'Down to pump')]:
+    for x,z,t in [(-2860,-2980,'Sealed pack · 210'),(-1710,-2470,'Ellis · 300'),(-2850,-1300,'Back way'),(-1580,-1030,'Ice spine'),(-2820,47,'Sled · 492'),(-1460,357,'Rim · 462'),(55,-1020,'Page · 240'),(109,-1640,'Junction to Hugo'),(-45,551,'Mouth · 340'),(-22,-2220,'Down to pump')]:
+        svg.append(f'<text x="{x}" y="{z}">{t}</text>')
+    # The winch can be reached before Hugo. The inside rim stays on
+    # the east bank of the break. Both roads meet at the waterfall fork.
+    rescue={'hugo': [[0, -1400, 240], [530, -1480, 180], [1080, -1150, 152], [1490, -1530, 100], [1230, -2020, 100], [1450, -2410, 100]], 'rope': [[1672, -2450, 100], [1672, -2860, 100], [1510, -3060, 124], [1450, -3280, 140], [800, -3500, 140], [0, -3500, 180]], 'lookout': [[1490, -1530, 100], [1790, -1320, 140], [2060, -1040, 188], [2430, -1000, 241], [2620, -1290, 282], [2450, -1670, 310], [2310, -1960, 287], [2480, -2310, 270], [2510, -2680, 238], [2130, -2740, 215], [2115, -2950, 192], [1940, -3180, 170], [1450, -3280, 140]]}
+    for x,z,w,d in [(1920,-2340,260,930),(1020,-2410,220,480),(2310,-3040,221,374)]:
+        svg.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="#395577"/>')
+    for name,pts in rescue.items():
+        road=' '.join(f'{x},{z}' for x,z,_ in pts)
+        color='#f7b45d' if name=='lookout' else '#4ac9b5'
+        svg.append(f'<polyline points="{road}" fill="none" stroke="{color}" stroke-width="120" stroke-linejoin="round" stroke-linecap="round"/>')
+    svg.append('<path d="M1450,-2410 H1672" fill="none" stroke="#4ac9b5" stroke-width="110"/>')
+    svg.append('<rect x="1350" y="-2830" width="190" height="275" fill="#102238" stroke="#ef725f" stroke-width="14"/>')
+    # Escape for a player who drops into the pocket before the winch is ready.
+    svg.append('<path d="M1450,-2680 L1505,-2755 L1590,-2755" stroke="#f4f9fa" fill="none" stroke-width="22" stroke-dasharray="26 14"/>')
+    svg.append('<circle cx="2480" cy="-2310" r="58" fill="#ee7755"/>')
+    for x,z,t in [(1820,-800,'High road · 310'),(2595,-2300,'Rope · 270'),(1230,-2935,'Hugo · 42'),(610,-2625,'Frame · 100'),(1130,-3480,'Fork · 140'),(-225,-3700,'Pump · 180'),(1650,-3750,'Waterfall →'),(950,-1770,'Low road')]:
         svg.append(f'<text x="{x}" y="{z}">{t}</text>')
     (OUT/'ice-gallery.svg').write_text(''.join(svg)+'</svg>',encoding='utf8')
 

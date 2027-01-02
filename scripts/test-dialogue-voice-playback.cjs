@@ -108,6 +108,22 @@ const line=()=>({text:'The road is open.',recordedAudio:'./npc-voices/test.mp3',
   ok(lines.length===1&&lines[0][0]==='hero_female'&&lines[0][1]===ask.text,'hero checks on Ellis');
   x.spoken.at(-1).onend();await flush();
   ok(lines.length===2&&lines[1][0]==='ellis'&&lines[1][1]===cave.nodes[ask.next].text,'Ellis describes his pack after the hero speaks');
+  const y=await fixture(true);
+  y.owner.n.id='hugo';y.owner.external=true;
+  const greeting=cave.nodes['ic.hugo.first'];
+  greeting.recordedAudio='./npc-voices/old.mp3';
+  y.api.present(y.owner.n,y.owner.a,cave,{lineId:'ic.hugo.first',choices:[],text:greeting.responses[1].text},true);
+  ok(!y.c.window.capturedLine.recordedAudio,'finding the rope first cannot play the original call for help');
+  const z=await fixture(),rescue=[];
+  z.owner.n.id='hugo';z.meta.gender='male';
+  z.nodes.hubHeroReply={hidden:true,classList:{add(){},remove(){}}};
+  z.c.window.speechSynthesis=z.c.speechSynthesis;
+  z.c.window.BFDialogueSpeech=z.c.BFDialogueSpeech={prepare:async(text,id)=>{rescue.push([id,text]);return {}}};
+  const answer=cave.nodes['ic.hugo.wait'].choices.find(c=>c.id==='safe');
+  z.api._hero(answer.text,answer.next,cave.nodes[answer.next]);await flush();
+  ok(rescue[0][0]==='hero_male'&&rescue[0][1]===answer.text,'hero checks on Hugo');
+  z.spoken.at(-1).onend();await flush();
+  ok(rescue[1][0]==='hugo'&&rescue[1][1]===cave.nodes[answer.next].text,'Hugo replies after climbing out');
  }
  console.log(checks+' NPC volume, recorded playback, replay, mute, blocked/error recovery and stale-async checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

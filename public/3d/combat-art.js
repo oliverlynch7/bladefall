@@ -19,11 +19,11 @@ function configure(classes){
  }
  return profiles;
 }
-function emit(g,id,p,origin,radius){
+function emit(g,id,p,origin,radius,localYaw){
  const profile=profiles[id]; if(!profile)return;
  const list=g.combatArt||(g.combatArt=[]);
  const life=profile.slot===3?1.05:.65;
- list.push({profile,x:p.x,y:p.y||0,z:p.z,yaw:p.yaw||0,origin,radius,t:0,life,serial:++serial});
+ list.push({profile,x:p.x,y:p.y||0,z:p.z,yaw:p.yaw||0,localYaw,origin,radius,t:0,life,serial:++serial});
  if(list.length>48)list.splice(0,list.length-48);
 }
 // Transfer only presentation data; receiving a cast never runs its gameplay function.
@@ -102,7 +102,7 @@ function render(g,d){
  for(const e of (g.combatArt||[]).slice().reverse()){
   const q=e.t/e.life,a=prAlpha(e,q),v=1-Math.pow(1-q,3);
   const pr=e.profile,theme=themes[pr.cls],kind=theme[2],hot=theme[1],col=({fire:'#ff8845',ice:'#87ddff',arcane:'#cd9bff',poison:'#a9df69',void:'#b48be8',holy:'#ffe6a1'})[pr.element]||theme[0],ultimate=pr.slot===3,scale=ultimate?1.35:1,r=e.radius?(12+v*(e.radius-12)):(24+v*48)*scale;
-  pushM();mv(e.x,e.y+(pr.form==='reapcombo'||pr.actionKey?0:4),e.z);rotY(e.yaw);
+  pushM();mv(e.x,e.y+(pr.form==='reapcombo'||pr.actionKey?0:4),e.z);rotY(e.localYaw??e.yaw);
   const f=pr.form;
   const weaponTrail=pr.weapon&&pr.form!=='reapcombo'&&(pr.slot!==2||['bow','cross','flintlock','staff','wand'].includes(pr.actionKey))&&root.BFWeaponActions?.render(e,q,{trail,line,glow,arc,hot,col,a,pushM,popM,mv,rotY});
   const custom=!pr.weapon&&root.BF_SKILL_IDENTITY?.(pr,{line,arc,trail,glow,surface,pushM,popM,mv,rotY,rotX,q,v,a,r,col,hot,event:e,detail:d.quality==='low'?24:48});

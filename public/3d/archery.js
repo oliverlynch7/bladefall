@@ -40,6 +40,29 @@ function step(p,dt){
  p.nocked=null;
  return n;
 }
+// The simulation consumes the arrow on the exact step that creates the
+// projectile. Only local shots have this information. Replays use clip time.
+function stringPose(p,action){
+ const k=kit(p.weapon);
+ if(!k||!action||action.remaining<=0||!(action.duration>0))return null;
+ const cross=p.weapon.arche==='crossbow';
+ if(action.key!==(cross?'cross':'bow'))return null;
+ const phase=Math.max(0,1-action.remaining/action.duration);
+ const n=p.nocked?.w===p.weapon?p.nocked:null;
+ if(cross)return {phase,draw:n?1:Math.max(0,Math.min(1,(phase-.47)*2.45)),nocked:!!n||phase>.88};
+ if(!n)return {phase,draw:0,nocked:false};
+ const t=Math.max(0,Math.min(1,1-n.delay/(n.running?k.run:k.delay)));
+ return {phase,draw:n.charge?1:.33+.45*Math.sin(t*Math.PI*.5),nocked:true};
+}
+function viewYaw(p,mode,yaw){
+ if((mode!=='fps'&&mode!=='shoulder')||!Number.isFinite(yaw)||!kit(p.weapon))return null;
+ if(p._portrait||p.dead||p.downed||p.sitting||p.dragonRide||p.dodgeTimer>0||p.emote?.t<4||
+    p.climb||Number.isFinite(p.balance)||p.skating)return null;
+ // Both rank-two shots use the same sightline as a basic attack.
+ const pose=p.combatPose;
+ if(pose?.skill&&pose.remaining>0&&pose.skill!=='r_volley'&&pose.skill!=='r_pierce')return null;
+ return yaw;
+}
 // Ray against an upright box. Return a fraction of this frame, or Infinity.
 function slab(x,z,y,dx,dz,dy,b,pad){
  const w=b.w*.5+pad,h=b.d*.5+pad,u=b.x-x,v=b.z-z;
@@ -87,6 +110,6 @@ function trace(g,pr,dt,targets){
  hits.sort((a,b)=>a.t-b.t);
  return {hits,stop,at};
 }
-root.BFArchery={kit,allowed,migrate,draw,step,cancel,trace,barrier};
+root.BFArchery={kit,allowed,migrate,draw,step,cancel,trace,barrier,stringPose,viewYaw};
 if(typeof module!=='undefined')module.exports=root.BFArchery;
 })(globalThis);

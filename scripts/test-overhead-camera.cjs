@@ -48,3 +48,10 @@ for(const p of [{x:0,y:96,z:0},{x:0,y:0,z:100},{x:300,y:0,z:0}]){
   assert.equal(C.foregroundAlpha(p,wall),1,'no fade underfoot, behind or out of frame');
 }
 console.log({frames,peakDegreesPerSecond:worst.toFixed(1)});
+
+// A dispensary beam crosses the boom halfway out of the south door.
+const clinic={obstacles:[{x:0,z:105,w:104,d:16,h:164,y0:108,overheadCutaway:true}]};
+assert.equal(C.overview(clinic,target,desired).fraction,1);
+assert.ok(C.constrain(clinic,target,desired).fraction<.5);
+clinic.obstacles[0].overheadCutaway=false;
+assert.ok(C.overview(clinic,target,desired).fraction<.5);

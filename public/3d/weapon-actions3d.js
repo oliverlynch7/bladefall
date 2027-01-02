@@ -5,9 +5,18 @@ export function restoreWeaponAction(a){for(const [b,rot,pos]of a.weaponBones||[]
 export function applyWeaponAction(p,root,a,body,dt,preview){
  const api=window.BFWeaponActions,id=p.peerId||'local';if(a.local)window.HERO3D.weaponAction=null;
  const clear=()=>{api?.clear(id);a.weaponTrace=null;a.weaponPlayback=null;return null;};
- if(!api||p.dead||p.downed||p.pausedSafe||p.dodgeTimer>0||p.dragonRide||p.sitting||p.emote?.t<4||p.combatPose?.skill&&p.combatPose.remaining>0)return clear();
+ if(!api||p.dead||p.downed||p.pausedSafe||p.dragonRide||p.sitting||p.emote?.t<4||p.combatPose?.skill&&p.combatPose.remaining>0)return clear();
  const charging=preview?.mode==='hold'||!preview&&(p.chargeAmt||0)>0;
  const action=preview?{key:preview.key||api.key(p.weapon,preview.mode!=='basic'),charged:preview.mode!=='basic',serial:77,alt:preview.alt||0,duration:1,remaining:1}:api.valid(p.weaponAction);
+ const shot=a.local&&!p.peerId&&!preview&&!charging&&action?window.BFArchery?.stringPose(p,action):null;
+ if(p.dodgeTimer>0){
+  // The roll takes over the torso but cannot reload a spent crossbow.
+  if(shot&&action.key==='cross'){
+   const grip=root.getObjectByName('WeaponPalmGrip');
+   if(grip?.userData.gripProfile?.kind==='crossbow')aimBow(root,grip,body,shot.draw,shot.draw*.045,shot.nocked);
+  }
+  return clear();
+ }
  if(!charging&&(!action||action.remaining<=0)){if(!preview&&action)a.weaponCompleted=Math.max(a.weaponCompleted||0,action.serial);return clear();}
  if(!preview&&!charging&&action.serial<=(a.weaponCompleted||-1))return clear();
  const key=charging?api.key(p.weapon,true):action.key;
@@ -17,10 +26,11 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  let phase=preview?.phase||0;
  // A guard is a sustained stance. Combat renews it while the block is
  // available, so the one-shot animation clock must never finish it early.
- if(!preview&&!charging&&!action.guarding){let t=a.weaponPlayback;if(!t||t.serial!==action.serial||t.key!==key)t=a.weaponPlayback={serial:action.serial,key,elapsed:action.duration-action.remaining};else if(dt>0)t.elapsed=Math.max(t.elapsed+dt,action.duration-action.remaining);phase=Math.min(1,t.elapsed/action.duration);if(phase>=1){a.weaponCompleted=action.serial;return clear();}}
+ if(shot)phase=shot.phase;
+ else if(!preview&&!charging&&!action.guarding){let t=a.weaponPlayback;if(!t||t.serial!==action.serial||t.key!==key)t=a.weaponPlayback={serial:action.serial,key,elapsed:action.duration-action.remaining};else if(dt>0)t.elapsed=Math.max(t.elapsed+dt,action.duration-action.remaining);phase=Math.min(1,t.elapsed/action.duration);if(phase>=1){a.weaponCompleted=action.serial;return clear();}}
  const amount=preview?.amount??p.chargeAmt??0,s=api.sample(key,phase,charging||action.charged,action?.alt||0,charging?amount:null,!charging&&action?.running,!charging&&action?.guarding);if(!s)return clear();
  if(!charging&&action?.thrown&&phase>.30)s.support=false;
- const weight=s.weight;if(weight<=0){api.clear(id);return s;}
+ const weight=s.weight;if(weight<=0&&!shot){api.clear(id);return s;}
  const save=b=>{if(b&&!a.weaponBones.some(row=>row[0]===b))a.weaponBones.push([b,b.quaternion.clone(),b.position.clone()]);return b;},bone=n=>root.getObjectByName(n);a.weaponBones??=[];
  if(s.turn){const pivot=save(bone('Root'));pivot?.rotateY(s.turn);}
  for(const part of ['Torso','Head']){const b=save(bone(part)),angles=part==='Torso'?s.torso:s.head;if(b){b.rotateX(angles[0]*weight);b.rotateY(angles[1]*weight);b.rotateZ(angles[2]*weight);}}
@@ -32,13 +42,16 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  let supportError=0;
  if(profile?.kind==='bow'||profile?.kind==='crossbow'){
   const cross=profile.kind==='crossbow';
-  const spec=window.BFArchery?.kit(p.weapon),delay=action?.charged?.042:action?.running?spec?.run:spec?.delay;
-  const loose=spec?delay/spec.action:.23;
-  const tension=Math.min(1,(s.draw||0)/.19);
-  const drawn=charging||phase<loose;
-  const draw=cross?(drawn?1:Math.max(0,Math.min(1,(phase-.47)*2.45))):
-    charging?tension:Math.min(1,Math.max(0,(loose+.10-phase)/.10))*(action?.charged?1:.78);
-  aimBow(root,grip,body,draw,draw*.045,drawn||cross&&phase>.88);
+  if(shot)aimBow(root,grip,body,shot.draw,shot.draw*.045,shot.nocked);
+  else{
+   const spec=window.BFArchery?.kit(p.weapon),delay=action?.charged?.042:action?.running?spec?.run:spec?.delay;
+   const loose=spec?delay/spec.action:.23;
+   const tension=Math.min(1,(s.draw||0)/.19);
+   const drawn=charging||phase<loose;
+   const draw=cross?(drawn?1:Math.max(0,Math.min(1,(phase-.47)*2.45))):
+     charging?tension:Math.min(1,Math.max(0,(loose+.10-phase)/.10))*(action?.charged?1:.78);
+   aimBow(root,grip,body,draw,draw*.045,drawn||cross&&phase>.88);
+  }
   supportError=grip.userData.supportError||0
  }else if(profile?.name==='Scythe'){
   reapHold(root,grip,body,'throw',charging?.23:phase);supportError=grip.userData.supportError||0
@@ -83,6 +96,6 @@ export function applyWeaponAction(p,root,a,body,dt,preview){
  const serial=action?.serial??p.swingId??0;
  let trace=a.weaponTrace;if(!trace||trace.key!==key||trace.serial!==serial||charging)trace=a.weaponTrace={key,serial,history:[]};
  if(!charging&&dt>0){trace.history.push(tip.toArray());if(trace.history.length>9)trace.history.shift();}
- api.publish(id,{key,serial,tip:tip.toArray(),history:trace.history,x:p.x||0,y:p.y||0,z:p.z||0,yaw:p.yaw||0,charge:charging?amount:null,ward:!!p.focusWard,color:({fire:'#ff914a',ice:'#8fe5ff',void:'#bd95f2',arcane:'#cdb0ff',holy:'#fff0ad',poison:'#b6e47b'})[p.weapon?.el]||'#edcb86',time:(a.weaponVisualTime=(a.weaponVisualTime||0)+Math.max(0,dt||0))});
+ api.publish(id,{key,serial,tip:tip.toArray(),history:trace.history,x:p.x||0,y:p.y||0,z:p.z||0,yaw:a.bowYaw??(p.yaw||0),charge:charging?amount:null,ward:!!p.focusWard,color:({fire:'#ff914a',ice:'#8fe5ff',void:'#bd95f2',arcane:'#cdb0ff',holy:'#fff0ad',poison:'#b6e47b'})[p.weapon?.el]||'#edcb86',time:(a.weaponVisualTime=(a.weaponVisualTime||0)+Math.max(0,dt||0))});
  s.supportError=supportError;s.actualTip=tip.toArray();if(a.local)window.HERO3D.weaponAction={key,phase:s.q,charging,supportError};return s;
 }

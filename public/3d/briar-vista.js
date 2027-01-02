@@ -134,8 +134,9 @@ export function homefields(scene,root,w,st){
   }
  }
  // A red-cross awning beside Mara, and matching cloth over both clinic doors.
- function cross(x,y,z){
-  box(cream,x,y,z,46,53,4);box(red,x,y,z+3,10,36,4);box(red,x,y,z+4,32,10,4)
+ const west=matte.clone(),south=matte.clone();
+ function cross(x,y,z,mat=matte){
+  box(cream,x,y,z,46,53,4,0,mat);box(red,x,y,z+3,10,36,4,0,mat);box(red,x,y,z+4,32,10,4,0,mat)
  }
  for(const x of [-353,-242])for(const z of [171,278])stamp('log',wood,x,54,z,6,108,6);
  for(let i=0;i<9;i++)box(i%2?red:cream,-358+i*15,107,225,15,5,124,[.085,0,0]);
@@ -164,11 +165,11 @@ export function homefields(scene,root,w,st){
   box(bark,330,56,z,11,112,10);box(brass,330,15,z,13,8,12);
   lantern(312,82,z)
  }
- box(bark,328,109,-220,16,12,138);
- for(let i=0;i<9;i++)box(i%2?red:cream,311,118,-276+i*14,56,5,14,[0,0,.21]);
- box(cream,325,150,-220,5,52,46);box(red,321,150,-220,5,36,10);box(red,320,150,-220,5,10,32);
- cross(-353,108,289);cross(440,144,-106);
- for(let i=0;i<9;i++)box(i%2?red:cream,376+i*16,119,-98,16,4,42,[.24,0,0]);
+ box(bark,328,109,-220,16,12,138,0,west);
+ for(let i=0;i<9;i++)box(i%2?red:cream,311,118,-276+i*14,56,5,14,[0,0,.21],west);
+ box(cream,325,150,-220,5,52,46,0,west);box(red,321,150,-220,5,36,10,0,west);box(red,320,150,-220,5,10,32,0,west);
+ cross(-353,108,289);cross(440,144,-106,south);
+ for(let i=0;i<9;i++)box(i%2?red:cream,376+i*16,119,-98,16,4,42,[.24,0,0],south);
  for(const v of w.deco.filter(o=>o.kind==='craft'&&o.model==='cottage')){
   shadow(v.x,v.z,v.w*1.8,v.d*1.8);
   lantern(v.x-37,65,v.z+v.d*.5+12)
@@ -308,7 +309,7 @@ export function homefields(scene,root,w,st){
  for(const {k,mat,list} of bins.values()){
   const mesh=new T.InstancedMesh(geo[k],mat,list.length);
   list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)});
-  mesh.receiveShadow=mat===matte||mat===canopy;
+  mesh.receiveShadow=mat===matte||mat===canopy||mat===west||mat===south;
   mesh.castShadow=mesh.receiveShadow&&k!=='leaf';
   mesh.computeBoundingSphere();model.add(mesh)
  }
@@ -320,6 +321,7 @@ export function homefields(scene,root,w,st){
    const time=window.__BF_META?.().reduceMotion?0:game.time||0;
    sky.tick(time,world.p);wind.value=time*1.9;
    const v=world.p;focus.set(v.x,v.y+35,v.z);
+   west.visible=!game.clinicCovers?.[1].cut;south.visible=!game.clinicCovers?.[2].cut;
    contact.visible=v.y<30;contact.position.set(v.x,3.25,v.z);contact.scale.set(68,49,1);
    if(!qualityLow){
     const pr=game.projectiles?.find(o=>Number.isFinite(o.x)&&Number.isFinite(o.z)&&Math.hypot(o.x-v.x,o.z-v.z)<480);

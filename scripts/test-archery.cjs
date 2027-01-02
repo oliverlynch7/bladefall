@@ -46,3 +46,45 @@ assert.equal(B.barrier(hall,0,0,10,0,130,0),Infinity);
 const lance={x:0,z:100,y:-6,vx:0,vy:-120,vz:600,hitSet:[],size:2};
 assert(B.trace({},lance,.1,[]).stop<1);
 console.log('Cover and descending lance checks passed.');
+
+// No render clock is involved in the local string state. The bolt stays
+// off the rail throughout the empty part of the reload, including in a roll.
+for(const hz of [20,30,60,90,144])for(const arche of ['shortbow','bow','crossbow']){
+ const weapon={arche},cross=arche==='crossbow',dt=1/hz;
+ for(const running of [false,true])for(const charge of arche==='bow'?[0,.72]:[0]){
+  const p={weapon,onGround:true},duration=B.kit(weapon).action;
+  const action={key:cross?'cross':'bow',duration,remaining:duration};
+  B.draw(p,weapon,running,charge);
+  let fired=false,last=B.stringPose(p,action);
+  assert(last.nocked);
+  while(action.remaining>dt){
+   action.remaining-=dt;
+   const release=B.step(p,dt);
+   const cur=B.stringPose(p,action);
+   assert.deepEqual(B.stringPose(p,action),cur);
+   if(release){assert(!fired);fired=true;assert.equal(cur.draw,0);assert(!cur.nocked);}
+   else if(!fired){assert(cur.nocked);assert(cur.draw>=last.draw);}
+   else if(!cross){assert.equal(cur.draw,0);assert(!cur.nocked);}
+   else{
+    assert(cur.draw>=last.draw);
+    assert.equal(cur.nocked,cur.phase>.88);
+    assert.deepEqual(B.stringPose({...p,dodgeTimer:.15},action),cur);
+   }
+   last=cur;
+  }
+  assert(fired);if(cross)assert(last.nocked);
+  assert.equal(B.stringPose(p,{...action,remaining:0}),null);
+  assert.equal(B.stringPose(p,{...action,key:'sword'}),null);
+ }
+ const p={weapon,yaw:1.2,onGround:true};
+ for(const mode of ['fps','shoulder']){
+  assert.equal(B.viewYaw(p,mode,0),0);
+  assert.equal(B.viewYaw(p,mode,2.17),2.17);
+  for(const skill of ['r_volley','r_pierce'])assert.equal(B.viewYaw({...p,combatPose:{skill,remaining:.3}},mode,2.17),2.17);
+  for(const skip of [{sitting:true},{dead:true},{dodgeTimer:.1},{_portrait:true},{combatPose:{skill:'shot',remaining:1}},{weapon:{arche:'wand'}}])
+   assert.equal(B.viewYaw({...p,...skip},mode,2),null);
+ }
+ assert.equal(B.viewYaw(p,'far',2),null);
+ assert.equal(p.yaw,1.2);
+}
+console.log('Local string, reload and close-camera facing passed at five update rates.');

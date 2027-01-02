@@ -4940,3 +4940,8 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.535.0-orchard
 - Fixed the foreground fruit trees hiding the hero when stepping sideways near the first raider in Briar Town. Oak branches and fruit now clear the view together. The nearby water crossing is unchanged.
 - Verified low and high settings on an earlier save, mouse and keyboard movement, and 193 scripts. An oblique view at the clinic roof still needs separate investigation.
+
+## 2027-01-01 · 2.536.0-archery
+- Keep bows in view when sidestepping or backing away in first person and over the shoulder. Local strings, arrows and bolts follow the actual release, including crossbow recovery through a dodge. Volley and Piercing Shot keep the camera sightline after a sidestep.
+- Enter the Briar Town dispensary from the herb garden and leave through the south door. The roof opens as a unit, and the beam no longer forces the overhead camera into the player.
+- Checked in disposable solo play at both quality settings. Timing and combat comparisons used staged positions. No changes to combat numbers, world collisions, player saves or co-op messages.

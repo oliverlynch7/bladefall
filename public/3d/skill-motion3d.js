@@ -7,7 +7,41 @@ export function restoreSkillPose(a){
  for(const [n,v] of a.skillWeapons||[])n.visible=v;
  a.skillBones=[];a.skillWeapons=[];
 }
+function placeFoot(root,upper,lower,foot,f){
+  const pos=b=>b.getWorldPosition(new T.Vector3()),hip=pos(upper),knee=pos(lower),ankle=pos(foot),l1=hip.distanceTo(knee),l2=knee.distanceTo(ankle),delta=f.position.clone().sub(hip),dist=T.MathUtils.clamp(delta.length(),Math.abs(l1-l2)+.001,(l1+l2)*.999),dir=delta.normalize();
+  const along=(l1*l1+dist*dist-l2*l2)/(2*dist),bend=root.localToWorld(new T.Vector3(f.side==='R'?-.2:.2,.55,.65)).sub(hip);bend.addScaledVector(dir,-bend.dot(dir)).normalize();
+  const elbow=hip.clone().addScaledVector(dir,along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along)));
+  for(const [b,to] of [[upper,elbow],[lower,f.position]]){const q=b.getWorldQuaternion(new T.Quaternion()),axis=new T.Vector3(0,1,0).applyQuaternion(q),desired=new T.Quaternion().setFromUnitVectors(axis,to.clone().sub(pos(b)).normalize()).multiply(q);desired.premultiply(b.parent.getWorldQuaternion(new T.Quaternion()).invert());b.quaternion.copy(desired);b.updateMatrixWorld(true);}
+  // These source rigs use independent Foot controls under Root, not children of LowerLeg.
+  // Move that control too; rotating the shin alone leaves the shoe on the ground.
+  if(foot.parent!==lower)foot.position.copy(foot.parent.worldToLocal(f.position.clone()));
+  foot.quaternion.copy(f.rotation.clone().premultiply(foot.parent.getWorldQuaternion(new T.Quaternion()).invert()));foot.updateMatrixWorld(true);
+  f.error=pos(lower).add(new T.Vector3(0,l2,0).applyQuaternion(lower.getWorldQuaternion(new T.Quaternion()))).distanceTo(f.position);
+}
+// In close views the torso follows the sightline. Preserve the run clip's
+// foot lift, but redirect the stride along the actual movement vector.
+function bowSteps(p,root,a){
+ const yaw=a.bowYaw,speed=Math.hypot(p.vx||0,p.vz||0);
+ if(!p.onGround||speed<=20)return;
+ const sn=Math.sin(yaw),cs=Math.cos(yaw),forward=(p.vx*sn+p.vz*cs)/speed,sideways=(p.vx*cs-p.vz*sn)/speed;
+ if(forward>.999)return;
+ if(a.stepRoot!==root){
+  a.stepRoot=root;
+  a.steps=['L','R'].map(side=>({side,upper:root.getObjectByName('UpperLeg'+side),lower:root.getObjectByName('LowerLeg'+side),foot:root.getObjectByName('Foot'+side)}));
+ }
+ for(const {upper,lower,foot,side} of a.steps){
+  if(!upper||!lower||!foot)continue;
+  for(const bone of [upper,lower,foot])a.skillBones.push([bone,bone.quaternion.clone(),bone.position.clone()]);
+  const hip=root.worldToLocal(upper.getWorldPosition(new T.Vector3()));
+  const target=root.worldToLocal(foot.getWorldPosition(new T.Vector3())),swing=target.z-hip.z;
+  // A narrower lateral stride with a wider stance keeps the boots apart.
+  target.x+=sideways*.22*swing+(side==='L'?.12:-.12)*Math.abs(sideways);
+  target.z=hip.z+swing*forward*(forward<0?.73:1);
+  placeFoot(root,upper,lower,foot,{side,position:root.localToWorld(target),rotation:foot.getWorldQuaternion(new T.Quaternion())});
+ }
+}
 export function applySkillPose(p,root,a){
+ if(a.bowYaw!=null)bowSteps(p,root,a);
  const api=window.BFSkillMotion,pose=p.combatPose,d=api?.profiles[pose?.skill];
  if(!d||!(pose.remaining>0)||p.dead||p.downed||p.dragonRide||p.sitting||p.emote?.t<4||(p.dodgeTimer>0&&!pose.duringDodge))return null;
  a.skillBones??=[];a.skillWeapons??=[];
@@ -36,15 +70,7 @@ export function applySkillPose(p,root,a){
  // through the floor; rotating knees without this solve makes a slam slide backwards.
  for(const f of feet){
   const upper=save(bone('UpperLeg'+f.side)),lower=save(bone('LowerLeg'+f.side)),foot=save(bone('Foot'+f.side));if(!upper||!lower||!foot)continue;
-  const pos=b=>b.getWorldPosition(new T.Vector3()),hip=pos(upper),knee=pos(lower),ankle=pos(foot),l1=hip.distanceTo(knee),l2=knee.distanceTo(ankle),delta=f.position.clone().sub(hip),dist=T.MathUtils.clamp(delta.length(),Math.abs(l1-l2)+.001,(l1+l2)*.999),dir=delta.normalize();
-  const along=(l1*l1+dist*dist-l2*l2)/(2*dist),bend=root.localToWorld(new T.Vector3(f.side==='R'?-.2:.2,.55,.65)).sub(hip);bend.addScaledVector(dir,-bend.dot(dir)).normalize();
-  const elbow=hip.clone().addScaledVector(dir,along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along)));
-  for(const [b,to] of [[upper,elbow],[lower,f.position]]){const q=b.getWorldQuaternion(new T.Quaternion()),axis=new T.Vector3(0,1,0).applyQuaternion(q),desired=new T.Quaternion().setFromUnitVectors(axis,to.clone().sub(pos(b)).normalize()).multiply(q);desired.premultiply(b.parent.getWorldQuaternion(new T.Quaternion()).invert());b.quaternion.copy(desired);b.updateMatrixWorld(true);}
-  // These source rigs use independent Foot controls under Root, not children of LowerLeg.
-  // Move that control too; rotating the shin alone leaves the shoe on the ground.
-  if(foot.parent!==lower)foot.position.copy(foot.parent.worldToLocal(f.position.clone()));
-  foot.quaternion.copy(f.rotation.clone().premultiply(foot.parent.getWorldQuaternion(new T.Quaternion()).invert()));foot.updateMatrixWorld(true);
-  f.error=pos(lower).add(new T.Vector3(0,l2,0).applyQuaternion(lower.getWorldQuaternion(new T.Quaternion()))).distanceTo(f.position);
+  placeFoot(root,upper,lower,foot,f);
  }
  s.footError=feet.filter(f=>!f.kick).reduce((m,f)=>Math.max(m,f.error||0),0);
  // Solve in the turning character's frame. The grip and elbows must

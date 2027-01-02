@@ -15,9 +15,9 @@ import {syncBakery} from './bakers-row-art.js?v=2535';
 import {syncLife} from './aerth-world.js?v=2432';
 import {portraitFrame,inspectWeapon,syncDrops} from './aerth-gallery.js?v=2489';
 import {forgeWeapon,trimWeapon} from './ink-weapons.js?v=2489';
-import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2534';
+import {applyWeaponAction,restoreWeaponAction} from './weapon-actions3d.js?v=2536';
 import {applyReaperPose,restoreReaperPose} from './reaper-combo3d.js?v=2435';
-import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2435';
+import {applySkillPose,restoreSkillPose,disposeSkillTrail} from './skill-motion3d.js?v=2536';
 import {syncInspectionMirror} from './hub-mirror3d.js?v=2342';
 const inspectionBackdrop=new THREE.Color(0x0e0d12);
 import {syncArenaArt} from './arena-art.js?v=2274';
@@ -2245,7 +2245,9 @@ export function drawHero3D(p, t, firstPass=true){
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);
-    wrap.rotation.set(0,(p.yaw || 0) + HERO3D.yawOff,0);
+    const localView=_isLocal&&!p.pausedSafe&&!journey&&!angling&&!window.BFHubDialogue?.active&&!window.__BF3.G.expedition?.active;
+    anim.bowYaw=localView?window.BFArchery?.viewYaw(p,window.__BF3.meta.camMode,window.__BF3.G.camYaw):null;
+    wrap.rotation.set(0,(anim.bowYaw??p.yaw??0) + HERO3D.yawOff,0);
     const portalPose=window.BFPortalTravel?.pose(p);if(portalPose){wrap.scale.multiplyScalar(portalPose.scale);wrap.position.y+=portalPose.lift;wrap.rotation.y+=portalPose.turn;}
     wrap.updateMatrixWorld(true);
     showOnly(wrap);

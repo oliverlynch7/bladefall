@@ -18,6 +18,9 @@ function constrain(world,target,desired,overhead=false){
  const groups=[world.walls,world.obstacles,world.doors,world.cameraSolids];
  for(let group=0;group<groups.length;group++)for(const o of groups[group]||[]){
   if(group===2&&o.open||o.cameraSolid===false||o.disabled||!(o.w>0)||!(o.d>0))continue;
+  // A high door frame that cuts away with its awning should not pull
+  // the overhead camera inside. Shoulder and physical sweeps stay solid.
+  if(overhead&&o.overheadCutaway)continue;
   // Snowbound already cuts away these overhangs when walking below.
   // A hidden slab must not shorten the boom at the winch or cave.
   if(overhead&&world.frostOfficers&&o.arenaWalk&&o.y0>ay+7&&window.BFFrostOfficers.underBridge(world.p))continue;

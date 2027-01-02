@@ -115,7 +115,7 @@ function interaction(g,m,api){
   }
  }
  if(!api.party&&w.folk.some(n=>n.id==='roadtrader')&&gap(p,w.trader)<78){
-  if(g.peaks)return action(w.trader,p.hp>=p.maxHp?'Ask Nell':'Nell’s hot meal',()=>api.shop(w),78);
+  if(g.peaks)return action(w.trader,'Talk to Nell',()=>api.shop(w),78);
   const name=m.zoneDone?.outskirts?'Briar’s champion':p.weapon?.rarity==='legendary'?'Relic bearer':'Traveller';
   return action(w.trader,name+(p.hp>=p.maxHp?' · Ask Nell for a clue':' · Nell’s field kitchen'),()=>api.shop(w),78);
  }
@@ -149,6 +149,45 @@ function preview(g,m){
  const w=g._wild=make(g,m);
  weather(w,g.time,m.reduceMotion);schedule(g,w,m,g.time);
 }
-root.BFWild={make,tick,weather,interaction,preview};
+// A personal conversation, like the existing solo-only field kitchen.
+// Selecting a meal is the confirmation. Opening or leaving never spends gold.
+function mountainKitchen(g,w,price,kit){
+ const known=w.found||w.done;
+ const f=g.storyState.flags;
+ const choices=[];
+ const hungry=kit.hungry();
+ if(hungry&&kit.gold()>=price)choices.push({id:'soup',text:'A bowl for '+price+' gold, please.'});
+ if(!f['ff.heater'])choices.push({id:'trail',text:'Where do I find Heath?'});
+ choices.push(known?{id:'embers',text:'I lit both stones by the lift.'}:{id:'lift',text:'Where do the orange flags lead?'});
+ const lines={
+  hello:{text:hungry?(kit.gold()<price?'Soup costs '+price+' gold. Directions are free.':'You’re shivering. I’ve got hot soup, if you want some.'):'Mind the ice by the bend. I lost a whole pot of soup there yesterday.',choices},
+  trail:{text:'At the scratched sign, head straight uphill. Heath keeps the shelter by the bridge.'},
+  lift:{text:'To the old lift, west of the tents. Run over both stones before the first one goes dark.'},
+  embers:{text:'Both? I had to get a friend to stand on the other one.'},
+  soup:{text:'Careful, it’s hot. Can you feel your fingers again?'},
+  empty:{text:'Let’s leave that bowl for the next climber.'}
+ };
+ for(const c of choices)c.next='ff.nell.'+c.id;
+ const nodes={};
+ for(const [id,v] of Object.entries(lines)){
+  const options=v.choices||choices.filter(c=>c.id!==id);
+  nodes['ff.nell.'+id]={...v,choices:options,voice:{speaker:'roadtrader',gender:'female'}};
+ }
+ const asked=new Set();
+ function turn(id='ff.nell.hello',lastChoice=''){
+  const node=nodes[id];
+  return {npc:w.trader.id,lineId:id,text:node.text,lastChoice,choices:node.choices.filter(c=>!asked.has(c.id)&&
+    (c.id!=='soup'||kit.hungry()&&kit.gold()>=price))};
+ }
+ function choose(line,answer){
+  const c=nodes[line]?.choices.find(o=>o.id===answer);
+  if(!c||asked.has(answer))return;
+  asked.add(answer);
+  if(answer==='soup'&&(!kit.hungry()||kit.gold()<price||!kit.serve(price)))return turn('ff.nell.empty');
+  return turn(c.next,c.text);
+ }
+ return {nodes,turn,choose};
+}
+root.BFWild={mountainKitchen,make,tick,weather,interaction,preview};
 if(typeof module!=='undefined')module.exports=root.BFWild;
 })(globalThis);

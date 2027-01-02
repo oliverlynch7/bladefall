@@ -1,21 +1,41 @@
 {
   "version": 1,
   "region": "frost",
-  "status": "Snowbound Peaks recording-ready. Deep Ice Caves and Ellis rescue follow in the next batch.",
+  "status": "Snowbound Peaks. Revised mountain conversations. Use matching takes or device speech.",
   "npcs": {
     "heath": {
       "name": "Heath",
       "role": "Mountain guide keeping a shelter open while Ellis is missing",
-      "start": "ff.heath.first"
+      "start": "ff.heath.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "ff.reflect.open",
+              "is": true
+            }
+          ],
+          "node": "ff.heath.waiting"
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.part",
+              "is": true
+            }
+          ],
+          "node": "ff.heath.prepare"
+        }
+      ]
     }
   },
   "nodes": {
     "ff.heath.first": {
-      "text": "Looking for Ellis? Follow his scratched arrows uphill. The Legion is searching for him too.",
+      "text": "Ellis asked me to keep his soup warm. That was two nights ago.",
       "choices": [
         {
           "id": "help",
-          "text": "I came to find him. What do I need?",
+          "text": "Which way did he go?",
           "next": "ff.heath.prepare",
           "effects": [
             {
@@ -27,7 +47,7 @@
               "id": "ff.heater",
               "region": "frost",
               "title": "Shelter before the storm",
-              "text": "The heater coil has fallen loose beside the frozen crossing. Fit it into the winch by Heath’s shelter. The western lift-house ridge is an optional sheltered route."
+              "text": "Ellis crossed the bridge toward the ice caves. Take the loose coil on the left of the bridge and fit it into the winch on the right."
             }
           ],
           "category": "main",
@@ -48,7 +68,7 @@
         "scene": "A shelter above the snow line",
         "order": 1,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
       }
@@ -70,7 +90,7 @@
               "id": "ff.heater",
               "region": "frost",
               "title": "Shelter before the storm",
-              "text": "The heater coil has fallen loose beside the frozen crossing. Fit it into the winch by Heath’s shelter. The western lift-house ridge is an optional sheltered route."
+              "text": "Ellis crossed the bridge toward the ice caves. Take the loose coil on the left of the bridge and fit it into the winch on the right."
             }
           ],
           "category": "main",
@@ -90,11 +110,11 @@
     },
     "ff.heath.prepare": {
       "topicMenu": true,
-      "text": "The heater coil fell out beside the crossing. Fit it in the winch, then climb toward the cave. The western ridge shelters you from the wind.",
+      "text": "Across the bridge to the ice caves. The winch froze. Take the coil on the left and fit it on the right.",
       "choices": [
         {
           "id": "return",
-          "text": "Can you fit this coil for me?",
+          "text": "Here. Can you lower it for me?",
           "next": "ff.heath.repaired",
           "effects": [
             {
@@ -117,8 +137,31 @@
           "priority": 0
         },
         {
+          "id": "entrance",
+          "text": "How will I spot the cave?",
+          "next": "ff.heath.waiting",
+          "effects": [
+            {
+              "type": "note",
+              "id": "ff.signal",
+              "region": "frost",
+              "title": "Find the cave mouth",
+              "text": "The repaired crossing leads to the shelf above the cave. Find the stone marker there, climb the broken ledges, and release the anchor holding the snow."
+            }
+          ],
+          "category": "main",
+          "retired": false,
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ff.heater",
+              "is": true
+            }
+          ]
+        },
+        {
           "id": "ellis",
-          "text": "Why was Ellis hiding up here?",
+          "text": "Was Ellis alone?",
           "next": "ff.heath.ellis",
           "optional": true,
           "category": "lore",
@@ -127,7 +170,7 @@
         },
         {
           "id": "wind",
-          "text": "How do I cross in this wind?",
+          "text": "How do I get past the wind?",
           "next": "ff.heath.wind",
           "category": "lore",
           "retired": false,
@@ -135,11 +178,17 @@
         },
         {
           "id": "camp",
-          "text": "What is above the old camp?",
+          "text": "Whose camp is up there?",
           "next": "ff.heath.camp",
           "category": "side",
           "retired": false,
-          "priority": 3
+          "priority": 3,
+          "when": [
+            {
+              "flag": "ff.cache",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
@@ -147,13 +196,33 @@
         "scene": "A shelter above the snow line",
         "order": 3,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ff.heater",
+              "is": true
+            }
+          ],
+          "text": "The bridge is down. Ellis took that trail to the ice caves. He’s two nights overdue."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.part",
+              "is": true
+            }
+          ],
+          "text": "You found the coil. Fit it into the winch on the right, or pass it here and I’ll lower the bridge."
+        }
+      ]
     },
     "ff.heath.ellis": {
-      "text": "He arrived with research papers and little food. He was afraid someone had followed him.",
+      "text": "He came in alone. Then he pulled up a chair by the window and watched his own tracks fill up with snow.",
       "choices": [
         {
           "id": "back",
@@ -169,13 +238,13 @@
         "scene": "A shelter above the snow line",
         "order": 4,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
       }
     },
     "ff.heath.wind": {
-      "text": "Wait behind the rock until the hanging cloth goes slack. Or take the sheltered ridge.",
+      "text": "Wait behind a rock. When the wind drops, run for the next one.",
       "choices": [
         {
           "id": "back",
@@ -191,13 +260,33 @@
         "scene": "A shelter above the snow line",
         "order": 5,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ff.stay.ridge",
+              "is": true
+            }
+          ],
+          "text": "The team took your canvas up to the summit. Get behind it when the wind picks up."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.stay.camp",
+              "is": true
+            }
+          ],
+          "text": "Your fire warmed up the rope team. Up here we’ll have to duck behind the rocks between gusts."
+        }
+      ]
     },
     "ff.heath.camp": {
-      "text": "West of the upper trail is an explorer’s camp. I can see his survey rig above it. Those broken ledges might still hold your weight.",
+      "text": "An explorer left a notebook west of the upper trail. The ledges above it lead to a buried chest.",
       "choices": [
         {
           "id": "back",
@@ -226,7 +315,17 @@
           ],
           "category": "side",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "ff.camp.found",
+              "is": false
+            },
+            {
+              "flag": "ff.camp.open",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
@@ -234,17 +333,46 @@
         "scene": "A shelter above the snow line",
         "order": 6,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ff.cache",
+              "is": true
+            }
+          ],
+          "text": "You found the explorer’s cloak. You’ll need it up here."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.camp.open",
+              "is": true
+            }
+          ],
+          "text": "The snow slid off the chest. It’s on the shelf above the explorer’s notebook."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.camp.found",
+              "is": true
+            }
+          ],
+          "text": "From the notebook, jump up the broken ledges. Release the rig at the top to uncover the chest."
+        }
+      ]
     },
     "ff.heath.repaired": {
-      "text": "The crossing is down. This small healing pad has limited charge. The cave is buried under a snow shelf. Look for the anchor above it.",
+      "text": "There. The bridge is down. Take a minute on the healing pad if you need it.",
       "choices": [
         {
           "id": "next",
-          "text": "I’ll find that entrance.",
+          "text": "How will I spot the cave?",
           "next": "ff.heath.waiting",
           "effects": [
             {
@@ -273,7 +401,7 @@
         "scene": "A shelter above the snow line",
         "order": 7,
         "emotion": "Relief and quiet gratitude. The heater has just started.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
       }
@@ -301,15 +429,21 @@
       }
     },
     "ff.heath.waiting": {
-      "text": "The crossing is ready. Read the marker on the broad shelf above the cave. It points to the cornice anchor.",
+      "text": "Look for a stone marker high above the bridge. Climb the ledges behind it and release the anchor to clear the snow.",
       "choices": [
         {
           "id": "camp",
-          "text": "Tell me about the buried camp.",
+          "text": "What’s at the explorer’s camp?",
           "next": "ff.heath.aftercamp",
           "category": "side",
           "retired": false,
-          "priority": 0
+          "priority": 0,
+          "when": [
+            {
+              "flag": "ff.cache",
+              "is": false
+            }
+          ]
         }
       ],
       "voice": {
@@ -317,13 +451,33 @@
         "scene": "A shelter above the snow line",
         "order": 9,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ff.reflect.open",
+              "is": true
+            }
+          ],
+          "text": "The entrance is clear. Step down to the cave below the anchor. If you find Ellis, tell him I’ve got a fresh pot on."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.reflect.clue",
+              "is": true
+            }
+          ],
+          "text": "Start at the marker. Jump up the broken ledges and pull the anchor loose. Watch the snow below you."
+        }
+      ]
     },
     "ff.heath.aftercamp": {
-      "text": "West of the upper trail. Follow the broken ledges above the camp. The rig’s anchor is at the top.",
+      "text": "Look west of the upper trail. There’s a notebook at the camp and a rig above it. Release the rig to uncover a chest.",
       "choices": [
         {
           "id": "back",
@@ -339,10 +493,39 @@
         "scene": "A shelter above the snow line",
         "order": 10,
         "emotion": "Dry, practical warmth; a tired male mountain guide.",
-        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "direction": "A tired male mountain guide. Speak quietly and plainly, like you are passing on directions to a friend.",
         "context": "Snowbound Peaks. The player seeks Professor Ellis after freeing the prisoners at Ruined Keep. Heath knows his mountain trail, not what has happened inside the caves. No Bladeborn reveal. A shelter above the snow line",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "ff.cache",
+              "is": true
+            }
+          ],
+          "text": "You found the explorer’s cloak. You’ll need it up here."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.camp.open",
+              "is": true
+            }
+          ],
+          "text": "The snow slid off the chest. It’s on the shelf above the explorer’s notebook."
+        },
+        {
+          "when": [
+            {
+              "flag": "ff.camp.found",
+              "is": true
+            }
+          ],
+          "text": "From the notebook, jump up the broken ledges. Release the rig at the top to uncover the chest."
+        }
+      ]
     }
   },
   "events": {

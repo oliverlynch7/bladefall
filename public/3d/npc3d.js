@@ -111,7 +111,18 @@ export function syncNpcs(scene,dt){
   const working=g.hubArt?.city&&!g._visit&&perform&&!danger&&dist>57;
   const work=!working?0:n.id==='anvil'?window.BFHomecoming.hammer(g.time):n.id==='quartermaster'? .5+.5*Math.sin(g.time*3):0;
   if(working&&n.id==='anvil')r.root.rotation.y=2.36;
-  r.tick(delta,{work,sceneBeat:scenePartner?.beat||0,action:scenePartner?.gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
+  // Let the speaker finish listening before they gesture. Keep the
+  // gesture clock tied to this line even while gameplay is paused.
+  let gesture=scenePartner?.gesture,beat=scenePartner?.beat||0;
+  if(g.peaks&&focus&&!scenePartner?.gesture&&!reduced&&!active.heroVoice&&!active.routeStopped){
+   const line=active.lineId;
+   const age=(now-active.routeAt)/1000;
+   if(line==='ff.heath.first')gesture='heart';
+   if(line==='ff.nell.soup')gesture='offer';
+   if(line==='ff.nell.trail'||line==='ff.nell.lift'||line==='ff.heath.prepare')gesture='guide';
+   if(gesture&&age>0&&age<1.6)beat=Math.sin(Math.PI*age/1.6);
+  }
+  r.tick(delta,{work,sceneBeat:beat,action:gesture,meal:n.task==='meal',throwing,moving:!!scenePartner?.walk||moving,mend:scenePartner?.reach||(n.task==='build'?.6:0),send:scenePartner?.go&&!scenePartner.walk?1:0,chat,alarm,focus:!!focus,voice,expression:focus&&window.BFPerformance?.expression(active.lineId),reduce:reduced});
   if(chess){r.root.updateMatrixWorld(true);window.__poseChessNpc?.(chess,r.root,r.chessAnim);}
   r.labelWorld=g;r.labelAnchor={x:r.root.position.x,y:r.root.position.y+h*(r.profile.hat==='crown'?1.16:1.04),z:r.root.position.z};
   r.height=h;visible.add(key);

@@ -139,7 +139,7 @@ function oldLift({mesh},g,k){
  });
  let fitted=!!g.storyState?.flags['ff.heater'],turned=fitted?1:0;
  return (dt,reduced)=>{
-  const {x,z}=g.p;
+  const {x,z}=window.BFHubDialogue?.active?.roadEye||g.p;
   route.visible=x< -450&&z> -3090;
   chair.visible=station.visible=x< -2150&&z> -2080;
   if(chair.visible)chair.rotation.z=.15+(reduced?0:.055*Math.sin(g.time*1.6));

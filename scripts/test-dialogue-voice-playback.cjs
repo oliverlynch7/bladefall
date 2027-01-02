@@ -62,5 +62,36 @@ const line=()=>({text:'The road is open.',recordedAudio:'./npc-voices/test.mp3',
    h.api._hero("Who are you looking for?",'mute',line());await flush();ok(h.spoken.length===spoken,'system mute');
    ok(!h.api._reply({text:"Other questions",id:"__topics"})&&!h.api._reply({text:"Leave.",end:true}),'never speak UI actions');
   }
+ {
+  // The lines differ with the state of the bridge. An old matching ID
+  // alone is never a reason to play "the coil fell out" after the repair.
+  const mountain=JSON.parse(fs.readFileSync('public/3d/story/snowbound-peaks.json','utf8'));
+  const cast=JSON.parse(fs.readFileSync('public/3d/npc-voices/manifest.json','utf8'));
+  const ctx={window:{},AbortSignal,fetch:async url=>({ok:true,json:async()=>url.includes('npc-voices')?cast:{lines:{}}})};
+  vm.runInNewContext(fs.readFileSync('public/3d/voice-content.js','utf8'),ctx);
+  await ctx.window.BFVoiceContent.apply(mountain);
+  for(const [id,node] of Object.entries(mountain.nodes)){
+   const take=cast.lines[id];
+   ok(node.recordedAudio===(take?.text===node.text?take.audio:undefined),id+' must reject a stale take');
+  }
+  const g={storyState:{flags:{}}};
+  const kitchen=require('../public/3d/excursions.js').mountainKitchen(g,{trader:{id:'roadtrader'}},4,{hungry:()=>false,gold:()=>0});
+  const v=kitchen.choose('ff.nell.hello','lift'),reply=kitchen.nodes[v.lineId];
+  const h=await fixture(),voices=[];
+  h.owner.n.id='roadtrader';h.meta.gender='male';
+  h.nodes.hubHeroReply={hidden:true,classList:{add(){},remove(){}}};
+  h.c.window.speechSynthesis=h.c.speechSynthesis;
+  h.c.window.BFDialogueSpeech=h.c.BFDialogueSpeech={prepare:async(text,id,opt,v)=>{voices.push([id,text,opt.gender,v]);return {}}};
+  h.api._hero(v.lastChoice,v.lineId,reply);await flush();
+  ok(voices.length===1&&voices[0][0]==='hero_male'&&voices[0][1]===v.lastChoice,'hero asks about the orange flags');
+  h.spoken.at(-1).onend();await flush();
+  ok(voices.length===2&&voices[1][0]==='roadtrader'&&voices[1][2]==='female'&&voices[1][1]===v.text,'Nell answers the selected question');
+  const f=await fixture(true),key='ff.heath.prepare',node=mountain.nodes[key];
+  f.owner.n.id='heath';f.owner.external=true;
+  node.recordedAudio='./npc-voices/old.mp3';
+  const fixed=node.responses.find(r=>r.when[0].flag==='ff.heater').text;
+  f.api.present(f.owner.n,f.owner.a,mountain,{lineId:key,choices:[],text:fixed},true);
+  ok(!f.c.window.capturedLine.recordedAudio,'a bridge response must not reuse the pickup recording');
+ }
  console.log(checks+' NPC volume, recorded playback, replay, mute, blocked/error recovery and stale-async checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

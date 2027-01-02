@@ -350,11 +350,43 @@
   }
   s.roadEye={x:eye.x,z:eye.z};return true;
  }
+ // Cut across the shelter wall instead of flying through it. The player
+ // can interrupt any insert by dragging, choosing a reply or leaving.
+ function showPeaks(g,s,eye,aim){
+  const t=(performance.now()-(s.routeAt||s.started))/1000;
+  if(t<.8||t>7)return false;
+  const flags=g.storyState.flags;
+  function shot(id,from,to,start=.8,length=3.5){
+   const o=g.storyObjects.find(q=>q.key===id);
+   if(!o)return false;
+   const v=Math.min(1,Math.max(0,(t-start)/length)),u=v*v*(3-2*v);
+   const a=from.map((x,i)=>x+(to[i]-x)*u);
+   eye.x=o.x+a[0];eye.y=o.y+a[1];eye.z=o.z+a[2];
+   aim[0]=o.x+a[3];aim[1]=o.y+a[4];aim[2]=o.z+a[5];
+   s.roadEye={x:aim[0],y:o.y,z:aim[2]};
+   return true;
+  }
+  if(s.lineId==='ff.nell.trail'&&t>=2.65)
+   return shot('ff.trail',[170,437,-664,-280,65,-560],[152,322,-480,-209,87,-545],2.65,2.75);
+  if(s.lineId==='ff.nell.trail')
+   return shot('ff.trail',[47,134,239,42,36,-62],[30,114,155,35,50,-57]);
+  if(s.lineId==='ff.nell.lift')
+   return shot('ff.trail',[-760,353,-136,-1180,46,214],[-970,355,-72,-1360,27,270]);
+  if(s.lineId==='ff.heath.prepare'&&!flags['ff.heater']){
+   if(!flags['ff.part']&&t<3.05)
+    return shot('ff.part',[-108,136,147,30,32,0],[-48,106,121,24,32,0],.8,2.25);
+   return shot('ff.heater',[-36,106,44,63,33,-59],[29,99,38,57,34,-65],flags['ff.part']?.8:3.05);
+  }
+  if(flags['ff.heater']&&(s.lineId==='ff.heath.repaired'||s.lineId==='ff.heath.prepare'))
+   return shot('ff.heater',[-144,117,-85,-115,38,-341],[-121,116,-165,-112,44,-402]);
+  return false;
+ }
  function frameRoute(eye,aim){
   const s=active,r=window.__BF3,g=r?.G;
   if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
+  if(g.peaks&&g.area===0)return showPeaks(g,s,eye,aim);
   if((g.keep&&g.area===0)||(g.prison&&g.area===1))return showKeep(g,s,eye,aim);
   if(g.canyon)return showRecords(g,s,eye,aim)||showYard(g,s,eye,aim);
   if(g.cliffs)return showTrail(g,s,eye,aim);
@@ -402,6 +434,19 @@
   active.roadEye=null;
   if(!orbit){
    if(frameRoute(eye,aim)){active.view={eye:desired,aim:subject};return 3;}
+   if(active.n.id==='heath'&&window.__BF3?.G?.peaks){
+    // Stay under the roof. Look across the pair so a staff held between
+    // them can't cut across the guide's face on the reverse approach.
+    const p=active.a.player(),pair=!!window.BFAerth?.partner;
+    const u=f.blend*f.blend*(3-2*f.blend);
+    const d=pair?Math.max(120,Math.hypot(p.x-f.x,p.z-f.z)*1.67):0;
+    const x=f.x+(p.x-f.x)*(pair?.38:0),z=f.z+(p.z-f.z)*(pair?.38:0);
+    const dx=f.dx,dz=f.dz||(!dx?1:0),back=pair?24:96;
+    eye.x+=(x+dz*d+dx*back-eye.x)*u;
+    eye.z+=(z-dx*d+dz*back-eye.z)*u;
+    eye.y+=(by+(pair?68:53)-eye.y)*u;
+    aim[0]=x;aim[1]=by+41;aim[2]=z;
+   }
    if(active.n.id==='walter'||active.n.id==='sly'){
     // Frame across the conversation. A shot directly behind the player
     // puts the equipped staff or hat over Walter’s face.

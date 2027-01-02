@@ -5005,3 +5005,6 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-02 · 2.551.0-twin-embers
 - Follow the orange flags west from the first sign in Snowbound Peaks. Walk the low basin or jump the four ice ledges to find the abandoned lift. Run across both stones for Twin Embers, then take the high rim to Heath. The two camp choices, direct climb and earlier discoveries still work. Recessed the bridge winch to keep the hero visible during repairs.
+
+## 2027-01-02 · 2.552.0-supper
+- In Snowbound Peaks, Nell can point out the scratched sign and orange flags whether or not you need food. Ask Heath about Ellis and watch the coil, winch and bridge as the conversation follows your repairs. Drag or use a reply to reclaim the view. The old tent now sits beside the trail.

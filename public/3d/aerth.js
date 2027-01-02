@@ -317,6 +317,12 @@ function dialogue(f,active,p,eye,by,h,reduce){
   eye.x=centerX+rightX*span+f.dx*span*.34;eye.z=centerZ+rightZ*span+f.dz*span*.34;eye.y=Y+h*.23;
   return [centerX,Y,centerZ];
  }
+ // Hold the reverse angle throughout a shelter reply. When the two
+ // actors stand too close to fit a staff between them, frame Heath alone.
+ if(k.startsWith('ff.heath.')){
+  if(d>=44)partner={active,yaw:Math.atan2(f.x-p.x,f.z-p.z)};
+  return;
+ }
  const personal=/thomas|mara|father|mother/.test(k+' '+active.n.id);
  const first=lastLine==='briar.thomas.first';
  const u=(first?1:1-ease((t-(personal?1.32:.78))/.65))*ease(f.blend);

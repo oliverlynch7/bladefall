@@ -8,7 +8,7 @@
   ['The tally rail','Every notch on the rail is a day in the pens. The last five have been cut with a spoon.','The rail has become a bench. Its maker left the tally facing up.','roadcook',208,-210,220],
   ['Three bowls','Three bowls are laid out in a roofless guardhouse. A Legion arrow has pinned the tablecloth down.','Someone patched the roof with shield boards. Steam rises from all three bowls.','roadcook',-374,80,0],
   ['The locksmith','A ring of bent keys lies among filings. Someone kept trying long after the last key snapped.','The workbench is covered with door handles. These doors can be opened from either side.','roadmason',-130,-330,260],
-  ['Snow under canvas','Snow is piling up inside a torn shelter. One boot is still laced to the guy rope.','The new tent has a second skin and a pair of dry boots by the brazier.','roadtrader',294,-130,37],
+  ['Snow under canvas','Snow is piling up inside a torn shelter. One boot is still laced to the guy rope.','The new tent has a second skin and a pair of dry boots by the brazier.','roadtrader',348,-182,43],
   ['The blue seam','A lamp lies on its side in the ice. A single scorched handprint points along the seam.','Lanterns mark the way back out. There is enough wick here to burn through the winter.','roadmason',173,-270,300],
   ['The last pour','The iron set in the ladle. A line of tiny hammer marks runs around a broken shackle.','The forge is making ploughshares. The broken shackle is still nailed to its side.','roadmason',-244,-255,100],
   ['Out of shift','The Legion stamped a quota into this beam. The workers scratched their own names underneath.','There are names on both sides of the beam now. The workers choose their own shifts.','roadcook',-90,-320,120],
@@ -35,7 +35,9 @@
   const r=g.expedition,i=r.i,record=records[i];if(!record)return;
   const [title,before,after,id,x,z,y]=record;
   const pos=seat({x,z,y});if(!pos)return;
-  const folk=seat({x:pos.x+(pos.x<0?-60:60),y:pos.y,z:pos.z+25});
+  // On the narrow mountain bend, stand along the tent instead of
+  // beyond the edge. Keep Ellis on his feet on a post-rescue return.
+  const folk=seat(i===6?{x:pos.x-5,y:pos.y,z:pos.z+76}:{x:pos.x+(pos.x<0?-60:60),y:pos.y,z:pos.z+25});
   const actor=folk&&Math.hypot(pos.x-folk.x,pos.z-folk.z)>34?{...folk,id,task:id==='roadcook'?'meal':'build'}:null;
   const rescued=home.find(([,who,n])=>n===i&&book?.returned?.includes(who));
   if(actor&&rescued){actor.id=rescued[1];actor.task=actor.id==='walter'?'build':'rest';}

@@ -138,8 +138,8 @@ export function buildFrost(scene,w){
   root.userData.dispose=()=>{for(const item of owned)item.dispose?.();scene.fog=oldFog;sun.shadow.map?.dispose();if(active?.root===root)active=null;window.__FROST_ART_ACTIVE=false;};return {group:root,counts};
 }
 export function updateFrost(w){
-  if(!active||!w.p)return;const a=active,p=w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
-  a.station?.(p,w.eye);
+  if(!active||!w.p)return;const a=active,insert=w.peaks&&window.BFHubDialogue?.active?.roadEye,p=insert||w.p,meta=window.__BF_META?.(),low=meta?.quality==='low',range=low?720:1080,fps=meta?.camMode==='fps';let tris=0,calls=0;
+  a.station?.(w.p,w.eye);
   if(a.snowCover){const released=!!w.storyState?.flags?.['ff.reflect.open'],at=w.peaks?.corniceReleaseAt,slide=released?(at===undefined?1:Math.max(0,Math.min(1,((w.peaksTime??w.time??0)-at)/.9))):0;
     a.snowCover.visible=slide<1&&!window.BFSnowbound.snowBlocksView(w);a.snowCover.position.set(-260+slide*205,795-slide*128,-5245+slide*25);
   }
@@ -153,7 +153,7 @@ export function updateFrost(w){
     const o=f.o;
     const underRoof=o.roofShard&&p.y<o.h-50&&Math.abs(p.x-o.x)<o.w/2+90&&Math.abs(p.z-o.z)<o.d/2+230;
     const deck=tunnel&&o.arenaWalk&&o.y0>p.y+41&&Math.abs(o.x-p.x)<o.w/2+238&&o.z-o.d/2<p.z+315;
-    const hidden=deck||!!(below&&o.overCave)||underRoof||window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
+    const hidden=deck||!!(below&&o.overCave)||underRoof||!insert&&window.BFCameraOcclusion.blocks(w,o,o.y0??Math.min(0,o.h-18),o.h,window.__BF_META?.().camMode,8);if(hidden!==f.hidden){f.mesh.setMatrixAt(f.index,hidden?zero:f.matrix);f.mesh.instanceMatrix.needsUpdate=true;f.hidden=hidden;}}
   a.counts.visibleTriangles=tris;a.counts.visibleDrawCalls=calls;
   updateLocalLights(a,a.glows,p,300,800,low,false);
   const x=Math.round(p.x/250)*250,z=Math.round(p.z/250)*250,y=Math.round(p.y/200)*200,key=x+','+z+','+low+','+y;if(a.shadow!==key){a.sun.position.set(x-450,y+1200,z+500);a.sun.target.position.set(x,y,z);a.sun.target.updateMatrixWorld();a.shadow=key;window.__FROST_SHADOW_DIRTY=true;}

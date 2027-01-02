@@ -192,13 +192,29 @@ function shelter(g,k,f,dt,a){
   return;
  }
  k.shelter+=dt;
- const side=f['kd.chapel']?1:-1;
+ const side=f['kd.chapel']?1:-1,u=clamp(k.shelter/3.75);
+ // The nearest person leads around the inside of the barricade. Reflect
+ // the order for the larder so no one crosses through another passenger.
  for(const [i,n] of g.keepPrisoners.entries()){
-  const t=clamp((k.shelter-.16*i)/2.5);
-  n.x+=(side*(247+55*(i%2))-n.x)*t;n.z+=(-3673-55*(i>>1)-n.z)*clamp(2*t);
-  n._yaw=t<.5?Math.PI:t===1?0:side*Math.PI/2;n.walking=t>0&&t<1;
+  const rank=side===1?i:3-i;
+  const last=230+42*rank,depth=rank%2?-3746:-3694;
+  // Leave headroom where the column bends and splits into two ranks.
+  const along=44*rank+(shelterLength+last-204-44*rank)*u+rank*12*Math.sin(Math.PI*u);
+  let j=1;
+  while(j<shelterBend.length-1&&shelterBend[j][2]<along)j++;
+  const [x,z,d]=shelterBend[j-1],[x1,z1,d1]=shelterBend[j];
+  const f=clamp((along-d)/(d1-d)),spread=clamp((along-shelterLength+32)/(last-204+32));
+  n.x=side*(x+(x1-x)*f);
+  n.z=z+(z1-z)*f+(depth+3720)*spread;
+  n._yaw=u===1?side*(rank%2?-.62:.62):Math.atan2(side*(x1-x),z1-z);n.walking=u>0&&u<1;
  }
 }
+const shelterBend=[[-66,-3470,0],[90,-3470],[149,-3529],[149,-3665],[204,-3720],[358,-3720]];
+for(let j=1;j<shelterBend.length;j++){
+ const [x,z,d]=shelterBend[j-1],v=shelterBend[j];
+ v[2]=d+Math.hypot(v[0]-x,v[1]-z);
+}
+const shelterLength=shelterBend[4][2];
 function tick(g,dt,a){
  const k=g.sortie,f=flags(g);
  if(!k||k.scene!==g.enemies||k.area!==g.area||g.hub)return;

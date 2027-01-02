@@ -1106,7 +1106,37 @@ def east_walk_plan():
     (OUT/'locksmith-walk.svg').write_text(''.join(out),encoding='utf8')
 
 
+def lift_walk_plan():
+    # World x and z, looking down the lift axis. Both decks share the drum footprint.
+    OUT.mkdir(parents=True,exist_ok=True)
+    out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1690 -4190 2460 2720" font-family="sans-serif" font-size="49" fill="#eee3be">',
+         '<rect x="-1690" y="-4190" width="2460" height="2720" fill="#101c26"/>',
+         '<text x="-1620" y="-4050" font-size="67">RUINED KEEP  /  Prison transfer</text>']
+    def rect(x,z,w,d,c):
+        out.append(f'<rect x="{x-w/2}" y="{z-d/2}" width="{w}" height="{d}" fill="{c}"/>')
+    def path(points,c):
+        out.append(f'<polyline points="{" ".join(f"{x},{z}" for x,z in points)}" stroke="{c}" stroke-width="10" fill="none"/>')
+    for x,z,w,d in [(-1080,-1940,1000,880),(0,-1900,1100,380),(0,-2230,270,330),(0,-2770,270,330),(0,-3440,940,1060)]:
+        rect(x,z,w,d,'#253f4b')
+    rect(0,-2500,310,310,'#51493c')
+    for x,z,w,d in [(-842,-1785,65,130),(-1050,-1930,46,32),(0,-2500,65,65),(328,-3352,65,130),(-272,-3329,65,130)]:
+        rect(x,z,w,d,'#a47151')
+    for side in [-1,1]:
+        rect(side*149,-3225,99,44,'#a47151')
+        rect(side*293,-3616,150,48,'#a47151')
+        path([(side*x,z) for x,z in [(0,-3470),(90,-3470),(149,-3529),(149,-3665),(204,-3720),(357,-3720)]],'#efc368')
+    for i,x in enumerate([-108,-54,54,108]):
+        y=(i-1.5)*44
+        path([(-1230+i*78,-1873),(-727+i*65,-1882),(-255+i*65,-1882),(x,-2110),(x,-2580),(y,-2630),(y,-3470)],'#8ed6c0')
+    for x,z,label in [(-1550,-3630,'03   Larder or chapel'),(-1550,-3500,'Turn inside the barricades.'),(-1550,-3150,'02   Clear both flanks.'),(-1550,-2870,'01   Circle the drum.'),(-1550,-2750,'Four places along the back.'),(-1450,-2150,'Holding room  /  west'),(-525,-1605,'Stay clear of the two beds.')]:
+        out.append(f'<text x="{x}" y="{z}">{label}</text>')
+    (OUT/'prison-transfer.svg').write_text(''.join(out)+'</svg>',encoding='utf8')
+
+
 if __name__ == '__main__':
+    lift_walk_plan()
+    if sys.argv[1:2]==['--lift-walk']:
+        sys.exit(0)
     east_walk_plan()
     if sys.argv[1:2]==['--east-walk']:
         sys.exit(0)

@@ -200,8 +200,39 @@ function tick(a,dt){const {G,state:s,host,complete,toast,operator,hurt}=a,k=G.pr
  }
  const wet=p.x>1205&&p.x<2575&&p.z<-3180&&p.z>-5000&&p.y<18&&p.hp>0&&!p.downed;k.wet=wet?k.wet+dt:0;if(wet&&k.wet===dt)toast('Deep water — climb back onto the dry stones.');if(k.wet>1.2){Object.assign(p,{x:1500,z:-3350,y:80,vy:0,vx:0,vz:0,onGround:true});k.wet=0;toast('The current carried you back to the drain entrance.');}
 actors(G,s);}
-function prisonerPath(i){const side=i<2?-1:1;return [[-1100+i*40,-1900,180],[-1050,-1780+i*15,180],[-730,-1850+i*15,180],[-420,-1910+i*12,180],[side*110,-2110,180],[side*110,-2290,180],[side*110,-2620,180],[(-1.5+i)*44,-2620,180]];}
-function actors(G,s){const t=G.prison.rescueT;G.keepPrisoners=[0,1,2,3].map(i=>{const points=prisonerPath(i);let x,y,z,walking=false,yaw=Math.PI;if(!flag(s,'kd.free'))[x,z,y]=points[0];else if(t<8){const progress=t/8*(points.length-1),step=Math.min(points.length-2,Math.floor(progress)),f=progress-step,u=points[step],v=points[step+1];[x,z,y]=u.map((a,j)=>a+(v[j]-a)*f);walking=true;yaw=Math.atan2(v[0]-u[0],v[1]-u[1]);}else if(t<16){x=(-1.5+i)*44;z=-2620;y=liftHeight(t);}else{const u=Math.min(1,(t-16)/8);x=(-1.5+i)*44;z=-2620-u*850;y=360;walking=u<1;}return {...(i===2&&G.bellbridgeVisit?{id:'keeper',name:'The Stylist'}:{id:'prison_escape'+i,name:'Freed prisoner'}),x,z,y,walking,_yaw:yaw};});}
+// All peers sample the same rescue clock. A file crosses the threshold
+// before fanning out around the capstan. Keep the operator's orbit clear.
+function prisonerPath(i){
+ const lane=[-108,-56,56,108][i],slot=(i-1.5)*44;
+ return [[-1230+i*78,-1873,180],[-727+i*65,-1882,180],[-255+i*65,-1882,180],
+  [lane,-2110,180],[lane,-2320,180],[lane,-2580,180],[slot,-2630,180]];
+}
+const lanes=[0,1,2,3].map(prisonerPath),boarding=[0,2.14,4.17,5.32,6.32,7.6,8];
+function board(i,t){
+ const path=lanes[i];
+ let j=0;
+ while(j<path.length-2&&boarding[j+1]<t)j++;
+ const u=path[j],v=path[j+1],f=(t-boarding[j])/(boarding[j+1]-boarding[j]);
+ // Anticipate the next bend with the shoulders.
+ const yaw=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
+ let a=yaw(u,v);
+ if(path[j+2]){
+  const d=yaw(v,path[j+2])-a;
+  a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.max(0,4*f-3);
+ }
+ return {x:u[0]+(v[0]-u[0])*f,z:u[1]+(v[1]-u[1])*f,y:180,_yaw:a,walking:true};
+}
+function actors(G,s){
+ const t=G.prison.rescueT;
+ G.keepPrisoners=lanes.map((path,i)=>{
+  const actor=i===2&&G.bellbridgeVisit?{id:'keeper',name:'The Stylist'}:{id:'prison_escape'+i,name:'Freed prisoner'};
+  if(!flag(s,'kd.free'))return {...actor,x:path[0][0],z:path[0][1],y:180,walking:false,_yaw:Math.PI};
+  if(t<8)return Object.assign(actor,board(i,t));
+  const delay=[.34,0,.16,.55][i],u=Math.max(0,Math.min(1,(t-16-delay)/(8-delay)));
+  return {...actor,x:(i-1.5)*44,z:-2630-u*840,y:t<16?liftHeight(t):360,
+   walking:u>0&&u<1,_yaw:Math.PI};
+ });
+}
 function shards(s){return [...(flag(s,'kd.deep.open')?[{id:'RK-03',x:0,z:-2500,y:0}]:[]),{id:'RK-05',x:1950,z:-4780,y:80}];}
 function draw(a,t){const {G,state:s,bx}=a,f=s.flags;if(!G.prison)return;
 if(!root.__PRISON_JOURNEY_ART)for(const [id,x,z,y,w,h]of [['hidden',-1300,-1440,180,330,160],['release',0,-4030,360,330,170],['depth',0,-2730,0,340,120]]){const open=id==='release'?ready(s):f[id==='depth'?'kd.deep.open':'kd.hidden'];for(const dx of [-w/2,w/2])bx(x+dx,y+h/2,z,16,h,20,'#747064');bx(x,y+h,z,w+20,12,24,'#9a8d70');if(!open)for(let i=0;i<9;i++)bx(x-w/2+20+i*(w-40)/8,y+h/2,z,9,h,9,'#555b58');}
@@ -222,7 +253,7 @@ const m=G.movers.find(m=>m.prisonLift);if(m){for(const dx of [-135,135])for(cons
  bx(WINCH.x+Math.cos(angle)*WINCH.r,m.h+62,WINCH.z+Math.sin(angle)*WINCH.r,15,45,15,w.owner?'#f7d782':'#d3b378');
  for(const dx of [222,264])bx(dx,350,-2500,9,350,9,'#8d7e65');bx(243,525,-2500,70,14,58,'#c3a36b');bx(243,435-(m.h-180),-2500,64,78,59,'#7c7263');for(const dx of [228,258])bx(dx,435-(m.h-180),-2468,5,64,3,'#d9b972');}
  }
-for(const n of G.storyNpcs){const pending=n.id==='walter'?!f['kd.walter.met']:!f['kd.sly.reward'];if(pending){bx(n.x,n.y+86,n.z,5,15,5,'#ddc185');bx(n.x,n.y+74,n.z,5,4,5,'#ddc185');}}
+for(const n of G.storyNpcs){const pending=n.id==='walter'?!f['kd.walter.met']&&!f['kd.hidden']:!f['kd.sly.reward'];if(pending){bx(n.x,n.y+86,n.z,5,15,5,'#ddc185');bx(n.x,n.y+74,n.z,5,4,5,'#ddc185');}}
 }
 root.BFPrison={paths,drainJumpSegments,build,ready,quest,status,destination,available,sync,tick,actors,prisonerPath,shards,draw,moveLift,apply,inReach,grip,release,liftHeight,WINCH,pressState,PRESS_Z,SIGNS};if(typeof module!=='undefined')module.exports=root.BFPrison;
 })(typeof window!=='undefined'?window:globalThis);

@@ -44,10 +44,15 @@ export function buildPrisonJourneyArt(w){
   if(id==='hidden'){
    for(const side of [-1,1]){const leaf=new T.Group();leaf.position.x=side*width/2;n.add(leaf);const d=craftBuilder('keep'),cx=-side*width/4;
     d.box(cx,height/2,0,width/2-4,height-4,13,'wood');for(let row=0;row<5;row++)for(let col=0;col<3;col++)d.box(cx+(col-1)*(width/2-8)/3,17+row*30,9,(width/2-8)/3-2,28,8,(row+col)%3?'stone':'light');
-    for(const yy of [29,height-29]){d.box(cx,yy,16,width/2-15,7,4,'metal');d.cyl(0,yy,0,5,24,'metal');d.bolts([cx-width/6,cx+width/6],[yy],19);}d.ring(-side*(width/2-17),83,19,7,1.8,'gold');finish(d,leaf);leaves.push(leaf);
+    for(const yy of [29,height-29]){d.box(cx,yy,16,width/2-15,7,4,'metal');d.cyl(0,yy,0,5,24,'metal');d.bolts([cx-width/6,cx+width/6],[yy],19);}d.ring(-side*(width/2-17),83,19,7,1.8,'gold');
+    // Anchor Walter’s cuts to the masonry, including during the swing.
+    if(side===-1)for(const x of [91,111]){
+     const dy=x===91?6:0;
+     d.rod([x-6,58+dy,15],[x+7,110,15],2,'#453e34',7);
+     d.rod([x-5,61+dy,17],[x+7,108,19],.8,'#fff2c9',4);
+    }
+    finish(d,leaf);leaves.push(leaf);
    }
-   // Two pale service strokes match the clue; a thin seam reveals the covered door.
-   const d=craftBuilder('keep');for(const x of [-31,-21])d.box(x,47,17,3,25,2,'light',-.15);finish(d,n);
   }else{const bars=createCraftModel('portcullis','keep',{w:width-10,h:height,d:13});n.add(bars);leaves.push(bars);}
   label(n,[id==='hidden'?'SERVICE':id==='release'?'RELEASE HALL':id==='holdingExit'?'HOLDING CELLS':'LOWER WORKS'],0,height+44,22,136,32);
   gates.push({id,n,leaves,height,value:open(id,G.storyState.flags)?1:0});

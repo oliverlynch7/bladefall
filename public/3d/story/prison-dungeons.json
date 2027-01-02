@@ -6,7 +6,36 @@
     "walter": {
       "name": "Walter",
       "role": "Stoneworker who knows how the prison was rebuilt",
-      "start": "kd.walter.first"
+      "start": "kd.walter.first",
+      "revisits": [
+        {
+          "when": [
+            {
+              "flag": "kd.transfer",
+              "is": true
+            }
+          ],
+          "node": "kd.walter.safe"
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.free",
+              "is": true
+            }
+          ],
+          "node": "kd.walter.lift"
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.hidden",
+              "is": true
+            }
+          ],
+          "node": "kd.walter.marks"
+        }
+      ]
     },
     "sly": {
       "name": "Sly",
@@ -16,11 +45,11 @@
   },
   "nodes": {
     "kd.walter.first": {
-      "text": "Search the west cells. The beds are empty, but the guards are still here. Look behind those rooms.",
+      "text": "Hear that tapping? Someone’s answering me through the west wall. These cells ought to be empty.",
       "choices": [
         {
           "id": "help",
-          "text": "Where did they move everyone?",
+          "text": "How do I get to them?",
           "next": "kd.walter.marks",
           "effects": [
             {
@@ -57,19 +86,36 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. A builder notices what the guards tried to hide",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.roster",
+              "is": true
+            }
+          ],
+          "text": "Four names on that list. I knocked on the west wall. Four knocks came back."
+        }
+      ]
     },
     "kd.walter.marks": {
       "topicMenu": true,
-      "text": "Follow the old service marks behind the empty cells. They lead through a false wall.",
+      "text": "Two pale cuts in the stone. I made those. Follow them west to the door and give it a push.",
       "choices": [
         {
           "id": "lift",
-          "text": "What about the lift?",
+          "text": "Can they manage the stairs?",
           "next": "kd.walter.lift",
           "category": "main",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "kd.free",
+              "is": false
+            }
+          ]
         },
         {
           "id": "papers",
@@ -79,6 +125,10 @@
             {
               "flag": "kd.papers",
               "is": true
+            },
+            {
+              "flag": "kd.free",
+              "is": false
             }
           ],
           "category": "main",
@@ -94,18 +144,36 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. An optional clue to the hidden holding room",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.hidden",
+              "is": true
+            }
+          ],
+          "text": "You found the door. Turn the brass handle on the cell lock in the room behind it."
+        }
+      ]
     },
     "kd.walter.lift": {
-      "text": "Free the prisoners, then grip the winch handle on the lift. Walk around its drum to raise everyone. The old stairs have collapsed. The lift keeps running after they reach shelter.",
+      "text": "Those stairs came down years ago. Get everyone onto the lift. Take the handle and walk a full circle around the drum.",
       "choices": [
         {
           "id": "back",
-          "text": "I will find the missing prisoners.",
+          "text": "Where’s that door again?",
           "next": "kd.walter.marks",
           "category": "main",
           "retired": false,
-          "priority": 1
+          "priority": 1,
+          "when": [
+            {
+              "flag": "kd.hidden",
+              "is": false
+            }
+          ],
+          "repeatable": true
         },
         {
           "id": "papers",
@@ -130,10 +198,39 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. The required puzzle and return route",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.transfer",
+              "is": true
+            }
+          ],
+          "text": "The lift’s running again. We’ll wait up here while you clear the hall."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.lift.open",
+              "is": true
+            }
+          ],
+          "text": "You got it moving. Follow them up to the landing. The lift will come back down."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.free",
+              "is": true
+            }
+          ],
+          "text": "Meet them on the lift. Take the handle and walk one full circle around the drum. That’ll raise you all together."
+        }
+      ]
     },
     "kd.walter.ellis": {
-      "text": "Ellis helped with the King's research. He escaped to Frostfell. Find him; he may know how to stop this.",
+      "text": "Ellis worked on the King’s experiments. He got out. If anyone knows how to stop this, it’s him. Try Frostfell.",
       "choices": [
         {
           "id": "king",
@@ -163,7 +260,7 @@
       }
     },
     "kd.walter.unknown": {
-      "text": "I don't know more. Ellis knows the experiments better than I do.",
+      "text": "I only know where the professor went. You’ll have to ask him about the King.",
       "choices": [
         {
           "id": "hall",
@@ -185,12 +282,12 @@
       }
     },
     "kd.walter.fallen": {
-      "text": "The Fallen guards the release hall. A champion, now Hollowed. We'll wait in the upper shelter until you defeat it.",
+      "text": "The Fallen. Used to be a champion. Now he guards the release hall for the Legion. Nobody gets past him.",
       "choices": [
         {
           "id": "back",
-          "text": "Stay together.",
-          "next": "kd.walter.lift",
+          "text": "Stay here. I’ll clear the hall.",
+          "next": "kd.walter.fallen",
           "category": "main",
           "retired": false,
           "priority": 0
@@ -207,7 +304,7 @@
       }
     },
     "kd.sly.first": {
-      "text": "I'm Sly. Before we leave, help me return something I stole.",
+      "text": "You’re going into the west cells? Take this. Please. I can’t face the man I took it from.",
       "choices": [
         {
           "id": "ask",
@@ -234,7 +331,18 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. A thief tests the waters",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.free",
+              "is": true
+            }
+          ],
+          "text": "One of the four you freed… I took something of his. Will you help me give it back?"
+        }
+      ]
     },
     "kd.sly.busy": {
       "text": "Walter knows the way out. Speak to him first.",
@@ -259,11 +367,11 @@
       }
     },
     "kd.sly.truth": {
-      "text": "I stole a family locket and purple shard from a man in the hidden cells. I hoped to buy my escape.",
+      "text": "His family picture. It’s inside the locket. I took a purple shard too. Thought I could buy my way out.",
       "choices": [
         {
           "id": "quiet",
-          "text": "Return his picture. Make it right, and I will keep this between us.",
+          "text": "I’ll put it back. Just between us.",
           "next": "kd.sly.quiet",
           "effects": [
             {
@@ -290,7 +398,7 @@
         },
         {
           "id": "open",
-          "text": "He deserves an apology, not another secret.",
+          "text": "I’ll take it back. You tell him what you did.",
           "next": "kd.sly.open",
           "effects": [
             {
@@ -354,12 +462,12 @@
       }
     },
     "kd.sly.quiet": {
-      "text": "Once he's free, return the locket to his bundle. I'll help carry his things out.",
+      "text": "His bundle’s beside the lock in the hidden room. Slip it in there. Please don’t tell him it was me.",
       "choices": [
         {
           "id": "returned",
           "turnIn": true,
-          "text": "His picture is back where it belongs.",
+          "text": "Did he ask who took it?",
           "next": "kd.sly.quiet.reward",
           "effects": [
             {
@@ -409,15 +517,39 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. A quiet restitution route",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            },
+            {
+              "flag": "kd.transfer",
+              "is": true
+            }
+          ],
+          "text": "He’s got his picture back. He’s holding it in both hands."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            }
+          ],
+          "text": "You left it for him? Good. Get everyone upstairs. I’ll meet you there."
+        }
+      ]
     },
     "kd.sly.open": {
-      "text": "Return it to his bundle. I'll confess and let him decide what I owe.",
+      "text": "His bundle’s beside the lock in the hidden room. Put it there. I’ll tell him myself.",
       "choices": [
         {
           "id": "returned",
           "turnIn": true,
-          "text": "The picture is back. Keep your word.",
+          "text": "What did he say?",
           "next": "kd.sly.open.reward",
           "effects": [
             {
@@ -467,10 +599,34 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. An open apology route",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            },
+            {
+              "flag": "kd.transfer",
+              "is": true
+            }
+          ],
+          "text": "I found him. I got as far as ‘I took your…’ and he held up the picture."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            }
+          ],
+          "text": "You’ve done your part. Get them up the lift. I’ll speak to him on the landing."
+        }
+      ]
     },
     "kd.sly.angry": {
-      "text": "He keeps reaching for his missing locket. I hoped you'd help me put this right.",
+      "text": "He keeps reaching for that chain. If you change your mind, his bundle’s beside the lock in the hidden room.",
       "choices": [
         {
           "id": "repair",
@@ -519,7 +675,31 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. Selfish choice closes cooperation until actual repair",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            },
+            {
+              "flag": "kd.transfer",
+              "is": true
+            }
+          ],
+          "text": "He found the picture. Did you put it back?"
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.returned",
+              "is": true
+            }
+          ],
+          "text": "Let’s get everyone upstairs. We’ll talk about the locket there."
+        }
+      ]
     },
     "kd.sly.repair": {
       "text": "You returned it. I'll confess. Take the shard somewhere useful.",
@@ -564,7 +744,7 @@
       }
     },
     "kd.sly.quiet.reward": {
-      "text": "Here's the shard. I helped him onto the lift. He thanked me. I wish he knew why that hurt.",
+      "text": "No. He thanked me for helping him off the lift. I wish he knew why that hurt. Here’s the shard.",
       "choices": [
         {
           "id": "back",
@@ -586,7 +766,7 @@
       }
     },
     "kd.sly.open.reward": {
-      "text": "He knows. He made me carry his pack, then shared his bread. Take this shard.",
+      "text": "He made me carry his pack. Then he split his bread with me. Here. Take the shard.",
       "choices": [
         {
           "id": "back",
@@ -608,7 +788,7 @@
       }
     },
     "kd.sly.done": {
-      "text": "I'll stay with the others. No more stealing.",
+      "text": "I’ve still got his pack. He says I can carry it all the way home.",
       "choices": [
         {
           "id": "back",
@@ -627,7 +807,85 @@
         "direction": "Speak naturally and clearly. Use the current concise wording.",
         "context": "The Dungeons below Ruined Keep. The player is freeing captives and will learn Ellis escaped north. No Bladeborn or ending reveal. Brief repeat interaction",
         "status": "script-revised"
-      }
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.sly.quiet",
+              "is": true
+            }
+          ],
+          "text": "He asked me to sit with him. Reckon I might."
+        }
+      ]
+    },
+    "kd.walter.safe": {
+      "text": "One, two, three… four. All here. We can hide by the sacks on the left or the candles on the right.",
+      "choices": [
+        {
+          "id": "papers",
+          "text": "I found Ellis’s name in the papers.",
+          "next": "kd.walter.ellis",
+          "category": "main",
+          "priority": 0,
+          "when": [
+            {
+              "flag": "kd.papers",
+              "is": true
+            }
+          ]
+        },
+        {
+          "id": "hall",
+          "text": "Who’s guarding the way out?",
+          "next": "kd.walter.fallen",
+          "category": "main",
+          "priority": 1
+        }
+      ],
+      "voice": {
+        "speaker": "walter",
+        "scene": "Count the survivors",
+        "order": 17,
+        "emotion": "Male. Older, steady, dry humor. Observant rather than mysterious.",
+        "direction": "Speak naturally and clearly. Use the current concise wording.",
+        "context": "Upper shelter. All four made the crossing. Let relief break through the old mason’s reserve.",
+        "status": "script-revised"
+      },
+      "responses": [
+        {
+          "when": [
+            {
+              "flag": "kd.alarm",
+              "is": true
+            },
+            {
+              "flag": "kd.stood",
+              "is": false
+            }
+          ],
+          "text": "All four made it. Hold the landing! We need a moment to get clear."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.chapel",
+              "is": true
+            }
+          ],
+          "text": "All four behind the candles. One of them just knocked on the wall again. I knocked back."
+        },
+        {
+          "when": [
+            {
+              "flag": "kd.larder",
+              "is": true
+            }
+          ],
+          "text": "All four behind the grain sacks. One of them asked me if the bread was fresh. Imagine that."
+        }
+      ]
     }
   },
   "events": {

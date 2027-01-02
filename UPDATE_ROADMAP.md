@@ -4986,3 +4986,7 @@ Campaign squads and side guards now change their approach by position and role. 
 
 ## 2027-01-01 · 2.546.0-locksmith
 - In Ruined Keep, speak to Felix east of the breach bell. The locksmith shows you the way under the battlement, the latch and the tools. Ask about the ramp for a look at the healing walk. Use either approach, open the door on green and return his picks for the Lockpick dagger. The old wall route still works. Fixed the blocked passage, the upper approach to the wheel, the fire pot hiding the bow cord and the missing masonry in distant dialogue shots.
+
+## 2027-01-02 · 2.547.0-four-home
+- In the Ruined Keep Dungeons, ask Walter how to reach the missing prisoners. Match his two cuts on the stone to the door. Ask about the stairs for a look at the winch. On the landing, lead the four behind the candles or the grain sacks, then speak to him again.
+- The four walk separately around the drum and the shelter barricades. The east cot no longer blocks the chapel or Sly. His response depends on the locket and the promise you made. The papers remain optional.

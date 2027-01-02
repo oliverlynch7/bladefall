@@ -284,6 +284,8 @@ function furnish(g,site,spare){
   ||g.obstacles.some(o=>o.kind==='col'&&near(o,x,z,r)&&o.h>y+20&&(o.y0||0)<y+100);
  for(const room of site.places)feature(site,room,crowded);
  for(const q of site.features){
+  // The east cot otherwise covers Sly and seals off the chapel approach.
+  if(g.prison&&q.kind==='bed'&&q.x===205&&q.z===-3470){q.x=328;q.z=-3352}
   const r=q.radius,flat=['bed','crate','desk','cart','rubble','hedge','shield','book','anvil','basin','chain'].includes(q.kind);
   q.h=flat?Math.round(r*.82):Math.round(r*2.05);
   const w=r*(flat?1.75:1),d=r*(flat?.87:1);

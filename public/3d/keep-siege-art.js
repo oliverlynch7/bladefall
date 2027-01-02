@@ -222,7 +222,7 @@ function gallery(art,g,k){
  });
  return ()=>{
   const f=g.storyState.flags;
-  art.root.visible=g.p.z< -1110;
+  art.root.visible=g.p.z< -1110||!!window.BFHubDialogue?.active?.roadEye;
   for(const [i,m] of flags.entries()){
    const raised=f['event.kd.signal.'+(i?'red':'blue')];
    m.position.y+=((raised?343:272)-m.position.y)*.15;

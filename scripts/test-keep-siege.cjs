@@ -66,4 +66,35 @@ for(const papers of [false,true])for(const color of ['blue','red']){
  assert(g.keepPrisoners.every(n=>n.x>225&&n.z< -3660));
 }
 assert(P.ready(S.restore({version:1,flags:{'kd.transfer':true,'kd.free':true}})));
+
+// Rescue clock gives the same four distinct passengers on slow and fast peers.
+for(const hz of [15,60,120]){
+ const g={prison:{},bellbridgeVisit:true},state={flags:{'kd.free':true}};
+ for(let frame=0;frame<=24*hz;frame++){
+  const t=g.prison.rescueT=frame/hz;
+  P.actors(g,state);
+  const party=g.keepPrisoners;
+  assert.equal(party[2].id,'keeper');
+  for(const [i,a]of party.entries()){
+   assert.equal(a.y,t<8?180:t>=16?360:P.liftHeight(t));
+   for(const b of party.slice(i+1))assert(Math.hypot(a.x-b.x,a.z-b.z)>=43.99,'merged passengers at '+t);
+   if(a.z< -2300&&a.z> -2900)assert(Math.abs(a.x)<119);
+   if(Math.abs(a.z+2500)<51)assert(Math.abs(a.x)>49);
+   if(t>=8&&t<=16)assert(Math.hypot(a.x,a.z+2500)>125&&!a.walking);
+   if(Math.abs(a.x+842)<51)assert(a.z< -1865);
+  }
+ }
+}
+for(const sign of [-1,1]){
+ const {g,tick}=visit(1,{'kd.transfer':true,'kd.free':true,'kd.shelter':true,[sign===1?'kd.chapel':'kd.larder']:true});
+ g.prison={rescueT:24};
+ for(let f=0;f<=240;f++){
+  P.actors(g,g.storyState);tick(1/60);
+  for(const [i,a]of g.keepPrisoners.entries()){
+   for(const b of g.keepPrisoners.slice(i+1))assert(Math.hypot(a.x-b.x,a.z-b.z)>39);
+   if(Math.abs(a.z+3616)<43)assert(Math.abs(a.x)<199);
+  }
+ }
+ assert(g.keepPrisoners.every(a=>a.x*sign>225&&a.z< -3660&&!a.walking));
+}
 console.log('Ruined Keep · both breaches and disclosures, warning and assault, downed sapper, 4 rates, 4 flag outcomes, timeout, shelter and legacy lift passed.');

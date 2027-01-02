@@ -78,11 +78,17 @@ function build(name){
    writing(0,67,3.15,41,5);seal(15,45,3.45);for(const x of [-21,21])rivet(x,71,3.1,.8);
    tube([[-23,42,3],[-19,41,5],[-12,42,4]],.6,'#cfbc91','soft',5);
   }
- }else if(name==='stone'||name==='sunstone'){
+ }else if(name==='stone'||name==='sunstone'||name==='cut-stone'){
   cyl(0,5,0,35,10,'#687575','stone',0,0,31,7);
   plaque([[-27,0],[-29,31],[-19,52],[10,57],[29,39],[27,0]],11,'#8a9890','stone',0,9,0);
   plaque([[-22,3],[-23,30],[-15,46],[8,50],[24,34],[21,3]],.7,'#b4b49a','stone',0,11,5.9);
-  if(name==='sunstone'){
+  if(name==='cut-stone'){
+   for(const x of [-6,6]){
+    const dy=x<0?4:0;
+    plaque([[-6,-16+dy],[0,14],[8,15],[-3,-15+dy]],1,'#453e34','stone',x,35,7);
+    plaque([[-4,-13+dy],[1,12],[6,13]],.6,'#fff2c9','stone',x,35,8);
+   }
+  }else if(name==='sunstone'){
    ring(0,43,7.2,8,1.6,C.gold,'metal');for(let i=0;i<8;i++){const a=i*Math.PI/4;plaque([[-1,0],[0,7],[2,0]],.5,C.gold,'metal',Math.sin(a)*12,43+Math.cos(a)*12,7.2,0,0,-a);}
    writing(0,23,7.2,32,2);
   }else{writing(0,49,7,33,5);leaf(-23,12,8,11,'#537752',-.7);leaf(24,9,6,10,'#71844c',.6);}
@@ -240,7 +246,7 @@ export function syncCampaignObjects(scene,dt=1/60){
   if(g.side)for(const pk of g.pickups)sideActor(g,pk);
   else for(const o of objects||[]){const spec=defs.spec(o);if(!spec)continue;
    if(spec.visualKey&&shared.has(spec.visualKey)){shared.get(spec.visualKey).aliases.push(o);continue;}
-   const node=new T.Group(),coffer=spec.currencyOnly?createCoinCoffer():null,chest=spec.chest?createChestActor(spec.rarity):null,item=coffer?.root||chest?.root||model(spec.model);node.name=o.key;if(spec.size)item.scale.multiplyScalar(spec.size);
+   const node=new T.Group(),coffer=spec.currencyOnly?createCoinCoffer():null,chest=spec.chest?createChestActor(spec.rarity):null,item=coffer?.root||chest?.root||model(o.key==='kd.marks'?'cut-stone':spec.model);node.name=o.key;if(spec.size)item.scale.multiplyScalar(spec.size);
    if(spec.support){node.add(model(spec.support));item.position.y=spec.support==='bench'?35:33;}
    node.add(item);group.add(node);const actor={o,node,item,spec,coffer,chest,aliases:[o],base:item.position.y,size:item.scale.clone(),taken:defs.taken(o,g.storyState)};actors.push(actor);if(spec.visualKey)shared.set(spec.visualKey,actor);
   }

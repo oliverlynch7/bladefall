@@ -278,9 +278,9 @@
  }
  // Grant only shows the route relevant to the live gate. Stay on the
  // approach side of each wall. A manual camera move cancels the shot.
- function showBreach(g,s,eye,aim){
+ function showKeep(g,s,eye,aim){
   const f=g.storyState?.flags,part=s.lineId;
-  if(!f||!g.keep||g.area!==0)return false;
+  if(!f)return false;
   const t=(performance.now()-(s.routeAt||s.started))/1000;
   if(t<.72)return false;
   const at=(id,offset,span,from,to)=>{
@@ -292,6 +292,22 @@
    aim[0]=p.x+a[3];aim[1]=p.y+a[4];aim[2]=p.z+a[5];
    s.roadEye={x:eye.x,z:eye.z};return true;
   };
+  if(g.prison&&g.area===1){
+   if(part==='kd.walter.marks'&&!f['kd.free']){
+    if(f['kd.hidden'])return at('kd.free',.72,3.2,[-106,148,211,33,47,8],[-39,121,164,35,48,1]);
+    if(!f['event.kd.marks']&&t<2.7)return at('kd.marks',.72,1.98,[35,96,148,4,36,4],[39,74,120,3,37,1]);
+    return at('kd.hidden',f['event.kd.marks']?.72:2.7,2.8,[31,128,228,-24,83,-62],[14,101,131,-39,79,-59]);
+   }
+   if(part==='kd.walter.lift'&&!f['kd.lift.open'])
+    return at('kd.lift.winch',.72,3.9,[-63,223,342,-50,45,0],[-20,154,274,-47,47,0]);
+   if(part==='kd.walter.safe'&&f['kd.shelter']&&g.sortie?.shelter>=3.72){
+    const d=f['kd.chapel']?1:-1;
+    return at(d>0?'kd.chapel':'kd.larder',.72,3.7,[-d*262,236,-83,d*12,38,-172],[-d*217,175,-112,d*10,36,-175]);
+   }
+   if((part==='kd.sly.quiet'||part==='kd.sly.open')&&f['kd.free']&&!f['kd.returned'])
+    return at('kd.return',.72,3.1,[81,108,150,7,18,1],[48,70,96,3,17,0]);
+   return false;
+  }
   if(part==='rk.felix.high'&&!f['rk.workshop']){
    return at('rk.timing',.72,3.8,[676,421,1114,1031,56,730],[750,358,1046,1021,78,703]);
   }
@@ -339,7 +355,7 @@
   if(!s||s.heroVoice||s.routeStopped||!g||s.orbit||s.drag||s.a.meta.reduceMotion||
    document.body.classList.contains('ae-still')||el('hubQuestPage')?.open||
    el('hubHeroReply')?.classList.contains('hero-speaking'))return false;
-  if(g.keep&&g.area===0)return showBreach(g,s,eye,aim);
+  if((g.keep&&g.area===0)||(g.prison&&g.area===1))return showKeep(g,s,eye,aim);
   if(g.canyon)return showRecords(g,s,eye,aim)||showYard(g,s,eye,aim);
   if(g.cliffs)return showTrail(g,s,eye,aim);
   if(!g.blackWoods?.bend)return false;
@@ -386,6 +402,17 @@
   active.roadEye=null;
   if(!orbit){
    if(frameRoute(eye,aim)){active.view={eye:desired,aim:subject};return 3;}
+   if(active.n.id==='walter'||active.n.id==='sly'){
+    // Frame across the conversation. A shot directly behind the player
+    // puts the equipped staff or hat over Walter’s face.
+    const n=active.n,p=active.a.player(),top=n.z< -3200;
+    const midX=n.x+(p.x-n.x)*.39,midZ=n.z+(p.z-n.z)*.39;
+    const side=(top?n.x<0:f.dz<0)?1:-1;
+    const dx=side*f.dz,dz=-side*f.dx;
+    eye.x=midX+dx*137+f.dx*42;eye.y=n.y+85;eye.z=midZ+dz*137+f.dz*42;
+    aim[0]=midX;aim[1]=n.y+47;aim[2]=midZ;
+    active.view={eye,aim};return 3;
+   }
    // The open side faces down the trail. A reverse shot here otherwise
    // looks straight through the canvas, especially on reduced motion.
    if(active.n.id==='ruth'&&f.z< -3600){

@@ -249,7 +249,7 @@ export function attachCampaignCraft(parent,w,counts){
 }
 export function updateCampaignCraft(w){
  if(!active)return;const a=active,game=window.__BF3?.G;
- const p=((game?.cliffs||game?.canyon||(game?.keep&&game.area===0))&&window.BFHubDialogue?.active?.roadEye)||w.p;if(!p||!game)return;
+ const p=((game?.cliffs||game?.canyon||(game?.keep&&game.area===0)||(game?.prison&&game.area===1))&&window.BFHubDialogue?.active?.roadEye)||w.p;if(!p||!game)return;
  a.journey?.userData.update?.();let calls=0;const range=window.__BF_META?.().quality==='low'?850:1300;
  for(const q of a.groups){const s=q.broad?q.mesh.boundingSphere:null,x=s?s.center.x:q.cx,z=s?s.center.z:q.cz,r=range+(s?s.radius:360);q.mesh.visible=(x-p.x)**2+(z-p.z)**2<r*r;if(q.mesh.visible)calls++;}
  for(const q of a.animated){q.node.visible=true;q.step(q.node,w,game);q.node.visible=q.node.visible&&Math.hypot(q.node.position.x-p.x,q.node.position.z-p.z)<range+400;if(q.node.visible)calls+=q.node.children.length;}

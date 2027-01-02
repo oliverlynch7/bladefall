@@ -1,7 +1,7 @@
 import {loadKit,ownKit} from './region-kits.js?v=2459';
 import {updateLocalLights} from './scene-lights.js?v=2239';
 import {buildKeepJourneyArt} from './keep-journey-art.js?v=2342';
-import {buildPrisonJourneyArt} from './prison-journey-art.js?v=2342';
+import {buildPrisonJourneyArt} from './prison-journey-art.js?v=2547';
 import {craftReplacesDeco} from './campaign-craft-scene.js?v=2342';
 import {upgradeCampaignKit} from './campaign-craft-kit.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
@@ -254,7 +254,7 @@ export function updateKeep(w){
   }a.presses.handle.rotation.x=stopped?-.8:.4;a.presses.brakeLamp.color.set(stopped?'#9fe6b6':'#d79861');a.presses.brakeLamp.emissive.set(stopped?'#397954':'#6e321b');}
   // During Grant’s tour, the hero is back in the outer court. Culling
   // from there drops the arrow post, leaving grass and guards in midair.
-  const shot=w.keepScene==='broken-walls'&&window.BFHubDialogue?.active?.roadEye;
+  const shot=(w.keepScene==='broken-walls'||w.keepScene==='dungeons')&&window.BFHubDialogue?.active?.roadEye;
   const focus=shot||p;
   for(const g of a.groups.values()){const o=g.userData.obstacle,center=o||g.userData.center,r=range+CHUNK*.72;g.visible=(center.x-focus.x)**2+(center.z-focus.z)**2<r*r;
     if(!shot&&g.visible&&o&&w.eye&&p.y<o.h-5&&window.__BF_META?.().camMode!=='fps')for(let t=.08;t<.95;t+=.08){const x=w.eye.x+(p.x-w.eye.x)*t,z=w.eye.z+(p.z-w.eye.z)*t;if(Math.abs(x-o.x)<o.w/2+5&&Math.abs(z-o.z)<o.d/2+5){g.visible=false;break;}}

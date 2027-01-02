@@ -58,6 +58,16 @@ const endings={
  colossus:[2.32,'The furnace falls silent',.34,2.68],
  marble:[2.36,'The stone guardian falls',-.22,2.52]
 };
+// Hold a clear view of the blade across the hall. Choose the side
+// before the shot, so a nearby pillar cannot force a mid-fall reversal.
+function duelAngle(g,b,yaw){
+ const span=Math.max(165,3.12*b.h)*Math.max(1,innerHeight/innerWidth);
+ for(const offset of [1.27,-1.27,1.84,-1.84,2.5,-2.5,Math.PI,.79,-.79]){
+  const a=yaw+offset,x=b.x+Math.sin(a)*span,z=b.z+Math.cos(a)*span;
+  if(!root.BFFallen.blocked(b.x,b.z,x,z,11))return a;
+ }
+ return yaw+Math.PI;
+}
 function kill(g,e,label){
  if(dead.has(e))return;dead.add(e);
  stageKills++;
@@ -71,8 +81,15 @@ function kill(g,e,label){
    const th=theme(e),node=$('aerthCinema');
    const ending=g.area===-1&&endings[th.key];
    shot={g,b:e,th,ending,victory:true,start:now(),length:ending?ending[0]:.63,yaw:Math.atan2(g.p.x-e.x,g.p.z-e.z)};
-   node.querySelector('small').textContent=th.title;
-   node.querySelector('strong').textContent=ending?.[1]||({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
+   if(ending&&e.fallenDuel&&g.fallenArena&&g.sortie?.area===-1&&root.BFFallen){
+    shot.duel=duelAngle(g,e,shot.yaw);
+    if(root.BFHomecoming?.survivors(g,api.meta).length){
+     shot.after=4.25;
+     shot.side=g.storyState.flags['kd.larder']?-1:1;
+    }
+   }
+   node.querySelector('small').textContent=shot.duel!=null?'Ruined Keep':th.title;
+   node.querySelector('strong').textContent=shot.duel!=null?'The release hall is clear':ending?.[1]||({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
    node.style.setProperty('--theme',th.color);node.hidden=false;document.body.classList.add('ae-filming');
   }
   // The two harbor trips already present the final result with their payout.
@@ -169,7 +186,9 @@ function cityScene(g,meta,title,b,kind){
  node.querySelector('strong').textContent=title;
  node.style.setProperty('--theme','#ffcf82');node.hidden=false;document.body.classList.add('ae-filming');
 }
-function hold(g){return !!shot&&shot.g===g&&now()-shot.start<shot.length&&(shot.victory||!shot.b.dead)}
+// This second shot runs on the presentation clock. Keep the death
+// clip at its original speed and let Space end both beats in one press.
+function hold(g){return !!shot&&shot.g===g&&now()-shot.start<shot.length+(shot.after||0)&&(shot.victory||!shot.b.dead)}
 function camera(g,eye){
  if(!hold(g))return;
  const {b,phase,th,start,length,yaw}=shot,t=clamp((now()-start)/length),s=ease(t);
@@ -186,6 +205,15 @@ function camera(g,eye){
   const y=b.y||0;
   return {from:[b.x+Math.sin(a)*r,y+h*(giant?.26+.3*s:b.marksmanCrossing?1.9-1.04*s:1.26-.77*s),b.z+Math.cos(a)*r],
    look:[b.x,y+h*(giant?.38+.25*s:.58),b.z],fov:51-6*s};
+ }
+ if(shot.release){
+  const f=ease(g.sortie.rescue/shot.after),d=shot.side;
+  return {from:[d*(306-250*f),76+40*f,-398+24*f],look:[d*(460-251*f),42,-534-54*f],fov:51+6*f};
+ }
+ if(shot.duel!=null){
+  const a=shot.duel,r=(165+15*s)*Math.max(1,innerHeight/innerWidth);
+  return {from:[b.x+Math.sin(a)*r,(b.y||0)+h*(1.23+.37*s),b.z+Math.cos(a)*r],
+   look:[b.x,(b.y||0)+h*(.62-.31*ease(t*1.35)),b.z],fov:46};
  }
  if(shot.ending){
   const [, ,side,distance]=shot.ending,giant=b.furnaceColossus||b.marbleGuardian;
@@ -311,6 +339,18 @@ function frame(g,live,mp,meta,zone){
  body.classList.toggle('ae-still',!!reduce);
  const ready=live&&g?.p&&!root.BF_LOADING?.active&&!document.hidden;
  if(!ready||mp||reduce||!hold(g))stop();
+ if(shot?.after&&time>=shot.start+shot.length){
+  if(!shot.release){
+   shot.release=true;
+   shot.ending=null; // release the actual boss rig before following the survivors
+   const node=$('aerthCinema');
+   const f=g.storyState.flags;
+   node.querySelector('small').textContent=f['kd.larder']?'West larder':f['kd.chapel']?'East chapel':'Release Hall';
+   node.querySelector('strong').textContent='All four made it out.';
+   node.style.setProperty('--theme','#ffcf82');
+  }
+  g.sortie.rescue=time-shot.start-shot.length;
+ }
  if(!ready){$('aerthGift').hidden=true;body.classList.remove('ae-combat');return}
  const b=g.boss,engaged=b&&!b.dead&&b.hp>0&&(b.active||$('bosshpwrap')?.classList.contains('on'))&&!g.hub;
  const fight=!!engaged||time-lastCombat<4||g.p.hurtFlash>0||(g.enemies||[]).some(e=>e.active&&!e.dead&&Math.hypot(e.x-g.p.x,e.z-g.p.z)<360);
@@ -390,7 +430,7 @@ function landmarks(g,c,xy,turn){
 }
 // Keep the earned chest in the world but reveal it after the fall.
 function shownChests(g){
- return shot?.ending&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
+ return (shot?.ending||shot?.release)&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
 }
 root.BFAerth={shownChests,cityScene,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

@@ -232,10 +232,20 @@ function create(scene,g,city){
   }
   const convoy=g.transit;
   const walkingIn=convoy?.inbound&&convoy.id===0;
-  if(convoy?.party&&zone===1&&!reduce){
+  if(convoy?.party&&(zone===1||zone===2)&&!reduce){
    for(const [id,dx,dz] of s.people){
-    const {x,y,z}=window.BFTransit.point(1,convoy.t+dx/630,true);
+    const {x,y,z}=window.BFTransit.point(zone,convoy.t+dx/630,true);
     person(id,x,z+dz,PI/2,true,{expression:'h'},'return-'+id,y);
+   }
+  }
+  if(zone===2&&u>0&&u<3.7&&!s.cut&&!reduce&&!convoy&&window.__BF3.mode==='play'&&
+     s.people?.some(q=>q[0]==='keep_escape0')){
+   const lift=g.gates?.find(q=>q.zi===3&&q.open&&!q.side);
+   if(lift){
+    const {x,z}=lift,lead=clamp((u-.3)/1.8);
+    person('keep_escape0',x-62,z+123,.95,false,{mend:1-lead,send:lead>.92,expression:'h'},'return-keep_escape0');
+    person('keep_escape1',x+22,z+114,PI-.7,false,{expression:'h',chat:.6},'return-keep_escape1');
+    person('keep_escape2',x-13,z+85-96*lead,PI,lead>0&&lead<1,{expression:'h'},'return-keep_escape2');
    }
   }
   if(s?.people&&!reduce&&(walkingIn||arrival)){

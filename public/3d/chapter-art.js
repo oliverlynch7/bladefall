@@ -50,7 +50,9 @@ export function district(scene,name){
  function person(key,id,p,dt,pose={},costume={}){
   let actor=actors.get(key);
   const reduce=!!window.__BF3?.meta?.reduceMotion,player=window.__BF3?.G?.p;
-  if(!p||player&&Math.hypot(p.x-player.x,p.z-player.z)>940){if(actor)actor.root.visible=false;return}
+  // A ranged kill may put the player at the far end of the hall.
+  const focus=p?.onCamera?window.__BF3?.G?.eye:player;
+  if(!p||focus&&Math.hypot(p.x-focus.x,p.z-focus.z)>940){if(actor)actor.root.visible=false;return}
   if(!actor){
    actor=makeCharacter(id,false,{...persona(id),...costume});
    const small=id.startsWith('town');

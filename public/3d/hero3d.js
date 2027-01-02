@@ -1,6 +1,6 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
-import {syncTown} from './town-life.js?v=2543';
+import {syncTown} from './town-life.js?v=2549';
 import {syncLastHall} from './last-hall-art.js?v=2473';
 import {syncCommandRoad} from './command-road-art.js?v=2472';
 import {syncNave} from './nave-art.js?v=2471';

@@ -1,4 +1,4 @@
-import {district,clamp,trail} from './chapter-art.js?v=2465';
+import {district,clamp,trail} from './chapter-art.js?v=2549';
 const iron='#313448',band='#687289',honey='#efb456',rim='#ffde91',oak='#774336',ash='#ba7850',deep='#422730',red='#ae353e',brick='#8a6258',silk='#ffedbd',blue='#3288cf';
 let active;
 function siege(art,g,k){
@@ -373,13 +373,72 @@ function gallery(art,g,k){
  };
 }
 function courtyard(art,g,k){
+ const {mesh}=art;
+ const f=g.storyState.flags,side=f['kd.larder']?-1:1;
+ const party=window.BFHomecoming.survivors(g,window.__BF3.meta);
+ if(!party.length)return ()=>{};
+ // The two passages mirror the larder and chapel. Stay against the existing
+ // end walls, behind the braziers and outside the duel's lines of attack.
+ const gates=[];
+ for(const d of [-1,1]){
+  const x=542*d;
+  mesh(({box,rail,drum,gem})=>{
+   box('#131924',x+6*d,76,-466,6,154,135);
+   // The same brass votives and sacks as the shelter upstairs.
+   for(let j=0;j<4;j++){
+    const z=-466+(j-1.5)*25;
+    box('#282735',x+d*2,16+j*23,z,4,12,21);
+    if(d>0){
+     const y=35+8*(j%2),xx=486+j*9;
+     drum(honey,xx,15,-390,8,30,8);
+     drum(silk,xx,y-8,-390,7,19+4*(j%2),7);
+     gem('#ffb749',xx,y+9,-390,7,12,7);
+    }else{
+     const xx=-492-j*12;
+     gem(j%2?ash:silk,xx,16,-390+j%2*15,29,37,27);
+     drum(oak,xx,32,-390+j%2*15,10,8,10);
+    }
+   }
+   for(const j of [-1,1]){
+    const z=-466+j*65;
+    box(iron,x,74,z,18,149,21);
+    for(let i=0;i<6;i++)box(i%2?brick:band,x-6*d,12+i*24,z,23,22,19);
+    box(ash,x-9*d,140,z,27,13,28);
+    box(oak,x-13*d,99,z,22,7,9);
+    drum(iron,x-23*d,112,z,12,23,12);
+    drum(rim,x-23*d,113,z,13,13,13);
+   }
+   box(iron,x-6*d,159,-466,24,22,157);
+   box(honey,x-16*d,157,-466,9,4,147);
+   box(d>0?blue:red,x-17*d,178,-466,12,48,43);
+   gem(silk,x-25*d,178,-466,15,27,22);
+   for(const j of [-1,1]){
+    rail(iron,[x-18*d,138,-466+j*60],[x-18*d,157,-466+j*34],6);
+    rail(ash,[x-14*d,5,-466+j*52],[x-1*d,5,-466+j*52],3);
+   }
+  });
+  gates.push(mesh(({box,gem})=>{
+   for(let j=-4;j<=4;j++){
+    box(iron,0,80,j*12,8,147,6);gem(ash,0,10,j*12,9,19,7);
+   }
+   for(const y of [26,98]){box(oak,0,y,0,10,14,117);for(let j=-3;j<=3;j++)gem(honey,-d*6,y,j*14,5,5,5)}
+  },x-8*d,0,-466));
+ }
+ const shadows=party.map(()=>mesh(({drum})=>drum('#4b4c46',0,0,0,35,.8,20)));
+ const paths=party.map((_,i)=>[[side*516,0,-465],[side*391,0,-543],
+  [side*303,0,-589],[side*(100+i*56),0,i%2?-564:-606,-side*.69]]);
  return dt=>{
-  const f=g.storyState.flags,t=k.rescue;
-  for(let i=0;i<4;i++){
-   const side=f['kd.larder']?-1:f['kd.chapel']?1:i<2?-1:1;
-   const p=trail([[side*435,0,-504],[side*359,0,-539],[side*(167+i*43),0,-650,0]],(t-.21*i)*95);
-   const id=i===2&&g.bellbridgeVisit?'keeper':'prison_escape'+i;
-   art.person('survivor'+i,id,t>.21*i?p:null,dt,{expression:'h'});
+  const t=k.rescue,film=window.BFAerth?.shot?.release;
+  const still=window.__BF3.meta.reduceMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const open=still&&t>0?1:clamp(t/.61);
+  gates[side<0?0:1].position.y=106*open*(2-open);
+  for(const [i,id] of party.entries()){
+   const u=still&&t>0?8:t-.32-.51*i;
+   const p=trail(paths[i],121*u);
+   p.onCamera=!!film;
+   const n=art.person('survivor'+i,id,u>0?p:null,dt,{expression:'h',send:p.done&&i===0&&!!film});
+   shadows[i].visible=!!n;
+   if(n)shadows[i].position.set(p.x,.97,p.z);
   }
  };
 }

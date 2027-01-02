@@ -4994,3 +4994,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-02 · 2.548.0-waterworks
 - In the Ruined Keep Dungeons, the stair east of the lift now reaches the lower presses. At the halfway landing a door opens onto the drain and a high walk around the waterwheel. The dry store chest keeps its original reward and claim.
 - The hanging trap and supply crates now sit clear of the press crossing. The overhead camera follows the player under the deck and keeps missed jumps in view. The gate still needs the powered brake.
+
+## 2027-01-02 · 2.549.0-release-hall
+- Watch the Fallen collapse and the four prisoners leave by the shelter you chose. When you finish collecting loot, take the exit to walk back along Shield Causeway with the people you saved. The Stylist stays with the group on her first rescue. The three masons join them if you got them through the breach. See their work at the north lift and where to go to find Ellis.
+- Space or Escape skips the scenes. Movement ends the look at the lift. Reduced motion leaves you in control. Save format and rewards are unchanged.

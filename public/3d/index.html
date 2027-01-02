@@ -1137,7 +1137,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./playtest.css?v=2430">
 <script src="./playtest.js?v=2433"></script>
 <script src="./render-precision.js?v=2432"></script>
-<script src="./aerth.js?v=2543"></script>
+<script src="./aerth.js?v=2549"></script>
 <style>.randomize-dice{display:inline-block;width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;pointer-events:none;image-rendering:pixelated;flex-shrink:0}#arBotClsRand .randomize-dice{width:26px;height:26px;margin:0}</style>
 <style>
 /* The sword and the two figures occupy the center of the final shot. */
@@ -1362,7 +1362,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <link rel="stylesheet" href="./departures.css?v=2456">
 <script src="lost-bell.js?v=2487"></script>
 <script src="./departures.js?v=2530"></script>
-<script src="./transit.js?v=2544"></script>
+<script src="./transit.js?v=2549"></script>
 <script src="./houses.js?v=2491"></script>
 <link rel="stylesheet" href="./fishing.css?v=2492">
 <script src="./fishing.js?v=2492"></script>
@@ -1376,7 +1376,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
 <script src="./marsh.js?v=2529"></script>
 <script src="./isles.js?v=2530"></script>
 <script src="./frontier.js?v=2527"></script>
-<script src="./homecoming.js?v=2543"></script>
+<script src="./homecoming.js?v=2549"></script>
 <script src="./guild.js?v=2479"></script>
 <script src="./allies.js?v=2479"></script>
 <script src="./company-lines.js?v=2499"></script>
@@ -1405,7 +1405,7 @@ body.downhill :is(#bosshpwrap,#questbox,#localMap,#mapCaption,#riftShardHud,#toa
    (rarity loot, elements, 3-slot armor, achievements,
    skins + god cheat) ported 1:1 from the 2D game.
    ============================================================ */
-const VERSION3D='2.548.0-waterworks';
+const VERSION3D='2.549.0-release-hall';
 let hudInputDevice='keyboard';
 
 /* ---------------- Persistence: shared "global" store + per-mode saves ----------------
@@ -6680,7 +6680,7 @@ function arriveByRoute(){
  if(travelReduced()||!BFTransit.allowed(town,gate)||!window.__HUB_ART_ACTIVE||!three3DLive())return;
  const stepOff=(skipped=true)=>{
   if(G!==town)return;
-  if(skipped&&town.homecoming?.zone===1)town.homecoming.cut=true;
+  if(skipped&&(town.homecoming?.zone===1||town.homecoming?.zone===2))town.homecoming.cut=true;
   releaseKeyboard();resumePlay();updateInteract();
  };
  if(!BFTransit.start(town,gate,{inbound:true,repeat:true,reduce:travelReduced(),commit:stepOff,back:stepOff}))return;
@@ -7466,6 +7466,7 @@ function zoneClear(){
   BFRoadStories.remember(G,meta.fieldBook);
   const newSeals=G.zone<7&&!meta.ngPlus&&!meta.zoneDone[Z.id]&&!(meta.zoneMax>G.zone)?2:0;
   G._cityNews=!meta.zoneDone[Z.id]&&meta.bellbridge?BFBellbridge.news[G.zone]:null;
+  const keepParty=G._cityNews&&G.zone===2&&!MP.active?BFHomecoming.keepParty(G,meta):null;
   meta.zoneDone[Z.id]=true;
   meta.zoneMax=Math.max(meta.zoneMax||0, Math.min(ZONES.length-1, G.zone+1));
   meta.bestStage=Math.max(meta.bestStage||0,G.stageIndex);
@@ -7475,7 +7476,7 @@ function zoneClear(){
   const bonus=awardGold(150+Z.tier*80); persist(); checkAchievements(); checkCosmetics(); musicSting('fanfare');
   if(G.zone>=ZONES.length-1){ winGame();if(found)toast("Legendary relic · "+found.name);return; }
   if(G._cityNews&&HUB_CITADEL&&!MP.active&&new URLSearchParams(location.search).get('hubart')!=='0'){
-    const zone=G.zone,people=zone===0?BFHomecoming.evacuees(G):zone===1?BFHomecoming.prisoners(G):null;
+    const zone=G.zone,people=zone===0?BFHomecoming.evacuees(G):zone===1?BFHomecoming.prisoners(G):keepParty;
     openHub();
     if(G?.hubArt?.city){
       BFGuidedTutorial.stop();
@@ -16256,7 +16257,7 @@ function checkStageClear(){ if(G?.kingFinal||G?.escape||G?.frontier)return;
   if(G.marbleArena){if(G.boss?.dead&&!MP.guest()&&briarBook){const r=BFStoryState.transact(adventureStoryState(),briarBook,{id:briarEpoch()+':mc.defeated',type:'world',key:'mc.defeated'});if(r.changed){G.storyState=r.state;briarSync();toast('The guardian has fallen. Take either side ramp to the orb.');}}return;}
   if(!G.hydraArena && G.portalPos && G.boss && G.boss.dead && (!(G.bruteArena||G.marksmanArena||G.frostOfficers)||!G.enemies.some(e=>!e.dead&&e.hp>0))){
     if(G.frostOfficers){toast('The officers have fallen. The way to Emberdeep is open.');adventureStoryState().notes['frost.ember']={region:'frost',title:'Stop the weapon supply',text:'Ellis’s notes name Emberdeep as the Legion’s arms source. The officers can no longer block our way there.'};}
-    if(G.fallenArena){BFJournalNotice.queue.dismiss('encounter.keep');toast('The release hall is open. The prisoners can leave.');adventureStoryState().notes['keep.north']={region:'keep',title:'The trail north',text:'The prison papers say Professor Ellis escaped toward Frostfell. He knows about the King’s early work. The Legion is searching for him.'};}
+    if(G.fallenArena){BFJournalNotice.queue.dismiss('encounter.keep');toast('The release hall is open. The prisoners can leave.');adventureStoryState().notes['keep.north']={region:'keep',title:'The trail north',text:'Professor Ellis escaped toward Frostfell. Take the north lift from Bellbridge and find him before the Legion does.'};}
     if(G.marksmanArena){toast('The crossing is safe. The holding records point to Ruined Keep.');adventureStoryState().notes['hp.keep']={region:'hollow',title:'The next prison',text:'The crossing records name Ruined Keep as the next holding site. Ruth can lead the freed prisoners out of the canyon.'};}
     snapWorldInteractables(); G.portal={x:G.portalPos.x,z:G.portalPos.z,y:G.portalPos.y||0,t:0};
     addText(G.p.x,G.p.y+90,G.p.z,'THE WAY OPENS!','var(--amber)',true); playFx('portalopen');
@@ -26631,7 +26632,7 @@ function partyHud(){
 const navigationLabels=[];
 function drawNavigation(c){
  navigationLabels.length=0;
- if(G?.homecoming?.zone===1&&!G.homecoming.cut&&G.homecoming.elapsed<3.7)return;
+ if((G?.homecoming?.zone===1||G?.homecoming?.zone===2)&&!G.homecoming.cut&&G.homecoming.elapsed<3.7)return;
  if(G?.iceRun?.active||window.BFAerth?.shot||G?.kingFinal&&!BFFinalKing.combat(G.boss))return;
  if(!G||mode!=='play')return;
  let main=meta.objectiveArrows!==false?(G.bonusActive?sprintGuideTarget():BFDepartures.target(G)||BFExpedition.guide(G,BFPartyNavigation.target(G))):null;
@@ -27036,7 +27037,10 @@ function render(t){
      drawCourse and drawWaystation stay inline on purpose: they are the voxel WORLD, and world3d
      already draws its 3D replacement over them. */
   deferOn();
-  if(G.portal){
+  // Leave the lane clear until the prisoners are through. The real exit,
+  // pickup state and rewards are already committed and survive a skip.
+  const releaseFilm=G.fallenArena&&window.BFAerth?.shot?.duel!=null;
+  if(G.portal&&!releaseFilm){
     if(isCampaignAdventure()){
       // Physical walk-through exits. Reuse the actual activation centre and the transition lock.
       const {x,y=0,z}=G.portal,zone=G.zone,sea=zone===5,mine=zone===4,fort=zone===2||zone>=6;
@@ -27076,8 +27080,10 @@ function render(t){
     }else drawPortal3(G.portal,t);
   }
   hpBars=[]; statPips=[];
-  for(const pk of G.pickups) drawPickup3(pk,t);
-  if(meta.particles!==false&&G.fx&&G.fx.length) drawLootFx(t);
+  if(!releaseFilm){
+    for(const pk of G.pickups) drawPickup3(pk,t);
+    if(meta.particles!==false&&G.fx&&G.fx.length) drawLootFx(t);
+  }
   if(G.marks&&G.marks.length) drawPingMarks(t);
   if(G.haz==='lava'){                                  // Emberfall vents: they tell you before they blow
     const warn=G.emberWarn>0, burn=G.emberBurn>0;
@@ -28573,7 +28579,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
 </script>
 <!-- Optional 3D hero layer. Loads after the game, shares its WebGL context, and is OFF by
      default (window.HERO3D.on=true). If this file fails to load the game is unaffected. -->
-<script type="importmap">{"imports":{"./coastal-city.js?v=2491":"./coastal-city.js?v=2544","./aerth-gallery.js?v=2489":"./aerth-gallery.js?v=2533","./springfall-art.js?v=2479":"./springfall-art.js?v=2527","./frontier-art.js?v=2443":"./frontier-art.js?v=2526","./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2548","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2543","./welcome-effects.js?v=2438":"./welcome-effects.js?v=2543","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2544","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2544","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2532","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2539","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2531","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2539","./mob3d.js?v=2469":"./mob3d.js?v=2539","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2539","./briar-vista.js?v=2426":"./briar-vista.js?v=2539","./briar-vista.js?v=2535":"./briar-vista.js?v=2539","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2539","./mob3d.js?v=2418f":"./mob3d.js?v=2539","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2547","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2540","./mob3d.js?v=2339":"./mob3d.js?v=2539","./keep-art.js?v=2342":"./keep-art.js?v=2548","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2547","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2539","./mob3d.js?v=2216":"./mob3d.js?v=2539","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2539","./mob3d.js?v=2311":"./mob3d.js?v=2539","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2541","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
+<script type="importmap">{"imports":{"./coastal-city.js?v=2491":"./coastal-city.js?v=2544","./aerth-gallery.js?v=2489":"./aerth-gallery.js?v=2533","./springfall-art.js?v=2479":"./springfall-art.js?v=2527","./frontier-art.js?v=2443":"./frontier-art.js?v=2526","./tides.js?v=2432":"./tides.js?v=2524","./legend-effects.js?v=2423f":"./legend-effects.js?v=2521","./nave-art.js?v=2471":"./nave-art.js?v=2519","./gallery-art.js?v=2471":"./gallery-art.js?v=2518","./far-country.js?v=2487":"./far-country.js?v=2516","./pilot-art.js?v=2470":"./pilot-art.js?v=2515","./thunder-art.js?v=2432":"./thunder-art.js?v=2516","./shift-art.js?v=2469":"./shift-art.js?v=2513","./keep-siege-art.js?v=2467":"./keep-siege-art.js?v=2549","./city-life.js?v=2491":"./city-life.js?v=2498","./npc-portrait.js?v=2412a":"./npc-portrait.js?v=2489","./npc-personas.js?v=2458":"./npc-personas.js?v=2543","./welcome-effects.js?v=2438":"./welcome-effects.js?v=2543","./realm-light.js?v=2455":"./realm-light.js?v=2487","./campaign-geography-art.js?v=2187a":"./campaign-geography-art.js?v=2509","./creature-cast.js?v=2480":"./creature-cast.js?v=2485","./creature-motion.js?v=2480":"./creature-motion.js?v=2485","./companion3d.js?v=2259":"./companion3d.js?v=2485","./campaign-rest3d.js?v=2459":"./campaign-rest3d.js?v=2481","./bellbridge-art.js?v=2458":"./bellbridge-art.js?v=2544","./bellbridge-art.js?v=2491":"./bellbridge-art.js?v=2544","./bellbridge-river.js?v=2458":"./bellbridge-river.js?v=2489","./expedition-art.js?v=2432":"./expedition-art.js?v=2532","./briar-journey-art.js?v=2409h":"./briar-journey-art.js?v=2539","./hydra-art.js?v=2339":"./hydra-art.js?v=2516","./isles-art.js?v=2461":"./isles-art.js?v=2531","./marsh-art.js?v=2460":"./marsh-art.js?v=2480","./crownfall.js?v=2420u":"./crownfall.js?v=2523","./mob3d.js?v=2471":"./mob3d.js?v=2549","./mob3d.js?v=2469":"./mob3d.js?v=2549","./ship3d.js?v=2423b":"./ship3d.js?v=2470","./enemy-action-state.js?v=2339":"./enemy-action-state.js?v=2439","./aerth-world.js?v=2432":"./aerth-world.js?v=2539","./briar-vista.js?v=2426":"./briar-vista.js?v=2539","./briar-vista.js?v=2535":"./briar-vista.js?v=2539","./district-art.js?v=2426":"./district-art.js?v=2500","./district-art.js?v=2455":"./district-art.js?v=2500","./long-ascent-art.js?v=2420u":"./long-ascent-art.js?v=2521","./last-hall-art.js?v=2473":"./last-hall-art.js?v=2521","./world3d.js?v=2433":"./world3d.js?v=2459","./scenery-stability.js?v=2432":"./scenery-stability.js?v=2433","./mob3d.js?v=2461":"./mob3d.js?v=2549","./mob3d.js?v=2418f":"./mob3d.js?v=2549","./trial-art3d.js?v=2427":"./trial-art3d.js?v=2434","./campaign-craft-models.js?v=2342":"./campaign-craft-models.js?v=2459","./npc3d.js?v=2458":"./npc3d.js?v=2491","./npc3d.js?v=2412a":"./npc3d.js?v=2491","./hydra-attack-motion.js?v=2339":"./hydra-attack-motion.js?v=2416e","./final-king-art.js?v=2342":"./final-king-art.js?v=2522","./marble-guardian-art.js?v=2342":"./marble-guardian-art.js?v=2412a","./chess-table.js?v=2350":"./chess-table.js?v=2410f","./world3d.js?v=2420u":"./world3d.js?v=2459","./chest-art.js?v=2184":"./chest-art.js?v=2351","./coin-coffer3d.js?v=2234":"./coin-coffer3d.js?v=2351","./prop3d.js?v=2184":"./prop3d.js?v=2351","./campaign-object3d.js?v=2319":"./campaign-object3d.js?v=2547","./outskirts-art.js?v=2342":"./outskirts-art.js?v=2540","./mob3d.js?v=2339":"./mob3d.js?v=2549","./keep-art.js?v=2342":"./keep-art.js?v=2549","./campaign-craft-scene.js?v=2342":"./campaign-craft-scene.js?v=2547","three":"./three.module.js","./jsm/loaders/GLTFLoader.js":"./jsm/loaders/GLTFLoader.js?v=2254","three/addons/":"./jsm/","./mob3d.js?v=2104":"./mob3d.js?v=2549","./mob3d.js?v=2216":"./mob3d.js?v=2549","./companion3d.js?v=2073":"./companion3d.js?v=2485","./companion3d.js?v=2226e":"./companion3d.js?v=2485","./mob3d.js?v=2233a":"./mob3d.js?v=2549","./mob3d.js?v=2311":"./mob3d.js?v=2549","./deep-art.js?v=2342":"./deep-art.js?v=2459","./hollow-art.js?v=2432":"./hollow-art.js?v=2541","./frost-art.js?v=2342":"./frost-art.js?v=2509","./hub-art.js?v=2458":"./hub-art.js?v=2491"}}</script>
 <script type="module">
   /* Exposed on window rather than imported by the game code: the game lives in a classic,
      non-module script tag and so cannot use `import`. Same bridge pattern as __BF_WORLD.
@@ -28589,7 +28595,7 @@ if(window.BF_KEEP_ISOLATED)setTimeout(()=>new URLSearchParams(location.search).g
   ED.loadShipped();
 </script>
 <script type="module" src="./hall-of-deeds.js?v=2419h"></script>
-<script type="module" src="./hero3d.js?v=2543"></script>
+<script type="module" src="./hero3d.js?v=2549"></script>
 <script type="module" src="./progression-model-preview.js?v=2435"></script>
 <script type="module" src="./social-hub.js?v=2350"></script>
 <!-- The editor MODE (input, HUD, drag). Separate from editor.js on purpose: editor.js is the data

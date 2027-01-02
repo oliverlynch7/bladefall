@@ -17,7 +17,7 @@
  for(const [id,title,via,land] of [
   [0,'The gates are open','The south gate','Bellbridge'],
   [1,'The smith returns','Windward Gate','Bellbridge'],
-  [2,'The masons return','Shield Causeway','Bellbridge'],
+  [2,'The road home','Shield Causeway','Bellbridge'],
   [3,'The descent','Below the clouds','Bellbridge · North tower'],
   [5,'The Grey Petrel','Past the lighthouse','Tidewatch · West berth'],
   [6,'The Gilded Kite','Across the strait','Tidewatch · East berth'],
@@ -125,6 +125,13 @@
   if(!r||r.handoff)return;
   if(r.arrival)return arrivalView(r,view,projection);
   const {x,y,z}=r.pos;
+  if(r.id===2&&r.inbound&&r.party){
+   // Start alongside the head of the column and rise above the walkers
+   // once the lead pair have crossed the shield towers.
+   const f=smooth((r.t-.14)/.74),away=innerWidth<innerHeight?92:0;
+   return {from:[x+174+away+91*f,y+71+102*f,z-89+130*f],
+    look:[x-42-64*f,y+37,z+4],fov:54+6*f};
+  }
   if(r.id===1&&r.inbound&&r.party){
    const f=smooth((r.t-.08)/.83),away=innerWidth<innerHeight?85:0;
    // Dolly backward inside the two gate towers. Lead with the hero and
@@ -188,8 +195,14 @@
  }
  function start(g,gate,{repeat=false,reduce=false,inbound=false,skippable=repeat,back,commit}){
   if(current||!allowed(g,gate))return false;
-  const id=gate.zi,info=tripInfo({id,inbound});if(!info)return false;
-  const party=inbound&&id===1&&g.homecoming?.zone===1&&g.homecoming.people?.length;
+  const id=gate.zi,trip=tripInfo({id,inbound});if(!trip)return false;
+  const info={...trip};
+  const party=inbound&&(id===1||id===2)&&g.homecoming?.zone===id&&g.homecoming.people?.length;
+  const company=id===2&&party&&g.homecoming.people;
+  if(company&&company.some(([name])=>name==='keeper')){
+   const masons=company.some(([name])=>name==='keep_escape0');
+   info.title=masons?'The Stylist and the masons return':'The Stylist returns';
+  }
   return mount(g,{gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,skippable,commit,back,stage:-1,party},info);
  }
  function mount(g,r,info){

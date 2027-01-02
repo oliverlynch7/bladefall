@@ -3,7 +3,7 @@ window.BFHomecoming=(()=>{
  const scenes=[
   ['Bellbridge is free','Thomas and your neighbors made it inside.',[-94,177,661,0,68,-103]],
   ['Ironwake Forge reopens','The Smith is back from Hollow Canyon.',[-390,113,111,-601,56,208]],
-  ['The high road reopens','The masons have rebuilt the stairs. The Stylist is back.',[92,152,-343,0,112,-1015]],
+  ['The high road reopens','Take the north lift to Frostfell. Find Professor Ellis.',[-325,192,-1425,-463,145,-1760]],
   ['The freight line reopens','Foreman Bram can take you to Emberdeep. Find him behind the bell.',[115,198,-1499,0,168,-1795]],
   ['Tidewatch lowers the bridge','Emberdeep iron holds the winch. The harbor is open.',[698,171,-16,1140,54,-88]],
   ['Sails on the horizon','The Sunspire ferry has returned to Tidewatch.',[1822,150,-181,1920,86,-841]],
@@ -38,6 +38,21 @@ window.BFHomecoming=(()=>{
   if(f['lc.south'])group.push(['canyon_south',-106,-43],['canyon_south_b',-164,4]);
   if(f['lc.extra'])group.push(['canyon_extra',-196,-69],['canyon_extra_b',-212,67]);
   return group;
+ }
+ // The dungeon visit marker is reset on entering the duel. Use the
+ // chapter state and the same first-visit rule as the rescue upstairs.
+ function survivors(g,m){
+  const f=g?.storyState?.flags;
+  if(!f?.['kd.transfer']||!f['kd.free'])return [];
+  const stylist=m?.bellbridge&&!(m.zoneMax>2)&&!m.zoneDone?.keep;
+  return ['prison_escape0','prison_escape1',stylist?'keeper':'prison_escape2','prison_escape3'];
+ }
+ function keepParty(g,m){
+  const people=survivors(g,m);
+  if(g.storyState?.flags?.['rk.breach.done'])people.push('keep_escape0','keep_escape1','keep_escape2');
+  // Two ranks inside the gate, with the Stylist just beside the hero.
+  const lanes=[[-89,32],[-99,-38],[-24,57],[-28,-55],[-164,-62],[-184,0],[-160,63]];
+  return people.map((id,i)=>[id,...lanes[i]]);
  }
  function arrivalLine(s,line){
   if(s.zone===1&&s.people?.some(([id])=>id==='canyon_extra'))return 'Both prisoners from the west shelf made it home.';
@@ -124,6 +139,14 @@ window.BFHomecoming=(()=>{
    const u=ease(s.elapsed/3.7);
    return {from:[s.x-49+u*43,102+u*105,s.z+156-11*u],look:[s.x,43+u*37,s.z-79-u*153],fov:56};
   }
+  if(s.zone===2){
+   const lift=g.gates?.find(q=>q.zi===3&&q.open&&!q.side);
+   if(lift){
+    const f=ease(s.elapsed/3.7),y=lift.y||72;
+    return {from:[lift.x+138-109*f,y+79+97*f,lift.z+311-61*f],
+     look:[lift.x+18-18*f,y+47+65*f,lift.z+92-111*f],fov:55+4*f};
+   }
+  }
   const shop=s.zone===1&&g.hubArt?.city?.houses?.find(q=>q.id==='anvil');
   if(shop){
    const u=ease(s.elapsed/3.7);
@@ -137,5 +160,5 @@ window.BFHomecoming=(()=>{
  }
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
  window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});
- return {arrive,evacuees,prisoners,presenting,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
+ return {arrive,evacuees,prisoners,survivors,keepParty,presenting,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
 })();

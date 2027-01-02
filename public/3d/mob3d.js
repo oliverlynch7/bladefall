@@ -388,7 +388,13 @@ function syncMobsInner(scene,dt,camera){
           rec.root.rotation.y=(e.yaw||0)+(arcane?1.5:.15)*fall*fall;
           rec.root.position.y=(e.y||0)-rec.src._baseY*rec.root.scale.y+e.h*fall*(arcane?.38:ending?-.085:-.24);
         }
-        for(const m of rec.materials){m.color.copy(m.userData.baseColor);m.emissive.set(window.BFAerth?.theme(e).color||'#e5be83');m.emissiveIntensity=.14+cue.flash;}
+        for(const m of rec.materials){m.color.copy(m.userData.baseColor);m.emissive.set(window.BFAerth?.theme(e).color||'#e5be83');m.emissiveIntensity=.14+cue.flash;
+         if(ending&&e.fallenDuel){
+          // Hold the colors of the actual armor through the collapse.
+          m.emissive.copy(m.userData.baseEmissive);
+          m.emissiveIntensity=m.userData.baseEmissiveIntensity;
+          if(m.userData.fracture)m.userData.fracture.wear.value=.62*(1-k);
+         }}
       }
       if(!e.boss&&!e.hydraChain&&e._response){
        const k=1-rec.death/.78;

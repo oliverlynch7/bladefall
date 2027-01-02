@@ -139,3 +139,59 @@ for(const action of ['play','cancel','skip','still']){
  assert.equal(resumes,before+(action==='still'?0:1));assert(!g.transit);assert(!trip.current);
 }
 console.log('Shield Causeway: outer court, cancel, skip, still and wrong-room guards passed.');
+
+// Ruined Keep. The boss area has already cleared bellbridgeVisit.
+// Preserve this run's party before the first-clear save advances zoneMax.
+{
+ Object.assign(globalThis,{innerWidth:1366,innerHeight:768});
+ const first=Object.freeze({bellbridge:true,zoneMax:2,zoneDone:{hollow:true}});
+ const repeat=Object.freeze({...first,zoneMax:3,zoneDone:{keep:true}});
+ for(const side of ['kd.chapel','kd.larder'])for(const masons of [true,false]){
+  const flags=Object.freeze({'kd.free':true,'kd.transfer':true,[side]:true,'rk.breach.done':masons});
+  const hall={bellbridgeVisit:null,storyState:{flags}};
+  const group=h.keepParty(hall,first);
+  assert.deepEqual(Array.from(group,q=>q[0]),['prison_escape0','prison_escape1','keeper','prison_escape3',
+   ...(masons?['keep_escape0','keep_escape1','keep_escape2']:[])]);
+  assert.equal(h.survivors(hall,repeat)[2],'prison_escape2');
+  assert.equal(h.survivors(hall,{...first,bellbridge:false})[2],'prison_escape2');
+  for(let i=0;i<=60;i++){
+   const t=i/60,hero=trip.point(2,t,true),all=[hero];
+   for(const [,dx,dz] of group){
+    const q=trip.point(2,t+dx/630,true);
+    q.z+=dz;
+    assert(Math.abs(q.z-hero.z)<=64);
+    assert(all.every(p=>Math.hypot(q.x-p.x,q.z-p.z)>48));
+    all.push(q);
+   }
+  }
+  const door={zi:2,open:true},lift={zi:3,open:true,x:114,y:72,z:-1720};
+  for(const action of ['play','skip','cancel']){
+   const g={hub:true,p:Object.freeze({x:1,z:4}),hubArt:{city:{}},gates:[door,lift]};
+   env.BFTransit=trip;env.__BF3={MP:{active:false}};
+   h.arrive(g,2,390,null,2,group);
+   assert.equal(g.inbound,door);
+   const before=resumes;
+   assert(trip.start(g,door,{inbound:true,repeat:true,back:resume,commit:resume}));
+   assert.equal(g.transit.party,group.length);
+   delete g.inbound;
+   for(let i=0;i<300&&trip.current;i++){
+    const c=trip.camera(g.transit);
+    assert(c.from.every(Number.isFinite)&&c.look.every(Number.isFinite));
+    if(i===15&&action==='cancel')trip.cancel();
+    if(i===15&&action==='skip')trip.skip();
+    trip.step(g,1/60);
+   }
+   assert(!trip.current&&!g.transit);assert.equal(resumes,before+1);
+   assert.equal(trip.routes[2].home.title,'The road home');
+   h.step(g,.6,meta,noop,noop);
+   assert(caption.includes('Frostfell')&&caption.includes('Ellis'));
+   assert(Math.abs(h.camera(g,'play',meta).look[0]-lift.x)<20);
+   const co={...g,homecoming:null};env.__BF3.MP.active=true;
+   h.arrive(co,2,390,null,2,group);
+   assert(!co.inbound);
+  }
+ }
+ assert.equal(h.keepParty({storyState:{flags:{'kd.free':true}}},first).length,0);
+ assert.equal(h.keepParty({},first).length,0);
+}
+console.log('Keep release, replay cast, spacing, gate handoff and lift shot passed.');

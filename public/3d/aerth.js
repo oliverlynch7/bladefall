@@ -52,7 +52,7 @@ function evade(g){
 // Duration, closing line and camera angle belong to this encounter.
 const endings={
  orchard:[2.15,'The blockade breaks',.28,3.8],
- archer:[1.76,'The west road is safe',-.54,2.65],
+ archer:[2.16,'The prisoners can cross',-.54,2.65],
  warden:[1.98,'The prisoners can go home',.4,2.82],
  frost:[1.85,'The mountain pass is clear',-.37,3.15],
  colossus:[2.32,'The furnace falls silent',.34,2.68],

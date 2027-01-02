@@ -74,9 +74,52 @@
   if(id===3)return {x:-463,z:-1808-1740*u,y:76+1500*u,yaw:Math.PI};
   if(id===4)return {x:0,z:-1828-(inbound?1340*(1-u):5640*u),y:116,yaw:inbound?0:Math.PI};
  }
- function camera(r){
-  if(!r)return;
+ // Only the gate journey can queue this shot. Walk the rendered hero on
+ // the level's existing approach. Keep the saved spawn and physics untouched.
+ const refuge={title:'Hollow Canyon',steps:['Cliff Refuge','Cliff Refuge','Cliff Refuge'],time:2.85};
+ function approach(p,t){
+  // Enter along the west lip of the refuge. The apparent road to the
+  // south ends over the ravine, well before the edge of the backdrop.
+  const u=1-t*(.66+.34*t);
+  return {x:p.x-156*u*u,z:p.z+54*u,y:p.y||0,yaw:Math.atan2(312*u,-54)};
+ }
+ function queueCliffs(g){
+  if(g?.zone!==1||g.area!==0||!g.cliffs||g.hub||g.transit||!g.p||g.p.dead)return;
+  g.transit={id:1,arrival:true,t:0,pos:approach(g.p,0),elapsed:0,stage:-1};
+ }
+ function enterCliffs(g,disabled,done){
+  const r=g?.transit;
+  if(!r?.arrival||current)return false;
+  if(disabled||g.zone!==1||g.area!==0||!g.cliffs||g.p.dead||g.p.downed){g.transit=null;return false;}
+  r.commit=r.back=done;r.skippable=true;
+  r.firstPerson=root.__BF3?.meta?.camMode==='fps';
+  mount(g,r,refuge);return true;
+ }
+ function refugeView(r,view,projection){
+  const {x,z}=r.pos,u=smooth(r.t),v=r.firstPerson?0:smooth((r.t-.49)/.51);
+  const from=[x-198+226*u,105+119*u,z+204-51*u],look=[x+16-69*u,47,z-16-123*u];
+  let fov=54;
+  // Match the current live camera (including zoom, pitch and obstruction)
+  // at handoff. The third row of the view matrix points back at the eye.
+  if(v&&view&&projection){
+   for(let i=0;i<3;i++){
+    const base=4*i,eye=-(view[base]*view[12]+view[base+1]*view[13]+view[base+2]*view[14]);
+    from[i]+=(eye-from[i])*v;look[i]+=(eye-220*view[base+2]-look[i])*v;
+   }
+   fov+=(360/Math.PI*Math.atan(1/projection[5])-fov)*v;
+  }
+  return {from,look,fov};
+ }
+ function camera(r,view,projection){
+  if(!r||r.handoff)return;
+  if(r.arrival)return refugeView(r,view,projection);
   const {x,y,z}=r.pos;
+  if(r.id===1&&r.inbound&&r.party){
+   const f=smooth((r.t-.08)/.83),away=innerWidth<innerHeight?85:0;
+   // Dolly backward inside the two gate towers. Lead with the hero and
+   // the Smith, then rise to reveal the people following them.
+   return {from:[x+186+away+63*f,y+81+88*f,z-54+83*f],look:[x-63-47*f,y+37,z+8],fov:54+5*f};
+  }
   const portrait=innerHeight>innerWidth;
   if(r.id<=2){
    const u=smooth((r.t-.12)/.76),a=r.pos.yaw,s=Math.sin(a),c=Math.cos(a);
@@ -111,7 +154,7 @@
  }
  let current=null,panel,owner;
  const allowed=(g,q)=>!!(g?.hubArt?.city&&!g.riftHall&&!g.sparringRoom&&!g.p?.dead&&!g.p?.downed&&q?.open&&!q.side&&routes[q.zi]&&g.gates.includes(q));
- const tripInfo=r=>r.inbound?routes[r.id].home:routes[r.id];
+ const tripInfo=r=>r.arrival?refuge:r.inbound?routes[r.id].home:routes[r.id];
  function close(r){
   if(r!==current)return;
   current=null;panel?.remove();panel=null;owner.transit=null;owner=null;
@@ -124,7 +167,7 @@
   close(r);r.back();
  }
  function skip(){
-  if(current?.skippable&&!current.waiting)current.elapsed=tripInfo(current).time;
+  if(current?.skippable&&!current.waiting){current.skipped=true;current.elapsed=tripInfo(current).time;}
  }
  function key(e){
   if(!current||e.ctrlKey||e.metaKey||['F5','F11'].includes(e.code))return;
@@ -135,9 +178,15 @@
  function start(g,gate,{repeat=false,reduce=false,inbound=false,skippable=repeat,back,commit}){
   if(current||!allowed(g,gate))return false;
   const id=gate.zi,info=tripInfo({id,inbound});if(!info)return false;
-  owner=g;const r=current=g.transit={gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,skippable,commit,back,stage:-1};
+  const party=inbound&&id===1&&g.homecoming?.zone===1&&g.homecoming.people?.length;
+  return mount(g,{gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,skippable,commit,back,stage:-1,party},info);
+ }
+ function mount(g,r,info){
+  owner=g;current=g.transit=r;
+  const {skippable}=r,inbound=r.inbound||r.arrival;
   panel=document.createElement('aside');panel.id='bfJourney';
   panel.setAttribute('aria-label',info.title);
+  if(r.id===1)panel.setAttribute('data-windward','');
   panel.innerHTML='<div><small></small><b></b></div><section>'+(skippable&&!inbound?'<button type="button" data-skip>Skip</button>':'')+'<button type="button" data-cancel>'+(inbound?'Skip':'Go back')+'</button></section><i></i>';
   panel.querySelector('small').textContent=info.title;
   panel.querySelector('[data-cancel]').onclick=cancel;
@@ -149,14 +198,20 @@
   const r=current;if(!r)return;
   if(owner!==g){close(r);return;}
   if(r.waiting||document.hidden)return;
-  if(!allowed(g,r.gate))return cancel();
+  if(!r.arrival&&!allowed(g,r.gate))return cancel();
   const info=tripInfo(r);
   r.elapsed+=Math.max(0,dt);r.t=clamp(r.elapsed/info.time);
-  r.pos=point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
+  r.pos=r.arrival?approach(g.p,r.t):point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
   if(r.stage!==stage){r.stage=stage;panel.querySelector('b').textContent=info.steps[stage];}
   panel.style.setProperty('--travel',r.t);
-  panel.style.setProperty('--curtain',r.reduce?0:Math.max(1-smooth(r.t/.09),smooth((r.t-.915)/.085)));
-  if(r.t===1){r.waiting=true;close(r);r.commit();}
+  let fade=r.arrival?1-smooth(r.t/.12):Math.max(1-smooth(r.t/.09),smooth((r.t-.915)/.085));
+  if(r.firstPerson){
+   // Cut under the fade so the camera never travels through the hero's head.
+   r.handoff=r.t>=.85;
+   fade=Math.max(fade,smooth((r.t-.71)/.12)-smooth((r.t-.87)/.13));
+  }
+  panel.style.setProperty('--curtain',r.reduce?0:fade);
+  if(r.t===1){r.waiting=true;close(r);r.commit(!!r.skipped);}
  }
  // Guests can gather while the leader is deciding. The usual party
  // zone packet still handles entry, including guests without this route.
@@ -186,6 +241,6 @@
  function watch(g,active){
   if(rally&&(rally.g!==g||!active))dismiss();
  }
- const api={roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
+ const api={queueCliffs,enterCliffs,roadHeight,muster,column,invite,dismiss,watch,routes,point,allowed,camera,start,step,cancel,skip,get current(){return current}};
  if(typeof module==='object')module.exports=api;else root.BFTransit=api;
 })(globalThis);

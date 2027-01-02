@@ -44,3 +44,78 @@ for(const awning of [false,true])for(const rescue of [false,true]){
 }
 assert.equal(h.evacuees({}).length,2);
 console.log('All four gate parties, spacing, city arrival, skip and next chapter checked.');
+
+// Windward Gate uses this visit's prisoners, including the optional cage.
+// Check their spacing in world units across the whole street and both slopes.
+const trip=require('../public/3d/transit.js');
+for(const extra of [false,true]){
+ const flags=Object.freeze({'lc.north':true,'lc.south':true,'lc.rescue':true,'lc.extra':extra});
+ const people=h.prisoners({storyState:{flags}});
+ assert.deepEqual(Array.from(people,p=>p[0]),['anvil','canyon_north','ruth','canyon_south','canyon_south_b',...(extra?['canyon_extra','canyon_extra_b']:[])]);
+ for(let i=0;i<=60;i++){
+  const t=i/60,lead=trip.point(1,t,true),points=[lead];
+  for(const [,dx,dz] of people){
+   const q=trip.point(1,t+dx/630,true);
+   q.z+=dz;
+   assert(Math.abs(q.z-lead.z)<=70);
+   assert(points.every(p=>Math.hypot(q.x-p.x,q.z-p.z)>48));
+   points.push(q);
+  }
+ }
+ const city={hub:true,hubArt:{city:{houses:[{id:'anvil',dx:700,dz:305}]}},p:{x:0,z:0}};
+ h.arrive(city,1,300,null,2,people);
+ h.step(city,.5,meta,noop,noop);
+ assert.equal(caption.includes('west shelf'),extra);
+ assert.equal(h.camera(city,'play',meta).look[0],734); // real door, even when relocated
+}
+assert.equal(h.prisoners({}).length,0);
+assert.equal(h.prisoners({storyState:{flags:{'lc.orders':true}}}).length,0);
+
+// No gameplay position changes during the opening, even when skipped.
+Object.assign(globalThis,{addEventListener:noop,removeEventListener:noop,document:{
+ body:{appendChild:noop,classList:{add:noop,remove:noop}},
+ createElement:()=>({remove:noop,setAttribute:noop,querySelector:()=>({}),style:{setProperty:noop}})
+}});
+const spawn=Object.freeze({x:0,y:0,z:330});
+const canyon={zone:1,area:0,cliffs:{},p:spawn};
+for(const override of [{zone:0},{area:1},{area:-1},{hub:true},{cliffs:null},{p:{dead:true}}]){
+ const wrong={...canyon,...override};trip.queueCliffs(wrong);
+ assert(!wrong.transit);
+}
+let resumes=0;
+const resume=()=>resumes++;
+trip.queueCliffs(canyon);
+assert(!trip.enterCliffs(canyon,true,resume));
+assert(!canyon.transit);
+for(const action of ['play','cancel','skip','fps']){
+ globalThis.__BF3={meta:{camMode:action==='fps'?'fps':'far'}};
+ const g={...canyon};
+ trip.queueCliffs(g);assert(trip.enterCliffs(g,false,resume));
+ const before=resumes,r=trip.current;
+ for(let i=0;i<170;i++){
+  assert(r.pos.x>=-156&&r.pos.x<=0&&r.pos.z>=330&&r.pos.z<=384);
+  if(action==='fps'&&r.t>=.85)assert.equal(trip.camera(r),undefined);
+  if(action==='play'&&i===169){
+   const m=[1,0,0,0,0,1,0,0,0,0,1,0,-2,-341,-530,1];
+   const c=trip.camera(r,m,m);
+   assert(Math.hypot(c.from[0]-2,c.from[1]-341,c.from[2]-530)<1);
+  }
+  trip.step(g,1/60);
+ }
+ if(action==='cancel')trip.cancel();
+ if(action==='skip')trip.skip();
+ trip.step(g,.1);trip.step(g,.1);trip.cancel();
+ assert.equal(resumes,before+1);
+ assert.equal(trip.current,null);
+ assert.equal(g.transit,null);
+ assert.equal(g.p,spawn);
+}
+const gate={zi:1,open:true},town={hub:true,hubArt:{city:{}},gates:[gate]};
+const result=[];
+const depart=()=>trip.start(town,gate,{skippable:true,back:()=>result.push('back'),commit:skip=>result.push(skip)});
+assert(depart());trip.cancel();
+assert(depart());trip.skip();trip.step(town,.01);
+assert(depart());trip.step(town,10);
+assert(depart());gate.open=false;trip.step(town,.1);
+assert.deepEqual(result,['back',true,false,'back']);
+console.log('Windward convoy, smith, handoff, skip and cancellation checked.');

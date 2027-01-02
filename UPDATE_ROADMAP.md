@@ -4972,3 +4972,7 @@ Campaign squads and side guards now change their approach by position and role. 
 ## 2027-01-01 · 2.542.0-shelter
 - Ask Ruth where to start. She shows the actual scaffold and cages. Ask who else needs help to see the west shelf. Visit her at the shelter to see the gate chain.
 - The Smith and his fellow prisoner now turn on separate paths. The other groups enter the shelter clear of its posts. Ruth responds to the alarm, open locks and people still on the road. The old cage pays the same shard even if you free its prisoners first.
+
+## 2027-01-01 · 2.543.0-windward
+- Follow the equipped hero through Windward Gate to the cliff refuge in Hollow Canyon. The camera gives way to the selected view. Skipping the road skips the approach too.
+- After the Marksman falls, return with Ruth, the Smith and the prisoners. Free the west pair to see them on the road home. Watch the Smith strike hot iron outside Ironwake Forge. The old outdoor sparks are gone.

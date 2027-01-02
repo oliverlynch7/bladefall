@@ -1,6 +1,8 @@
 import {NPC_LOOKS,NPC_ALIASES} from './npc-looks.js?v=2344';
 
 export const CAST={...NPC_LOOKS,
+ canyon_south_b:{...NPC_LOOKS.canyon_south,cloth:'#557180',leather:'#693f33',accent:'#cc9857'},
+ canyon_extra_b:{...NPC_LOOKS.canyon_extra,cloth:'#976048',leather:'#3f3541',accent:'#c8b98e'},
  emlyn:{...NPC_LOOKS.gus,name:'Emlyn',role:'Innkeeper',cloth:'#844227',leather:'#452518',accent:'#ffc976'},
 
  nessa:{...NPC_LOOKS.skip,name:'Nessa',role:'Bell ringer',cloth:'#245881',accent:'#ddb057',metal:'#88bcba'},
@@ -93,6 +95,8 @@ const designs={
  keep_escape0:'8c4b34 362330 mop jaw scar vest chain 105 96 w fret 106',
  keep_escape1:'de865d 6b402e braid none band rags sling 86 98 f care 92',
  keep_escape2:'b3744a 633729 bald fork bruise rags shackle 119 104 g brace 79',
+ canyon_south_b:'aa6042 382426 braid none scarf vest bandage 96 100 w care 98',
+ canyon_extra_b:'d69254 61442f shag brush band rags sling 107 94 f scout 97',
  canyon_south:'efaa7d a24328 shag none stud rags chain 89 95 w fret 119',
  canyon_north:'7b4234 211924 sweep short band vest sling 112 105 f scout 96',
  canyon_north_b:'b5764c 3b2737 curl none scarf rags bandage 95 96 t care 87',
@@ -103,5 +107,5 @@ export function persona(key){
  const [skin,hair,cut,chin,hat,coat,prop,width,height,rest,gesture,pace]=designs[id].split(' ');
  const seed=[...id].reduce((v,x)=>(v*31+x.charCodeAt(0))%997,0);
  return {...(CAST[id]||CAST.grant),id,skin:'#'+skin,hair:'#'+hair,cut,chin,hat,coat,prop,width:width/100,height:height/100,rest,gesture,pace:pace/100,seed,
-  ghost:['ian','shade','riftkeeper'].includes(id),lashes:['mara','beth','grace','ruth','mentor_pyromancer','iron_worker1','ascent_worker_b','keep_escape1','prison_escape2','canyon_north_b'].includes(id)};
+  ghost:['ian','shade','riftkeeper'].includes(id),lashes:['mara','beth','grace','ruth','mentor_pyromancer','iron_worker1','ascent_worker_b','keep_escape1','prison_escape2','canyon_north_b','canyon_south_b'].includes(id)};
 }

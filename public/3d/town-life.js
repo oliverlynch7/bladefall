@@ -53,8 +53,8 @@ function create(scene,g,city){
   const w=Math.min(245,Math.max(126,focus.set(x,y,z).distanceTo(cam())*.54));
   bubble.scale.set(w,w*88/640,1);bubble.visible=true;
  }
- function person(id,x,z,face,moving,pose={},key=id){
-  const y=city?window.BFBellbridge.height(z):0,eye=cam();
+ function person(id,x,z,face,moving,pose={},key=id,ground){
+  const y=ground??(city?window.BFBellbridge.height(z):0),eye=cam();
   if(Math.min(hypot(x-eye.x,z-eye.z),hypot(x-g.p.x,z-g.p.z))>radius)return;
   let a=actors.get(key);
   if(!a){
@@ -101,13 +101,23 @@ function create(scene,g,city){
    feet.forEach((m,i)=>{const swing=sin(9*t)*(i===0||i===3?1:-1);m.rotation.x=swing*.51;m.position.y=7+Math.abs(swing)});
   });
  }
- let ball,sparks=[],lanterns=[];
+ let ball,bench,forge,sparks=[],lanterns=[];
  if(city){
   pet(389,130,'#bb6a32',false);if(!low)pet(-339,-199,'#565265',true);
   ball=part(root,egg,'#b75e32',0,0,0,12,12,12);
-  if(city.smith){
-   part(root,box,'#ffb34a',-603,25,204,9,2.8,28,true);
-   for(let i=0;i<10;i++)sparks.push(part(root,egg,i%2?'#fff1a5':'#ffb34a',0,0,0,2,3,2,true));
+  forge=city.smith&&city.houses?.find(q=>q.id==='anvil');
+  if(forge){
+   // A brief exterior performance uses the real shop door. Keep the
+   // interactive keeper inside and remove the stand after the shot.
+   bench=new T.Group();root.add(bench);
+   bench.position.set(forge.dx+48,0,forge.dz-23);
+   const slab=(c,x,y,z,w,h,d,lit=false)=>part(bench,box,c,x,y,z,w,h,d,lit);
+   slab('#624036',0,8,0,23,16,22);
+   for(const y of [3,13])slab('#372932',0,y,0,24,2,23);
+   slab('#434152',0,17,0,20,4,18);slab('#302f3e',0,21,0,12,8,10);
+   slab('#55576a',0,26,0,20,5,32);slab('#908894',0,29,0,20,1,32);
+   slab('#f28039',0,30,-4,7,2,26,true);slab('#ffda72',0,31,0,5,1,15,true);
+   for(let i=0;i<10;i++)sparks.push(part(bench,egg,i%2?'#fff1a5':'#ffb34a',0,0,0,2,3,2,true));
   }
   // Lamplighters' lanterns trace the open routes, with no additional real-time lights.
   const glow=document.createElement('canvas');glow.width=glow.height=96;
@@ -161,10 +171,16 @@ function create(scene,g,city){
   const s=g.homecoming,zone=s?.zone,u=s?.elapsed??20,arrival=zone===0&&u<8;
   for(const pet of pets)pet(t);
   if(lanterns.length)lanterns[0].material.opacity=.16+.72*window.BFHomecoming.night;
-  for(const [i,m] of sparks.entries()){
-   const v=(t%1.48-1.26+i*.006)*4.4;
-   m.visible=!reduce&&v>0&&v<1&&!window.BFHubDialogue?.active&&hypot(g.p.x+610,g.p.z-205)>57;
-   if(m.visible)m.position.set(-603+v*38*cos(i*8),25+sin(v*PI)*(12+i*2),204+v*36*sin(i*8));
+  if(bench){
+   bench.visible=zone===1&&u>0&&u<3.7&&!s.cut&&!reduce&&!g.transit&&window.__BF3.mode==='play';
+   if(bench.visible){
+    person('anvil',forge.dx+30,forge.dz-50,.54,false,{work:window.BFHomecoming.hammer(t)},'return-smith');
+    for(const [i,m] of sparks.entries()){
+     const v=(t%1.48-1.26+i*.006)*4.4;
+     m.visible=v>0&&v<1;
+     if(m.visible)m.position.set(v*35*cos(i*8),32+sin(v*PI)*(12+i*2),v*34*sin(i*8));
+    }
+   }
   }
   const inTown=window.BFHomecoming.night<.85;
   ball.visible=inTown;
@@ -216,6 +232,12 @@ function create(scene,g,city){
   }
   const convoy=g.transit;
   const walkingIn=convoy?.inbound&&convoy.id===0;
+  if(convoy?.party&&zone===1&&!reduce){
+   for(const [id,dx,dz] of s.people){
+    const {x,y,z}=window.BFTransit.point(1,convoy.t+dx/630,true);
+    person(id,x,z+dz,PI/2,true,{expression:'h'},'return-'+id,y);
+   }
+  }
   if(s?.people&&!reduce&&(walkingIn||arrival)){
    // Keep the children in front where the player can see them. All six
    // possible walkers fit between the two pillars, even with both rescues.

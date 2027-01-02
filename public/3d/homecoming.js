@@ -2,7 +2,7 @@
 window.BFHomecoming=(()=>{
  const scenes=[
   ['Bellbridge is free','Thomas and your neighbors made it inside.',[-94,177,661,0,68,-103]],
-  ['The forge is burning','The Smith has come home from Hollow Canyon.',[-390,113,111,-601,56,208]],
+  ['Ironwake Forge reopens','The Smith is back from Hollow Canyon.',[-390,113,111,-601,56,208]],
   ['The high road reopens','The masons have rebuilt the stairs. The Stylist is back.',[92,152,-343,0,112,-1015]],
   ['The freight line reopens','Foreman Bram can take you to Emberdeep. Find him behind the bell.',[115,198,-1499,0,168,-1795]],
   ['Tidewatch lowers the bridge','Emberdeep iron holds the winch. The harbor is open.',[698,171,-16,1140,54,-88]],
@@ -30,7 +30,17 @@ window.BFHomecoming=(()=>{
   if(f['beth.rescued'])people.push(['beth',-48,95],['bethBrother',41,100]);
   return people;
  }
+ function prisoners(g){
+  // Read this run before openHub replaces the area and its rescue flags.
+  const f=g?.storyState?.flags||{},group=[];
+  if(f['lc.north'])group.push(['anvil',-17,60],['canyon_north',-90,37]);
+  if(f['lc.rescue'])group.push(['ruth',-37,-62]);
+  if(f['lc.south'])group.push(['canyon_south',-106,-43],['canyon_south_b',-164,4]);
+  if(f['lc.extra'])group.push(['canyon_extra',-196,-69],['canyon_extra_b',-212,67]);
+  return group;
+ }
  function arrivalLine(s,line){
+  if(s.zone===1&&s.people?.some(([id])=>id==='canyon_extra'))return 'Both prisoners from the west shelf made it home.';
   if(s.zone!==0||!s.people)return line;
   const family=s.people.some(([id])=>id==='roadbaker'),pair=s.people.some(([id])=>id==='bethBrother');
   if(pair&&family)return 'May’s children and Beth’s brother made it through the gate.';
@@ -78,7 +88,8 @@ window.BFHomecoming=(()=>{
   }
   const t=g.time||0;
   if(city.smith&&!window.BFHubDialogue?.active&&!meta.reduceMotion){
-   const d=Math.hypot(g.p.x+610,g.p.z-205);
+   const atForge=g.homecoming?.zone===1&&!g.homecoming.cut&&g.homecoming.elapsed<3.7&&!g.inbound&&!g.transit;
+   const d=atForge?110:Math.hypot(g.p.x+555,g.p.z-348);
    if(d<355&&d>57&&t%1.48>=1.26&&(t-dt)%1.48<1.26){
     const v=(355-d)*.00009;
     noise({f0:1100,f1:270,dur:.09,vol:v});
@@ -113,6 +124,11 @@ window.BFHomecoming=(()=>{
    const u=ease(s.elapsed/3.7);
    return {from:[s.x-49+u*43,102+u*105,s.z+156-11*u],look:[s.x,43+u*37,s.z-79-u*153],fov:56};
   }
+  const shop=s.zone===1&&g.hubArt?.city?.houses?.find(q=>q.id==='anvil');
+  if(shop){
+   const u=ease(s.elapsed/3.7);
+   return {from:[shop.dx+249-105*u,118-53*u,shop.dz+91+24*u],look:[shop.dx+34,68-24*u,shop.dz-25],fov:54-6*u};
+  }
   const [x,y,z,tx,ty,tz]=scenes[s.zone][2],u=ease(s.elapsed/3.7);
   return {from:[x+(tx-x)*u*.12,y-35*u,z+(tz-z)*u*.12],look:[tx,ty,tz],fov:54};
  }
@@ -121,5 +137,5 @@ window.BFHomecoming=(()=>{
  }
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
  window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});
- return {arrive,evacuees,presenting,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
+ return {arrive,evacuees,prisoners,presenting,step,camera,hide,thanks,hammer,get phase(){return clock/360},get night(){return night}};
 })();

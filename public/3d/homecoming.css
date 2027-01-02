@@ -122,3 +122,8 @@ body:has(#homecoming.film) :is(#hud,#controls,#localMap,#mapCaption,#inventoryDo
 #homecoming.film small{display:none}
 #homecoming.film{top:4vh;animation:homecoming-in .5s ease-out both}
 @keyframes homecoming-in{from{opacity:0}to{opacity:1}}
+
+/* Let the Windward Road fade reach the edges of the viewport. */
+#bfJourney[data-windward]{overflow:visible}
+#bfJourney[data-windward]::before{inset:-110vh -110vw}
+body:has(#bfJourney[data-windward]) :is(#riftShardHud,#prompt,#npcNameLayer,#crosshair,#journalNotice,#progressCelebrations){visibility:hidden!important}

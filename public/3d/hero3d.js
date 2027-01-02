@@ -1,6 +1,6 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
-import {syncTown} from './town-life.js?v=2540';
+import {syncTown} from './town-life.js?v=2543';
 import {syncLastHall} from './last-hall-art.js?v=2473';
 import {syncCommandRoad} from './command-road-art.js?v=2472';
 import {syncNave} from './nave-art.js?v=2471';
@@ -2240,8 +2240,9 @@ export function drawHero3D(p, t, firstPass=true){
 
     const angling=_isLocal&&!p._portrait&&window.BFReel?.current;
     if(angling)p={...p,sitting:true,seatBlend:Math.min(1,angling.elapsed/.72),fishing:angling};
-    const journey=_isLocal&&window.__BF3?.G?.transit;
-    if(journey)p={...p,...journey.pos,vx:journey.id===1||journey.id===2?(journey.inbound?143:-143):0,vy:0,vz:journey.id===7?(journey.inbound?150:-150):journey.id===0?(journey.inbound?-137:137):0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
+    const trip=_isLocal&&window.__BF3?.G?.transit;
+    const journey=trip&&!trip.handoff?trip:null;
+    if(journey)p={...p,...journey.pos,vx:journey.arrival?72*Math.sin(journey.pos.yaw):journey.id===1||journey.id===2?(journey.inbound?143:-143):0,vy:0,vz:journey.arrival?72*Math.cos(journey.pos.yaw):journey.id===7?(journey.inbound?150:-150):journey.id===0?(journey.inbound?-137:137):0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);

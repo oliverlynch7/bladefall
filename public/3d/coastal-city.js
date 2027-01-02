@@ -325,8 +325,44 @@ export function coastalCity(root,owned,city,kit,gates,label,at,planted,house){
   if(!open)for(let n=-7;n<=7;n++)wall(n*14,0,77,11,16,155,iron);
   at(x,z,vertical?PI:PI/2,()=>signs.push(label(gate.name,0,195,32,223,open?'#ffe49c':'#cbb9b4')));
   // The road continues into the background beyond the change of scene.
+  // Follow the same bend as the lanes. Keep the path, gate and camera
+  // corridor clear, and use the city's existing instanced materials.
+  wall(0,92,-4,188,64,6,'#b39b73');
   for(let j=0;j<16;j++){
    const a=j<3?0:sin((j-3)*.21)*j*28;
+   if(j<7){
+    const b=190+j*126;
+    for(const side of [-1,1]){
+     const [X,Z]=local(a+side*(170+14*hash(j,zi)),b);
+     if(zi===0){
+      // Harvest Road runs between two split rail fences and the barley.
+      for(const h of [17,37])wall(a+side*121,b,h,6,128,5,'#99603b');
+      for(let k=0;k<7;k++){
+       const [u,v]=local(a+side*(170+hash(j,k)*74),b+21*(k-3));
+       part('leaf',u,8,v,56,46+hash(k)*40,55,k%2?'#d7aa43':'#e4c161');
+      }
+     }else if(zi===1){
+      // The mill road is a windbreak of copper and yellow poplars.
+      const h=123+hash(j,side)*99;
+      post(X,h*.26-8,Z,12,h*.54,12,wood);
+      for(let k=0;k<3;k++)part('stone',X+sin(k*2)*12,h*(.54+k*.18),Z+k*7-10,63-k*10,h*.64,70-k*12,
+       (j+side+1)%3?['#a25e2a','#cc7628','#e19c30'][k]:['#527037','#799535','#aaa839'][k]);
+     }else{
+      // Fallen masonry and the red shields of the old military road.
+      for(let k=0;k<3;k++)part('stone',X+k*9,1,Z+k*32-24,68,31+58*hash(j,k),39,'#928775',0,k*.63);
+      if(j%3===0){
+       wall(a+side*135,b,73,13,13,169,'#615046');
+       wall(a+side*135,b-10,106,32,5,47,color);
+       wall(a+side*135,b-13,106,6,2,31,gold);
+       wall(a+side*135,b-13,110,22,2,6,gold);
+      }
+     }
+     for(let k=0;k<4;k++){
+      const [u,v]=local(a+side*(88+28*hash(j+side,k)),b+k*27-44);
+      part('stone',u,-5,v,14+k*3,7+k*2,21,k%2?'#a59273':'#8b914d',.21,k);
+     }
+    }
+   }
    wall(a,190+j*126,-6.5,194,141,5,j%2?'#b39469':'#c4a879');
    if(j%2===0)for(const sign of [-1,1]){const [u,v]=local(a+sign*120,190+j*126);post(u,12,v,13,45,13,wood)}
   }

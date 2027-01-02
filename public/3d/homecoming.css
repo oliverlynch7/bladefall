@@ -113,3 +113,12 @@ body.ae-combat #progressStatGuide{display:none!important}
  #aeInspect .weaponMoves{font-size:12px}
  #aeInspect .weaponMoves span+span{margin-top:5px}
 }
+
+/* Fade only the view. The skip and back buttons stay usable throughout. */
+#bfJourney::before{content:'';position:absolute;inset:-140vmax;z-index:-1;pointer-events:none;background:#080f15;opacity:var(--curtain,0)}
+body.bf-aboard :is(#hud,#inventoryDock,#pethud,#controls,#hudprogress,#pausebtn,#equipmentFeed,#bfFieldGuide){display:none!important}
+
+body:has(#homecoming.film) :is(#hud,#controls,#localMap,#mapCaption,#inventoryDock,#hudprogress,#pausebtn,#questbox,#riftShardHud,#pethud,#prompt,#hubtags,#crosshair,#equipmentFeed,#npcNameLayer,#toast,#adventureCombat,#journalNotice,#progressCelebrations){visibility:hidden!important}
+#homecoming.film small{display:none}
+#homecoming.film{top:4vh;animation:homecoming-in .5s ease-out both}
+@keyframes homecoming-in{from{opacity:0}to{opacity:1}}

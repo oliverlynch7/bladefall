@@ -1,6 +1,6 @@
 import {enterInterior} from './refuge3d.js?v=2419h';
 import {syncAllies} from './allies-art.js?v=2464';
-import {syncTown} from './town-life.js?v=2479';
+import {syncTown} from './town-life.js?v=2539';
 import {syncLastHall} from './last-hall-art.js?v=2473';
 import {syncCommandRoad} from './command-road-art.js?v=2472';
 import {syncNave} from './nave-art.js?v=2471';
@@ -2241,7 +2241,7 @@ export function drawHero3D(p, t, firstPass=true){
     const angling=_isLocal&&!p._portrait&&window.BFReel?.current;
     if(angling)p={...p,sitting:true,seatBlend:Math.min(1,angling.elapsed/.72),fishing:angling};
     const journey=_isLocal&&window.__BF3?.G?.transit;
-    if(journey)p={...p,...journey.pos,vx:0,vy:0,vz:journey.id===7?-150:0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
+    if(journey)p={...p,...journey.pos,vx:journey.id===1||journey.id===2?(journey.inbound?143:-143):0,vy:0,vz:journey.id===7?(journey.inbound?150:-150):journey.id===0?(journey.inbound?-137:137):0,jumps:0,atkTimer:0,dodgeTimer:0,onGround:true,combatPose:null,weaponAction:null,emote:null};
     const S = HERO3D.scale;
     wrap.scale.setScalar(S);
     wrap.position.set(p.x, (p.y || 0) + HERO3D.yOff + (p.dragonRide?24:0), p.z);
@@ -2353,6 +2353,12 @@ export function drawHero3D(p, t, firstPass=true){
     if(chessView){fadeChessActor(wrap);const thomas=window.BFSocial?.npcPose('thomas'),citizens=scene.getObjectByName('Waystation citizens');if(thomas&&citizens)for(const actor of citizens.children)if(Math.hypot(actor.position.x-thomas.x,actor.position.z-thomas.z)<2)fadeChessActor(actor);}
     const restorePause=p.pausedSafe?pauseAppearance(wrap):null;
     window.__BF_MIRROR_CHARACTER=()=>{restoreFirstPerson?.();return ()=>{if(fp)weaponOnly(wrap,cam);};};
+    // The Marble Colossus is taller than the normal near-fog distance.
+    // Extend visibility only while this camera is pulled back for the fall.
+    const ending=window.BFAerth?.shot;
+    if(ending?.ending&&ending.b.marbleGuardian&&scene.fog?.isFog){
+      scene.fog=scene.fog.clone();scene.fog.near=2850;scene.fog.far=6100;
+    }
     try{renderer.render(scene, cam);}finally{window.__BF_MIRROR_CHARACTER=null;restoreMount?.();restorePause?.();for(const [n,m]of fadedActors)n.material=m;restoreFirstPerson?.();for(const child of hidden)child.visible=true;scene.background=bg;scene.fog=fog;}
     const preparing=window.BF_LOADING?.active&&window.BF_LOADING.resourcesReady;
     const artPending=preparing?((window.__mob3d?.().pending?.length||0)+(window.__companionStats?.pending||0)+(window.__npcArtStats?.pending||0)):0;

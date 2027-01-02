@@ -23,6 +23,9 @@ window.BFHomecoming=(()=>{
  function arrive(g,zone,bonus,found,seals=0){
   if(!g?.hubArt?.city)return;
   g.homecoming={zone,bonus,found,seals,elapsed:0,x:g.p.x,z:g.p.z};
+  if(!window.__BF3?.MP?.active&&window.BFTransit?.routes[zone]?.home&&g.gates){
+   g.inbound=g.gates.find(q=>q.zi===zone&&q.open&&!q.side);
+  }
  }
  function hide(){panel?.remove();panel=null}
  function show(s){
@@ -60,8 +63,13 @@ window.BFHomecoming=(()=>{
   }
   const s=g.homecoming;
   if(!s||s.elapsed>=9){if(panel)hide();return}
-  if(window.BF_LOADING?.active||window.BFPortalTravel?.blocking)return;
-  if(!s.elapsed){show(s);if(s.zone!==1)chime(tone)}
+  if(g.inbound||g.transit||window.BF_LOADING?.active||window.BFPortalTravel?.blocking)return;
+  if(!s.elapsed){
+   if(meta.reduceMotion||meta.camMode==='fps'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)s.cut=true;
+   show(s);if(s.zone!==1)chime(tone);
+   if(!s.cut)panel.classList.add('film');
+  }
+  if(s.cut||s.elapsed>=3.7)panel?.classList.remove('film');
   s.elapsed+=dt;
   if(s.elapsed>=9)hide();
  }
@@ -77,11 +85,15 @@ window.BFHomecoming=(()=>{
   const s=g?.hub&&g.homecoming;
   if(!s||s.elapsed>=3.7||!s.elapsed||s.cut||mode!=='play'||meta.reduceMotion||meta.camMode==='fps')return;
   if(Math.hypot(g.p.x-s.x,g.p.z-s.z)>6){s.cut=true;return}
+  if(s.zone===0){
+   const u=ease(s.elapsed/3.7);
+   return {from:[s.x-49+u*43,102+u*105,s.z+156-11*u],look:[s.x,43+u*37,s.z-79-u*153],fov:56};
+  }
   const [x,y,z,tx,ty,tz]=scenes[s.zone][2],u=ease(s.elapsed/3.7);
   return {from:[x+(tx-x)*u*.12,y-35*u,z+(tz-z)*u*.12],look:[tx,ty,tz],fov:54};
  }
  function dismiss(){
-  const g=window.__BF3?.G,s=g?.homecoming||g?.gateWelcome;if(s)s.cut=true;
+  const g=window.__BF3?.G,s=g?.homecoming||g?.gateWelcome;if(s&&!g.inbound&&!g.transit){s.cut=true;panel?.classList.remove('film');}
  }
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,dismiss,{passive:true});
  window.addEventListener('mousemove',e=>{if(document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>1)dismiss()});

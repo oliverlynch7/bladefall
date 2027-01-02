@@ -4954,3 +4954,9 @@ Campaign squads and side guards now change their approach by position and role. 
 - After silencing the Black Woods horn, stop at the shelter. Help Lewis count the evacuees or ask for directions. The ferry on the left bank can carry the wounded. If you helped May, ask Lewis about her family when you come back.
 - Follow the riverside path, climb the exposed bluff or change banks at the timber bridge. The new crossing, mill and watchtowers lead to Bellbridge Gate. The [route map](public/design/campaign-geography/lantern-bend.svg) shows both paths.
 - Your character can speak selected replies and open five service conversations using the optional device voice. You can skip ahead at any time. Voice availability depends on browser and device.
+
+## 2027-01-01 · 2.539.0-oldbridge
+- At the mill crossing in Briar Town, follow the west road through the grain fields to the bridge over the falls. Cross to the orchard and approach the wagon from the west, or use the existing rise. The patrol and quest rewards are unchanged.
+- Lewis keeps the optional hunt behind one button. Ask for directions and the camera follows his gaze toward the ferry. Drag to take over.
+- On foot through the city gates, by lift, train, ship or with the final column, the campaign uses the equipped character for travel. First clears now bring you back by the matching route. Thomas and the neighbors walk in with you. Space skips a journey. Reduced motion bypasses the ride.
+- Six campaign victories keep the boss on screen through the fall before revealing the chest. The Hydra swims free and the Abyss King keeps his own ending.

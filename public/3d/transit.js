@@ -3,12 +3,26 @@
 (function(root){
  'use strict';
  const routes={
+  0:{title:'Harvest Road',action:'Walk to Briar Town',time:4.6,steps:['Bellbridge','The south gate','Briar Town']},
+  1:{title:'Windward Road',action:'Take the west road',time:4.9,steps:['Bellbridge','Windward Gate','Hollow Canyon']},
+  2:{title:'Shield Causeway',action:'Cross the causeway',time:4.8,steps:['Bellbridge','The shield towers','Ruined Keep']},
   3:{title:'The high lift',action:'Board lift',time:6.2,steps:['Bellbridge · North tower','Above the cloud line','Frostfell · Snowbound Peaks']},
   4:{title:'The Emberdeep line',action:'Board freight train',time:7.8,steps:['Bellbridge · Freight siding','Under the mountain','Emberdeep · Iron Halls'],home:{title:'The return train',time:2.8,steps:['The wheat valley','North viaduct','Bellbridge · Freight siding']}},
   5:{title:'The Grey Petrel',action:'Board the Grey Petrel',time:7,steps:['Tidewatch · Breakwater','Beyond the lighthouse','Storm Coast · Shipwreck Shore']},
   6:{title:'The Gilded Kite',action:'Board the Gilded Kite',time:7.4,steps:['Tidewatch · East berth','The sapphire strait','Sunspire · Palace harbor']},
   7:{title:'The last muster',action:'March with the column',time:8.2,steps:['Watchtower · Roll call','The shattered highway','Castle Duskmoor · Outer wall']}
  };
+ // Return along the same crossing, in the opposite direction. Emberdeep
+ // already has its own shorter section of track on the near side of the tunnel.
+ for(const [id,title,via,land] of [
+  [0,'The road home','The south gate','Bellbridge'],
+  [1,'The smith returns','Windward Gate','Bellbridge'],
+  [2,'The masons return','Shield Causeway','Bellbridge'],
+  [3,'The descent','Below the clouds','Bellbridge · North tower'],
+  [5,'The Grey Petrel','Past the lighthouse','Tidewatch · West berth'],
+  [6,'The Gilded Kite','Across the strait','Tidewatch · East berth'],
+  [7,'The long road home','The shattered highway','Bellbridge · Watchtower']
+ ])routes[id].home={title,time:id<3?4.6:id===7?6.8:id===3?5:6,steps:[routes[id].steps[2],via,land]};
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
  function roadHeight(z){return 72+Math.max(0,Math.min(136,(-z-1900)*.098));}
@@ -25,11 +39,22 @@
   const crew=g.hubArt?.city?.crew||[],r=g.transit;
   if(r?.id!==7)return crew;
   return crew.map(n=>{
-   const z=r.pos.z+n.dz;
-   return {...n,x:r.pos.x+n.dx-13,z,y:roadHeight(z),march:true,walking:true,_yaw:Math.PI};
+   const z=r.pos.z+(r.inbound?-n.dz:n.dz);
+   return {...n,x:r.pos.x+n.dx-13,z,y:roadHeight(z),march:true,walking:true,_yaw:r.inbound?0:Math.PI};
   });
  }
  function point(id,t,inbound=false){
+  if(id<=2){
+   const [x,z]=root.BFDepartures?.sites[id]||[[1160,2750],[-3860,-304],[-3340,2020]][id];
+   const d=-238+630*(inbound?1-t:t);
+   const y=-4*smooth((d-64)/66);
+   return id===0?{x,y,z:z+d,yaw:inbound?Math.PI:0}:{x:x-d,y,z,yaw:inbound?Math.PI/2:-Math.PI/2};
+  }
+  if(inbound&&id!==4){
+   const p=point(id,1-t);
+   p.yaw=id===7||id===3?0:p.yaw+Math.PI;
+   return p;
+  }
   // Ramp out of the lower station before climbing above the far bank.
   const u=t-Math.sin(2*Math.PI*t)/(2*Math.PI)*.68;
   if(id===7){
@@ -53,10 +78,17 @@
   if(!r)return;
   const {x,y,z}=r.pos;
   const portrait=innerHeight>innerWidth;
+  if(r.id<=2){
+   const u=smooth((r.t-.12)/.76),a=r.pos.yaw,s=Math.sin(a),c=Math.cos(a);
+   // Stay under the gate lintel until the tracking camera clears the arch.
+   const side=(r.id===2?-1:1)*(r.reduce?0:55-85*u);
+   const back=portrait?196:160,up=86+24*u;
+   return {from:[x-s*back+c*side,y+up,z-c*back-s*side],look:[x+s*38,y+46,z+c*38],fov:portrait?66:54};
+  }
   if(r.id===7){
    const u=r.reduce?0:smooth((r.t-.14)/.36)*(1-smooth((r.t-.64)/.32));
-   const side=103*u;
-   return {from:[x+side,y+119+38*u,z+(portrait?345:272)],look:[x,y+102+28*u,z-105],fov:portrait?65:59};
+   const side=103*u,d=r.inbound?-1:1;
+   return {from:[x+side,y+119+38*u,z+d*(portrait?345:272)],look:[x,y+102+28*u,z-d*105],fov:portrait?65:59};
   }
   if(r.id===5||r.id===6){
    const east=r.id===6,u=r.pos.u;
@@ -73,8 +105,8 @@
   }
   if(r.id===3){
    const sweep=r.reduce?0:smooth((r.t-.32)/.19)*(1-smooth((r.t-.68)/.25));
-   const lift=228;
-   return {from:[x+365*sweep,y+89+sweep*99,z+lift-sweep*177],look:[x-48*sweep,y+66,z-32],fov:portrait?58:51};
+   const lift=r.inbound?-228:228;
+   return {from:[x+365*sweep,y+89+sweep*99,z+lift*(1-sweep*.775)],look:[x-48*sweep,y+66,z-lift*.14],fov:portrait?58:51};
   }
  }
  let current=null,panel,owner;
@@ -92,7 +124,7 @@
   close(r);r.back();
  }
  function skip(){
-  if(current?.repeat&&!current.waiting)current.elapsed=tripInfo(current).time;
+  if(current?.skippable&&!current.waiting)current.elapsed=tripInfo(current).time;
  }
  function key(e){
   if(!current||e.ctrlKey||e.metaKey||['F5','F11'].includes(e.code))return;
@@ -100,16 +132,16 @@
   else if(e.code==='Space'&&!e.repeat){e.preventDefault();skip();}
   if(e.code!=='Tab'&&e.code!=='Enter')e.stopImmediatePropagation();
  }
- function start(g,gate,{repeat=false,reduce=false,inbound=false,back,commit}){
+ function start(g,gate,{repeat=false,reduce=false,inbound=false,skippable=repeat,back,commit}){
   if(current||!allowed(g,gate))return false;
   const id=gate.zi,info=tripInfo({id,inbound});if(!info)return false;
-  owner=g;const r=current=g.transit={gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,commit,back,stage:-1};
+  owner=g;const r=current=g.transit={gate,id,t:0,elapsed:0,pos:point(id,0,inbound),inbound,repeat,reduce,skippable,commit,back,stage:-1};
   panel=document.createElement('aside');panel.id='bfJourney';
   panel.setAttribute('aria-label',info.title);
-  panel.innerHTML='<div><small></small><b></b></div><section>'+(repeat&&!inbound?'<button type="button" data-skip>Skip ride</button>':'')+'<button type="button" data-cancel>'+(inbound?'Step off':'Go back')+'</button></section><i></i>';
+  panel.innerHTML='<div><small></small><b></b></div><section>'+(skippable&&!inbound?'<button type="button" data-skip>Skip</button>':'')+'<button type="button" data-cancel>'+(inbound?'Skip':'Go back')+'</button></section><i></i>';
   panel.querySelector('small').textContent=info.title;
   panel.querySelector('[data-cancel]').onclick=cancel;
-  if(repeat&&!inbound)panel.querySelector('[data-skip]').onclick=skip;
+  if(skippable&&!inbound)panel.querySelector('[data-skip]').onclick=skip;
   document.body.appendChild(panel);document.body.classList.add('bf-aboard');
   addEventListener('keydown',key,true);step(g,0);return true;
  }
@@ -123,6 +155,7 @@
   r.pos=point(r.id,r.t,r.inbound);const stage=r.t<.39?0:r.t<.76?1:2;
   if(r.stage!==stage){r.stage=stage;panel.querySelector('b').textContent=info.steps[stage];}
   panel.style.setProperty('--travel',r.t);
+  panel.style.setProperty('--curtain',r.reduce?0:Math.max(1-smooth(r.t/.09),smooth((r.t-.915)/.085)));
   if(r.t===1){r.waiting=true;close(r);r.commit();}
  }
  // Guests can gather while the leader is deciding. The usual party

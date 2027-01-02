@@ -59,9 +59,17 @@ function apply(G,zone){
  // Floors shared with a live crossing are never filled here.
  if(zone==='outskirts'){
   const wooded=(id,points)=>{
-   perimeter(id,points,-18,230,'bank',150);
+   // Each west road replaces one stretch of wooded boundary, including its trees.
+   const gaps=(u,v)=>id==='farm-edge'&&u[0]===v[0]&&(
+    u[0]===-2387&&Math.min(u[1],v[1])===-3200||u[0]===-1347&&Math.min(u[1],v[1])===-4810);
+   for(let i=0;i<points.length;i++){
+    const u=points[i],v=points[(i+1)%points.length];
+    if(!gaps(u,v))line(id+'-'+i,...u,...v,-18,230,150,'bank');
+    else if(u[0]===-1347)line(id+'-'+i,u[0],-4810,u[0],-4410,-18,230,150,'bank');
+   }
    for(let i=0;i<points.length;i++){
     const u=points[i],v=points[(i+1)%points.length],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/170);
+    if(gaps(u,v))continue;
     for(let k=0;k<n;k++){const t=(k+.5)/n,x=u[0]+(v[0]-u[0])*t,z=u[1]+(v[1]-u[1])*t,h=210+(k%3)*32;G.deco.push({kind:'tree',lead:true,x,z,y0:160+h,trunkH:h,w:155,h:125,d:155,theme:'forest',c:'#47764b'});}
    }
   };

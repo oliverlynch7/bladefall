@@ -325,6 +325,9 @@ function syncMobsInner(scene,dt,camera){
   const low=game?.meta?.quality==='low',crowd=MOB3D.live>=16;
   const foes=w.enemies.concat([..._actors.keys()].filter(e=>e.dead&&!present.has(e)));
   if(apparitions)foes.push(...apparitions);
+  const curtain=window.BFAerth?.shot;
+  const lead=curtain?.ending&&curtain.g===game?.G?curtain.b:null;
+  if(lead&&!foes.includes(lead))foes.push(lead);
   for(const e of foes){
     if(!e||e.bot)continue;
 
@@ -347,24 +350,43 @@ function syncMobsInner(scene,dt,camera){
       if(rec){rec.root.visible=false;rec.suspended=true;rec.x=e.x;rec.z=e.z;rec.attack=0;rec.recover=0;const state=specialState(e,enemyActionState(e));rec.phase=state.phase;rec.phaseKey=state.key;rec.phaseMove=state.move;rec.hit=e.hitFlash||0;}
       continue;
     }
-    if(!rec&&!e.dead)rec=acquireMob(type,e);
+    if(!rec&&(!e.dead||e===lead))rec=acquireMob(type,e);
     if(!rec)continue;
     if(rec.plant)unplant(rec);resetPerformance(rec);
     const lock=rec.mesh?.material.userData.choirLock;
     if(lock)lock.value=!e.dead&&e.choir?.phase==='wind'?1:0;
     const visibility=royalScene?1:eye?window.BFRenderMotion.eyeVisibility(eye,e):1;
     if(e.dead){
-      if(!rec.wasDead){rec.wasDead=true;rec.death=.78;play(rec,'Death');}
-      rec.death-=dt;if(rec.death<=0||corpses>=12){release(rec);continue;}
-      const cue=deathPresentation(rec.death);
-      for(const m of rec.materials){m.opacity=cue.opacity*visibility;m.depthWrite=false;m.color.set(0xffffff);m.emissive.set(0xff2020);m.emissiveIntensity=cue.flash*1.5;}
-      rec.mixer.update(dt);
+      const shot=e.boss&&window.BFAerth?.shot;
+      const ending=shot?.b===e&&shot.ending;
+      if(ending){
+        // A long-range hit can finish a boss whose actor was culled last frame.
+        const scale=rec.mesh?bodyHeight(e)/rec.src._nativeH:(e.h||38)/(cast.fitHeight||rec.src._nativeH);
+        rec.root.scale.setScalar(scale);
+        rec.root.position.set(e.x,e.y||0,e.z);
+        rec.root.visible=true;
+      }
+      if(!rec.wasDead){
+        rec.wasDead=true;rec.death=.78;
+        play(rec,'Death',ending?shot.length*.74:undefined);
+      }
+      // Use the same clock as the camera even when animation dt is capped.
+      const before=rec.death;
+      rec.death=ending ? .78*Math.max(0,1-(performance.now()*.001-shot.start)/shot.length):rec.death-dt;
+      if(rec.death<=0||(!ending&&corpses>=12)){release(rec);continue;}
+      const cue=deathPresentation(rec.death),k=1-rec.death/.78;
+      const opacity=ending?Math.min(1,(1-k)*3.6):cue.opacity;
+      for(const m of rec.materials){
+        m.opacity=opacity*visibility;m.depthWrite=!!ending&&opacity===1;
+        m.color.set(0xffffff);m.emissive.set(0xff2020);m.emissiveIntensity=cue.flash*1.5;
+      }
+      rec.mixer.update(ending?Math.max(0,(before-rec.death)*shot.length/.78):dt);
       if(e.boss){
-        const k=1-rec.death/.78;
         const arcane=/tyrant|king|sorcerer|unbound/.test(rec.type);
         if(!window.__BF3?.meta?.reduceMotion){
-          rec.root.rotation.y=(e.yaw||0)+(arcane?1.5:.15)*k*k;
-          rec.root.position.y=(e.y||0)-rec.src._baseY*rec.root.scale.y+e.h*k*(arcane?.38:-.24);
+          const fall=ending?Math.min(1,k*1.4)**2:k;
+          rec.root.rotation.y=(e.yaw||0)+(arcane?1.5:.15)*fall*fall;
+          rec.root.position.y=(e.y||0)-rec.src._baseY*rec.root.scale.y+e.h*fall*(arcane?.38:ending?-.085:-.24);
         }
         for(const m of rec.materials){m.color.copy(m.userData.baseColor);m.emissive.set(window.BFAerth?.theme(e).color||'#e5be83');m.emissiveIntensity=.14+cue.flash;}
       }

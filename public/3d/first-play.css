@@ -182,3 +182,46 @@ body:has(#overlay:not(.hide) .journal-card) #journalNotice{visibility:hidden}
  #aerthGift.road-dispatch:before,#aerthGift.road-dispatch:after{display:none}
  #aerthGift.road-dispatch strong{font-size:clamp(18px,1.5vw,23px)}
 }
+
+/* A conversation has one visible task. Optional work opens on its own page. */
+body #hubDialogue.story-turn:not(.singleGreeting) .hub-dialogue-panel{
+ display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;gap:0;
+ width:min(480px,40vw);max-height:91dvh;position:relative;
+ margin:0 clamp(0px,1.7vw,35px) 0 0;padding:24px 26px 18px;
+ background:linear-gradient(145deg,#152932f7,#101b24f7 74%);border:1px solid #c1a87791;
+ box-shadow:0 16px 56px #0006,inset 0 1px #ffecc41f;border-radius:17px;
+}
+body #hubDialogue.story-turn :is(.hub-dialogue-label:first-of-type,.dialogue-key-hint,.dialogue-group h3,.dialogue-choice-icon){display:none}
+body #hubDialogue.story-turn #hubSpeaker{font:700 29px/1.12 Georgia,serif;color:#ffe2a6;margin:0 86px 0 0}
+body #hubDialogue.story-turn #hubLine{font:500 clamp(18px,1.4vw,22px)/1.46 system-ui;color:#fffaf0;background:none;border:none;box-shadow:none;min-height:0;padding:0;margin:14px 0 20px;max-width:none}
+body #hubDialogue.story-turn #hubHeroReply:not(.hero-speaking){display:none}
+body #hubDialogue.story-turn:has(.hero-speaking) #hubLine{display:none}
+body #hubDialogue.story-turn #hubHeroReply.hero-speaking{font:500 19px/1.46 system-ui;margin:14px 0 20px}
+body #hubDialogue.story-turn #hubChoices{margin:0;display:grid;grid-template-columns:1fr;gap:9px}
+body #hubDialogue.story-turn #hubChoices .dialogue-group{display:contents}
+body #hubDialogue.story-turn #hubChoices button{
+ display:flex;align-items:center;gap:10px;margin:0;padding:11px 15px;
+ font:600 clamp(16px,1.18vw,19px)/1.35 system-ui;min-height:47px;
+ border:1px solid #a6c2c140;background:#233a44;color:#f4f6f5;border-radius:10px;
+}
+body #hubDialogue.story-turn #hubChoices button:is(:focus,.dialogue-selected,:hover){border-color:#ebcb84;background:#4b402d;color:#fff1cc;box-shadow:inset 3px 0 #ebc977;outline:0}
+body #hubDialogue.story-turn .hub-voice-controls{position:absolute;right:56px;top:17px;display:flex;margin:0;padding:0}
+body #hubDialogue.story-turn #hubVoiceStatus{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+body #hubDialogue.story-turn #hubVoiceReplay{font-size:0;width:34px;min-height:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #e7eeed44;background:#ffffff08}
+body #hubDialogue.story-turn #hubVoiceReplay::after{content:'▶';font-size:13px;color:#ffdfa4}
+body #hubDialogue.story-turn:has(.hero-speaking) #hubVoiceReplay::after{content:'»';font-size:20px}
+body #hubDialogue.story-turn .menu-close-corner{position:absolute;top:17px;right:15px;margin:0}
+body #hubDialogue.story-turn footer{margin:0;padding:0;border:0;gap:6px}
+body #hubDialogue.story-turn footer button{font-size:15px;margin-top:9px;background:none;border:0;min-height:34px;padding:5px 3px}
+body #hubDialogue.story-turn footer button small{display:none}
+body #hubDialogue.story-turn #hubQuestPage{order:2;margin:10px 0 0;border-top:1px solid #ccd5bb22}
+body #hubDialogue.story-turn summary{display:flex;cursor:pointer;padding:10px 0 3px;font-weight:600;color:#edcf95;align-items:center;gap:8px}
+body #hubDialogue.story-turn summary::after{content:'›';font-size:20px}
+body #hubDialogue.story-turn details:not([open]) summary span+span,body #hubDialogue.story-turn details[open] summary span:first-child{display:none}
+body #hubDialogue.story-turn details[open] summary{padding-bottom:12px}
+body #hubDialogue.story-turn .hub-dialogue-panel:has(#hubQuestPage[open])>:is(#hubChoices,#hubHeroReply,#hubLine,.hub-voice-controls,footer){display:none}
+body #hubDialogue.story-turn #hubQuestPage .quest-facts-list{display:grid;grid-template-columns:1fr;gap:9px}
+@media(max-width:900px){body #hubDialogue.story-turn:not(.singleGreeting) .hub-dialogue-panel{width:48vw;padding:20px;margin:0}}
+@media(max-width:650px){body #hubDialogue.story-turn:not(.singleGreeting) .hub-dialogue-panel{width:100%;max-height:58dvh;padding:16px 18px 12px}body #hubDialogue.story-turn #hubLine{font-size:16px;margin:8px 0 12px}}
+
+body #hubDialogue.story-turn .hub-dialogue-panel:has(.menu-close-corner) #hubLeave{display:none}

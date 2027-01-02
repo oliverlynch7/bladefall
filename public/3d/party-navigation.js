@@ -195,6 +195,11 @@ function target(g,aimYaw){
   'la.summit':e=>e.ascentGuard==='summit'
  };
  if(t?.key==='hp.lift'&&!f['hp.quiet']&&g._cliffGuards>0&&!g.enemies?.some(e=>e.cliffGuard&&!e.dead&&e.hp>0))t={x:-450,z:-3740,y:0,navLabel:'Lookout patrol'};
+ if(t?.key==='briar.depart'&&g.briarDistrict?.oldStone){
+  const squad=(g.enemies||[]).filter(e=>!e.dead&&e.hp>0&&e.briarGuard);
+  const guard=nearest(squad);
+  return root.BFOldStone.guide(g,guard?{x:guard.x,z:guard.z,y:guard.y,navLabel:'Clear the guards'}:t,squad);
+ }
  const guard=t&&guards[t.key];if(guard){const e=nearest((g.enemies||[]).filter(e=>!e.dead&&e.hp>0&&guard(e)));if(e)t={x:e.x,z:e.z,y:e.y||0,navLabel:'Clear the guards'};}
  t=root.BFCampaignJourney?.guide(g,t)||t;
  return t&&Number.isFinite(t.x)&&Number.isFinite(t.z)?t:null;

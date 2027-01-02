@@ -1309,7 +1309,7 @@
       }
     },
     "briar.lewis.banks": {
-      "text": "Both banks lead to Bellbridge. There's a footbridge halfway along. If you take the left bank, would you cast off the ferry? The wounded are aboard.",
+      "text": "See the ferry on the left? Cast it off for the wounded if you can. Both banks lead to Bellbridge.",
       "choices": [],
       "voice": {
         "speaker": "lewis",

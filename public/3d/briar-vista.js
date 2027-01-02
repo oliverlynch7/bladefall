@@ -233,6 +233,7 @@ export function homefields(scene,root,w,st){
   for(const side of [-1,1]){
    for(let j=0;j<11;j++){
     const x=cx+side*(w/2-34-9*Math.cos(j*17)),z=cz+(j-5)*47;
+    if(y===160&&side===-1&&Math.abs(z+4220)<98)continue;
     if(y===80&&z>-3370||y===160&&side===1&&z>-4150)continue;
     verge(x,y,z);
     rock(j%2?'#938878':'#786f64',x+side*16,y+5,z,16+j%3*4,10+j%4*3,20,j)
@@ -261,7 +262,7 @@ export function homefields(scene,root,w,st){
  // Ridgeline visible beyond the quest road, always outside the playable segments.
  for(let i=0;i<120;i++){
   const a=i*2.4,x=i%2?3170+180*rnd():-3220-230*rnd(),z=1000-rnd()*5700;
-  rock('#476244',x,0,z,260,290+rnd()*290,310,a)
+  rock('#476244',x<0&&z< -2120?x-2170:x,0,z,260,290+rnd()*290,310,a)
  }
  for(let i=0;i<35;i++)rock(i%2?'#536d46':'#37604b',-2600+i*158,-40,1360+125*rnd(),235,260+rnd()*180,225,i);
  const avoid=w.obstacles.filter(o=>o.h>10&&(o.y0||0)<10);

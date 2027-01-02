@@ -141,7 +141,7 @@ function create(scene,g,city){
   const now=g.time||0;
   reduce=!!window.__BF3.meta.reduceMotion;
   dt=Math.min(.08,Math.max(.001,prev==null?.016:now-prev));prev=now;
-  if(window.__BF3.mode!=='play')dt=0;
+  if(window.__BF3.mode!=='play'&&!g.transit)dt=0;
   const t=reduce?0:now;
   radius=low?540:865;
   for(const a of actors.values())a.shade.visible=a.root.visible=false;
@@ -213,10 +213,18 @@ function create(scene,g,city){
    person('iron_worker1',x,z,yaw,m&&!reduce,{expression:'h'});
    person('iron_worker0',1882,-482,2.56,false,{chat:.5});
   }
-  if(arrival&&!reduce){
-   const f=clamp(u/8);
-   person('beth',-91-f*239,548-f*307,-2.5,true,{expression:'h'});
-   person('grace',-131-f*156,606-f*338,-2.62,true,{expression:'h'});
+  const convoy=g.transit;
+  if(convoy?.inbound&&convoy.id===0){
+   const {x,z}=convoy.pos;
+   person('thomas',x-51,z+26,PI,true,{expression:'h'});
+   person('beth',x+49,z+76,PI,true,{expression:'h'});
+   person('townkite',x-26,z+110,PI,true,{expression:'j'});
+  }else if(arrival&&!reduce){
+   // Carry the convoy on into town past the player after the walk ends.
+   const f=clamp(u/8),x=s.x,z=s.z-f*965;
+   person('thomas',x-51,z+26,PI,true,{expression:'h'});
+   person('beth',x+49,z+76,PI,true,{expression:'h'});
+   person('townkite',x-26,z+110,PI,true,{expression:'j'});
   }
   if(zone===7||level===7)person('lewis',386,-292,-.3,false,{send:sin(t*2)>.5,expression:'j'});
  }

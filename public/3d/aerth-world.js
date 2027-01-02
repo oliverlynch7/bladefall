@@ -167,6 +167,21 @@ function impact(f,t){
  }else if(type==='dodge'){
   for(let i=0;i<8;i++){const l=(i-4)*4;line(glint,c,x+d*l,y+9+i*4,z-s*l,x+d*l-s*68*k,y+14+i*4,z-s*l-d*68*k,1.4*k)}
  }else{
+  if(type==='break'&&['wood','feather','blade','ice','cinder','stone'].includes(f.form)){
+   // The dust front follows the impact. Embers rise out of the furnace,
+   // loose plumage drifts and pieces of stone and ice fall under gravity.
+   const fire=f.form==='cinder',feather=f.form==='feather',rock=f.form==='stone'||f.form==='wood';
+   const v=clamp((u-.29)/.71),size=Math.min(2,Math.max(.7,h/110)),gain=Math.min(1,v*9)*(1-v);
+   if(!v||still)return;
+   for(let i=0;i<39;i++){
+    const l=i*2.399,r=(23+v*(68+i*17%123))*size,X=x+sin(l)*r,Z=z+cos(l)*r;
+    const lift=fire?v*(115+i*47%165):feather?(1-v)*95+sin(v*6+l)*16:Math.max(0,v*(225+i*43%193)-465*v*v);
+    const b=y+3+lift*size,w=(3+i%6)*gain*size;
+    if(fire||i%5===0)spark(i%3?c:'#fff2c4',X,b,Z,w);
+    else dab(rock?stone:glint,rock&&i%3?'#967764':c,X,b,Z,w*(feather?.25:.88),w*(rock?.85:2.1),w*.56,l+v*5,l);
+   }
+   return;
+  }
   const big=type==='break'||type==='turn'||type==='wreck',rise=type==='turn'||type==='treasure';
   const v=still?.18:u;
   for(let i=0;i<(big?37:14);i++){
@@ -533,6 +548,7 @@ function verges(g,w,t){
    if(u<-.16)continue;
    const x=xx*154+70+u*47,z=zz*154+78+b*58;
    // Lantern Bend has authored verge plants. Keep generated soil off its wooden deck and landing.
+   if(g.briarDistrict?.oldStone&&(window.BFOldStone?.outside(x,z)||x< -500&&Math.abs(z+4220)<115))continue;
    if(g.blackWoods?.bend&&window.BFLanternBend?.contains(g,z))continue;
    const y=window.__BF3.floorAt(x,z,6,v*65+66);
    if(!Number.isFinite(y)||abs(y-p.y)>64||abs(window.__BF3.floorAt(x+19,z,4,y+11)-y)>8)continue;

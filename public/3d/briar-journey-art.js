@@ -1,4 +1,5 @@
-import {buildBend} from './lantern-bend-art.js?v=2538';
+import {buildBend} from './lantern-bend-art.js?v=2539';
+import {buildStoneRoad} from './old-stone-art.js?v=2539';
 import * as T from './three.module.js';
 import {craftBuilder,createCraftModel} from './campaign-craft-models.js?v=2342';
 import {campaignMaterial} from './campaign-materials.js?v=2187a';
@@ -133,11 +134,12 @@ export function buildBriarJourneyArt(w){
   }
   window.__BRIAR_MILL_3D_ACTIVE=true;
  }
+ const west=g.area===0&&g.briarDistrict?.oldStone?buildStoneRoad(root,g):null;
  const bend=g.area===1&&g.blackWoods?.bend?buildBend(root,g):null;
  const st={root,mill,signs,road,revision:2188};window.__BRIAR_JOURNEY_ART=st;
  root.userData.tick=world=>{
   const game=window.__BF3?.G,m=game?.briarMill,p=world.p;
-  bend?.tick(game,p);
+  bend?.tick(game,p);west?.tick(game,p);
   for(const n of signs)n.visible=Math.hypot(n.position.x-p.x,n.position.z-p.z)<1150;
   if(m&&mill){
    if(mill.leaves&&game.storyState.flags['briar.depart']){
@@ -157,6 +159,6 @@ export function buildBriarJourneyArt(w){
    const t=m.bridge*m.bridge*(3-2*m.bridge),angle=(1-t)*Math.PI*.48;mill.bridge.rotation.x=angle;mill.bridge.position.set(180,8+110*Math.sin(angle),-2050-110*Math.cos(angle));
   }
  };
- root.userData.dispose=()=>{bend?.dispose();for(const x of ownedGeo)x.dispose();for(const x of ownedMat)x.dispose();for(const x of textures)x.dispose();if(window.__BRIAR_JOURNEY_ART===st){window.__BRIAR_JOURNEY_ART=null;window.__BRIAR_MILL_3D_ACTIVE=false;}};
+ root.userData.dispose=()=>{bend?.dispose();west?.dispose();for(const x of ownedGeo)x.dispose();for(const x of ownedMat)x.dispose();for(const x of textures)x.dispose();if(window.__BRIAR_JOURNEY_ART===st){window.__BRIAR_JOURNEY_ART=null;window.__BRIAR_MILL_3D_ACTIVE=false;}};
  return root;
 }

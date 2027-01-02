@@ -48,6 +48,16 @@ function evade(g){
  const {x,y,z,yaw}=g.p;
  emit(g,{type:'dodge',x,y,z,yaw,color:'#81fff0',life:.54});return true;
 }
+// Use the final blow itself. No replay copy of the enemy and no second kill event.
+// Duration, closing line and camera angle belong to this encounter.
+const endings={
+ orchard:[2.15,'The blockade breaks',.28,3.8],
+ archer:[1.76,'The west road is safe',-.54,2.65],
+ warden:[1.98,'The prisoners can go home',.4,2.82],
+ frost:[1.85,'The mountain pass is clear',-.37,3.15],
+ colossus:[2.32,'The furnace falls silent',.34,2.68],
+ marble:[2.36,'The stone guardian falls',-.22,2.52]
+};
 function kill(g,e,label){
  if(dead.has(e))return;dead.add(e);
  stageKills++;
@@ -59,9 +69,10 @@ function kill(g,e,label){
      !e.hydraChain&&!e.finalKing&&!g.kingFinal&&!g._curtain&&$('aerthCinema')){
    g._curtain=true;
    const th=theme(e),node=$('aerthCinema');
-   shot={g,b:e,th,victory:true,start:now(),length:.63,yaw:Math.atan2(g.p.x-e.x,g.p.z-e.z)};
+   const ending=g.area===-1&&endings[th.key];
+   shot={g,b:e,th,ending,victory:true,start:now(),length:ending?ending[0]:.63,yaw:Math.atan2(g.p.x-e.x,g.p.z-e.z)};
    node.querySelector('small').textContent=th.title;
-   node.querySelector('strong').textContent=({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
+   node.querySelector('strong').textContent=ending?.[1]||({wood:'The orchard stands',feather:'The pass lies open',blade:'The watch ends',ice:'The ice breaks',cinder:'The forge falls silent',stone:'The seal gives way'})[th.form]||'The road opens';
    node.style.setProperty('--theme',th.color);node.hidden=false;document.body.classList.add('ae-filming');
   }
   // The two harbor trips already present the final result with their payout.
@@ -175,6 +186,12 @@ function camera(g,eye){
   const y=b.y||0;
   return {from:[b.x+Math.sin(a)*r,y+h*(giant?.26+.3*s:b.marksmanCrossing?1.9-1.04*s:1.26-.77*s),b.z+Math.cos(a)*r],
    look:[b.x,y+h*(giant?.38+.25*s:.58),b.z],fov:51-6*s};
+ }
+ if(shot.ending){
+  const [, ,side,distance]=shot.ending,giant=b.furnaceColossus||b.marbleGuardian;
+  const a=yaw+side*(1-.68*s),r=Math.max(162,h*(distance+.38*s))*Math.max(1,innerHeight/innerWidth);
+  return {from:[b.x+Math.sin(a)*r,(b.y||0)+h*(giant?.84+.58*s:b.marksmanCrossing?2.36-.58*s:1.16+.38*s),b.z+Math.cos(a)*r],
+   look:[b.x,(b.y||0)+h*((b.bruteOrchard?.82:.62)-.33*ease(t*1.32)),b.z],fov:51+4*s};
  }
  if(shot.victory){
   const a=yaw+.41-.32*s,r=Math.max(153,h*(2.52+s*.46))*Math.max(1,innerHeight/innerWidth);
@@ -371,5 +388,9 @@ function landmarks(g,c,xy,turn){
  }
  c.restore();
 }
-root.BFAerth={cityScene,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
+// Keep the earned chest in the world but reveal it after the fall.
+function shownChests(g){
+ return shot?.ending&&shot.g===g?g.chests.filter(ch=>!ch.enemyReward||ch.dropReadyAt<=g.time):g.chests;
+}
+root.BFAerth={shownChests,cityScene,award,pendingNote,landmarks,frame,theme,events,hit,evade,kill,finish,drop,wreck,ascend,hold,camera,dialogue,stop,get shot(){return shot},get partner(){return partner?.active===root.BFHubDialogue?.active?partner:null},get zone(){return sceneKey}};
 })(window);

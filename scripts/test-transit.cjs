@@ -40,10 +40,27 @@ for(const id of Object.keys(T.routes).map(Number)){
   assert(start({inbound:true,repeat:true}));
   const origin={...g.transit.pos};
   T.step(g,.75);
-  assert(g.transit.pos.z>origin.z&&g.transit.pos.yaw===0);
+  const p=g.transit.pos;
+  if(id===0)assert(p.z<origin.z&&p.yaw===Math.PI);
+  else if(id<=2)assert(p.x>origin.x&&p.yaw===Math.PI/2);
+  else if(id===5||id===6)assert(p.z>origin.z&&Math.cos(p.yaw)>0);
+  else assert(p.z>origin.z&&p.yaw===0);
+  for(let i=0;i<=60;i++){
+   const t=i/60,pos=T.point(id,t,true),camera=T.camera({id,t,inbound:true,pos});
+   assert([pos.x,pos.y,pos.z,pos.yaw,...camera.from,...camera.look,camera.fov].every(Number.isFinite));
+   if(id!==4){
+    const back=T.point(id,1-t);
+    assert(Math.hypot(pos.x-back.x,pos.y-back.y,pos.z-back.z)<1e-6);
+    assert(Math.cos(pos.yaw-back.yaw)<-.999);
+   }
+  }
   T.step(g,60);
   assert(!g.transit&&!T.current);assert.equal(commits,before+1);
  }
+ // Campaign first visits expose skip, and double input only commits once.
+ const first=commits;
+ assert(start({skippable:true}));
+ T.skip();T.skip();T.step(g,0);T.step(g,2);assert.equal(commits,first+1);
  const valid=()=>true;
  T.invite(g,id,valid,()=>{});assert.equal(panels,1);
  T.watch(g,true);assert.equal(panels,1);

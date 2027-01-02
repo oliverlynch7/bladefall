@@ -1,71 +1,13 @@
 import * as T from './three.module.js';
-import {campaignMaterial} from './campaign-materials.js?v=2187a';
+import {landscape} from './briar-landscape.js?v=2539';
 
 // One colored surface per material per visible reach of river. No per-grass,
 // per-plank or per-tree meshes. Ground vertices are sampled from physics.
 export function buildBend(parent,g){
  const B=window.BFLanternBend,{start,end,section,point}=B;
  const root=new T.Group();root.name='Lantern Bend';parent.add(root);
- const ground=campaignMaterial('grass',{vertexColors:true,side:T.DoubleSide});
- const matte=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
- const lit=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
- const water=campaignMaterial('water',{vertexColors:true,side:T.DoubleSide});
- const groups=new Map(),geos=[],chunks=[],colors=new Map();
- const {sin,cos,PI,abs,max,min}=Math;
- let seed=4321;
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const tint=(c,v=1)=>{if(!colors.has(c))colors.set(c,new T.Color(c));return colors.get(c).clone().multiplyScalar(v)};
- let batch;
- function group(t){
-  const id=Math.floor(t/520);
-  if(!groups.has(id))groups.set(id,new Map());
-  batch=groups.get(id);
- }
- function tri(a,b,c,col,mat=matte){
-  if(!batch.has(mat))batch.set(mat,{p:[],c:[]});
-  const d=batch.get(mat),v=typeof col==='string'?tint(col):col;
-  d.p.push(...a,...b,...c);for(let i=0;i<3;i++)d.c.push(v.r,v.g,v.b);
- }
- function quad(a,b,c,d,col,mat){tri(a,b,c,col,mat);tri(a,c,d,col,mat)}
- function finish(target,parts){
-  for(const [mat,d] of parts){
-   const geo=new T.BufferGeometry();
-   geo.setAttribute('position',new T.Float32BufferAttribute(d.p,3));
-   geo.setAttribute('color',new T.Float32BufferAttribute(d.c,3));geo.computeVertexNormals();
-   const m=new T.Mesh(geo,mat);m.receiveShadow=mat!==lit;target.add(m);geos.push(geo);
-  }
- }
- function box(x,y,z,w,h,d,c,mat){
-  const a=[x-w/2,y-h/2,z-d/2],b=[x+w/2,a[1],a[2]],p=[b[0],a[1],z+d/2],q=[a[0],a[1],p[2]];
-  const up=v=>[v[0],v[1]+h,v[2]],u=up(a),v=up(b),r=up(p),s=up(q);
-  quad(u,s,r,v,c,mat);quad(a,u,v,b,c,mat);quad(b,v,r,p,c,mat);quad(p,r,s,q,c,mat);quad(q,s,u,a,c,mat);quad(a,b,p,q,c,mat);
- }
- // Tapered irregular rings let rocks, parapets, tree crowns and sails share the same batch.
- function drum(x,y,z,w,d,h,r,c,n=7,tilt=0,mat=matte){
-  const at=(i,k)=>{const a=i*2*PI/n+.24;return [x+tilt*k+cos(a)*w*(k?r:1),y+h*k,z+sin(a)*d*(k?r:1)]};
-  for(let i=0;i<n;i++){
-   const a=at(i,0),b=at(i+1,0),u=at(i,1),v=at(i+1,1);
-   const shade=typeof c==='string'?tint(c,.88+rand()*.22):c;
-   quad(a,u,v,b,shade,mat);if(r>.01)tri(u,[x+tilt,y+h,z],v,c,mat);
-  }
- }
- function beam(a,b,w,c){
-  const l=new T.Vector3(...a),r=new T.Vector3(...b),d=r.clone().sub(l).normalize();
-  const v=d.clone().cross(new T.Vector3(0,Math.abs(d.y)>.96?0:1,Math.abs(d.y)>.96?1:0)).normalize().multiplyScalar(w*.5);
-  const u=d.clone().cross(v);
-  const ring=p=>[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>p.clone().addScaledVector(v,i).addScaledVector(u,j).toArray());
-  const pa=ring(l),pb=ring(r);
-  for(let i=0;i<4;i++)quad(pa[i],pa[(i+1)%4],pb[(i+1)%4],pb[i],c);
- }
- const bark='#67412e',rail='#8b6040',wood='#b58352',iron='#354444',gold='#f6bb59',lamp='#fff1a3',cloth='#24857c';
- function light(x,y,z,h=95){
-  box(x,y+h/2,z,7,h,7,bark);box(x,y+h-8,z,11,5,11,gold);
-  box(x,y+h+12,z,19,24,19,gold,lit);box(x,y+h+12,z,11,21,21,lamp,lit);
-  for(const dx of [-10,10])for(const dz of [-10,10])box(x+dx,y+h+12,z+dz,2,26,2,iron);
-  drum(x,y+h+24,z,21,21,17,.15,iron,4);
-  box(x,y+h,z,26,4,26,iron);
-  quad([x,y+h-15,z],[x+22,y+h-17,z+2],[x+30,y+h-54,z+1],[x+4,y+h-48,z-1],cloth);
- }
+ const {sin,cos,PI,abs,min,max}=Math;
+ const {ground,matte,lit,water,groups,geos,chunks,rand,tint,group,tri,quad,finish,box,drum,beam,bark,rail,wood,iron,gold,lamp,cloth,light,separate}=landscape(4321);
  function pine(x,y,z,h){
   drum(x,y,z,h*.048,h*.045,h*.68,.52,bark,6);
   for(let k=0;k<3;k++)drum(x,y+h*(.22+k*.2),z,h*(.3-k*.05),h*(.26-k*.04),h*.46,.03,['#204738','#2e6245','#598051'][k],8,h*.032);
@@ -193,7 +135,7 @@ export function buildBend(parent,g){
   for(let k=-6;k<=6;k++)beam([mx+k*30,303,mz-18+95*s],[mx+k*30,395,mz-18],6,'#b05837');
  }
  box(mx,393,mz-18,404,9,10,bark);
- batch=new Map();
+ let batch=separate();
  const spoke=(i,r,z)=>[r*sin(i*PI/10),r*cos(i*PI/10),z];
  for(let i=0;i<20;i++){
   for(const z of [-18,18]){
@@ -259,7 +201,7 @@ export function buildBend(parent,g){
   const chunk=new T.Group();root.add(chunk);finish(chunk,parts);chunks.push([chunk,start-(i+.5)*520]);
  }
  groups.clear();
- const ferry=new T.Group();root.add(ferry);batch=new Map();
+ const ferry=new T.Group();root.add(ferry);batch=separate();
  const keel=[[-35,44],[-37,-52],[0,-97],[37,-52],[35,44],[0,81]];
  for(let i=0;i<6;i++){
   const v=(j,s,h)=>[keel[j%6][0]*s,h,keel[j%6][1]*s];
@@ -273,7 +215,7 @@ export function buildBend(parent,g){
   drum(x,20,z,12,10,25,.73,col);drum(x,43,z,8,8,12,1,'#da9463');drum(x,51,z,10,10,9,.62,'#553b27');
  }
  finish(ferry,batch);
- const moor=new T.Group();root.add(moor);batch=new Map();
+ const moor=new T.Group();root.add(moor);batch=separate();
  const fx=dx+122,fz=dz;
  beam([dx,44,dz],[fx-33,0,fz+14],4,'#f2dc94');
  for(let i=0;i<2;i++)quad([dx-6,66,dz],[dx+8,66,dz],[dx+20,110,dz-i*8],[dx-13,104,dz-i*8],i?gold:'#e7603d');
@@ -281,6 +223,7 @@ export function buildBend(parent,g){
  let age=g.storyState?.flags?.['event.woods.ferry']?10:0,prev=g.time;
  return {
   tick(game,p){
+   p=window.BFHubDialogue?.active?.roadEye||p;
    root.visible=p.z<start+1250;if(!root.visible)return;
    for(const [chunk,z] of chunks)chunk.visible=abs(p.z-z)<1560;
    const free=!!game.storyState?.flags?.['event.woods.ferry'],time=game.time||0;
